@@ -604,3 +604,389 @@ test('deeply nested backup input returns a validation error without throwing or 
   assert.equal(backup.restoreBackup(nested, { confirmed: true }).restored, false);
   assert.equal(storage._stats.setItemCalls, 0);
 });
+
+describe('PortalStudyBackup R4 size boundaries, catalog parity & validation invariants', () => {
+  const path = require('node:path');
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const { createStudyBackup, MAX_BYTES } = require('../js/shared/study-backup.js');
+  const { createCatalog } = require('../js/shared/content-catalog.js');
+
+  function loadRealCatalog() {
+    const root = path.resolve(__dirname, '..');
+    const coursesScope = { window: {} };
+    vm.runInNewContext(fs.readFileSync(path.join(root, 'js/courses-data.js'), 'utf8'), coursesScope);
+    const studyScope = { window: {} };
+    vm.runInNewContext(fs.readFileSync(path.join(root, 'js/study-catalog.js'), 'utf8'), studyScope);
+    const modScope = { window: {}, globalThis: {} };
+    vm.runInNewContext(fs.readFileSync(path.join(root, 'js/study-modules.js'), 'utf8'), modScope);
+    const presScope = {
+      window: { COURSES_DATA: coursesScope.window.COURSES_DATA },
+      document: { addEventListener: () => {}, querySelectorAll: () => [] }
+    };
+    vm.runInNewContext(fs.readFileSync(path.join(root, 'js/a1-identity.js'), 'utf8'), presScope);
+    return createCatalog({
+      courses: coursesScope.window.COURSES_DATA,
+      studyCatalog: studyScope.window.STUDY_CATALOG,
+      modules: modScope.window.PortalStudyModules,
+      presentation: presScope.window.PortalPresentation
+    });
+  }
+
+  function makeMinimalValidEnvelope(extraBridgeAnchor = 'a') {
+    const key = JSON.stringify(['data-structure', 'lecture', '0']);
+    return {
+      project: 'sem2-portal-study',
+      formatVersion: 1,
+      schemaVersion: 1,
+      exportedAt: '2026-11-12T10:00:00.000Z',
+      payload: {
+        studyState: {
+          schemaVersion: 1,
+          items: { [key]: { manualComplete: true } }
+        },
+        standalone: {
+          bridges: {
+            [key]: { version: 1, anchor: extraBridgeAnchor, updatedAt: '', checks: [] }
+          },
+          checks: {}
+        }
+      }
+    };
+  }
+
+  test('exact 1,048,576-byte UTF-8 boundary (ASCII, Arabic, surrogate pairs) and ArrayBuffer / invalid UTF-8 inputs', () => {
+    const storage = createMockStorage();
+    const state = createStudyState({ storage });
+    const backup = createStudyBackup({ state });
+
+    // Exact MAX_BYTES valid ASCII JSON passes; MAX_BYTES + 1 fails pre-parse
+    const baseJson = JSON.stringify(makeMinimalValidEnvelope(''));
+    const padLen = MAX_BYTES - Buffer.byteLength(baseJson, 'utf8');
+    assert.ok(padLen > 0);
+    const exactAsciiJson = JSON.stringify(makeMinimalValidEnvelope('a'.repeat(padLen)));
+    assert.equal(Buffer.byteLength(exactAsciiJson, 'utf8'), MAX_BYTES);
+    assert.equal(backup.inspectBackup(exactAsciiJson).ok, true);
+
+    const overAsciiJson = JSON.stringify(makeMinimalValidEnvelope('a'.repeat(padLen + 1)));
+    assert.equal(Buffer.byteLength(overAsciiJson, 'utf8'), MAX_BYTES + 1);
+
+    // Exact MAX_BYTES ArrayBuffer passes; MAX_BYTES + 1 ArrayBuffer fails pre-parse
+    const exactBuf = Buffer.from(exactAsciiJson, 'utf8');
+    const exactArrayBuffer = exactBuf.buffer.slice(exactBuf.byteOffset, exactBuf.byteOffset + exactBuf.byteLength);
+    assert.equal(backup.inspectBackup(exactArrayBuffer).ok, true);
+
+    const overBuf = Buffer.from(overAsciiJson, 'utf8');
+    const overArrayBuffer = overBuf.buffer.slice(overBuf.byteOffset, overBuf.byteOffset + overBuf.byteLength);
+
+    // Multi-byte UTF-8 boundary: 2-byte Arabic ('م'), 3-byte ('€'), and 4-byte surrogate pair ('😀')
+    const multiUnitChunk = 'م€😀'; // 2 + 3 + 4 = 9 UTF-8 bytes, 4 UTF-16 code units
+    const prefix = '{"project":"';
+    const suffix = '"}';
+    const targetInnerBytes = MAX_BYTES - Buffer.byteLength(prefix + suffix, 'utf8');
+    const repeats = Math.floor(targetInnerBytes / 9);
+    const rem = targetInnerBytes - repeats * 9;
+    const exactMultiJson = prefix + multiUnitChunk.repeat(repeats) + 'x'.repeat(rem) + suffix;
+    assert.equal(Buffer.byteLength(exactMultiJson, 'utf8'), MAX_BYTES);
+
+    const overMultiJson = prefix + multiUnitChunk.repeat(repeats) + 'x'.repeat(rem + 1) + suffix;
+    assert.equal(Buffer.byteLength(overMultiJson, 'utf8'), MAX_BYTES + 1);
+
+    const origParse = JSON.parse;
+    let parseCalls = 0;
+    JSON.parse = (...args) => { parseCalls++; return origParse(...args); };
+    try {
+      // Exact multi-byte 1 MiB string MUST pass the pre-parse byte check and reach JSON.parse
+      parseCalls = 0;
+      const multiOkBoundary = backup.inspectBackup(exactMultiJson);
+      assert.equal(parseCalls, 1);
+      assert.notEqual(multiOkBoundary.reason, 'file_too_large');
+
+      // 1 byte over (both ASCII, ArrayBuffer, and multi-byte) MUST fail BEFORE JSON.parse
+      parseCalls = 0;
+      assert.equal(backup.inspectBackup(overAsciiJson).reason, 'file_too_large');
+      assert.equal(backup.inspectBackup(overArrayBuffer).reason, 'file_too_large');
+      assert.equal(backup.inspectBackup(overMultiJson).reason, 'file_too_large');
+      // Lone high surrogate (counted as 3 UTF-8 bytes) pushing over limit
+      const loneSurrogateOver = prefix + multiUnitChunk.repeat(repeats) + 'x'.repeat(Math.max(0, rem - 1)) + '\ud800' + suffix;
+      assert.equal(backup.inspectBackup(loneSurrogateOver).reason, 'file_too_large');
+      assert.equal(parseCalls, 0);
+
+      // Empty ArrayBuffer, whitespace Uint8Array, non-buffer/string input, and invalid UTF-8 bytes
+      assert.equal(backup.inspectBackup(new ArrayBuffer(0)).reason, 'empty');
+      assert.equal(backup.inspectBackup(new Uint8Array([32, 10, 9])).reason, 'empty');
+      assert.equal(backup.inspectBackup(12345).reason, 'invalid_format');
+      assert.equal(backup.inspectBackup(new Uint8Array([0xff, 0xfe, 0x80])).reason, 'invalid_json');
+      const badUtf8Ab = new Uint8Array([0xc3, 0x28]).buffer;
+      assert.equal(backup.inspectBackup(badUtf8Ab).reason, 'invalid_json');
+      assert.equal(parseCalls, 0);
+    } finally {
+      JSON.parse = origParse;
+    }
+
+    // Fallback utf8ByteLength path when globalThis.TextEncoder is unavailable
+    const origTextEncoder = globalThis.TextEncoder;
+    delete globalThis.TextEncoder;
+    try {
+      const exported = backup.exportBackup();
+      assert.equal(exported.ok, true);
+      assert.equal(exported.bytes, Buffer.byteLength(exported.json, 'utf8'));
+    } finally {
+      globalThis.TextEncoder = origTextEncoder;
+    }
+  });
+
+  test('exportBackup falls back to compact JSON before returning file_too_large', () => {
+    const storage = createMockStorage();
+    const state = createStudyState({ storage });
+    // Build many small check entries so pretty-printed indentation pushes > 1 MiB while compact JSON fits <= 1 MiB
+    const baseKey = JSON.stringify(['data-structure', 'lecture', '0']);
+    const checks = {};
+    for (let i = 0; i < 12500; i++) {
+      checks['chk_' + i] = { version: 1, checked: i % 2 === 0 };
+    }
+    state.replaceBundle({
+      studyState: { schemaVersion: 1, items: { [baseKey]: { manualComplete: true } } },
+      standalone: { bridges: {}, checks: { [baseKey]: checks } }
+    });
+
+    const backup = createStudyBackup({ state, now: () => '2026-11-12T10:00:00.000Z' });
+    const exported = backup.exportBackup();
+    assert.equal(exported.ok, true);
+    assert.ok(exported.bytes <= MAX_BYTES);
+    assert.ok(Buffer.byteLength(JSON.stringify(exported.envelope, null, 2), 'utf8') > MAX_BYTES, 'Pretty JSON must exceed 1 MiB to prove compact fallback ran');
+    assert.equal(exported.json, JSON.stringify(exported.envelope));
+    assert.equal(backup.inspectBackup(exported.json).ok, true);
+
+    // Push past MAX_BYTES even in compact JSON -> file_too_large
+    const hugeAnchor = 'a'.repeat(MAX_BYTES);
+    state.setStandaloneBridge(baseKey, { version: 1, anchor: hugeAnchor, updatedAt: '', checks: [] });
+    const tooBig = backup.exportBackup();
+    assert.equal(tooBig.ok, false);
+    assert.equal(tooBig.reason, 'file_too_large');
+  });
+
+  test('lastUsed: null, out-of-catalog activeQuestionId preservation, and concurrent standalone/journal expectedRevision checks', () => {
+    const storage = createMockStorage();
+    const tabA = createStudyState({ storage });
+    const tabB = createStudyState({ storage });
+    const catalog = loadRealCatalog();
+    const backupA = createStudyBackup({ state: tabA, catalog });
+
+    const orphanKey = JSON.stringify(['retired-course', 'lecture', '5']);
+    const nonQuizKey = JSON.stringify(['computer-architecture', 'lecture', '0']);
+    const fullQuizKey = JSON.stringify(['database-systems', 'lecture', '2']);
+    const fullEntry = catalog.get(fullQuizKey);
+    assert.ok(fullEntry?.study?.hasFullQuiz);
+
+    const env = {
+      project: 'sem2-portal-study',
+      formatVersion: 1,
+      schemaVersion: 1,
+      exportedAt: '2026-11-12T10:00:00.000Z',
+      payload: {
+        studyState: {
+          schemaVersion: 1,
+          items: {
+            [orphanKey]: {
+              quiz: { version: 'legacy-q1', answers: { 'q:1': 2 }, activeQuestionId: 'q:1' }
+            },
+            [nonQuizKey]: {
+              quiz: { version: 'notes-q1', answers: { '0': 1 }, activeQuestionId: 0 }
+            }
+          },
+          lastUsed: null
+        },
+        standalone: { bridges: {}, checks: {} }
+      }
+    };
+
+    const inspected = backupA.inspectBackup(JSON.stringify(env));
+    assert.equal(inspected.ok, true);
+    assert.equal(inspected.preview.incoming.hasLastUsed, false);
+    assert.equal(inspected.normalized.studyState.lastUsed, null);
+
+    // Concurrent standalone edit between preview and restore triggers concurrent_change
+    tabB.setStandaloneBridge(nonQuizKey, { version: 1, anchor: 'topic-block-1', updatedAt: '', checks: [] });
+    const conflict = backupA.restoreBackup(JSON.stringify(env), {
+      confirmed: true,
+      expectedRevision: inspected.preview.revisionToken
+    });
+    assert.equal(conflict.restored, false);
+    assert.equal(conflict.reason, 'concurrent_change');
+    assert.ok(conflict.refreshedPreview);
+
+    // Re-confirming with refreshed revision succeeds and preserves lastUsed: null + activeQuestionId
+    const restored = backupA.restoreBackup(JSON.stringify(env), {
+      confirmed: true,
+      expectedRevision: conflict.refreshedPreview.revisionToken
+    });
+    assert.equal(restored.restored, true);
+    assert.equal(tabA.getSnapshot().lastUsed, null);
+    assert.equal(tabA.getItem(orphanKey).quiz.activeQuestionId, 'q:1');
+    assert.equal(tabA.getItem(nonQuizKey).quiz.activeQuestionId, 0);
+
+    // In-catalog hasFullQuiz item rejects unknown activeQuestionId
+    const badActiveEnv = makeMinimalValidEnvelope();
+    badActiveEnv.payload.studyState.items[fullQuizKey] = {
+      quiz: {
+        version: fullEntry.study.quizVersion,
+        answers: { [String(fullEntry.study.questionIds[0])]: 0 },
+        activeQuestionId: 'unknown-question-999'
+      }
+    };
+    assert.equal(backupA.inspectBackup(JSON.stringify(badActiveEnv)).reason, 'invalid_quiz_answer');
+  });
+
+  test('v1 catalog parity across all PortalCatalog keys and KEY_PART_RE / SAFE_ID_RE ASCII boundary invariants', () => {
+    const catalog = loadRealCatalog();
+    const entries = catalog.list();
+    assert.ok(entries.length > 50, `Expected full v1 catalog, got ${entries.length} entries`);
+
+    // Verify every single PortalCatalog key round-trips cleanly through inspect -> restore -> export
+    const items = {};
+    for (const entry of entries) {
+      if (entry.study && entry.study.hasFullQuiz) {
+        const qId = String(entry.study.questionIds[0]);
+        items[entry.key] = {
+          startedAt: '2026-11-12T10:00:00.000Z',
+          quiz: {
+            version: entry.study.quizVersion,
+            answers: { [qId]: 0 },
+            activeQuestionId: entry.study.questionIds[0]
+          }
+        };
+      } else {
+        items[entry.key] = {
+          startedAt: '2026-11-12T10:00:00.000Z',
+          manualComplete: true
+        };
+      }
+    }
+
+    const storage = createMockStorage();
+    const state = createStudyState({ storage });
+    const backup = createStudyBackup({ state, catalog, now: () => '2026-11-12T10:00:00.000Z' });
+    const fullEnvelope = {
+      project: 'sem2-portal-study',
+      formatVersion: 1,
+      schemaVersion: 1,
+      exportedAt: '2026-11-12T10:00:00.000Z',
+      payload: {
+        studyState: { schemaVersion: 1, items },
+        standalone: { bridges: {}, checks: {} }
+      }
+    };
+
+    const inspected = backup.inspectBackup(JSON.stringify(fullEnvelope));
+    assert.equal(inspected.ok, true);
+    assert.equal(inspected.preview.incoming.itemCount, entries.length);
+    assert.equal(inspected.preview.incoming.orphanCount, 0);
+    assert.equal(inspected.preview.incoming.staleQuizCount, 0);
+
+    const restored = backup.restoreBackup(JSON.stringify(fullEnvelope), {
+      confirmed: true,
+      expectedRevision: inspected.preview.revisionToken
+    });
+    assert.equal(restored.restored, true);
+
+    const exported = backup.exportBackup();
+    assert.equal(exported.ok, true);
+    assert.equal(exported.summary.itemCount, entries.length);
+    for (const entry of entries) {
+      assert.ok(state.getItem(entry.key), `Expected catalog key ${entry.key} to survive restore`);
+    }
+
+    // Documented current KEY_PART_RE / SAFE_ID_RE ASCII boundary invariants (L1-16 / S2-10)
+    const token64 = 'a'.repeat(64);
+    const token65 = 'a'.repeat(65);
+    const validKey64 = JSON.stringify([token64, 'lecture', token64]);
+    const boundaryEnv = makeMinimalValidEnvelope();
+    boundaryEnv.payload.studyState.items[validKey64] = {
+      quiz: {
+        version: token64,
+        answers: { 'sec:q-1.a_b': 0, [token64]: 1 },
+        activeQuestionId: 'sec:q-1.a_b',
+        completedVersions: [token64]
+      }
+    };
+    boundaryEnv.payload.studyState.lastUsed = {
+      key: validKey64,
+      actionId: token64,
+      updatedAt: '2026-11-12T10:00:00.000Z'
+    };
+    assert.equal(backup.inspectBackup(JSON.stringify(boundaryEnv)).ok, true);
+
+    // Reject 65-char tokens, non-ASCII Arabic parts, spaces, colons in KEY_PART_RE/SAFE_ID_RE, and slashes in QUESTION_ID_RE
+    const invalidBoundaryMutations = [
+      env => { env.payload.studyState.items[JSON.stringify([token65, 'lecture', '1'])] = { manualComplete: true }; },
+      env => { env.payload.studyState.items[JSON.stringify(['course', 'lecture', token65])] = { manualComplete: true }; },
+      env => { env.payload.studyState.items[JSON.stringify(['درس', 'lecture', '1'])] = { manualComplete: true }; },
+      env => { env.payload.studyState.items[JSON.stringify(['course', 'lecture', 'lec 1'])] = { manualComplete: true }; },
+      env => { env.payload.studyState.items[JSON.stringify(['course', 'lecture', 'a:b'])] = { manualComplete: true }; },
+      env => { env.payload.studyState.items[validKey64].quiz.version = token65; },
+      env => { env.payload.studyState.items[validKey64].quiz.version = 'نسخة1'; },
+      env => { env.payload.studyState.items[validKey64].quiz.completedVersions = [token65]; },
+      env => { env.payload.studyState.items[validKey64].quiz.answers = { [token65]: 0 }; },
+      env => { env.payload.studyState.items[validKey64].quiz.answers = { 'q/1': 0 }; },
+      env => { env.payload.studyState.items[validKey64].quiz.answers = { q1: 1.5 }; },
+      env => { env.payload.studyState.lastUsed.actionId = token65; }
+    ];
+    for (const mutate of invalidBoundaryMutations) {
+      const cloned = JSON.parse(JSON.stringify(boundaryEnv));
+      mutate(cloned);
+      assert.equal(backup.inspectBackup(JSON.stringify(cloned)).ok, false);
+    }
+  });
+
+  test('backing health states (unavailable, corrupt journal) and remaining schema validation branches', () => {
+    // Unavailable state service
+    const unavailableBackup = createStudyBackup({ state: null });
+    assert.equal(unavailableBackup.getStatusSummary().reason, 'unavailable');
+    assert.equal(unavailableBackup.exportBackup().reason, 'unavailable');
+    assert.equal(unavailableBackup.restoreBackup(JSON.stringify(makeMinimalValidEnvelope()), { confirmed: true }).reason, 'unavailable');
+
+    // Corrupt journal backing state blocks export/restore with scope: 'journal'
+    const corruptStorage = createMockStorage({ 'sem2_study_v1:meta': '{bad-json' });
+    const corruptState = createStudyState({ storage: corruptStorage });
+    const corruptBackup = createStudyBackup({ state: corruptState });
+    const status = corruptBackup.getStatusSummary();
+    assert.equal(status.ok, false);
+    assert.equal(status.reason, 'corrupt');
+    assert.equal(status.scope, 'journal');
+    assert.equal(corruptBackup.exportBackup().scope, 'journal');
+    assert.equal(corruptBackup.restoreBackup(JSON.stringify(makeMinimalValidEnvelope()), { confirmed: true }).scope, 'journal');
+    assert.equal(corruptStorage.getItem('sem2_study_v1:meta'), '{bad-json');
+
+    // Remaining inspectBackup validation error codes
+    const healthyBackup = createStudyBackup({ state: createStudyState({ storage: createMockStorage() }) });
+    const key = JSON.stringify(['data-structure', 'lecture', '0']);
+    assert.equal(healthyBackup.inspectBackup('{not-json').reason, 'invalid_json');
+
+    const cases = [
+      [env => { env.payload.studyState = { schemaVersion: 1 }; }, 'invalid_format'],
+      [env => { env.payload.studyState.schemaVersion = 99; }, 'unsupported_version'],
+      [env => { env.payload.studyState.schemaVersion = '1'; }, 'invalid_format'],
+      [env => { env.payload.studyState.items[key] = { extra: true }; }, 'invalid_format'],
+      [env => { env.payload.studyState.items[key] = { reader: { slideId: -1, tab: 'explanation', updatedAt: '2026-11-12T10:00:00.000Z' } }; }, 'invalid_format'],
+      [env => { env.payload.studyState.items[key] = { quiz: { version: 'v1', answers: {}, completedVersions: ['bad/v'] } }; }, 'invalid_format'],
+      [env => { env.payload.studyState.items[key] = { quiz: { version: 'v1', answers: {}, archivedResults: [{ bad: true }] } }; }, 'invalid_format'],
+      [env => { env.payload.standalone = { bridges: {} }; }, 'invalid_format'],
+      [env => { env.payload.standalone.bridges[key] = { version: 1, extra: 1 }; }, 'invalid_format'],
+      [env => { env.payload.standalone.bridges[key] = { version: 2 }; }, 'unsupported_version'],
+      [env => { env.payload.standalone.bridges[key] = { version: '1' }; }, 'invalid_format'],
+      [env => { env.payload.standalone.bridges[key] = { version: 1, checks: ['bad/check'] }; }, 'unsafe_value'],
+      [env => { env.payload.standalone.checks[key] = { c1: { version: 1 } }; }, 'invalid_format'],
+      [env => { env.payload.standalone.checks[key] = { c1: { version: 3, checked: true } }; }, 'unsupported_version'],
+      [env => { env.payload.standalone.checks[key] = { c1: { version: '1', checked: true } }; }, 'invalid_format'],
+      [env => { env.payload.standalone.checks[key] = { c1: { version: 1, checked: 'yes' } }; }, 'invalid_format']
+    ];
+    for (const [mutate, expectedReason] of cases) {
+      const env = makeMinimalValidEnvelope();
+      mutate(env);
+      const res = healthyBackup.inspectBackup(JSON.stringify(env));
+      assert.equal(res.ok, false);
+      assert.equal(res.reason, expectedReason, `Expected ${expectedReason}, got ${res.reason}`);
+    }
+  });
+});
