@@ -97,6 +97,7 @@ async function main() {
 
   const server = process.env.PORTAL_STUDY_URL ? null : await startStaticServer(root);
   const base = process.env.PORTAL_STUDY_URL || `http://127.0.0.1:${server.address().port}/Sem2_portal/`;
+  const baseOrigin = new URL(base).origin;
   const browser = await chromium.launch({
     ...browserOptions,
     args: process.env.CI ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : (browserOptions.args || [])
@@ -108,7 +109,7 @@ async function main() {
   try {
     for (const route of STUDY_ROUTES) {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
-      await context.route('https://**', r => r.abort());
+      await context.route(/^https:\/\//, r => (new URL(r.request().url()).origin === baseOrigin ? r.continue() : r.abort()));
       const page = await context.newPage();
       const consoleErrors = [];
       const pageErrors = [];

@@ -216,8 +216,11 @@ function startStaticServer(root) {
   });
 }
 
-async function prepareContext(browser, viewport) {
+async function prepareContext(browser, viewport, baseUrl) {
   const context = await browser.newContext({ viewport });
+  if (baseUrl.protocol === 'https:') {
+    await context.route(/^https:\/\//, r => (new URL(r.request().url()).origin === baseUrl.origin ? r.continue() : r.abort()));
+  }
   await context.addInitScript(() => {
     try {
       localStorage.setItem('sem2_first_visit_configured', 'true');
@@ -239,7 +242,7 @@ function metricValue(metrics, name) {
   return metrics.find(item => item.name === name)?.value || 0;
 }
 
-async function measureSingleRun(context, base, route) {
+async function measureSingleRun(context, base, baseUrl, route) {
   const page = await context.newPage();
   const consoleErrors = [];
   const pageErrors = [];
@@ -251,7 +254,9 @@ async function measureSingleRun(context, base, route) {
   const cdp = await context.newCDPSession(page);
   await cdp.send('Performance.enable');
   await cdp.send('Network.enable');
-  await cdp.send('Network.setBlockedURLs', { urls: ['https://*'] });
+  if (baseUrl.protocol !== 'https:') {
+    await cdp.send('Network.setBlockedURLs', { urls: ['https://*'] });
+  }
 
   let cdpEncodedBytes = 0;
   let cdpRequests = 0;
@@ -291,7 +296,7 @@ async function measureSingleRun(context, base, route) {
     const run = {
       domContentLoadedMs: round2(timing.domContentLoadedMs),
       loadEventMs: round2(timing.loadEventMs),
-      taskDurationMs: round2((metricValue(after, 'TaskDuration') - metricValue(before, 'TaskDuration')) * 1000),
+      taskDurationMs: Math.max(0, round2((metricValue(after, 'TaskDuration') - metricValue(before, 'TaskDuration')) * 1000)),
       layoutCount: Math.max(0, Math.round(metricValue(after, 'LayoutCount') - metricValue(before, 'LayoutCount'))),
       cls: round2(timing.cls),
       domNodes: timing.domNodes,
@@ -307,8 +312,11 @@ async function measureSingleRun(context, base, route) {
   }
 }
 
-async function measureCoverageAndOverflow(browser, base, route) {
-  const context = await prepareContext(browser, { width: 1440, height: 900 });
+async function measureCoverageAndOverflow(browser, base, baseUrl, route) {
+  const context = await prepareContext(browser, { width: 1440, height: 900 }, baseUrl);
+  if (baseUrl.protocol !== 'https:') {
+    await context.route(/^https:\/\//, r => (new URL(r.request().url()).origin === baseUrl.origin ? r.continue() : r.abort()));
+  }
   const page = await context.newPage();
   const consoleErrors = [];
   const pageErrors = [];
@@ -354,6 +362,7 @@ async function main() {
 
   const server = process.env.PORTAL_PROBE_URL ? null : await startStaticServer(root);
   const base = process.env.PORTAL_PROBE_URL || `http://127.0.0.1:${server.address().port}/Sem2_portal/`;
+  const baseUrl = new URL(base);
   const browser = await chromium.launch({
     ...browserOptions,
     args: process.env.CI ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : (browserOptions.args || [])
@@ -370,9 +379,9 @@ async function main() {
       const allPageErrors = [];
 
       for (let i = 0; i < RUNS_PER_MODE; i++) {
-        const coldCtx = await prepareContext(browser, { width: 1440, height: 900 });
+        const coldCtx = await prepareContext(browser, { width: 1440, height: 900 }, baseUrl);
         try {
-          const { run, consoleErrors, pageErrors } = await measureSingleRun(coldCtx, base, route);
+          const { run, consoleErrors, pageErrors } = await measureSingleRun(coldCtx, base, baseUrl, route);
           coldRuns.push(run);
           allConsoleErrors.push(...consoleErrors);
           allPageErrors.push(...pageErrors);
@@ -381,12 +390,12 @@ async function main() {
         }
       }
 
-      const warmCtx = await prepareContext(browser, { width: 1440, height: 900 });
+      const warmCtx = await prepareContext(browser, { width: 1440, height: 900 }, baseUrl);
       try {
         // Prime same-origin HTTP cache before the 3 warm measurements.
-        await measureSingleRun(warmCtx, base, route);
+        await measureSingleRun(warmCtx, base, baseUrl, route);
         for (let i = 0; i < RUNS_PER_MODE; i++) {
-          const { run, consoleErrors, pageErrors } = await measureSingleRun(warmCtx, base, route);
+          const { run, consoleErrors, pageErrors } = await measureSingleRun(warmCtx, base, baseUrl, route);
           warmRuns.push(run);
           allConsoleErrors.push(...consoleErrors);
           allPageErrors.push(...pageErrors);
@@ -395,7 +404,7 @@ async function main() {
         await warmCtx.close().catch(() => {});
       }
 
-      const extra = await measureCoverageAndOverflow(browser, base, route);
+      const extra = await measureCoverageAndOverflow(browser, base, baseUrl, route);
       allConsoleErrors.push(...extra.consoleErrors);
       allPageErrors.push(...extra.pageErrors);
 
