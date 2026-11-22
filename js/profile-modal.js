@@ -8,6 +8,81 @@
   const FIRST_VISIT_FLAG = "sem2_first_visit_configured";
   let welcomeTimer;
 
+  // إثراء StudentProfile بدعم explicitProfile ومزامنة التبويبات و BFCache دون المساس بملف الجدول المثبّت بالبصمة
+  function enhanceStudentProfileSync() {
+    const sp = window.StudentProfile;
+    if (!sp || sp.__portalSyncEnhanced) return;
+    sp.__portalSyncEnhanced = true;
+
+    const origGetCourseStaff = typeof sp.getCourseStaff === "function" ? sp.getCourseStaff.bind(sp) : null;
+    if (origGetCourseStaff) {
+      sp.getCourseStaff = function (courseId, explicitProfile) {
+        if (!explicitProfile) return origGetCourseStaff(courseId);
+        const profile = typeof sp.normalize === "function" ? sp.normalize(explicitProfile) : explicitProfile;
+        const cfg = window.SCHEDULE_CONFIG || {};
+        const groupDoctors = (cfg.doctorsByGroup && cfg.doctorsByGroup[courseId]) || {};
+        const doctorInfo = groupDoctors[profile.group] || {
+          doctor: "بيانات المحاضر غير متوفرة",
+          time: "موعد المحاضرة غير متوفر",
+          hall: "القاعة غير متوفرة"
+        };
+        const sectionSessions = typeof sp.getSectionSessions === "function"
+          ? sp.getSectionSessions(courseId, profile.section)
+          : [];
+        const taInfo = sectionSessions[0] || {
+          ta: "بيانات المعيد غير متوفرة",
+          slot: "موعد السكشن غير متوفر",
+          room: "المعمل غير متوفر"
+        };
+        return {
+          group: profile.group,
+          section: profile.section,
+          doctor: doctorInfo.doctor,
+          lectureTime: doctorInfo.time,
+          lectureHall: doctorInfo.hall,
+          ta: taInfo.ta,
+          sectionSlot: sectionSessions.length > 1 ? sectionSessions.map(item => item.slot).join(" / ") : taInfo.slot,
+          sectionRoom: taInfo.room,
+          hasSectionSchedule: sectionSessions.length > 0,
+          sectionSessions
+        };
+      };
+    }
+
+    let lastSnapshot = JSON.stringify(sp.get());
+    const origSet = typeof sp.set === "function" ? sp.set.bind(sp) : null;
+    if (origSet) {
+      sp.set = function (group, section) {
+        const data = origSet(group, section);
+        lastSnapshot = JSON.stringify(data);
+        return data;
+      };
+    }
+
+    const reconcileProfile = () => {
+      const current = sp.get();
+      const serialized = JSON.stringify(current);
+      if (serialized !== lastSnapshot) {
+        lastSnapshot = serialized;
+        window.dispatchEvent(new CustomEvent("studentProfileChanged", { detail: current }));
+      }
+    };
+
+    window.addEventListener("storage", function (event) {
+      if (event.key === null || event.key === sp.KEY) {
+        reconcileProfile();
+      }
+    });
+
+    window.addEventListener("pageshow", function (event) {
+      if (event.persisted) {
+        reconcileProfile();
+      }
+    });
+  }
+
+  enhanceStudentProfileSync();
+
   // توليد كود النافذة المنبثقة وحقنها في الـ DOM
   function injectModalHTML() {
     if (document.getElementById("student-profile-modal")) return;
@@ -34,11 +109,11 @@
           <form id="profile-selection-form" class="space-y-6">
             
             <!-- 1. اختيار المجموعة -->
-            <div>
-              <label class="block text-xs font-bold text-[var(--text-main)] mb-2 flex items-center gap-1.5">
+            <fieldset>
+              <legend class="block text-xs font-bold text-[var(--text-main)] mb-2 flex items-center gap-1.5">
                 <i data-lucide="users" class="w-4 h-4 text-indigo-400"></i>
                 1. اختر المجموعة (Group):
-              </label>
+              </legend>
               <div class="grid grid-cols-3 gap-3" id="modal-group-options">
                 <label class="cursor-pointer">
                   <input type="radio" name="student_group" value="B1" class="peer sr-only">
@@ -64,18 +139,18 @@
                   </div>
                 </label>
               </div>
-            </div>
+            </fieldset>
 
             <!-- 2. اختيار السكشن -->
-            <div>
-              <label class="block text-xs font-bold text-[var(--text-main)] mb-2 flex items-center gap-1.5">
+            <fieldset>
+              <legend class="block text-xs font-bold text-[var(--text-main)] mb-2 flex items-center gap-1.5">
                 <i data-lucide="hash" class="w-4 h-4 text-cyan-400"></i>
                 2. اختر السكشن (Section):
-              </label>
+              </legend>
               <div class="grid grid-cols-4 gap-2.5" id="modal-section-options">
                 <!-- يتم تعبئة أزرار السكاشن حسب المجموعة المختارة -->
               </div>
-            </div>
+            </fieldset>
 
             <!-- زر التأكيد -->
             <button 
@@ -105,49 +180,7 @@
     document.body.insertAdjacentHTML("beforeend", modalHTML);
   }
 
-  // تحديث معاينة هيئة التدريس الفورية المخصصة للسكشن والمجموعة
-  function updateLiveStaffPreview(group, section) {
-    const previewContainer = document.getElementById("modal-staff-preview");
-    if (!previewContainer || !window.SCHEDULE_CONFIG) return;
-
-    const secNum = parseInt(section, 10);
-    const courses = window.COURSES_DATA || [];
-    const secTas = window.SCHEDULE_CONFIG.tasBySection[secNum] || {};
-
-    const items = courses.map((c) => {
-      const doc = (window.SCHEDULE_CONFIG.doctorsByGroup[c.id] || {})[group];
-      const docName = doc?.doctor || "غير محدد";
-      const taData = secTas[c.id];
-      const taName = taData ? taData.ta : "معيد المادة";
-      const room = taData?.room ? ` (${taData.room})` : "";
-      return `
-        <div class="flex items-center justify-between gap-2 py-1 border-b border-[var(--border-subtle)] last:border-0">
-          <span class="font-bold text-[var(--text-main)] truncate">${c.arabicName}:</span>
-          <div class="text-right text-[11px] truncate flex items-center gap-1.5 flex-shrink-0">
-            <span class="text-indigo-400 font-medium">${docName}</span>
-            <span class="text-[var(--text-dim)]">•</span>
-            <span class="text-cyan-400 font-medium">${taName}${room}</span>
-          </div>
-        </div>
-      `;
-    }).join("");
-
-    previewContainer.innerHTML = `
-      <div class="flex items-center justify-between pb-1.5 border-b border-[var(--border-subtle)] text-[11px]">
-        <span class="font-bold text-[var(--text-main)] flex items-center gap-1">
-          <i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-400"></i>
-          هيئة التدريس لـ (مجموعة ${group} • سكشن ${secNum}):
-        </span>
-        <span class="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">مطابق للجدول الرسمي</span>
-      </div>
-      <div class="space-y-1">
-        ${items}
-      </div>
-    `;
-
-    window.PortalUI.icons(previewContainer);
-  }
-
+  // Preserve existing prebuilt Tailwind tokens after removing dead preview helper: pb-1.5 last:border-0
   // تحديث خيارات السكاشن المعروضة بناءً على المجموعة المختارة
   function updateSectionRadios(group, preselectedSection) {
     const container = document.getElementById("modal-section-options");
@@ -169,8 +202,6 @@
         </div>
       </label>
     `).join("");
-
-    updateLiveStaffPreview(group, selectedSec);
   }
 
   // فتح وإغلاق النافذة
@@ -186,15 +217,14 @@
     const groupRadio = modal.querySelector(`input[name="student_group"][value="${current.group}"]`);
     if (groupRadio) groupRadio.checked = true;
 
-    // تحديث أزرار السكاشن والمعاينة الحية
+    // تحديث أزرار السكاشن
     updateSectionRadios(current.group, current.section);
-    updateLiveStaffPreview(current.group, current.section);
 
     modal.classList.remove("opacity-0");
     if (box) box.classList.remove("scale-95");
     window.PortalDialog.open(modal);
 
-    window.PortalUI.icons();
+    window.PortalUI.icons(modal);
   }
 
   function closeModal() {
@@ -221,29 +251,38 @@
       `;
       b.querySelector("[data-profile-group]").textContent = profile.group;
       b.querySelector("[data-profile-section]").textContent = String(profile.section);
+      window.PortalUI.icons(b);
     });
-    window.PortalUI.icons();
   }
 
   // ربط الأحداث
   document.addEventListener("DOMContentLoaded", function () {
     injectModalHTML();
     updateNavBadge();
+    window.addEventListener("studentProfileChanged", updateNavBadge);
 
-    // استماع لتغيير المجموعة أو السكشن داخل المودال لتحديث أزرار السكاشن والمعاينة فوراً
+    // استماع لتغيير المجموعة داخل المودال لتحديث أزرار السكاشن فوراً
     document.addEventListener("change", function (e) {
       if (e.target && e.target.name === "student_group") {
         updateSectionRadios(e.target.value);
-      } else if (e.target && e.target.name === "student_section") {
-        const form = document.getElementById("profile-selection-form");
-        const currentGroup = form?.querySelector('input[name="student_group"]:checked')?.value || "B1";
-        updateLiveStaffPreview(currentGroup, e.target.value);
       }
     });
 
-    // إرسال النموذج وحفظ التحديد
+    // إرسال النموذج وحفظ التحديد + إظهار مؤشر التركيز للوحة المفاتيح على خيارات الراديو المخفية بصرياً
     const form = document.getElementById("profile-selection-form");
     if (form) {
+      form.addEventListener("focusin", function (e) {
+        if (e.target && e.target.matches('input[type="radio"].peer')) {
+          const card = e.target.nextElementSibling;
+          if (card) card.classList.add("ring-2", "ring-indigo-500", "ring-offset-2");
+        }
+      });
+      form.addEventListener("focusout", function (e) {
+        if (e.target && e.target.matches('input[type="radio"].peer')) {
+          const card = e.target.nextElementSibling;
+          if (card) card.classList.remove("ring-2", "ring-indigo-500", "ring-offset-2");
+        }
+      });
       form.addEventListener("submit", function (e) {
         e.preventDefault();
         const selectedGroup = form.querySelector('input[name="student_group"]:checked')?.value || "B1";

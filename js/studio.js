@@ -13,7 +13,29 @@
   ];
   const icons = {lectures: 'book-open', sections: 'notebook-pen', videos: 'play', assignments: 'clipboard-list', resources: 'folder-open'};
   const labels = {lectures: 'محاضرة', sections: 'سكشن', videos: 'فيديو', assignments: 'تكليف', resources: 'مصدر'};
-  const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const escape = value => (window.PortalUI && typeof window.PortalUI.escapeHtml === 'function')
+    ? window.PortalUI.escapeHtml(value ?? '')
+    : String(value ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const pendingIconRoots = new Set();
+  let iconRafId = 0;
+  function scheduleIcons(root) {
+    if (!root || !window.PortalUI || typeof window.PortalUI.icons !== 'function') return;
+    pendingIconRoots.add(root);
+    if (iconRafId) return;
+    const flush = () => {
+      iconRafId = 0;
+      const roots = [...pendingIconRoots];
+      pendingIconRoots.clear();
+      for (const target of roots) {
+        if (target.isConnected) window.PortalUI.icons(target);
+      }
+    };
+    if (typeof window.requestAnimationFrame === 'function') {
+      iconRafId = window.requestAnimationFrame(flush);
+    } else {
+      flush();
+    }
+  }
   function palette(id) {
     const theme = themes.find(value => value[0] === id) || themes[0];
     return `--course-wash:${theme[1]};--course-tone:${theme[2]}`;
@@ -34,7 +56,7 @@
     rail.innerHTML = `<nav aria-label="الأقسام الرئيسية">${navigationHtml(false)}</nav><div class="studio-rail-courses"><h2>مواد الترم</h2>${window.COURSES_DATA.map(course => `<a href="subject.html?id=${escape(course.id)}" ${currentId === course.id ? 'aria-current="page"' : ''} style="${palette(course.id)}"><span class="studio-course-dot" aria-hidden="true"></span><bdi lang="en">${escape(window.PortalPresentation.course(course).name)}</bdi></a>`).join('')}</div><div class="studio-rail-note"><i data-lucide="sprout" aria-hidden="true"></i><p>مش لازم تخلص كل حاجة.<br>المهم تبدأ بحاجة.</p><small>خطوة صغيرة، كل يوم.</small></div>`;
     document.querySelector('body > header').after(rail);
     const mobile = document.createElement('nav'); mobile.className = 'studio-mobile-nav'; mobile.setAttribute('aria-label', 'الأقسام الرئيسية على الموبايل'); mobile.innerHTML = navigationHtml(true); document.body.append(mobile);
-    window.PortalUI.icons(rail); window.PortalUI.icons(mobile);
+    scheduleIcons(rail); scheduleIcons(mobile);
     document.addEventListener('keydown', event => {
       if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.target.closest('input,textarea,select,[contenteditable="true"]') || document.querySelector('[aria-modal="true"]')) return;
       event.preventDefault();
@@ -76,6 +98,8 @@
     </div>`;
   }
   function updateCourseSummaries() {
+    const grid = document.getElementById('courses-grid');
+    let mutated = false;
     for (const article of document.querySelectorAll('#courses-grid [data-course-id]')) {
       const courseId = article.dataset.courseId;
       if (!courseId) continue;
@@ -89,44 +113,43 @@
         } else {
           article.insertAdjacentHTML('beforeend', html);
         }
-        summaryEl = article.querySelector('.studio-course-summary');
-        if (summaryEl && window.PortalUI && typeof window.PortalUI.icons === 'function') {
-          window.PortalUI.icons(summaryEl);
-        }
+        mutated = true;
       } else {
         const temp = document.createElement('div');
         temp.innerHTML = html;
         const newSummary = temp.firstElementChild;
         if (newSummary) {
           summaryEl.replaceWith(newSummary);
-          if (window.PortalUI && typeof window.PortalUI.icons === 'function') {
-            window.PortalUI.icons(newSummary);
-          }
+          mutated = true;
         }
       }
     }
+    if (mutated && grid) scheduleIcons(grid);
   }
   function decorateCourses() {
+    const grid = document.getElementById('courses-grid');
+    let mutated = false;
     for (const article of document.querySelectorAll('#courses-grid [data-course-id]')) {
       article.style.cssText = palette(article.dataset.courseId);
       if (!article.querySelector('.studio-quick-actions')) {
         const quick = document.createElement('div'); quick.className = 'studio-quick-actions';
         const id = encodeURIComponent(article.dataset.courseId);
-        quick.innerHTML = `<a href="subject.html?id=${id}&kind=lectures" aria-label="محاضرات ${escape(window.PortalPresentation.course(window.COURSES_DATA.find(c => c.id === article.dataset.courseId)).name)}"><i data-lucide="book-open" aria-hidden="true"></i>محاضرات</a><a href="subject.html?id=${id}&track=section&kind=sections" aria-label="سكاشن ${escape(window.PortalPresentation.course(window.COURSES_DATA.find(c => c.id === article.dataset.courseId)).name)}"><i data-lucide="notebook-pen" aria-hidden="true"></i>سكاشن</a>`;
+        const courseObj = window.COURSES_DATA.find(c => c.id === article.dataset.courseId);
+        const courseName = courseObj ? window.PortalPresentation.course(courseObj).name : article.dataset.courseId;
+        quick.innerHTML = `<a href="subject.html?id=${id}&kind=lectures" aria-label="محاضرات ${escape(courseName)}"><i data-lucide="book-open" aria-hidden="true"></i>محاضرات</a><a href="subject.html?id=${id}&track=section&kind=sections" aria-label="سكاشن ${escape(courseName)}"><i data-lucide="notebook-pen" aria-hidden="true"></i>سكاشن</a>`;
         article.append(quick);
-        if (window.PortalUI && typeof window.PortalUI.icons === 'function') {
-          window.PortalUI.icons(quick);
-        }
+        mutated = true;
       }
     }
     updateCourseSummaries();
+    if (mutated && grid) scheduleIcons(grid);
   }
   function statusBadge(entry) {
     if (!window.PortalContentSearch || !window.PortalContentSearch.isProgressEligible(entry)) return '';
     const status = window.PortalContentSearch.getItemStatus(entry.key, entry);
     if (!status) return '';
     const text = status === 'completed' ? 'مكتمل' : status === 'in-progress' ? 'قيد المذاكرة' : 'لم تبدأ';
-    return ` <span class="studio-status-badge status-${escape(status)}" role="status">${escape(text)}</span>`;
+    return ` <span class="studio-status-badge status-${escape(status)}">${escape(text)}</span>`;
   }
   function libraryOptions(entry) {
     return entry?.module ? {actionId: 'standalone-study'} : entry?.study ? {actionId: 'internal-study'} : {};
@@ -193,9 +216,7 @@
         resume.hidden = true;
         resume.innerHTML = '';
       }
-      if (window.PortalUI && typeof window.PortalUI.icons === 'function') {
-        window.PortalUI.icons(resume);
-      }
+      scheduleIcons(resume);
     }
     const continueResults = document.getElementById('continue-results');
     if (continueResults) {
@@ -207,9 +228,7 @@
       continueResults.innerHTML = history.length
         ? history.map(({entry: value, item}) => resourceRow(value, resumeOptions(value, item, last?.key === value.key ? last : null))).join('')
         : `<div class="studio-empty"><i data-lucide="book-open" aria-hidden="true"></i><h3>أول خطوة لسه قدّامك</h3><p>لما تبدأ شرح أو تدريب، هتلاقيه هنا عشان ترجع له بسهولة.</p><a href="#library" class="studio-button">استكشف المصادر</a></div>`;
-      if (window.PortalUI && typeof window.PortalUI.icons === 'function') {
-        window.PortalUI.icons(continueResults);
-      }
+      scheduleIcons(continueResults);
     }
   }
   function library() {
@@ -220,6 +239,7 @@
     const allTas = document.getElementById('library-all-tas');
     const clear = document.getElementById('library-clear');
     let dirty = true;
+    let renderQueued = false;
     for (const course of window.COURSES_DATA) { const option = document.createElement('option'); option.value = course.id; option.textContent = window.PortalPresentation.course(course).name; courseSelect.append(option); }
     function render() {
       dirty = true;
@@ -246,7 +266,17 @@
         render();
         query.focus();
       });
-      window.PortalUI.icons(results);
+      scheduleIcons(results);
+    }
+    function scheduleRender() {
+      dirty = true;
+      if (document.getElementById('studio-library').hidden) return;
+      if (renderQueued) return;
+      renderQueued = true;
+      Promise.resolve().then(() => {
+        renderQueued = false;
+        render();
+      });
     }
     query.addEventListener('input', render);
     courseSelect.addEventListener('change', render);
@@ -254,13 +284,14 @@
     if (statusSelect) statusSelect.addEventListener('change', render);
     allTas.addEventListener('change', render);
     clear.addEventListener('click', () => { query.value = ''; render(); query.focus(); });
-    window.addEventListener('studentProfileChanged', render);
-    window.addEventListener('portal:progress-changed', render);
+    window.addEventListener('studentProfileChanged', scheduleRender);
+    window.addEventListener('portal:progress-changed', scheduleRender);
     if (window.PortalStudyState && typeof window.PortalStudyState.subscribe === 'function') {
-      window.PortalStudyState.subscribe(render);
+      window.PortalStudyState.subscribe(scheduleRender);
     }
     window.addEventListener('portal:view-changed', () => { if (dirty) render(); });
     render();
+    return { refresh: scheduleRender };
   }
   function homeViews() {
     const sections = {courses: ['.a1-welcome', '#courses-section'], library: ['#studio-library'], continue: ['#studio-continue'], schedule: ['#schedule-section']};
@@ -288,23 +319,34 @@
     document.getElementById('studio-reset-courses').addEventListener('click', () => { document.querySelector('[data-filter="all"]').click(); document.getElementById('clear-search').click(); document.getElementById('search-input').focus(); });
     const grid = document.getElementById('courses-grid');
     const observer = new window.MutationObserver(decorateCourses); observer.observe(grid, {childList: true}); decorateCourses();
-    window.addEventListener('pagehide', () => observer.disconnect());
-    window.addEventListener('pageshow', () => { observer.observe(grid, {childList: true}); decorateCourses(); });
-    readingHistory();
-    if (window.PortalStudyState && typeof window.PortalStudyState.subscribe === 'function') {
-      window.PortalStudyState.subscribe(() => {
+    const lib = library();
+    let syncQueued = false;
+    function scheduleStateSync() {
+      if (syncQueued) return;
+      syncQueued = true;
+      Promise.resolve().then(() => {
+        syncQueued = false;
         readingHistory();
         updateCourseSummaries();
       });
     }
-    window.addEventListener('portal:progress-changed', () => {
-      updateCourseSummaries();
-      readingHistory();
+    window.addEventListener('pagehide', () => observer.disconnect());
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) {
+        observer.observe(grid, {childList: true});
+        decorateCourses();
+        readingHistory();
+        lib?.refresh();
+      }
     });
+    readingHistory();
+    if (window.PortalStudyState && typeof window.PortalStudyState.subscribe === 'function') {
+      window.PortalStudyState.subscribe(scheduleStateSync);
+    }
+    window.addEventListener('portal:progress-changed', scheduleStateSync);
     window.addEventListener('studentProfileChanged', () => {
       updateCourseSummaries();
     });
-    library();
   }
   function subjectView() {
     const course = window.COURSES_DATA.find(value => value.id === currentId);

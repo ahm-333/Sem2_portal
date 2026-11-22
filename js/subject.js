@@ -6,6 +6,19 @@
 
 document.addEventListener("DOMContentLoaded", function () {
   const createEmptyNotice = window.PortalUI.emptyNotice;
+  const esc = (value) => window.PortalUI.escapeHtml(value ?? "");
+  const safeUrl = (value) => {
+    const raw = value == null ? "" : String(value).trim();
+    if (!raw || raw === "#" || raw.startsWith("//")) return "";
+    const validated = window.PortalMedia ? window.PortalMedia.safeURL(raw) : "";
+    if (!validated) return "";
+    return !/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(raw) ? raw : validated;
+  };
+  const hrefAttr = (url) => (url ? `href="${esc(url)}"` : 'aria-disabled="true"');
+  const safeClasses = (value, fallback) => {
+    const raw = value == null ? "" : String(value).trim();
+    return raw && /^[a-z0-9\s\-/:[\]]+$/i.test(raw) ? raw : fallback;
+  };
   if (!window.COURSES_DATA || window.COURSES_DATA.length === 0) {
     console.error("بيانات المواد غير متوفرة!");
     return;
@@ -48,12 +61,12 @@ document.addEventListener("DOMContentLoaded", function () {
   const quickSelect = document.getElementById("quick-course-select");
   if (quickSelect) {
     quickSelect.innerHTML = window.COURSES_DATA.map(
-      (c) => `<option value="${c.id}" ${c.id === course.id ? "selected" : ""}>${window.PortalPresentation.course(c).name} - ${c.code}</option>`
+      (c) => `<option value="${esc(c.id)}" ${c.id === course.id ? "selected" : ""}>${esc(window.PortalPresentation.course(c).name)} - ${esc(c.code)}</option>`
     ).join("");
 
     quickSelect.addEventListener("change", function () {
       const kind = document.body.dataset.resourceKind;
-      window.location.href = `subject.html?id=${this.value}&track=${activeTrack}${kind ? '&kind=' + encodeURIComponent(kind) : ''}`;
+      window.location.href = `subject.html?id=${encodeURIComponent(this.value)}&track=${encodeURIComponent(activeTrack)}${kind ? "&kind=" + encodeURIComponent(kind) : ""}`;
     });
   }
 
@@ -73,8 +86,10 @@ document.addEventListener("DOMContentLoaded", function () {
   const iconName = display.icon;
   const iconBox = document.getElementById("subject-icon-box");
   if (iconBox) {
-    iconBox.className = `w-16 h-16 rounded-2xl bg-gradient-to-tr ${course.accentColor} flex items-center justify-center text-white shadow-lg flex-shrink-0 icon-box-modern`;
-    iconBox.innerHTML = `<i data-lucide="${iconName}" class="w-8 h-8"></i>`;
+    const accent = safeClasses(course.accentColor, "from-indigo-600 to-cyan-500");
+    iconBox.className = `w-16 h-16 rounded-2xl bg-gradient-to-tr ${accent} flex items-center justify-center text-white shadow-lg flex-shrink-0 icon-box-modern`;
+    iconBox.innerHTML = `<i data-lucide="${esc(iconName)}" class="w-8 h-8"></i>`;
+    window.PortalUI.icons(iconBox);
   }
 
   // 5. تعبئة بطاقة موقع الشرح المعتمد (الأساس في طريق المحاضرة)
@@ -83,14 +98,21 @@ document.addEventListener("DOMContentLoaded", function () {
   document.getElementById("exp-status").textContent = course.explanationSite.status || "متاح الآن";
 
   const expMainBtn = document.getElementById("exp-main-btn");
-  expMainBtn.href = course.explanationSite.url;
+  const safeExpUrl = safeUrl(course.explanationSite.url);
+  if (safeExpUrl) {
+    expMainBtn.href = safeExpUrl;
+    expMainBtn.removeAttribute("aria-disabled");
+  } else {
+    expMainBtn.removeAttribute("href");
+    expMainBtn.setAttribute("aria-disabled", "true");
+  }
   expMainBtn.setAttribute("data-action-id", "url");
 
   const expFeatures = document.getElementById("exp-features");
   const expTitle = document.getElementById("exp-title");
   if (expTitle && course.explanationSite) {
     const siteKey = window.PortalCatalog ? window.PortalCatalog.key(course.id, "explanation-site", "site") : JSON.stringify([String(course.id), "explanation-site", "site"]);
-    const expPanel = expTitle.closest(".glass-panel");
+    const expPanel = expTitle.closest(".hero-explanation-card, .glass-panel");
     if (expPanel) expPanel.setAttribute("data-content-key", siteKey);
   }
 
@@ -99,10 +121,11 @@ document.addEventListener("DOMContentLoaded", function () {
       (feat) => `
         <div class="flex items-center gap-2 text-xs text-[var(--text-muted)] bg-[var(--bg-surface)] p-2.5 rounded-xl border border-[var(--border-subtle)]">
           <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 flex-shrink-0"></i>
-          <span>${feat}</span>
+          <span>${esc(feat)}</span>
         </div>
       `
     ).join("");
+    window.PortalUI.icons(expFeatures);
   }
 
   // تفعيل المعاينة الحية لموقع الشرح (Iframe Preview)
@@ -111,7 +134,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const closePreviewBtn = document.getElementById("close-preview-btn");
   const expIframe = document.getElementById("exp-iframe");
 
-  if (!window.PortalMedia.canPreviewSite(course.explanationSite.url)) {
+  if (!safeExpUrl || !window.PortalMedia.canPreviewSite(safeExpUrl)) {
     togglePreviewBtn.hidden = true;
     expMainBtn.querySelector("span").textContent = "فتح مجلد المادة في Google Drive";
   }
@@ -120,7 +143,8 @@ document.addEventListener("DOMContentLoaded", function () {
     togglePreviewBtn.addEventListener("click", function () {
       const isHidden = previewContainer.classList.contains("hidden");
       if (isHidden) {
-        expIframe.src = course.explanationSite.url;
+        if (!safeExpUrl) return;
+        expIframe.src = safeExpUrl;
         previewContainer.classList.remove("hidden");
         togglePreviewBtn.classList.add("bg-indigo-600", "text-white");
         previewContainer.scrollIntoView({ behavior: "smooth" });
@@ -157,28 +181,29 @@ document.addEventListener("DOMContentLoaded", function () {
     } else {
       videoList.innerHTML = videos.map((vid) => {
         const contentKey = window.PortalCatalog ? window.PortalCatalog.key(course.id, "video", vid.id) : JSON.stringify([String(course.id), "video", String(vid.id)]);
+        const videoUrl = safeUrl(vid.url);
         return `
-          <div class="glass-panel p-5 sm:p-6 rounded-3xl border flex flex-col justify-between gap-4 card-hover-effect" data-content-key='${contentKey}'>
+          <div class="glass-panel p-5 sm:p-6 rounded-3xl border flex flex-col justify-between gap-4 card-hover-effect" data-content-key='${esc(contentKey)}'>
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
                 <div class="flex items-center gap-2">
                   <span class="text-[10px] px-2.5 py-1 rounded-full bg-red-500/10 text-red-400 border border-red-500/20 font-bold flex items-center gap-1">
                     <i data-lucide="monitor-play" class="w-3 h-3"></i>
-                    <span>${vid.typeArabic || "فيديو شرح"}</span>
+                    <span>${esc(vid.typeArabic || "فيديو شرح")}</span>
                   </span>
                   <span class="text-[10px] px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-bold">
-                    ${vid.language || "عربي"}
+                    ${esc(vid.language || "عربي")}
                   </span>
                 </div>
-                ${vid.badge ? `<span class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">${vid.badge}</span>` : ""}
+                ${vid.badge ? `<span class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">${esc(vid.badge)}</span>` : ""}
               </div>
 
-              <h4 class="text-sm sm:text-base font-bold text-[var(--text-main)] mb-1 leading-snug">${vid.title}</h4>
-              <p class="text-xs text-[var(--text-muted)] leading-relaxed mb-2">${vid.subtitle || ""}</p>
+              <h4 class="text-sm sm:text-base font-bold text-[var(--text-main)] mb-1 leading-snug">${esc(vid.title)}</h4>
+              <p class="text-xs text-[var(--text-muted)] leading-relaxed mb-2">${esc(vid.subtitle || "")}</p>
               ${vid.author ? `
                 <div class="text-[11px] text-[var(--text-dim)] flex items-center gap-1.5 font-medium mt-1">
                   <i data-lucide="user-check" class="w-3.5 h-3.5 text-red-400"></i>
-                  <span>المحاضر / المصدر: <strong>${vid.author}</strong></span>
+                  <span>المحاضر / المصدر: <strong>${esc(vid.author)}</strong></span>
                 </div>
               ` : ""}
             </div>
@@ -186,9 +211,10 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="flex items-center gap-2 pt-3 border-t border-[var(--border-subtle)]">
               <button
                 type="button"
-                data-play-url="${vid.url}"
-                data-play-title="${vid.title}"
-                data-play-subtitle="${vid.subtitle || ""}"
+                data-play-url="${esc(videoUrl)}"
+                data-play-title="${esc(vid.title)}"
+                data-play-subtitle="${esc(vid.subtitle || "")}"
+                ${videoUrl ? "" : 'disabled aria-disabled="true"'}
                 data-action-id="url" class="btn-play-video flex-1 py-2.5 px-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer btn-smooth"
               >
                 <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
@@ -196,7 +222,7 @@ document.addEventListener("DOMContentLoaded", function () {
               </button>
 
               <a
-                href="${vid.url}"
+                ${hrefAttr(videoUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 class="p-2.5 rounded-xl glass-panel border text-xs font-bold text-[var(--text-main)] hover:bg-red-600 hover:text-white transition-all flex items-center justify-center btn-smooth"
@@ -207,7 +233,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
               <button
                 type="button"
-                data-copy-url="${vid.url}"
+                data-copy-url="${esc(videoUrl)}"
+                ${videoUrl ? "" : 'disabled aria-disabled="true"'}
                 class="btn-copy-link p-2.5 rounded-xl glass-panel border text-xs font-medium text-[var(--text-muted)] hover:text-indigo-400 transition-all flex items-center justify-center btn-smooth"
                 title="نسخ رابط الشرح"
               >
@@ -217,13 +244,8 @@ document.addEventListener("DOMContentLoaded", function () {
           </div>
         `;
       }).join("");
-
-      // إعداد أزرار تشغيل الفيديو
-
-
-      // إعداد أزرار نسخ الرابط
-
     }
+    window.PortalUI.icons(videoList);
   }
 
   // 6. رندر محتوى طريق المحاضرة (Lectures & Theory Resources)
@@ -234,7 +256,14 @@ document.addEventListener("DOMContentLoaded", function () {
   // ربط زر مجلد Google Drive الكامل للمادة
   const courseDriveFolderBtn = document.getElementById("course-drive-folder-link");
   if (courseDriveFolderBtn) {
-    courseDriveFolderBtn.href = course.driveFolderUrl || (window.PORTAL_CONFIG && window.PORTAL_CONFIG.driveMasterFolder) || "https://drive.google.com/drive/folders/11q-xu1rb5IoIE-lL1pMjHXqfut9Tq2hU";
+    const safeDriveUrl = safeUrl(course.driveFolderUrl || (window.PORTAL_CONFIG && window.PORTAL_CONFIG.driveMasterFolder) || "https://drive.google.com/drive/folders/11q-xu1rb5IoIE-lL1pMjHXqfut9Tq2hU");
+    if (safeDriveUrl) {
+      courseDriveFolderBtn.href = safeDriveUrl;
+      courseDriveFolderBtn.removeAttribute("aria-disabled");
+    } else {
+      courseDriveFolderBtn.removeAttribute("href");
+      courseDriveFolderBtn.setAttribute("aria-disabled", "true");
+    }
   }
 
   const study = window.PortalStudyReader.create();
@@ -254,21 +283,11 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const staff = window.StudentProfile ? window.StudentProfile.getCourseStaff(course.id) : null;
-    const escapeHtml = window.PortalUI.escapeHtml;
-    const safeHref = raw => {
-      if (!raw || raw === "#") return "#";
-      try {
-        const parsed = new URL(String(raw), "https://portal.local/");
-        return ["http:", "https:", "file:"].includes(parsed.protocol) ? String(raw) : "#";
-      } catch (_) {
-        return "#";
-      }
-    };
 
     lecturesList.innerHTML = course.lectures.map((lec) => {
-      const previewUrl = safeHref(lec.drivePreviewUrl || lec.pdfUrl || lec.slidesUrl || "#");
-      const viewUrl = safeHref(lec.driveViewUrl || lec.pdfUrl || lec.slidesUrl || "#");
-      const downloadUrl = safeHref(lec.driveDownloadUrl || lec.pdfUrl || "#");
+      const previewUrl = safeUrl(lec.drivePreviewUrl || lec.pdfUrl || lec.slidesUrl);
+      const viewUrl = safeUrl(lec.driveViewUrl || lec.pdfUrl || lec.slidesUrl);
+      const downloadUrl = safeUrl(lec.driveDownloadUrl || lec.pdfUrl);
       const filename = `${course.name}_Lecture_${lec.id}.${lec.fileType || 'pdf'}`;
       const contentKey = window.PortalCatalog ? window.PortalCatalog.key(course.id, "lecture", lec.id) : JSON.stringify([String(course.id), "lecture", String(lec.id)]);
 
@@ -276,7 +295,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const osUnit = course.id === "operating-system" ? {1: "os-01", 2: "os-09", 3: "os-13"}[lec.id] : null;
       const catalogEntry = window.PortalCatalog ? window.PortalCatalog.get(contentKey) : null;
       const rawStandaloneUrl = catalogEntry?.module?.url || lec.studyManualUrl || null;
-      const standaloneUrl = rawStandaloneUrl ? safeHref(rawStandaloneUrl) : null;
+      const standaloneUrl = rawStandaloneUrl ? safeUrl(rawStandaloneUrl) : "";
       const smartStudyData = !osUnit && !catalogEntry?.module && allExp && allExp[course.id] && allExp[course.id][lec.id];
       const hasExplanation = Boolean(smartStudyData || osUnit || standaloneUrl);
 
@@ -292,7 +311,7 @@ document.addEventListener("DOMContentLoaded", function () {
             أبرز المحاور والمفاهيم في هذه المحاضرة:
           </span>
           <div class="flex flex-wrap gap-1.5">
-            ${lec.topics.map(t => `<span class="text-[11px] px-2.5 py-0.5 rounded-lg bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-subtle)]">${escapeHtml(t)}</span>`).join("")}
+            ${lec.topics.map(t => `<span class="text-[11px] px-2.5 py-0.5 rounded-lg bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-subtle)]">${esc(t)}</span>`).join("")}
           </div>
         </div>
       ` : "";
@@ -305,19 +324,19 @@ document.addEventListener("DOMContentLoaded", function () {
         : (lec.doctorNote || "");
 
       return `
-        <div class="glass-panel p-5 sm:p-6 rounded-3xl border flex flex-col justify-between gap-5 card-hover-effect" data-content-key='${escapeHtml(contentKey)}'>
+        <div class="glass-panel p-5 sm:p-6 rounded-3xl border flex flex-col justify-between gap-5 card-hover-effect" data-content-key='${esc(contentKey)}'>
           <div class="flex items-start gap-3.5">
             <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-blue-600 text-white font-bold flex flex-col items-center justify-center text-xs flex-shrink-0 shadow-md font-mono icon-box-modern">
-              <span>L${escapeHtml(lec.id)}</span>
-              ${lec.chapter ? `<span class="text-[9px] opacity-80">${escapeHtml(lec.chapter.replace("Chapter ", "Ch").replace("Lecture ", "Lec "))}</span>` : ""}
+              <span>L${esc(lec.id)}</span>
+              ${lec.chapter ? `<span class="text-[9px] opacity-80">${esc(String(lec.chapter).replace("Chapter ", "Ch").replace("Lecture ", "Lec "))}</span>` : ""}
             </div>
 
             <div class="flex-1 min-w-0">
               <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                <span class="text-xs font-bold text-indigo-400">${escapeHtml(lec.date || `المحاضرة ${lec.id}`)}</span>
-                <span class="text-[11px] text-[var(--text-dim)] font-mono">• أسبوع ${escapeHtml(lec.week || lec.id)}</span>
+                <span class="text-xs font-bold text-indigo-400">${esc(lec.date || `المحاضرة ${lec.id}`)}</span>
+                <span class="text-[11px] text-[var(--text-dim)] font-mono">• أسبوع ${esc(lec.week ?? lec.id)}</span>
                 <span class="text-[10px] px-2 py-0.5 rounded-full font-mono font-bold border ${fileTypeBadgeColor}">
-                  ${escapeHtml(fileTypeLabel)}
+                  ${esc(fileTypeLabel)}
                 </span>
                 ${lec.driveId ? `
                   <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold flex items-center gap-1">
@@ -327,28 +346,28 @@ document.addEventListener("DOMContentLoaded", function () {
                 ` : ""}
                 <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-bold flex items-center gap-1" title="أستاذ المادة المخصص لمجموعتك في جدول الكلية">
                   <i data-lucide="graduation-cap" class="w-3 h-3"></i>
-                  <span>${escapeHtml(doctorName)}</span>
-                  ${doctorNote ? `<span class="text-[9px] opacity-80">(${escapeHtml(doctorNote)})</span>` : ""}
+                  <span>${esc(doctorName)}</span>
+                  ${doctorNote ? `<span class="text-[9px] opacity-80">(${esc(doctorNote)})</span>` : ""}
                 </span>
-                ${lec.pages ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 font-mono">${escapeHtml(lec.pages)} صفحة</span>` : ""}
+                ${lec.pages ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 font-mono">${esc(lec.pages)} صفحة</span>` : ""}
               </div>
 
               <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                <h4 class="text-base font-bold text-[var(--text-main)]">${escapeHtml(lec.title)}</h4>
+                <h4 class="text-base font-bold text-[var(--text-main)]">${esc(lec.title)}</h4>
                 ${smartStudyData ? `
                   <button
                     type="button"
-                    data-open-study-course="${escapeHtml(course.id)}"
-                    data-open-study-lecture="${escapeHtml(lec.id)}"
+                    data-open-study-course="${esc(course.id)}"
+                    data-open-study-lecture="${esc(lec.id)}"
                     data-action-id="internal-study" class="btn-open-smart-study inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-extrabold shadow-md shadow-purple-500/20 transition-all btn-smooth cursor-pointer"
                   >
                     <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                    <span>✨ الشرح وتفكيك السلايدات (${escapeHtml(smartStudyData.totalSlides)} شريحة)</span>
+                    <span>✨ الشرح وتفكيك السلايدات (${esc(smartStudyData.totalSlides)} شريحة)</span>
                   </button>
                 ` : ""}
               </div>
-              <p class="text-xs font-semibold text-[var(--text-muted)] mb-2">${escapeHtml(lec.arabicTitle || "")}</p>
-              ${lec.notes ? `<p class="text-xs text-[var(--text-dim)] bg-[var(--bg-surface)] p-2.5 rounded-xl border border-[var(--border-subtle)] leading-relaxed">💡 <strong>ملاحظة:</strong> ${escapeHtml(lec.notes)}</p>` : ""}
+              <p class="text-xs font-semibold text-[var(--text-muted)] mb-2">${esc(lec.arabicTitle || "")}</p>
+              ${lec.notes ? `<p class="text-xs text-[var(--text-dim)] bg-[var(--bg-surface)] p-2.5 rounded-xl border border-[var(--border-subtle)] leading-relaxed">💡 <strong>ملاحظة:</strong> ${esc(lec.notes)}</p>` : ""}
               ${topicsHtml}
             </div>
           </div>
@@ -357,9 +376,9 @@ document.addEventListener("DOMContentLoaded", function () {
           <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--border-subtle)]">
             <div class="flex flex-wrap items-center gap-2">
               ${osUnit ? `
-                <a href="education-preview/os/?unit=${escapeHtml(osUnit)}" data-os-course-link="${escapeHtml(lec.id)}" data-action-id="standalone-study"
+                <a href="education-preview/os/?unit=${esc(osUnit)}" data-os-course-link="${esc(lec.id)}" data-action-id="standalone-study"
                   class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-sm btn-smooth"
-                  aria-label="فتح شرح Chapter ${escapeHtml(lec.id)}: الرسومات والأسئلة والمصطلحات">
+                  aria-label="فتح شرح Chapter ${esc(lec.id)}: الرسومات والأسئلة والمصطلحات">
                   <i data-lucide="book-open" class="w-4 h-4"></i>
                   <span>فتح الشرح والرسومات والأسئلة</span>
                 </a>
@@ -368,8 +387,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 <!-- زر المذاكرة التفاعلية -->
                 <button
                   type="button"
-                  data-open-study-course="${escapeHtml(course.id)}"
-                  data-open-study-lecture="${escapeHtml(lec.id)}"
+                  data-open-study-course="${esc(course.id)}"
+                  data-open-study-lecture="${esc(lec.id)}"
                   data-action-id="internal-study" class="btn-open-smart-study px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-extrabold flex items-center gap-2 transition-all shadow-md shadow-purple-500/25 cursor-pointer btn-smooth"
                   title="تصفح الشريحة وتحتها تفكيكها الكامل وتريكات الامتحان وكويز تدريبي بالإنجليزي"
                 >
@@ -380,8 +399,8 @@ document.addEventListener("DOMContentLoaded", function () {
               ${standaloneUrl ? `
                 <!-- زر الشرح التفاعلي للمحاضرة -->
                 <a
-                  href="${escapeHtml(standaloneUrl)}"
-                  data-standalone-study-link="${escapeHtml(lec.id)}"
+                  href="${esc(standaloneUrl)}"
+                  data-standalone-study-link="${esc(lec.id)}"
                   data-action-id="${catalogEntry?.module ? 'standalone-study' : 'studyManualUrl'}"
                   class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-orange-600 to-amber-600 hover:from-amber-600 hover:to-orange-700 text-white text-xs font-extrabold flex items-center gap-2 transition-all shadow-md shadow-amber-500/25 btn-smooth"
                   title="فتح موقع الشرح التفاعلي للمحاضرة وتفكيك الأكواد والرسومات"
@@ -410,12 +429,13 @@ document.addEventListener("DOMContentLoaded", function () {
               <!-- زر المعاينة داخل الصفحة -->
               <button
                 type="button"
-                data-preview-file="${escapeHtml(previewUrl)}"
-                data-preview-title="${escapeHtml(lec.title)}"
-                data-preview-subtitle="${escapeHtml(lec.arabicTitle || "")}"
-                data-preview-filename="${escapeHtml(filename)}"
-                data-preview-download="${escapeHtml(downloadUrl)}"
-                data-preview-view="${escapeHtml(viewUrl)}"
+                data-preview-file="${esc(previewUrl)}"
+                data-preview-title="${esc(lec.title)}"
+                data-preview-subtitle="${esc(lec.arabicTitle || "")}"
+                data-preview-filename="${esc(filename)}"
+                data-preview-download="${esc(downloadUrl)}"
+                data-preview-view="${esc(viewUrl)}"
+                ${previewUrl ? "" : 'disabled aria-disabled="true"'}
                 data-action-id="drivePreviewUrl" class="btn-preview-pdf px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-sm cursor-pointer btn-smooth"
               >
                 <i data-lucide="eye" class="w-4 h-4"></i>
@@ -424,7 +444,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
               <!-- زر فتح في Google Drive -->
               <a
-                href="${escapeHtml(viewUrl)}"
+                ${hrefAttr(viewUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 class="px-3.5 py-2 rounded-xl glass-panel border text-xs font-bold text-[var(--text-main)] hover:bg-indigo-600 hover:text-white transition-all flex items-center gap-1.5 shadow-sm btn-smooth"
@@ -436,8 +456,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
               <!-- زر تحميل مباشر للملف -->
               <a
-                href="${escapeHtml(downloadUrl)}"
-                download="${escapeHtml(filename)}"
+                ${hrefAttr(downloadUrl)}
+                download="${esc(filename)}"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm btn-smooth"
@@ -488,16 +508,14 @@ document.addEventListener("DOMContentLoaded", function () {
     // تحديث بانر موعد المحاضرة
     const lectureDesc = document.getElementById("lecture-slot-desc");
     if (lectureDesc) {
-      lectureDesc.innerHTML = `يوم <strong>${staff.lectureTime}</strong> في قاعة <strong class="text-indigo-400 font-mono">${staff.lectureHall}</strong> مع أستاذ المادة <strong>${staff.doctor}</strong>.`;
+      lectureDesc.innerHTML = `يوم <strong>${esc(staff.lectureTime)}</strong> في قاعة <strong class="text-indigo-400 font-mono">${esc(staff.lectureHall)}</strong> مع أستاذ المادة <strong>${esc(staff.doctor)}</strong>.`;
     }
 
     // تحديث بانر موعد السكشن
     const sectionDesc = document.getElementById("section-slot-desc");
     if (sectionDesc) {
-      sectionDesc.innerHTML = `يوم <strong>${staff.sectionSlot}</strong> في معمل <strong class="text-cyan-400 font-mono">${staff.sectionRoom}</strong> مع معيد السكشن <strong>${staff.ta}</strong>.`;
+      sectionDesc.innerHTML = `يوم <strong>${esc(staff.sectionSlot)}</strong> في معمل <strong class="text-cyan-400 font-mono">${esc(staff.sectionRoom)}</strong> مع معيد السكشن <strong>${esc(staff.ta)}</strong>.`;
     }
-
-    window.PortalUI.icons();
   }
 
   // 9. منطق التبديل بين المسارين (طريق المحاضرة | طريق السكشن)
@@ -538,8 +556,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const newUrl = new URL(window.location);
     newUrl.searchParams.set("track", trackKey);
     window.history.replaceState({}, "", newUrl);
-
-    window.PortalUI.icons();
   }
 
   trackButtons.forEach((btn) => {
@@ -568,7 +584,5 @@ document.addEventListener("DOMContentLoaded", function () {
   renderLectures();
   updateStaffAndScheduleInfo();
 
-
-  window.PortalUI.icons();
   window.dispatchEvent(new CustomEvent("portal:content-ready", { detail: { courseId: course.id } }));
 });

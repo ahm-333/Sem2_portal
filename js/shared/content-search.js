@@ -139,9 +139,20 @@
 
         // 3. TA filter
         if (!allTas && entry.ta) {
-          if (studentProfile && typeof studentProfile.getCourseStaff === 'function' && typeof studentProfile.isTaMatch === 'function') {
-            const staff = explicitProfile ? studentProfile.getCourseStaff(entry.courseId, explicitProfile) : studentProfile.getCourseStaff(entry.courseId);
-            if (staff && !studentProfile.isTaMatch(entry.ta, staff.ta)) {
+          const activeProfile = studentProfile || getDep('studentProfile', 'StudentProfile');
+          if (activeProfile && typeof activeProfile.isTaMatch === 'function') {
+            let studentTa = null;
+            if (explicitProfile && typeof activeProfile.normalize === 'function' && typeof activeProfile.getSectionSessions === 'function') {
+              const norm = activeProfile.normalize(explicitProfile);
+              const sessions = activeProfile.getSectionSessions(entry.courseId, norm.section);
+              studentTa = sessions && sessions[0] ? sessions[0].ta : 'بيانات المعيد غير متوفرة';
+            } else if (typeof activeProfile.getCourseStaff === 'function') {
+              const staff = explicitProfile
+                ? activeProfile.getCourseStaff(entry.courseId, explicitProfile)
+                : activeProfile.getCourseStaff(entry.courseId);
+              studentTa = staff ? staff.ta : null;
+            }
+            if (studentTa && !activeProfile.isTaMatch(entry.ta, studentTa)) {
               continue;
             }
           }
