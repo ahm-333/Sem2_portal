@@ -4,6 +4,24 @@ const path = require('node:path');
 const http = require('node:http');
 const { chromium } = require('playwright');
 const { auditActionContrast } = require('./control-contrast.cjs');
+const browserOptions = require('../education-preview/os/browser-options.cjs');
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+  '.ico': 'image/x-icon',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.pdf': 'application/pdf',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp'
+};
 
 const root = path.resolve(__dirname, '..');
 const output = path.resolve(process.env.PORTAL_TEST_OUTPUT || path.join(root, 'test-results'));
@@ -231,14 +249,9 @@ async function runStandalone() {
     if (!target.startsWith(root + path.sep)) { res.writeHead(403); res.end(); return; }
     fs.readFile(target, (err, bytes) => {
       if (err) { res.writeHead(404); res.end(); return; }
-      res.setHeader('Content-Type', ({
-        '.html': 'text/html; charset=utf-8',
-        '.js': 'text/javascript; charset=utf-8',
-        '.css': 'text/css',
-        '.png': 'image/png',
-        '.svg': 'image/svg+xml'
-      })[path.extname(target)] || 'application/octet-stream');
-      res.end(bytes);
+      res.setHeader('Content-Type', MIME_TYPES[path.extname(target).toLowerCase()] || 'application/octet-stream');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.end(req.method === 'HEAD' ? undefined : bytes);
     });
   });
 
@@ -246,16 +259,18 @@ async function runStandalone() {
   const base = `http://127.0.0.1:${server.address().port}/Sem2_portal/`;
 
   const browser = await chromium.launch({
-    headless: true,
-    args: process.env.CI ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [],
-    ...(fs.existsSync('C:/Program Files/Google/Chrome/Application/chrome.exe') ? { executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' } : {})
+    ...browserOptions,
+    args: process.env.CI ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : (browserOptions.args || [])
   });
 
-  const filter = new RegExp(process.env.PORTAL_THEME_FILTER || '.*');
+  const filterPattern = process.env.PORTAL_THEME_FILTER || process.env.PORTAL_TEST_FILTER || '.*';
+  const filter = new RegExp(filterPattern);
   const results = [];
 
   const scenarioRunner = async (name, fn, options = {}) => {
     if (!filter.test(name)) return;
+    const failurePng = path.join(output, name + '-failure.png');
+    fs.rmSync(failurePng, { force: true });
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
     context._base = base;
     await context.route('https://**', route => route.abort());
@@ -281,9 +296,16 @@ async function runStandalone() {
       console.log('PASS', name);
     } catch (e) {
       results.push({ name, passed: false, error: e.stack, errors });
+      await page.screenshot({ path: failurePng }).catch(() => {});
       console.log('FAIL', name, e.message.slice(0, 180));
     } finally {
-      await context.close();
+      await page.evaluate(() => {
+        document.querySelectorAll('iframe').forEach(frame => {
+          try { frame.src = 'about:blank'; } catch {}
+        });
+      }).catch(() => {});
+      await page.close().catch(() => {});
+      await context.close().catch(() => {});
     }
   };
 
@@ -296,6 +318,10 @@ async function runStandalone() {
 
   const passed = results.filter(x => x.passed).length;
   console.log(`\n${passed}/${results.length} lesson theme scenarios passed`);
+  if (results.length === 0) {
+    console.error(`Error: filter (${filterPattern}) matched 0 scenarios`);
+    process.exitCode = 1;
+  }
   if (results.some(x => !x.passed)) process.exitCode = 1;
 }
 
