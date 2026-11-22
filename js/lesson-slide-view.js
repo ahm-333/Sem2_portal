@@ -14,16 +14,45 @@
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
 
-  const assetBase = typeof document !== 'undefined' && document.currentScript
-    ? new URL('../', document.currentScript.src).href : null;
+  function resolveAssetBase() {
+    if (typeof document === 'undefined') return null;
+    if (document.currentScript?.src) {
+      return new URL('../', document.currentScript.src).href;
+    }
+    const scripts = Array.from(document.scripts || []);
+    const matched = scripts.find(s => s.src && /(?:^|\/)(?:js\/lesson-slide-view\.js|assets\/[^/]+\.js)(?:[?#]|$)/.test(s.src));
+    if (matched?.src) {
+      return new URL('../', matched.src).href;
+    }
+    if (document.baseURI) {
+      try {
+        const base = new URL(document.baseURI);
+        const studyIdx = base.pathname.indexOf('/study/');
+        if (studyIdx >= 0) {
+          base.pathname = base.pathname.slice(0, studyIdx + 1);
+          base.search = '';
+          base.hash = '';
+          return base.href;
+        }
+        return new URL('./', base).href;
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  let assetBase = resolveAssetBase();
 
   function imageUrl(src) {
-    return assetBase && src ? new URL(src, assetBase).href : src;
+    if (!src) return src;
+    if (!assetBase) assetBase = resolveAssetBase();
+    return assetBase ? new URL(src, assetBase).href : src;
   }
 
   function escapeHtml(str) {
-    if (!str) return '';
-    return String(str)
+    if (typeof window !== 'undefined' && window.PortalUI?.escapeHtml) {
+      return window.PortalUI.escapeHtml(str);
+    }
+    return String(str ?? '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
@@ -283,7 +312,8 @@
             src="${escapeHtml(imageUrl(s.image))}"
             alt="Slide ${s.num}: ${escapeHtml(s.title)}" 
             class="w-full h-auto object-contain max-h-[580px] mx-auto block cursor-pointer transition-transform duration-200 hover:scale-[1.01]" 
-            loading="lazy" 
+            loading="lazy"
+            decoding="async"
             data-zoom-image="${escapeHtml(imageUrl(s.image))}"
             data-zoom-title="Slide #${s.num}: ${escapeHtml(s.title)}"
           />
@@ -431,6 +461,8 @@
     // Image click zoom hookup
     if (typeof options.onImageZoom === 'function') {
       container.querySelectorAll('[data-zoom-image], [data-zoom-btn]').forEach(el => {
+        if (el.dataset.zoomBound === 'true') return;
+        el.dataset.zoomBound = 'true';
         el.addEventListener('click', e => {
           e.preventDefault();
           const imgUrl = el.getAttribute('data-zoom-image') || el.getAttribute('data-zoom-btn');
@@ -440,7 +472,7 @@
       });
     }
 
-    if (typeof window !== 'undefined' && window.PortalUI && typeof window.PortalUI.icons === 'function') {
+    if (!options.skipIcons && typeof window !== 'undefined' && window.PortalUI && typeof window.PortalUI.icons === 'function') {
       window.PortalUI.icons(container);
     }
   }

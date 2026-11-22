@@ -10,9 +10,15 @@
     });
     return options.map(text => labelled ? String(text).replace(prefix, '') : String(text));
   }
-  function dependent(options, prompt = '') {
+  const ordinalExplanation = /\b(?:first|second|third|fourth)\s+(?:option|choice)|(?:الخيار|الاختيار|الإجابة)\s+(?:الأول|الثاني|الثالث|الرابع)/i;
+  const ordinalLocked = new Set();
+  function dependent(options, prompt = '', explanation = '') {
     const text = [prompt, ...cleanOptions(options)].join(' ');
-    return /\b(?:above|below)\b|\b[A-D]\s*(?:and|or|&|\+|,)\s*[A-D]\b|\b(?:option|choice|statement)s?\s+[A-D]\b|(?:كل|جميع|لا شيء|أي|اى)\s*(?:ما|مما)\s*(?:سبق|أعلاه|اعلاه)|(?:الأول|الاول|الثاني|الثانى|الثالث|الرابع)(?:ة|ى)?\s*(?:و|أو)/i.test(text);
+    return /\b(?:above|below)\b|\b[A-D]\s*(?:and|or|&|\+|,)\s*[A-D]\b|\b(?:option|choice|statement)s?\s+[A-D]\b|(?:كل|جميع|لا شيء|أي|اى)\s*(?:ما|مما)\s*(?:سبق|أعلاه|اعلاه)|(?:الأول|الاول|الثاني|الثانى|الثالث|الرابع)(?:ة|ى)?\s*(?:و|أو)/i.test(text) ||
+      ordinalExplanation.test(String(explanation || ''));
+  }
+  function lockKey(key, options) {
+    return key + '\u001f' + options.join('\u001f');
   }
   function hash(text) {
     let value = 2166136261;
@@ -20,9 +26,9 @@
     return value >>> 0;
   }
   function newSeed() { return ((Math.random() * 0x100000000) ^ Math.imul(++sequence, 0x9e3779b9)) >>> 0; }
-  function permute(seed, key, options, prompt) {
+  function permute(seed, key, options, prompt = '', explanation = '') {
     const order = options.map((_, index) => index);
-    if (dependent(options, prompt)) return order;
+    if (dependent(options, prompt, explanation) || ordinalLocked.has(lockKey(key, options))) return order;
     let value = hash(seed + ':' + key + ':' + options.join('\u001f')) || 1;
     for (let i = order.length - 1; i > 0; i--) {
       value ^= value << 13; value ^= value >>> 17; value ^= value << 5;
@@ -41,13 +47,24 @@
   }
   function attempt(seed) {
     return {present(question, key = question.uid || question.id || question.question) {
-      const order = permute(seed, key, question.options, question.question);
-      if (dependent(question.options, question.question) || /\b(?:first|second|third|fourth)\s+(?:option|choice)|(?:الخيار|الاختيار|الإجابة)\s+(?:الأول|الثاني|الثالث|الرابع)/i.test(question.explanation || '')) return {...question, options: [...question.options]};
+      if (ordinalExplanation.test(String(question.explanation || ''))) {
+        ordinalLocked.add(lockKey(key, question.options));
+      }
+      if (dependent(question.options, question.question, question.explanation)) return {...question, options: [...question.options]};
+      const order = permute(seed, key, question.options, question.question, question.explanation);
       const texts = cleanOptions(question.options);
       return {...question, options: order.map(index => texts[index]), correct: order.indexOf(question.correct), explanation: references(question.explanation, order)};
     }};
   }
-  const scope = window.location.pathname + window.location.search;
+  function buildScope() {
+    const params = new URLSearchParams(window.location.search);
+    for (const transient of ['view', 'slide', 'tab', 'section', 'anchor', 'action']) {
+      params.delete(transient);
+    }
+    const query = params.toString();
+    return window.location.pathname + (query ? '?' + query : '');
+  }
+  const scope = buildScope();
   const savedKey = 'sem2_quiz_choices_v1:' + scope;
   function seed() {
     if (pageSeed !== undefined) return pageSeed;
@@ -64,13 +81,15 @@
   window.PortalQuizChoices = {
     createAttempt: () => attempt(newSeed()),
     present: (question, key) => attempt(seed()).present(question, key),
-    order: (key, options, prompt) => permute(seed(), key, options, prompt),
+    order: (key, options, prompt, explanation) => permute(seed(), key, options, prompt, explanation),
     renew() {
       pageSeed = newSeed();
       try { window.sessionStorage.setItem(savedKey, String(pageSeed)); } catch { /* Session fallback. */ }
     }
   };
   const processed = new WeakMap();
+  const originalFeedbackText = new WeakMap();
+  const originalHeadingText = new WeakMap();
   function shuffleGroups(root, force = false) {
     const groups = new Set([...root.querySelectorAll('.quiz-option,.quiz-opt-btn,article[id^="q-card-"] > .space-y-3 > button,.question fieldset > label')].map(button => button.parentElement));
     for (const group of groups) {
@@ -96,16 +115,26 @@
       });
       const feedback = group.nextElementSibling;
       if (feedback && !dependent(texts, prompt)) {
+        const heading = feedback.querySelector('div');
+        if (heading && !originalHeadingText.has(heading) && /التفسير المعماري للإجابة/.test(heading.textContent)) {
+          originalHeadingText.set(heading, heading.textContent);
+        }
+        const hasManagedHeading = Boolean(heading && originalHeadingText.has(heading));
         const walker = document.createTreeWalker(feedback, window.NodeFilter.SHOW_TEXT);
         let node;
         while ((node = walker.nextNode())) {
-          const remapped = references(node.nodeValue, order);
+          if (hasManagedHeading && heading.contains(node)) continue;
+          if (!originalFeedbackText.has(node)) originalFeedbackText.set(node, node.nodeValue);
+          const remapped = references(originalFeedbackText.get(node), order);
           if (node.nodeValue !== remapped) node.nodeValue = remapped;
         }
         // The native Architecture renderer repeats the labelled correct choice in its heading.
-        const heading = feedback.querySelector('div');
-        if (heading && /التفسير المعماري للإجابة/.test(heading.textContent)) {
-          heading.textContent = heading.textContent.replace(/\(([A-D])\)/, (_, old) => '(' + String.fromCharCode(65 + order.indexOf(old.charCodeAt(0) - 65)) + ')');
+        if (hasManagedHeading) {
+          const baseHeading = originalHeadingText.get(heading);
+          heading.textContent = baseHeading.replace(/\(([A-D])\)/, (_, old) => {
+            const pos = order.indexOf(old.charCodeAt(0) - 65);
+            return '(' + (pos < 0 ? old : String.fromCharCode(65 + pos)) + ')';
+          });
         }
       }
     }
@@ -113,9 +142,20 @@
   function install() {
     const roots = [...document.querySelectorAll('#quiz-questions-container,#quizQuestionsContainer,#quizContainer,#lesson-content,#mixed-questions')];
     if (!roots.length) return;
+    const observers = [];
     roots.forEach(root => {
       shuffleGroups(root);
-      new MutationObserver(() => shuffleGroups(root)).observe(root, {childList: true, subtree: true});
+      const observer = new MutationObserver(() => shuffleGroups(root));
+      observer.observe(root, {childList: true, subtree: true});
+      observers.push({observer, root});
+    });
+    window.addEventListener('pagehide', () => {
+      observers.forEach(({observer}) => observer.disconnect());
+    });
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) {
+        observers.forEach(({observer, root}) => observer.observe(root, {childList: true, subtree: true}));
+      }
     });
     document.addEventListener('click', event => {
       if (event.target.closest('[onclick="resetQuiz()"],#btnResetQuiz,#reset')) {

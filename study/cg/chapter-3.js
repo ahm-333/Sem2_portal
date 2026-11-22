@@ -56,6 +56,15 @@
 
   var userAnswers = storage.getJSON(STORAGE_KEY_QUIZ, {});
 
+  function escapeHtml(value) {
+    if (window.PortalUI && typeof window.PortalUI.escapeHtml === 'function') {
+      return window.PortalUI.escapeHtml(value);
+    }
+    return String(value ?? '').replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
   function getQuestions() {
     if (Array.isArray(window.quizQuestions)) {
       return window.quizQuestions;
@@ -392,11 +401,38 @@
     });
   }
 
+  var MAX_SOLVER_COORD = 200;
+  var MAX_SOLVER_DELTA = 30;
+
+  function clampCoord(val) {
+    var num = Number(val);
+    if (!Number.isFinite(num)) return 0;
+    num = Math.trunc(num);
+    if (num > MAX_SOLVER_COORD) return MAX_SOLVER_COORD;
+    if (num < -MAX_SOLVER_COORD) return -MAX_SOLVER_COORD;
+    return num;
+  }
+
   function solveCustomBresenham(x0, y0, x1, y1) {
     var summaryEl = document.getElementById('solverSummaryCards');
     var tbody = document.getElementById('customSolverTableBody');
     var svg = document.getElementById('customSolverSvg');
     if (!summaryEl || !tbody || !svg) return;
+
+    x0 = clampCoord(x0);
+    y0 = clampCoord(y0);
+    x1 = clampCoord(x1);
+    y1 = clampCoord(y1);
+
+    var wasClamped = false;
+    if (Math.abs(x1 - x0) > MAX_SOLVER_DELTA) {
+      x1 = x0 + (x1 > x0 ? MAX_SOLVER_DELTA : -MAX_SOLVER_DELTA);
+      wasClamped = true;
+    }
+    if (Math.abs(y1 - y0) > MAX_SOLVER_DELTA) {
+      y1 = y0 + (y1 > y0 ? MAX_SOLVER_DELTA : -MAX_SOLVER_DELTA);
+      wasClamped = true;
+    }
 
     var rawDx = x1 - x0;
     var rawDy = y1 - y0;
@@ -448,9 +484,13 @@
       caseLabel = 'قياسية 0 < m ≤ 1 (المحور السريع X)';
     }
 
+    if (wasClamped) {
+      caseLabel += ' (تم تحديد المدى إلى ±' + MAX_SOLVER_DELTA + ')';
+    }
+
     summaryEl.innerHTML =
       '<div class="card-surface p-2.5 rounded-lg"><div class="text-xs" style="color:var(--study-muted)">Δx , Δy</div><div class="font-mono font-bold text-sm" dir="ltr">Δx=' + dx + ', Δy=' + dy + '</div></div>' +
-      '<div class="card-surface p-2.5 rounded-lg"><div class="text-xs" style="color:var(--study-muted)">الحالة (Case)</div><div class="font-bold text-xs">' + caseLabel + '</div></div>' +
+      '<div class="card-surface p-2.5 rounded-lg"><div class="text-xs" style="color:var(--study-muted)">الحالة (Case)</div><div class="font-bold text-xs">' + escapeHtml(caseLabel) + '</div></div>' +
       '<div class="card-surface p-2.5 rounded-lg"><div class="text-xs" style="color:var(--study-muted)">الثوابت</div><div class="font-mono font-bold text-xs" dir="ltr">' + c1 + ' , ' + c2 + '</div></div>' +
       '<div class="card-surface p-2.5 rounded-lg"><div class="text-xs" style="color:var(--study-muted)">معامل البداية p_0</div><div class="font-mono font-bold text-sm cg-text-blue" dir="ltr">p0 = ' + p0 + '</div></div>';
 
@@ -535,11 +575,12 @@
     var minY = Math.min.apply(null, ys);
     var maxY = Math.max.apply(null, ys);
 
-    var cols = Math.max(2, maxX - minX + 1);
-    var rows = Math.max(2, maxY - minY + 1);
-    var cell = Math.min(34, Math.floor(310 / Math.max(cols, rows)));
+    var cols = Math.min(MAX_SOLVER_DELTA + 2, Math.max(2, maxX - minX + 1));
+    var rows = Math.min(MAX_SOLVER_DELTA + 2, Math.max(2, maxY - minY + 1));
+    var cell = Math.max(8, Math.min(34, Math.floor(310 / Math.max(cols, rows))));
     var ox = 56;
     var oy = 22;
+    var pointSet = new Set(points.map(function (p) { return p[0] + ',' + p[1]; }));
     var html = '';
 
     for (var r = 0; r < rows; r++) {
@@ -550,9 +591,7 @@
       for (var c = 0; c < cols; c++) {
         var xVal = minX + c;
         var px = ox + c * cell;
-        var isOn = points.some(function (p) {
-          return p[0] === xVal && p[1] === yVal;
-        });
+        var isOn = pointSet.has(xVal + ',' + yVal);
         html += '<rect x="' + px + '" y="' + py + '" width="' + cell + '" height="' + cell + '" fill="' + (isOn ? 'var(--cg-svg-soft-blue)' : 'transparent') + '" stroke="var(--study-line)" stroke-width="1"/>';
         if (isOn) {
           html += '<circle cx="' + (px + cell / 2) + '" cy="' + (py + cell / 2) + '" r="' + Math.max(3, cell * 0.22) + '" fill="var(--study-accent)"/>';
@@ -593,11 +632,13 @@
     var chosen = userAnswers[q.id];
     var isAnswered = chosen !== undefined;
     var isCorrect = chosen === q.correct;
-    var cardId = prefix + '-' + q.id;
-    var promptText = q.qEn || q.question || '';
-    var explanationText = q.ammiya || q.explanation || '';
+    var safeId = escapeHtml(q.id);
+    var safePrefix = escapeHtml(prefix);
+    var cardId = safePrefix + '-' + safeId;
+    var promptText = escapeHtml(q.qEn || q.question || '');
+    var explanationText = escapeHtml(q.ammiya || q.explanation || '');
 
-    var optionsHtml = q.options
+    var optionsHtml = (Array.isArray(q.options) ? q.options : [])
       .map(function (opt, oIdx) {
         var stateClass = '';
         var iconHtml = '';
@@ -614,8 +655,8 @@
           }
         }
         return (
-          '<button type="button" data-q-id="' + q.id + '" data-opt-idx="' + oIdx + '" data-prefix="' + prefix + '" aria-pressed="' + (isSelected ? 'true' : 'false') + '" onclick="handleQuizAnswer(\'' + q.id + '\', ' + oIdx + ', \'' + prefix + '\')" class="quiz-opt-btn w-full text-left p-3 rounded-xl font-medium text-sm flex items-center justify-between gap-2 ' + stateClass + '" dir="ltr">' +
-          '<span>' + opt + '</span>' +
+          '<button type="button" data-q-id="' + safeId + '" data-opt-idx="' + oIdx + '" data-prefix="' + safePrefix + '" aria-pressed="' + (isSelected ? 'true' : 'false') + '" class="quiz-opt-btn w-full text-left p-3 rounded-xl font-medium text-sm flex items-center justify-between gap-2 ' + stateClass + '" dir="ltr">' +
+          '<span>' + escapeHtml(opt) + '</span>' +
           iconHtml +
           '</button>'
         );
@@ -640,7 +681,7 @@
     var badgeTone = q.type === 'MCQ' ? 'cg-text-blue' : 'cg-text-purple';
 
     return (
-      '<article id="' + cardId + '" class="card-surface rounded-xl p-5 space-y-3" data-qid="' + q.id + '" data-question-id="' + q.id + '">' +
+      '<article id="' + cardId + '" class="card-surface rounded-xl p-5 space-y-3" data-qid="' + safeId + '" data-question-id="' + safeId + '">' +
       '<div class="flex items-center justify-between gap-2">' +
       '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold subtle-surface ' + badgeTone + '" dir="ltr">' + badgeText + '</span>' +
       '<span class="text-xs font-mono" style="color:var(--study-muted)" dir="ltr">#' + (idx + 1) + '</span>' +
@@ -867,8 +908,8 @@
   }
 
   function setTheme(theme) {
-    if (window.PortalTheme && typeof window.PortalTheme.set === 'function') {
-      window.PortalTheme.set(theme);
+    if (window.PortalTheme && typeof window.PortalTheme.setTheme === 'function') {
+      window.PortalTheme.setTheme(theme);
     } else {
       document.documentElement.setAttribute('data-theme', theme);
       storage.setString('sem2_theme', theme);
@@ -892,6 +933,17 @@
       attributes: true,
       attributeFilter: ['data-theme']
     });
+    window.addEventListener('pagehide', function () {
+      observer.disconnect();
+    });
+    window.addEventListener('pageshow', function (ev) {
+      if (ev.persisted) {
+        observer.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['data-theme']
+        });
+      }
+    });
 
     renderScreenCoordSvg(2, 1);
     renderJaggiesSvg();
@@ -899,6 +951,22 @@
     renderSolvedExample();
     solveCustomBresenham(2, 3, 7, 6);
     renderAllQuizzes();
+
+    // Delegated quiz option click handler (avoids inline onclick handlers)
+    ['quiz-sec1', 'quiz-sec2', 'quiz-sec3', 'quiz-sec4', 'quiz-sec5', 'quiz-sec6', 'quiz-all'].forEach(function (cid) {
+      var container = document.getElementById(cid);
+      if (!container) return;
+      container.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('.quiz-opt-btn[data-q-id]');
+        if (!btn || !container.contains(btn)) return;
+        var qId = btn.getAttribute('data-q-id');
+        var optIdx = Number(btn.getAttribute('data-opt-idx'));
+        var prefix = btn.getAttribute('data-prefix') || 'sec1';
+        if (qId && Number.isInteger(optIdx)) {
+          handleQuizAnswer(qId, optIdx, prefix);
+        }
+      });
+    });
 
     // Font size controls
     var btnFontInc = document.getElementById('btnFontInc');
@@ -1000,21 +1068,24 @@
       });
     }
 
-    // TOC Drawer Controls with Accessible Focus Return
+    // TOC Drawer Controls (defer close/backdrop/Escape handling to study-shell.js when active)
     var tocDrawer = document.getElementById('sidebar-toc');
     var tocBackdrop = document.getElementById('toc-backdrop');
     var btnOpenToc = document.getElementById('btn-open-toc');
     var btnCloseToc = document.getElementById('btn-close-toc');
+    var shellManagesToc = Boolean(tocDrawer && tocDrawer.dataset && tocDrawer.dataset.shellManaged === 'true');
 
     var toggleToc = function (open, shouldReturnFocus) {
       if (!tocDrawer || !tocBackdrop) return;
       tocDrawer.classList.toggle('open', open);
       tocBackdrop.classList.toggle('open', open);
       if (btnOpenToc) btnOpenToc.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open) {
-        if (btnCloseToc) btnCloseToc.focus();
-      } else if (shouldReturnFocus && btnOpenToc) {
-        btnOpenToc.focus();
+      if (!shellManagesToc) {
+        if (open) {
+          if (btnCloseToc) btnCloseToc.focus();
+        } else if (shouldReturnFocus && btnOpenToc) {
+          btnOpenToc.focus();
+        }
       }
     };
 
@@ -1024,16 +1095,6 @@
         toggleToc(!isOpen, false);
       });
     }
-    if (btnCloseToc) {
-      btnCloseToc.addEventListener('click', function () {
-        toggleToc(false, true);
-      });
-    }
-    if (tocBackdrop) {
-      tocBackdrop.addEventListener('click', function () {
-        toggleToc(false, true);
-      });
-    }
     if (tocDrawer) {
       tocDrawer.querySelectorAll('a').forEach(function (a) {
         a.addEventListener('click', function () {
@@ -1041,17 +1102,30 @@
           if (href.startsWith('#sec')) {
             setActiveSectionTab(href.slice(1));
           }
-          toggleToc(false, false);
+          if (!shellManagesToc) {
+            toggleToc(false, false);
+          }
         });
       });
     }
-
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && tocDrawer && tocDrawer.classList.contains('open')) {
-        e.preventDefault();
-        toggleToc(false, true);
+    if (!shellManagesToc) {
+      if (btnCloseToc) {
+        btnCloseToc.addEventListener('click', function () {
+          toggleToc(false, true);
+        });
       }
-    });
+      if (tocBackdrop) {
+        tocBackdrop.addEventListener('click', function () {
+          toggleToc(false, true);
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && tocDrawer && tocDrawer.classList.contains('open')) {
+          e.preventDefault();
+          toggleToc(false, true);
+        }
+      });
+    }
 
     revealTargetFromHash();
     window.addEventListener('hashchange', revealTargetFromHash);

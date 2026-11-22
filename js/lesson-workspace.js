@@ -25,10 +25,32 @@
   let lastTopicAnchor = null;
   let currentFontZoom = 0; // 0: normal, 1: lg, 2: xl
   let currentLectureKey = null;
+  let currentSlideTab = 'explanation';
   let practiceInstance = null;
   let practiceMountPromise = null;
-  let isBooting = true;
+  let activeViewToken = 0;
+  let isInitializing = false;
+  let isScrollSettling = false;
+  let scrollSettleTimer = null;
   let topicScrollTimer = null;
+  let initialized = false;
+
+  function reportSaveResult(res) {
+    if (!res || res.saved) return true;
+    const status = res.reason === 'corrupt' || res.reason === 'unsupported-version' ? res.reason : 'session';
+    if (typeof window !== 'undefined' && window.PortalStudySaveStatus && typeof window.PortalStudySaveStatus.render === 'function') {
+      window.PortalStudySaveStatus.render(status);
+    }
+    return false;
+  }
+
+  function clearScrollSettling() {
+    isScrollSettling = false;
+    if (scrollSettleTimer) {
+      clearTimeout(scrollSettleTimer);
+      scrollSettleTimer = null;
+    }
+  }
 
   function escapeHtml(value) {
     if (typeof window !== 'undefined' && window.PortalUI?.escapeHtml) {
@@ -67,14 +89,15 @@
     if (state && typeof state.getStandaloneBridgeState === 'function') {
       const res = state.getStandaloneBridgeState(contentKey);
       if (res.status === 'corrupt' || res.status === 'unsupported-version') {
-        return { bridge: { version: 1, anchor: '', updatedAt: '', checks: [] }, corrupt: true };
+        return { bridge: { version: 1, anchor: '', updatedAt: '', checks: [] }, corrupt: true, reason: res.status };
       }
       const b = res.bridge;
       return {
         bridge: b
           ? { version: 1, anchor: b.anchor || '', updatedAt: b.updatedAt || '', checks: Array.isArray(b.checks) ? b.checks : [] }
           : { version: 1, anchor: '', updatedAt: '', checks: [] },
-        corrupt: false
+        corrupt: false,
+        reason: null
       };
     }
     let bridgeData = { version: 1, anchor: '', updatedAt: '', checks: [] };
@@ -96,18 +119,22 @@
         bridgeCorrupt = true;
       }
     }
-    return { bridge: bridgeData, corrupt: bridgeCorrupt };
+    return { bridge: bridgeData, corrupt: bridgeCorrupt, reason: bridgeCorrupt ? 'corrupt' : null };
   }
 
   function writeBridgeRecord(contentKey, bridgeData, state, storage) {
     if (state && typeof state.setStandaloneBridge === 'function') {
-      return Boolean(state.setStandaloneBridge(contentKey, bridgeData)?.saved);
+      const res = state.setStandaloneBridge(contentKey, bridgeData);
+      reportSaveResult(res);
+      return Boolean(res?.saved);
     }
-    return Boolean(storage && storage.setItem('sem2_standalone_v1:' + encodeURIComponent(contentKey), JSON.stringify(bridgeData)));
+    const saved = Boolean(storage && storage.setItem('sem2_standalone_v1:' + encodeURIComponent(contentKey), JSON.stringify(bridgeData)));
+    if (!saved) reportSaveResult({ saved: false, reason: 'session' });
+    return saved;
   }
 
   function writeLocation(loc) {
-    if (isBooting || !currentLectureKey) return;
+    if (!currentLectureKey) return;
     const state = typeof window !== 'undefined' ? window.PortalStudyState : null;
     const storage = typeof window !== 'undefined' ? window.PortalStorage : null;
     if (!state || !storage) return;
@@ -117,16 +144,20 @@
       : JSON.stringify(['database-systems', 'lecture', String(currentLectureKey)]);
     const updatedAt = new Date().toISOString();
     const locHelper = getLocationHelper();
-    const { bridge: bridgeData, corrupt: bridgeCorrupt } = readBridgeRecord(contentKey, state, storage, locHelper);
+    const { bridge: bridgeData, corrupt: bridgeCorrupt, reason: bridgeReason } = readBridgeRecord(contentKey, state, storage, locHelper);
+    if (bridgeCorrupt) {
+      reportSaveResult({ saved: false, reason: bridgeReason || 'corrupt' });
+    }
 
     if (loc.view === 'slides') {
       const slideNum = loc.slideNum || (currentSlideIndex + 1);
+      const tab = loc.tab === 'original' ? 'original' : 'explanation';
       const anchor = locHelper ? locHelper.formatBridgeAnchor('slide', slideNum) : 'slide-' + slideNum;
       bridgeData.anchor = anchor;
       bridgeData.updatedAt = updatedAt;
       const bridgeSaved = !bridgeCorrupt && writeBridgeRecord(contentKey, bridgeData, state, storage);
-      state.updateItem(contentKey, { reader: { slideId: slideNum, tab: 'explanation', updatedAt } });
-      state.setLastUsed({ key: contentKey, actionId: bridgeSaved ? 'standalone-study' : 'internal-study', updatedAt });
+      reportSaveResult(state.updateItem(contentKey, { reader: { slideId: slideNum, tab, updatedAt } }));
+      reportSaveResult(state.setLastUsed({ key: contentKey, actionId: bridgeSaved ? 'standalone-study' : 'internal-study', updatedAt }));
 
       try {
         if (typeof history !== 'undefined' && history.replaceState && typeof window !== 'undefined' && window.location) {
@@ -134,7 +165,9 @@
           u.searchParams.set('slide', String(slideNum));
           u.searchParams.delete('view');
           u.searchParams.delete('section');
-          u.searchParams.delete('tab');
+          u.searchParams.delete('anchor');
+          if (tab === 'original') u.searchParams.set('tab', 'original');
+          else u.searchParams.delete('tab');
           history.replaceState(null, '', u.pathname + u.search);
         }
       } catch (_) {}
@@ -145,8 +178,8 @@
       const bridgeSaved = !bridgeCorrupt && writeBridgeRecord(contentKey, bridgeData, state, storage);
       const existingReader = state.getItem(contentKey)?.reader;
       const sId = existingReader?.slideId !== undefined && existingReader?.slideId !== null ? existingReader.slideId : 0;
-      state.updateItem(contentKey, { reader: { slideId: sId, tab: 'quiz', updatedAt } });
-      state.setLastUsed({ key: contentKey, actionId: bridgeSaved ? 'standalone-study' : 'internal-study', updatedAt });
+      reportSaveResult(state.updateItem(contentKey, { reader: { slideId: sId, tab: 'quiz', updatedAt } }));
+      reportSaveResult(state.setLastUsed({ key: contentKey, actionId: bridgeSaved ? 'standalone-study' : 'internal-study', updatedAt }));
 
       try {
         if (typeof history !== 'undefined' && history.replaceState && typeof window !== 'undefined' && window.location) {
@@ -154,6 +187,7 @@
           u.searchParams.set('view', 'practice');
           u.searchParams.delete('slide');
           u.searchParams.delete('section');
+          u.searchParams.delete('anchor');
           u.searchParams.delete('tab');
           history.replaceState(null, '', u.pathname + u.search);
         }
@@ -164,8 +198,8 @@
       bridgeData.updatedAt = updatedAt;
       const bridgeSaved = !bridgeCorrupt && writeBridgeRecord(contentKey, bridgeData, state, storage);
       const slideId = state.getItem(contentKey)?.reader?.slideId ?? 0;
-      state.updateItem(contentKey, { reader: { slideId, tab: 'explanation', updatedAt } });
-      state.setLastUsed({ key: contentKey, actionId: bridgeSaved ? 'standalone-study' : 'internal-study', updatedAt });
+      reportSaveResult(state.updateItem(contentKey, { reader: { slideId, tab: 'explanation', updatedAt } }));
+      reportSaveResult(state.setLastUsed({ key: contentKey, actionId: bridgeSaved ? 'standalone-study' : 'internal-study', updatedAt }));
 
       try {
         if (typeof history !== 'undefined' && history.replaceState && typeof window !== 'undefined' && window.location) {
@@ -173,6 +207,7 @@
           u.searchParams.delete('slide');
           u.searchParams.delete('view');
           u.searchParams.delete('section');
+          u.searchParams.delete('anchor');
           u.searchParams.delete('tab');
           history.replaceState(null, '', u.pathname + u.search + '#' + anchor);
         }
@@ -181,7 +216,7 @@
   }
 
   function observeTopicScroll() {
-    if (isBooting || !currentBlocks || currentBlocks.length === 0) return;
+    if (isInitializing || isScrollSettling || !currentBlocks || currentBlocks.length === 0) return;
     const topicView = document.getElementById('topic-reading-view');
     if (!topicView || topicView.hidden) return;
 
@@ -203,17 +238,23 @@
     loading.setAttribute('role', 'status');
     loading.textContent = 'جارٍ تحميل التدريب…';
     practiceView.replaceChildren(loading);
+    let instance = null;
     try {
       const resources = await window.PortalLessonSource.loadPracticeResources();
       if (!resources.ok) throw new Error(resources.message);
-      const instance = window.PortalLessonPractice.create(practiceView, {
+      instance = window.PortalLessonPractice.create(practiceView, {
         onJumpSlide: showSlide
       });
       await instance.mount(currentLectureKey, {
         'database-systems': { [currentLectureKey]: currentLectureData }
-      });
+      }, { skipResourceLoad: true });
       practiceInstance = instance;
+      return true;
     } catch {
+      if (instance && typeof instance.destroy === 'function') {
+        instance.destroy();
+      }
+      practiceInstance = null;
       const alert = document.createElement('div');
       alert.setAttribute('role', 'alert');
       const message = document.createElement('p');
@@ -225,6 +266,7 @@
       retry.addEventListener('click', () => switchView('practice'));
       alert.append(message, retry);
       practiceView.replaceChildren(alert);
+      return false;
     } finally {
       practiceView.removeAttribute('aria-busy');
     }
@@ -256,7 +298,10 @@
     modal.hidden = false;
     window.PortalDialog.open(modal, {
       initialFocus: '#slide-zoom-close',
-      onClose() { modal.hidden = true; }
+      onClose() {
+        modal.hidden = true;
+        img.removeAttribute('src');
+      }
     });
   }
 
@@ -267,7 +312,11 @@
   }
 
   async function switchView(view, options = {}) {
+    const token = ++activeViewToken;
     const shouldPersist = options.persist !== false;
+    if (!isInitializing && options.userAction !== false) {
+      clearScrollSettling();
+    }
     const topicView = document.getElementById('topic-reading-view');
     const slideView = document.getElementById('slide-detail-view');
     const practiceView = document.getElementById('practice-hub');
@@ -276,6 +325,7 @@
     const practiceBtn = document.getElementById('view-btn-practice');
 
     if (view === 'topics') {
+      currentSlideTab = 'explanation';
       if (topicView) topicView.hidden = false;
       if (slideView) slideView.hidden = true;
       if (practiceView) practiceView.hidden = true;
@@ -312,7 +362,7 @@
       }
       if (shouldPersist) {
         const sNum = currentLectureData?.slides?.[currentSlideIndex]?.num || 1;
-        writeLocation({ view: 'slides', slideNum: sNum });
+        writeLocation({ view: 'slides', slideNum: sNum, tab: currentSlideTab });
       }
     } else if (view === 'practice') {
       if (topicView) topicView.hidden = true;
@@ -332,14 +382,16 @@
       }
 
       // Lazily mount practice instance
+      let mounted = Boolean(practiceInstance);
       if (!practiceInstance && practiceView && currentLectureKey) {
         if (!practiceMountPromise) {
           practiceMountPromise = mountPractice(practiceView).finally(() => {
             practiceMountPromise = null;
           });
         }
-        await practiceMountPromise;
+        mounted = await practiceMountPromise;
       }
+      if (token !== activeViewToken || !mounted) return;
       if (shouldPersist) {
         writeLocation({ view: 'practice' });
       }
@@ -350,16 +402,21 @@
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
   }
 
-  function showSlide(slideNum, callerAnchor = null) {
-    if (!currentLectureData || !currentLectureData.slides) return;
+  function showSlide(slideNum, callerAnchor = null, options = {}) {
+    if (!currentLectureData || !Array.isArray(currentLectureData.slides) || currentLectureData.slides.length === 0) return;
     const num = Number(slideNum);
     const index = currentLectureData.slides.findIndex(s => Number(s.num) === num);
     if (index === -1) return;
 
     currentSlideIndex = index;
     if (callerAnchor) lastTopicAnchor = callerAnchor;
+    if (options.tab) {
+      currentSlideTab = options.tab === 'original' ? 'original' : 'explanation';
+    } else if (callerAnchor) {
+      currentSlideTab = 'explanation';
+    }
 
-    switchView('slides', { persist: false });
+    switchView('slides', { persist: false, userAction: options.userAction });
 
     const feed = document.getElementById('slide-viewer-feed');
     if (feed) {
@@ -396,7 +453,9 @@
       targetCard.focus({ preventScroll: true });
     }
 
-    writeLocation({ view: 'slides', slideNum: num });
+    if (options.persist !== false) {
+      writeLocation({ view: 'slides', slideNum: num, tab: currentSlideTab });
+    }
   }
 
   function returnToTopic() {
@@ -406,9 +465,12 @@
     }
     switchView('topics');
 
-    const targetEl = document.getElementById(lastTopicAnchor) ||
-                     document.getElementById('topic-' + lastTopicAnchor) ||
-                     document.querySelector(`[data-block-id="${lastTopicAnchor}"]`);
+    const normalizedId = String(lastTopicAnchor).startsWith('topic-')
+      ? String(lastTopicAnchor).slice(6)
+      : String(lastTopicAnchor);
+    const targetEl = document.getElementById('topic-' + normalizedId) ||
+                     document.getElementById(normalizedId) ||
+                     document.querySelector(`[data-block-id="${normalizedId}"]`);
 
     if (targetEl) {
       targetEl.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
@@ -422,12 +484,14 @@
     const paper = document.getElementById('workspace-paper');
     const toolbar = document.querySelector('.workspace-toolbar');
     const outline = document.getElementById('workspace-outline');
+    const practiceHub = document.getElementById('practice-hub');
 
     if (paper) paper.removeAttribute('aria-busy');
     if (toolbar) toolbar.hidden = true;
     if (outline) outline.hidden = true;
     if (document.getElementById('topic-reading-view')) document.getElementById('topic-reading-view').hidden = true;
     if (document.getElementById('slide-detail-view')) document.getElementById('slide-detail-view').hidden = true;
+    if (practiceHub) practiceHub.hidden = true;
 
     if (!recoveryView) return;
     recoveryView.hidden = false;
@@ -469,7 +533,7 @@
             <span>العودة لصفحة المادة (قواعد البيانات)</span>
           </a>
           ${errorInfo.retryable ? `
-            <button type="button" class="workspace-btn-secondary" onclick="window.location.reload()">
+            <button type="button" class="workspace-btn-secondary" data-recovery-reload>
               <i data-lucide="refresh-cw" class="w-4 h-4"></i>
               <span>إعادة المحاولة</span>
             </button>
@@ -477,6 +541,11 @@
         </div>
       </div>
     `;
+
+    const reloadBtn = recoveryView.querySelector('[data-recovery-reload]');
+    if (reloadBtn) {
+      reloadBtn.addEventListener('click', () => window.location.reload());
+    }
 
     if (window.PortalUI && typeof window.PortalUI.icons === 'function') {
       window.PortalUI.icons(recoveryView);
@@ -664,6 +733,12 @@
   }
 
   async function init() {
+    if (initialized) return;
+    if (typeof document === 'undefined' || (!document.getElementById('workspace-paper') && !document.getElementById('recovery-view'))) {
+      return;
+    }
+    initialized = true;
+
     const param = getQueryParam('lecture');
     const lectureKey = window.PortalLessonSource ? window.PortalLessonSource.normalizeKey(param) : (param === '2' || param === '3' ? param : null);
 
@@ -791,12 +866,16 @@
     if (btnTopics) btnTopics.addEventListener('click', () => switchView('topics'));
     if (btnSlides) {
       btnSlides.addEventListener('click', () => {
-        showSlide(currentLectureData.slides[0].num);
+        if (Array.isArray(currentLectureData?.slides) && currentLectureData.slides.length > 0) {
+          showSlide(currentLectureData.slides[0].num);
+        }
       });
     }
     if (btnAllSlides) {
       btnAllSlides.addEventListener('click', () => {
-        showSlide(currentLectureData.slides[0].num);
+        if (Array.isArray(currentLectureData?.slides) && currentLectureData.slides.length > 0) {
+          showSlide(currentLectureData.slides[0].num);
+        }
       });
     }
 
@@ -813,14 +892,14 @@
 
     if (prevBtn) {
       prevBtn.addEventListener('click', () => {
-        if (currentSlideIndex > 0) {
+        if (currentSlideIndex > 0 && Array.isArray(currentLectureData?.slides)) {
           showSlide(currentLectureData.slides[currentSlideIndex - 1].num);
         }
       });
     }
     if (nextBtn) {
       nextBtn.addEventListener('click', () => {
-        if (currentSlideIndex < currentLectureData.slides.length - 1) {
+        if (Array.isArray(currentLectureData?.slides) && currentSlideIndex < currentLectureData.slides.length - 1) {
           showSlide(currentLectureData.slides[currentSlideIndex + 1].num);
         }
       });
@@ -839,7 +918,7 @@
       });
     }
 
-    // Ensure PortalLessonLocation is loaded if not already present
+    // Ensure PortalLessonLocation is loaded if not already present (declarative script normally provides it)
     if (typeof window !== 'undefined' && !window.PortalLessonLocation && typeof document !== 'undefined') {
       await new Promise(resolve => {
         const script = document.createElement('script');
@@ -858,6 +937,8 @@
       getQueryParam('slide') ||
       getQueryParam('section') ||
       getQueryParam('view') ||
+      getQueryParam('anchor') ||
+      getQueryParam('tab') ||
       (typeof window !== 'undefined' && window.location.hash && window.location.hash !== '#' && window.location.hash !== '')
     );
 
@@ -889,28 +970,56 @@
     } else if (!locHelper && hasExplicitTarget) {
       const requestedSlide = getQueryParam('slide');
       const requestedView = getQueryParam('view');
-      if (requestedSlide) initialLocation = { view: 'slides', slideNum: Number(requestedSlide), anchor: 'slide-' + requestedSlide };
-      else if (requestedView === 'practice' || (typeof window !== 'undefined' && window.location.hash === '#practice-hub')) initialLocation = { view: 'practice', anchor: 'practice' };
+      const requestedTab = getQueryParam('tab');
+      if (requestedSlide) {
+        initialLocation = {
+          view: 'slides',
+          slideNum: Number(requestedSlide),
+          tab: requestedTab === 'original' ? 'original' : 'explanation',
+          anchor: 'slide-' + requestedSlide
+        };
+      } else if (requestedView === 'practice' || (typeof window !== 'undefined' && window.location.hash === '#practice-hub')) {
+        initialLocation = { view: 'practice', anchor: 'practice' };
+      }
     }
 
-    if (initialLocation.view === 'practice') {
-      await switchView('practice');
-    } else if (initialLocation.view === 'slides') {
-      showSlide(initialLocation.slideNum || currentLectureData.slides[0]?.num || 1);
-    } else {
-      await switchView('topics');
-      if (initialLocation.anchor || initialLocation.topicId) {
-        const targetAnchor = initialLocation.anchor || ('topic-' + initialLocation.topicId);
-        const targetEl = document.getElementById(targetAnchor) ||
-                         (initialLocation.topicId ? document.getElementById(initialLocation.topicId) : null) ||
-                         document.querySelector(`[data-block-id="${initialLocation.topicId}"]`);
-        if (targetEl) {
-          targetEl.scrollIntoView({ behavior: 'instant', block: 'start' });
-          targetEl.tabIndex = -1;
-          targetEl.focus({ preventScroll: true });
+    isInitializing = true;
+    isScrollSettling = true;
+    const bootViewToken = activeViewToken + 1;
+    try {
+      if (initialLocation.view === 'practice') {
+        await switchView('practice', { persist: false, userAction: false });
+      } else if (initialLocation.view === 'slides') {
+        const firstSlideNum = Array.isArray(currentLectureData.slides) && currentLectureData.slides.length > 0
+          ? currentLectureData.slides[0].num
+          : 1;
+        currentSlideTab = initialLocation.tab === 'original' ? 'original' : 'explanation';
+        showSlide(initialLocation.slideNum || firstSlideNum, null, {
+          persist: false,
+          userAction: false,
+          tab: currentSlideTab
+        });
+      } else {
+        await switchView('topics', { persist: false, userAction: false });
+        if (initialLocation.anchor || initialLocation.topicId) {
+          const normalizedTopicId = initialLocation.topicId
+            ? String(initialLocation.topicId).replace(/^topic-/, '')
+            : null;
+          const preferredAnchor = normalizedTopicId ? 'topic-' + normalizedTopicId : initialLocation.anchor;
+          const targetEl = (preferredAnchor ? document.getElementById(preferredAnchor) : null) ||
+                           (initialLocation.anchor ? document.getElementById(initialLocation.anchor) : null) ||
+                           (normalizedTopicId ? document.getElementById(normalizedTopicId) : null) ||
+                           (normalizedTopicId ? document.querySelector(`[data-block-id="${normalizedTopicId}"]`) : null);
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: 'instant', block: 'start' });
+            targetEl.tabIndex = -1;
+            targetEl.focus({ preventScroll: true });
+          }
+          if (normalizedTopicId) lastTopicAnchor = normalizedTopicId;
         }
-        if (initialLocation.topicId) lastTopicAnchor = initialLocation.topicId;
       }
+    } finally {
+      isInitializing = false;
     }
 
     // Scroll listener for reading position tracking
@@ -921,16 +1030,22 @@
       }, { passive: true });
 
       window.addEventListener('hashchange', () => {
-        if (isBooting) return;
+        if (isInitializing) return;
+        clearScrollSettling();
         const hash = window.location.hash.slice(1);
         if (!hash) return;
         const norm = locHelper ? locHelper.normalizeAnchor(hash) : hash;
         if (!norm) return;
         if (norm === 'practice') {
           switchView('practice');
+        } else if (norm === 'original') {
+          const firstSlide = currentLectureData?.slides?.[0]?.num || 1;
+          showSlide(firstSlide, null, { tab: 'original' });
+        } else if (norm === 'explanation') {
+          switchView('topics');
         } else if (norm.startsWith('slide-')) {
           const num = Number(norm.slice(6));
-          if (Number.isSafeInteger(num)) showSlide(num);
+          if (Number.isSafeInteger(num) && num > 0) showSlide(num);
         } else if (norm.startsWith('topic-')) {
           const blockId = norm.slice(6);
           lastTopicAnchor = blockId;
@@ -945,19 +1060,22 @@
       });
     }
 
-    // Record study activity and sync bridge state
-    if (window.PortalCatalog && window.PortalStudyState && window.PortalStorage) {
+    // Record initial study activity only if the user has not already navigated away during boot
+    if (activeViewToken === bootViewToken && window.PortalCatalog && window.PortalStudyState && window.PortalStorage) {
       try {
         const contentKey = window.PortalCatalog.key('database-systems', 'lecture', lectureKey);
         const item = window.PortalStudyState.getItem(contentKey);
         const prevLastUsed = window.PortalStudyState.getSnapshot()?.lastUsed;
         const now = new Date().toISOString();
         if (!item?.startedAt) {
-          window.PortalStudyState.updateItem(contentKey, { startedAt: now });
+          reportSaveResult(window.PortalStudyState.updateItem(contentKey, { startedAt: now }));
         }
 
         const currentAnchor = initialLocation.anchor || (initialLocation.topicId ? 'topic-' + initialLocation.topicId : 'topic-block-1');
         const bridgeState = readBridgeRecord(contentKey, window.PortalStudyState, window.PortalStorage, locHelper);
+        if (bridgeState.corrupt) {
+          reportSaveResult({ saved: false, reason: bridgeState.reason || 'corrupt' });
+        }
         const bridgeTs = bridgeState.bridge?.updatedAt ? Date.parse(bridgeState.bridge.updatedAt) : NaN;
         const readerTs = item?.reader?.updatedAt ? Date.parse(item.reader.updatedAt) : NaN;
         const hadValidBridge = !bridgeState.corrupt && Boolean(bridgeState.bridge?.anchor) &&
@@ -975,18 +1093,21 @@
             updatedAt: now
           };
           const actionId = !bridgeSaved && initialLocation.view === 'slides' ? 'internal-study' : 'standalone-study';
-          window.PortalStudyState.updateItem(contentKey, { reader: readerPatch });
-          window.PortalStudyState.setLastUsed({ key: contentKey, actionId, updatedAt: now });
+          reportSaveResult(window.PortalStudyState.updateItem(contentKey, { reader: readerPatch }));
+          reportSaveResult(window.PortalStudyState.setLastUsed({ key: contentKey, actionId, updatedAt: now }));
         }
       } catch {
-        // Safe ignoring if state storage fails
+        reportSaveResult({ saved: false, reason: 'session' });
       }
     }
 
-    // Preserve initial scroll-settle guard so pre-settle view clicks do not prematurely persist navigation state.
-    setTimeout(() => {
-      isBooting = false;
-    }, 250);
+    // Settle initial programmatic scroll events only; never drop user clicks or navigation.
+    if (isScrollSettling) {
+      scrollSettleTimer = setTimeout(() => {
+        isScrollSettling = false;
+        scrollSettleTimer = null;
+      }, 250);
+    }
 
     // Refresh icons
     if (window.PortalUI && typeof window.PortalUI.icons === 'function') {
@@ -994,7 +1115,7 @@
     }
   }
 
-  return {
+  const api = {
     init,
     showSlide,
     switchView,
@@ -1003,4 +1124,14 @@
     openImageZoom,
     closeImageZoom
   };
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => { init(); });
+    } else {
+      init();
+    }
+  }
+
+  return api;
 });

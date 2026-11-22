@@ -359,6 +359,47 @@ async function register({ scenario: testScenario }) {
       assert.equal(saved.lastUsed.actionId, 'standalone-study');
     });
   }
+
+  await testScenario('wp03-explicit-view-topics-anchor-query-and-tab-original-preservation', async ({ page, go, errors }) => {
+    const key = JSON.stringify(['database-systems', 'lecture', '2']);
+    const ts = new Date().toISOString();
+    await page.addInitScript(({ k, t }) => {
+      if (sessionStorage.getItem('__wp03_seeded')) return;
+      sessionStorage.setItem('__wp03_seeded', '1');
+      localStorage.setItem('sem2_study_v1:meta', JSON.stringify({
+        schemaVersion: 1, lastUsed: { key: k, actionId: 'internal-study', updatedAt: t }
+      }));
+      localStorage.setItem('sem2_study_v1:item:' + encodeURIComponent(k) + ':reader', JSON.stringify({
+        slideId: 6, tab: 'explanation', updatedAt: t
+      }));
+      localStorage.setItem('sem2_standalone_v1:' + encodeURIComponent(k), JSON.stringify({
+        version: 1, anchor: 'practice', updatedAt: t, checks: []
+      }));
+    }, { k: key, t: ts });
+
+    // Explicit ?view=topics must override saved slide/practice state
+    await go('study/db/lesson.html?lecture=2&view=topics');
+    await page.locator('#topic-block-1').waitFor({ state: 'visible' });
+    assert.equal(await page.locator('#topic-reading-view').isVisible(), true);
+    assert.equal(await page.locator('#practice-hub').isVisible(), false);
+
+    // Legacy ?anchor=block-3 opens topic-block-3
+    await go('study/db/lesson.html?lecture=2&anchor=block-3');
+    await page.waitForFunction(() => document.activeElement?.id === 'topic-block-3');
+    assert.equal(await page.locator('#topic-block-3').isVisible(), true);
+
+    // Direct ?slide=4&tab=original preserves tab=original in state and URL on boot
+    await go('study/db/lesson.html?lecture=2&slide=4&tab=original');
+    await page.locator('#slide-card-4').waitFor({ state: 'visible' });
+    const origState = await page.evaluate(k => ({
+      url: location.href,
+      reader: window.PortalStudyState.getItem(k)?.reader
+    }), key);
+    assert.equal(origState.reader?.slideId, 4);
+    assert.equal(origState.reader?.tab, 'original');
+    assert.ok(origState.url.includes('tab=original'), 'tab=original must not be clobbered on boot');
+    assert.deepEqual(errors, []);
+  });
 }
 
 async function runStandalone() {

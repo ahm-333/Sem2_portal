@@ -17,8 +17,10 @@
   'use strict';
 
   function escapeHtml(str) {
-    if (!str) return '';
-    return String(str)
+    if (typeof window !== 'undefined' && window.PortalUI?.escapeHtml) {
+      return window.PortalUI.escapeHtml(str);
+    }
+    return String(str ?? '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
@@ -226,10 +228,15 @@
   function createPracticeHost(container, options = {}) {
     injectPracticeStyles();
 
+    if (container && typeof container.__portalPracticeDestroy === 'function') {
+      container.__portalPracticeDestroy();
+    }
+
     let currentLectureKey = null;
     let currentBanks = null;
     let activeGroup = 'topic'; // 'topic' | 'full' | 'slides'
     let fullQuizRendered = false;
+    let clickHandler = null;
 
     // Independent in-memory view states (survive tab/outline changes)
     const topicSessionState = {
@@ -274,17 +281,17 @@
 
           <!-- Group Tabs Navigation -->
           <div class="practice-nav-tabs mt-4 flex flex-wrap gap-2" role="tablist" aria-label="أقسام التدريب">
-            <button type="button" class="practice-group-tab ${activeGroup === 'topic' ? 'is-active' : ''}" data-practice-group-tab="topic" role="tab" aria-selected="${activeGroup === 'topic' ? 'true' : 'false'}" aria-controls="topic-practice-view">
+            <button type="button" id="practice-tab-topic" class="practice-group-tab ${activeGroup === 'topic' ? 'is-active' : ''}" data-practice-group-tab="topic" role="tab" aria-selected="${activeGroup === 'topic' ? 'true' : 'false'}" aria-controls="topic-practice-view">
               <i data-lucide="book-open" class="w-4 h-4"></i>
               <span>تدريب موضوعات الشرح</span>
               <span class="tab-badge">${banks.counts.topic} سؤال</span>
             </button>
-            <button type="button" class="practice-group-tab ${activeGroup === 'full' ? 'is-active' : ''}" data-practice-group-tab="full" role="tab" aria-selected="${activeGroup === 'full' ? 'true' : 'false'}" aria-controls="full-quiz-view">
+            <button type="button" id="practice-tab-full" class="practice-group-tab ${activeGroup === 'full' ? 'is-active' : ''}" data-practice-group-tab="full" role="tab" aria-selected="${activeGroup === 'full' ? 'true' : 'false'}" aria-controls="full-quiz-view">
               <i data-lucide="award" class="w-4 h-4"></i>
               <span>كويز المحاضرة الشامل</span>
               <span class="tab-badge">${banks.counts.full} سؤال</span>
             </button>
-            <button type="button" class="practice-group-tab ${activeGroup === 'slides' ? 'is-active' : ''}" data-practice-group-tab="slides" role="tab" aria-selected="${activeGroup === 'slides' ? 'true' : 'false'}" aria-controls="slide-questions-view">
+            <button type="button" id="practice-tab-slides" class="practice-group-tab ${activeGroup === 'slides' ? 'is-active' : ''}" data-practice-group-tab="slides" role="tab" aria-selected="${activeGroup === 'slides' ? 'true' : 'false'}" aria-controls="slide-questions-view">
               <i data-lucide="presentation" class="w-4 h-4"></i>
               <span>أسئلة السلايدات الفردية</span>
               <span class="tab-badge">${banks.counts.slides} سؤال</span>
@@ -360,7 +367,7 @@
           }
 
           optionsHtml += `
-            <button type="button" class="${btnClasses}" data-qid="${q.originalId}" data-opt="${optIdx}" dir="ltr" ${isAnswered ? 'disabled' : ''}>
+            <button type="button" class="${btnClasses}" data-qid="${escapeHtml(q.originalId)}" data-opt="${optIdx}" dir="ltr" ${isAnswered ? 'disabled' : ''}>
               <span class="flex-1 font-mono text-xs sm:text-sm text-left font-medium">
                 <strong class="text-indigo-600 dark:text-indigo-400 mr-2 font-bold font-mono">(${letters[optIdx]})</strong>
                 ${escapeHtml(optText)}
@@ -371,12 +378,12 @@
         });
 
         return `
-          <div class="topic-practice-card p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4" data-card-qid="${q.originalId}">
+          <div class="topic-practice-card p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4" data-card-qid="${escapeHtml(q.originalId)}">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
               <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 font-tajawal">
                 ${escapeHtml(q.topic || 'الموضوع')}
               </span>
-              <span class="text-xs font-mono font-bold text-[var(--text-muted)]">Question #${idx + 1} (${q.originalId})</span>
+              <span class="text-xs font-mono font-bold text-[var(--text-muted)]">Question #${idx + 1} (${escapeHtml(q.originalId)})</span>
             </div>
             <p class="font-mono text-sm sm:text-base font-semibold text-[var(--text-main)] leading-relaxed" dir="ltr">
               ${escapeHtml(presented.question)}
@@ -411,7 +418,7 @@
       const cardsHtml = renderTopicCards(questions);
 
       return `
-        <div id="topic-practice-view" class="practice-group-view ${activeGroup === 'topic' ? '' : 'hidden'}">
+        <div id="topic-practice-view" role="tabpanel" aria-labelledby="practice-tab-topic" class="practice-group-view ${activeGroup === 'topic' ? '' : 'hidden'}">
           <!-- Top score bar -->
           <div class="practice-score-bar flex flex-wrap items-center justify-between gap-3 p-4 mb-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
             <div class="flex items-center gap-3">
@@ -464,7 +471,7 @@
           }
 
           optionsHtml += `
-            <button type="button" class="${btnClasses}" data-slide-id="${s.id}" data-opt="${optIdx}" dir="ltr" ${isAnswered ? 'disabled' : ''}>
+            <button type="button" class="${btnClasses}" data-slide-id="${escapeHtml(s.id)}" data-opt="${optIdx}" dir="ltr" ${isAnswered ? 'disabled' : ''}>
               <span class="flex-1 font-mono text-xs sm:text-sm text-left font-medium">
                 <strong class="text-purple-600 dark:text-purple-400 mr-2 font-bold font-mono">(${letters[optIdx]})</strong>
                 ${escapeHtml(optText)}
@@ -475,7 +482,7 @@
         });
 
         return `
-          <div class="slide-micro-card p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4" data-slide-qid="${s.id}">
+          <div class="slide-micro-card p-5 sm:p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-4" data-slide-qid="${escapeHtml(s.id)}">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
               <div class="flex items-center gap-2">
                 <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20">
@@ -509,7 +516,7 @@
       const cardsHtml = renderSlideCards(slideQuestions);
 
       return `
-        <div id="slide-questions-view" class="practice-group-view ${activeGroup === 'slides' ? '' : 'hidden'}">
+        <div id="slide-questions-view" role="tabpanel" aria-labelledby="practice-tab-slides" class="practice-group-view ${activeGroup === 'slides' ? '' : 'hidden'}">
           <div class="p-3.5 mb-5 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-xs sm:text-sm text-[var(--text-main)] flex items-center justify-between gap-3">
             <span>
               💡 هذه الأسئلة مستخرجة مباشرة من الشرائح وتختبر تفاصيل كل شريحة بشكل مستقل.
@@ -527,7 +534,7 @@
 
     function renderFullQuizGroup() {
       return `
-        <div id="full-quiz-view" class="practice-group-view ${activeGroup === 'full' ? '' : 'hidden'}">
+        <div id="full-quiz-view" role="tabpanel" aria-labelledby="practice-tab-full" class="practice-group-view ${activeGroup === 'full' ? '' : 'hidden'}">
           <div class="p-3.5 mb-5 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-xs sm:text-sm text-[var(--text-main)] flex items-center gap-2.5">
             <i data-lucide="shield-check" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 flex-shrink-0"></i>
             <p>
@@ -550,6 +557,9 @@
       let quizVersion = null;
       if (window.PortalCatalog) {
         quizVersion = window.PortalCatalog.get(canonicalKey)?.study?.quizVersion || null;
+      }
+      if (!quizVersion && window.STUDY_CATALOG) {
+        quizVersion = window.STUDY_CATALOG['database-systems']?.[String(lectureKey)]?.quizVersion || null;
       }
       if (!quizVersion) {
         quizVersion = lectureKey === '2' ? '0f77d6ceae5a' : '48a62c7c8272';
@@ -613,7 +623,8 @@
 
     function bindDelegatedEvents() {
       // Single event listener on container via delegation
-      container.addEventListener('click', (e) => {
+      clickHandler = (e) => {
+        if (!currentBanks) return;
         // 1. Group tab switching
         const tab = e.target.closest('[data-practice-group-tab]');
         if (tab && container.contains(tab)) {
@@ -683,7 +694,20 @@
             window.LessonWorkspace.showSlide(num);
           }
         }
-      });
+      };
+      container.addEventListener('click', clickHandler);
+    }
+
+    function destroy() {
+      if (clickHandler && container) {
+        container.removeEventListener('click', clickHandler);
+      }
+      clickHandler = null;
+      currentBanks = null;
+      fullQuizRendered = false;
+      if (container && container.__portalPracticeDestroy === destroy) {
+        delete container.__portalPracticeDestroy;
+      }
     }
 
     function switchGroup(group) {
@@ -715,16 +739,20 @@
       }
     }
 
-    async function mount(lectureKey, allExplanations) {
+    async function mount(lectureKey, allExplanations, mountOptions = {}) {
       currentLectureKey = lectureKey;
+      currentBanks = null;
+      fullQuizRendered = false;
 
       if (!window.PortalLessonSource) {
         throw new Error('PortalLessonSource is required to mount practice');
       }
 
-      // Load resources if not present
-      const resources = await window.PortalLessonSource.loadPracticeResources();
-      if (!resources.ok) throw new Error(resources.message);
+      // Load resources only when not already loaded by the host
+      if (!mountOptions.skipResourceLoad) {
+        const resources = await window.PortalLessonSource.loadPracticeResources();
+        if (!resources.ok) throw new Error(resources.message);
+      }
 
       const banks = window.PortalLessonSource.getPracticeBanks(lectureKey, allExplanations);
       if (!banks) {
@@ -762,9 +790,11 @@
     }
 
     bindDelegatedEvents();
+    if (container) container.__portalPracticeDestroy = destroy;
 
     return {
       mount,
+      destroy,
       switchGroup,
       getActiveGroup: () => activeGroup
     };

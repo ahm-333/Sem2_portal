@@ -52,29 +52,45 @@
     return k ? ALLOWED_LECTURES[k] : null;
   }
 
-  function sanitizeNode(node) {
-    if (!node || node.nodeType !== 1) return;
+  const BLOCKED_TAGS = new Set(['SCRIPT', 'IFRAME', 'OBJECT', 'EMBED', 'BASE', 'META', 'LINK', 'STYLE', 'FOREIGNOBJECT']);
 
-    // Remove event handlers and javascript: URLs
-    const attrs = Array.from(node.attributes);
-    for (const attr of attrs) {
-      const name = attr.name.toLowerCase();
-      const val = attr.value.trim().toLowerCase();
-      if (name.startsWith('on') || val.startsWith('javascript:')) {
-        node.removeAttribute(attr.name);
-      }
-    }
-
-    // Traverse children
-    let child = node.firstElementChild;
+  function sanitizeContainer(container) {
+    let child = container.firstElementChild;
     while (child) {
       const next = child.nextElementSibling;
-      if (child.tagName === 'SCRIPT' || child.tagName === 'IFRAME' || child.tagName === 'OBJECT' || child.tagName === 'EMBED') {
+      const tag = String(child.tagName || '').toUpperCase();
+      if (BLOCKED_TAGS.has(tag)) {
         child.remove();
       } else {
         sanitizeNode(child);
       }
       child = next;
+    }
+  }
+
+  function sanitizeNode(node) {
+    if (!node || node.nodeType !== 1) return;
+
+    // Remove event handlers, srcdoc, and dangerous URI schemes (including control-char obfuscation)
+    const attrs = Array.from(node.attributes || []);
+    for (const attr of attrs) {
+      const name = attr.name.toLowerCase();
+      const val = String(attr.value || '').replace(/[\u0000-\u0020\u007f-\u009f]+/g, '').toLowerCase();
+      if (
+        name.startsWith('on') ||
+        name === 'srcdoc' ||
+        val.startsWith('javascript:') ||
+        val.startsWith('vbscript:') ||
+        val.startsWith('data:')
+      ) {
+        node.removeAttribute(attr.name);
+      }
+    }
+
+    // Traverse children (and <template>.content)
+    sanitizeContainer(node);
+    if (String(node.tagName || '').toUpperCase() === 'TEMPLATE' && node.content) {
+      sanitizeContainer(node.content);
     }
   }
 
@@ -261,7 +277,8 @@
     const isFileProtocol = typeof window !== 'undefined' && window.location && window.location.protocol === 'file:';
 
     if (!htmlText) {
-      const relativeUrl = (document.querySelector('base') ? spec.fullUrl : spec.sourceFile) || spec.sourceFile;
+      const hasBase = typeof document !== 'undefined' && typeof document.querySelector === 'function' && Boolean(document.querySelector('base'));
+      const relativeUrl = (hasBase ? spec.fullUrl : spec.sourceFile) || spec.sourceFile;
       const fetchFn = options.fetchFn || (typeof fetch !== 'undefined' ? fetch : null);
 
       if (!fetchFn) {
@@ -345,7 +362,7 @@
       Array.from(document.scripts).find(script => script.src === url)?.remove();
       const script = document.createElement('script');
       script.src = url;
-      script.defer = true;
+      script.async = false;
       const fail = message => {
         script.remove();
         reject(new Error(message));
@@ -410,8 +427,7 @@
       : [];
     
     const topicQuestions = allDbQuestions.filter(q => q.sourceUrl === spec.fullUrl).map(q => {
-      const idParts = q.id.split(':');
-      const originalId = idParts.length > 1 ? Number(idParts[1]) : q.id;
+      const originalId = mapBankUidToAuthoredId(q.id);
       return Object.assign({}, q, {
         originalId,
         provenanceId: q.id
@@ -440,7 +456,7 @@
           slideTitle: s.title,
           slideArabicTitle: s.arabicTitle,
           question: s.quiz.question,
-          options: [...s.quiz.options],
+          options: Array.isArray(s.quiz.options) ? [...s.quiz.options] : [],
           correct: s.quiz.correct,
           explanation: s.quiz.explanation
         });

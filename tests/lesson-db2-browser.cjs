@@ -91,7 +91,7 @@ async function register({ scenario: testScenario }) {
     assert.equal(questionsCount, 20, 'All 20 standalone questions rendered on chapter-2.html');
 
     // Full Quiz Question 30 specifically about DEPENDENT / Weak Entity
-    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'docs/education/db-content-manifest.json'), 'utf8'));
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'docs/education/DB-CONTENT-MANIFEST.json'), 'utf8'));
     const fullQuiz = manifest.content.lec3.questions.fullQuiz;
     assert.equal(fullQuiz.length, 30, '30 full quiz questions in manifest');
     const q30 = fullQuiz[29]; // 0-indexed 30th question

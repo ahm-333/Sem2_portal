@@ -78,15 +78,17 @@
   let showAllSolutions = false;
   let bookmarkedIds = loadInitialBookmarks();
 
-  // Escape HTML utility for XSS safety
+  // Escape HTML utility for XSS safety (delegates to shared PortalUI.escapeHtml)
   function escapeHtml(str) {
-    if (typeof str !== 'string') return '';
-    return str
+    if (typeof window !== 'undefined' && window.PortalUI && typeof window.PortalUI.escapeHtml === 'function') {
+      return window.PortalUI.escapeHtml(str);
+    }
+    return String(str ?? '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
+      .replace(/'/g, '&#39;');
   }
 
   // Format the authored bank's small set of math commands on already escaped text.
