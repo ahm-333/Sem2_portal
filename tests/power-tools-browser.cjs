@@ -559,4 +559,26 @@ exports.register = async ({scenario: runScenario}) => {
     await page.waitForFunction(() => document.querySelector('.processor-ready')?.getAttribute('aria-hidden') === 'false');
     assert.equal(await page.locator('.processor-enter-btn').getAttribute('tabindex'), '0');
   });
+  await scenario('power-new-exam-does-not-resurrect-when-storage-setitem-fails', async ({page, go}) => {
+    await settled(page);
+    await go('subject.html?id=database-systems');
+    await page.evaluate(() => {
+      Storage.prototype.setItem = () => { throw new Error('QuotaExceededError'); };
+    });
+    await page.locator('[data-open-power-tool="midterm"]').click();
+    await page.locator('#start-midterm-btn:enabled').waitFor();
+    await page.locator('#start-midterm-btn').click();
+    await page.locator('#power-storage-warning').waitFor({state: 'visible'});
+    await page.locator('#midterm-submit-btn').click();
+    await page.locator('#midterm-confirm-submit').click();
+    await page.locator('#midterm-result-banner').waitFor({state: 'visible'});
+    await page.locator('#midterm-new-exam-btn').click();
+    await page.locator('#start-midterm-btn:enabled').waitFor();
+    await page.evaluate(() => window.dispatchEvent(new window.Event('focus')));
+    assert.equal(await page.locator('#midterm-result-banner').count(), 0, 'window focus must not resurrect cleared exam from PortalStorage memory overlay');
+    await page.locator('#start-midterm-btn').click();
+    assert.equal(await page.locator('#midterm-result-banner').count(), 0, 'starting a new exam must not resurrect the prior submitted exam');
+    await page.locator('[data-midterm-opt="0"]').waitFor({state: 'visible'});
+    assert.equal(await page.locator('[data-midterm-opt="0"]').isDisabled(), false);
+  });
 };

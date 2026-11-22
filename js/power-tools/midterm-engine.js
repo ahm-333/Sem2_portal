@@ -49,8 +49,16 @@
     try {
       if (window.PortalStorage && typeof window.PortalStorage.removeItem === 'function') {
         if (window.PortalStorage.removeItem(storageKey) === false) throw new Error('unavailable');
-      } else {
-        window.localStorage.removeItem(storageKey);
+        return true;
+      }
+      window.localStorage?.removeItem?.(storageKey);
+      if (window.PortalStorage
+        && typeof window.PortalStorage.getItem === 'function'
+        && window.PortalStorage.getItem(storageKey) !== null) {
+        if (window.PortalStorage.setItem(storageKey, 'null') === false) {
+          if (typeof onStorageError === 'function') onStorageError();
+          return false;
+        }
       }
       return true;
     } catch {
