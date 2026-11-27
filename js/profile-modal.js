@@ -178,6 +178,10 @@
     `;
 
     document.body.insertAdjacentHTML("beforeend", modalHTML);
+    const modal = document.getElementById("student-profile-modal");
+    if (modal && window.PortalUI && typeof window.PortalUI.icons === "function") {
+      window.PortalUI.icons(modal);
+    }
   }
 
   // Preserve existing prebuilt Tailwind tokens after removing dead preview helper: pb-1.5 last:border-0
