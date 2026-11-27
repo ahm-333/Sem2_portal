@@ -581,4 +581,29 @@ exports.register = async ({scenario: runScenario}) => {
     await page.locator('[data-midterm-opt="0"]').waitFor({state: 'visible'});
     assert.equal(await page.locator('[data-midterm-opt="0"]').isDisabled(), false);
   });
+  await scenario('power-restored-exam-renders-synchronously-before-bank-loads', async ({page, go}) => {
+    await openExam(page, go);
+    const originalOptions = await page.locator('[data-midterm-opt] > span:first-child').allTextContents();
+    assert(originalOptions.length >= 2);
+    let releaseBank;
+    let routeSettled;
+    const bankGate = new Promise(resolve => { releaseBank = resolve; });
+    const routeDone = new Promise(resolve => { routeSettled = resolve; });
+    await page.route('**/js/course-question-bank.js*', async route => {
+      await bankGate;
+      await route.continue().catch(() => {});
+      routeSettled();
+    });
+    try {
+      await reloadTools(page);
+      await page.locator('[data-open-power-tool="midterm"]').click();
+      // Must render restored exam synchronously without waiting for the delayed question bank.
+      const restoredOptions = await page.locator('[data-midterm-opt] > span:first-child').allTextContents();
+      assert.deepEqual(restoredOptions, originalOptions, 'restored exam options must render synchronously before bank fetch resolves');
+    } finally {
+      releaseBank();
+      await Promise.race([routeDone, page.waitForTimeout(500)]);
+      await page.unroute('**/js/course-question-bank.js*');
+    }
+  });
 };

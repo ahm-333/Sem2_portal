@@ -54,6 +54,7 @@
       window.localStorage?.removeItem?.(storageKey);
       if (window.PortalStorage
         && typeof window.PortalStorage.getItem === 'function'
+        && typeof window.PortalStorage.setItem === 'function'
         && window.PortalStorage.getItem(storageKey) !== null) {
         if (window.PortalStorage.setItem(storageKey, 'null') === false) {
           if (typeof onStorageError === 'function') onStorageError();
@@ -563,12 +564,14 @@
       const panelMidterm = getPanel();
       if (!panelMidterm) return;
       reconcile({ shouldRender: false });
-      if (!bankLoaded && !activeExam) {
+      if (activeExam) {
+        render();
+      } else if (!bankLoaded) {
         panelMidterm.innerHTML = '<p role="status">جارٍ تحميل بنك الأسئلة الكامل…</p>';
       }
       await ensureAllQuestionsLoaded();
-      reconcile({ shouldRender: false });
-      render();
+      const changed = reconcile({ shouldRender: false });
+      if (!activeExam || changed) render();
     }
 
     function handleClick(event) {
