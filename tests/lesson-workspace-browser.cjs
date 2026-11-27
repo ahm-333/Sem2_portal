@@ -648,6 +648,47 @@ async function register({ scenario: testScenario }) {
     assert.match(quizResult.score, /\/ 1$/);
     assert.deepEqual(errors, []);
   });
+
+  await testScenario('wp03-corrupt-and-v2-standalone-bridge-save-status-persists-across-navigation', async ({ page, go, errors }) => {
+    const key = JSON.stringify(['database-systems', 'lecture', '2']);
+    const bridgeKey = 'sem2_standalone_v1:' + encodeURIComponent(key);
+
+    for (const [label, rawBytes, expectedStatus] of [
+      ['unsupported-v2', '{"version":2,"anchor":"future-anchor","updatedAt":"","checks":["kept"]}', 'unsupported-version'],
+      ['corrupt-json', '{corrupt-bridge-json', 'corrupt']
+    ]) {
+      await page.addInitScript(({ k, v }) => {
+        localStorage.setItem(k, v);
+      }, { k: bridgeKey, v: rawBytes });
+
+      // Boot on ?slide=4 so init() also executes journal updateItem/setLastUsed
+      await go('study/db/lesson.html?lecture=2&slide=4');
+      await page.locator('#slide-card-4').waitFor({ state: 'visible' });
+
+      const notice = page.locator('#study-save-status');
+      assert.equal(await notice.isVisible(), true, label + ': #study-save-status stays visible after ?slide=4 boot');
+      assert.equal(await notice.getAttribute('data-save-status'), expectedStatus, label + ': boot status matches ' + expectedStatus);
+
+      // Navigate across topics, slides, and outline topic links -> notice must NOT be clobbered by notify()
+      await page.locator('#view-btn-topics').click();
+      await page.locator('#topic-reading-view').waitFor({ state: 'visible' });
+      assert.equal(await notice.isVisible(), true, label + ': #study-save-status stays visible after switching to topics');
+      assert.equal(await notice.getAttribute('data-save-status'), expectedStatus);
+
+      await page.locator('#workspace-outline [data-topic-link="block-2"]').click();
+      assert.equal(await notice.isVisible(), true, label + ': #study-save-status stays visible after topic navigation');
+      assert.equal(await notice.getAttribute('data-save-status'), expectedStatus);
+
+      await page.locator('#view-btn-slides').click();
+      assert.equal(await notice.isVisible(), true, label + ': #study-save-status stays visible after switching back to slides');
+      assert.equal(await notice.getAttribute('data-save-status'), expectedStatus);
+
+      // Raw protected bridge bytes must remain completely untouched
+      const preserved = await page.evaluate(k => localStorage.getItem(k), bridgeKey);
+      assert.equal(preserved, rawBytes, label + ': raw protected bridge bytes preserved');
+    }
+    assert.deepEqual(errors, []);
+  });
 }
 
 async function runStandalone() {

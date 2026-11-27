@@ -145,9 +145,8 @@
     const updatedAt = new Date().toISOString();
     const locHelper = getLocationHelper();
     const { bridge: bridgeData, corrupt: bridgeCorrupt, reason: bridgeReason } = readBridgeRecord(contentKey, state, storage, locHelper);
-    if (bridgeCorrupt) {
-      reportSaveResult({ saved: false, reason: bridgeReason || 'corrupt' });
-    }
+    let updateOk = true;
+    let lastUsedOk = true;
 
     if (loc.view === 'slides') {
       const slideNum = loc.slideNum || (currentSlideIndex + 1);
@@ -156,8 +155,8 @@
       bridgeData.anchor = anchor;
       bridgeData.updatedAt = updatedAt;
       const bridgeSaved = !bridgeCorrupt && writeBridgeRecord(contentKey, bridgeData, state, storage);
-      reportSaveResult(state.updateItem(contentKey, { reader: { slideId: slideNum, tab, updatedAt } }));
-      reportSaveResult(state.setLastUsed({ key: contentKey, actionId: bridgeSaved ? 'standalone-study' : 'internal-study', updatedAt }));
+      updateOk = reportSaveResult(state.updateItem(contentKey, { reader: { slideId: slideNum, tab, updatedAt } }));
+      lastUsedOk = reportSaveResult(state.setLastUsed({ key: contentKey, actionId: bridgeSaved ? 'standalone-study' : 'internal-study', updatedAt }));
 
       try {
         if (typeof history !== 'undefined' && history.replaceState && typeof window !== 'undefined' && window.location) {
@@ -178,8 +177,8 @@
       const bridgeSaved = !bridgeCorrupt && writeBridgeRecord(contentKey, bridgeData, state, storage);
       const existingReader = state.getItem(contentKey)?.reader;
       const sId = existingReader?.slideId !== undefined && existingReader?.slideId !== null ? existingReader.slideId : 0;
-      reportSaveResult(state.updateItem(contentKey, { reader: { slideId: sId, tab: 'quiz', updatedAt } }));
-      reportSaveResult(state.setLastUsed({ key: contentKey, actionId: bridgeSaved ? 'standalone-study' : 'internal-study', updatedAt }));
+      updateOk = reportSaveResult(state.updateItem(contentKey, { reader: { slideId: sId, tab: 'quiz', updatedAt } }));
+      lastUsedOk = reportSaveResult(state.setLastUsed({ key: contentKey, actionId: bridgeSaved ? 'standalone-study' : 'internal-study', updatedAt }));
 
       try {
         if (typeof history !== 'undefined' && history.replaceState && typeof window !== 'undefined' && window.location) {
@@ -198,8 +197,8 @@
       bridgeData.updatedAt = updatedAt;
       const bridgeSaved = !bridgeCorrupt && writeBridgeRecord(contentKey, bridgeData, state, storage);
       const slideId = state.getItem(contentKey)?.reader?.slideId ?? 0;
-      reportSaveResult(state.updateItem(contentKey, { reader: { slideId, tab: 'explanation', updatedAt } }));
-      reportSaveResult(state.setLastUsed({ key: contentKey, actionId: bridgeSaved ? 'standalone-study' : 'internal-study', updatedAt }));
+      updateOk = reportSaveResult(state.updateItem(contentKey, { reader: { slideId, tab: 'explanation', updatedAt } }));
+      lastUsedOk = reportSaveResult(state.setLastUsed({ key: contentKey, actionId: bridgeSaved ? 'standalone-study' : 'internal-study', updatedAt }));
 
       try {
         if (typeof history !== 'undefined' && history.replaceState && typeof window !== 'undefined' && window.location) {
@@ -212,6 +211,12 @@
           history.replaceState(null, '', u.pathname + u.search + '#' + anchor);
         }
       } catch (_) {}
+    }
+
+    // Re-surface standalone bridge corruption/version protection AFTER journal writes
+    // so PortalStudySaveStatus's synchronous notify() subscriber does not clear it.
+    if (bridgeCorrupt && updateOk && lastUsedOk) {
+      reportSaveResult({ saved: false, reason: bridgeReason || 'corrupt' });
     }
   }
 
@@ -1067,21 +1072,21 @@
         const item = window.PortalStudyState.getItem(contentKey);
         const prevLastUsed = window.PortalStudyState.getSnapshot()?.lastUsed;
         const now = new Date().toISOString();
+        let startedOk = true;
         if (!item?.startedAt) {
-          reportSaveResult(window.PortalStudyState.updateItem(contentKey, { startedAt: now }));
+          startedOk = reportSaveResult(window.PortalStudyState.updateItem(contentKey, { startedAt: now }));
         }
 
         const currentAnchor = initialLocation.anchor || (initialLocation.topicId ? 'topic-' + initialLocation.topicId : 'topic-block-1');
         const bridgeState = readBridgeRecord(contentKey, window.PortalStudyState, window.PortalStorage, locHelper);
-        if (bridgeState.corrupt) {
-          reportSaveResult({ saved: false, reason: bridgeState.reason || 'corrupt' });
-        }
         const bridgeTs = bridgeState.bridge?.updatedAt ? Date.parse(bridgeState.bridge.updatedAt) : NaN;
         const readerTs = item?.reader?.updatedAt ? Date.parse(item.reader.updatedAt) : NaN;
         const hadValidBridge = !bridgeState.corrupt && Boolean(bridgeState.bridge?.anchor) &&
           (!Number.isFinite(readerTs) || !Number.isFinite(bridgeTs) || bridgeTs >= readerTs);
         const bridgeData = { version: 1, anchor: currentAnchor, updatedAt: now, checks: bridgeState.bridge.checks || [] };
         const bridgeSaved = !bridgeState.corrupt && writeBridgeRecord(contentKey, bridgeData, window.PortalStudyState, window.PortalStorage);
+        let updateOk = true;
+        let lastUsedOk = true;
         // Without a saved bridge, the reader can represent slides and practice only.
         if (bridgeSaved || initialLocation.view !== 'topics') {
           const resumedLegacySection = (initialLocation.source === 'reader' || (!hadValidBridge && prevLastUsed?.key === contentKey && prevLastUsed?.actionId === 'standalone-study')) &&
@@ -1093,8 +1098,11 @@
             updatedAt: now
           };
           const actionId = !bridgeSaved && initialLocation.view === 'slides' ? 'internal-study' : 'standalone-study';
-          reportSaveResult(window.PortalStudyState.updateItem(contentKey, { reader: readerPatch }));
-          reportSaveResult(window.PortalStudyState.setLastUsed({ key: contentKey, actionId, updatedAt: now }));
+          updateOk = reportSaveResult(window.PortalStudyState.updateItem(contentKey, { reader: readerPatch }));
+          lastUsedOk = reportSaveResult(window.PortalStudyState.setLastUsed({ key: contentKey, actionId, updatedAt: now }));
+        }
+        if (bridgeState.corrupt && startedOk && updateOk && lastUsedOk) {
+          reportSaveResult({ saved: false, reason: bridgeState.reason || 'corrupt' });
         }
       } catch {
         reportSaveResult({ saved: false, reason: 'session' });
