@@ -10,31 +10,56 @@ on:
         required: true
         default: '{}'
 
+permissions:
+  contents: read
+
 jobs:
   sync-material:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
+      pull-requests: write
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 20
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Inject Material and Validate
         env:
           PAYLOAD: ${{ github.event.client_payload && toJSON(github.event.client_payload) || github.event.inputs.payload }}
         run: |
           node tools/add_material_from_webhook.js
+          npm run build
+          npm run validate
+          npm run check
 
-      - name: Commit and Push Changes
+      - name: Open Pull Request for Material Update
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH_NAME: chore/whatsapp-material-${{ github.run_id }}
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "Portal WhatsApp Automation"
-          git add js/courses-data.js index.html subject.html
-          git commit -m "chore(auto): add new material via WhatsApp automation" || echo "No changes to commit"
-          git push
+          if git diff --quiet -- js/courses-data.js css/tailwind.css js/vendor/lucide.min.js; then
+            echo "No changes to propose"
+            exit 0
+          fi
+          git checkout -b "$BRANCH_NAME"
+          git add js/courses-data.js css/tailwind.css js/vendor/lucide.min.js
+          git commit -m "chore(auto): add new material via WhatsApp automation"
+          git push -u origin "$BRANCH_NAME"
+          gh pr create \
+            --base main \
+            --head "$BRANCH_NAME" \
+            --title "chore(auto): add new material via WhatsApp automation" \
+            --body "Automated material update proposed by WhatsApp Portal Sync workflow (run #${{ github.run_id }}). Validated with \`npm run build && npm run validate && npm run check\`."

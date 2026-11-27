@@ -369,6 +369,8 @@ html[data-theme="reading"] {
   padding: 32px 0;
   border-bottom: 1px solid var(--study-line);
   scroll-margin-top: 100px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
 }
 
 .topic-block-wrapper:last-child {
