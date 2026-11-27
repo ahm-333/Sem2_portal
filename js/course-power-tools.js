@@ -18,16 +18,21 @@
       return window.PortalNotificationsFeed.safeHref(value);
     }
     const raw = typeof value === 'string' ? value.trim() : '';
-    if (!raw || raw === '#') return '';
+    const cleaned = raw.replace(/[\u0000-\u001f\u007f]/g, '');
+    if (!cleaned || cleaned === '#' || cleaned.startsWith('//')) return '';
+    let resolved = '';
     if (window.PortalMedia && typeof window.PortalMedia.safeURL === 'function') {
-      return window.PortalMedia.safeURL(raw);
+      resolved = window.PortalMedia.safeURL(cleaned);
+    } else {
+      try {
+        const parsed = new URL(cleaned, document.baseURI);
+        resolved = ['https:', 'http:', 'file:'].includes(parsed.protocol) ? parsed.href : '';
+      } catch {
+        resolved = '';
+      }
     }
-    try {
-      const parsed = new URL(raw, document.baseURI);
-      return ['https:', 'http:', 'file:'].includes(parsed.protocol) ? parsed.href : '';
-    } catch {
-      return '';
-    }
+    if (!resolved) return '';
+    return /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(cleaned) ? resolved : cleaned;
   }
 
   function isExternalUrl(urlText) {
