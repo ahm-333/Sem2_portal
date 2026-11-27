@@ -108,11 +108,19 @@
     }
   }
 
+  function escapeHtml(value) {
+    if (typeof window !== 'undefined' && window.PortalUI && typeof window.PortalUI.escapeHtml === 'function') {
+      return window.PortalUI.escapeHtml(value ?? '');
+    }
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+
   function showTaFilterNotice(entry, onReveal) {
     removeNotices();
     const container = document.getElementById('materials') || document.querySelector('main');
     if (!container) return;
 
+    const safeTa = escapeHtml(entry?.ta ?? '');
     const notice = document.createElement('div');
     notice.className = 'portal-nav-notice glass-panel p-4 rounded-2xl border border-cyan-500/30 bg-cyan-500/10 mb-6 text-right flex flex-col sm:flex-row items-center justify-between gap-4';
     notice.setAttribute('role', 'status');
@@ -123,12 +131,12 @@
         </div>
         <div>
           <h4 class="text-xs sm:text-sm font-bold text-[var(--text-main)]">هذا المصدر مخصص لمعيد آخر</h4>
-          <p class="text-xs text-[var(--text-muted)]">تم رفع هذا الملف بواسطة <strong>${entry.ta}</strong>، بينما معيد سكشنك المعتمد مختلف. لم يتم تغيير مجموعتك أو سكشنك.</p>
+          <p class="text-xs text-[var(--text-muted)]">تم رفع هذا الملف بواسطة <strong>${safeTa}</strong>، بينما معيد سكشنك المعتمد مختلف. لم يتم تغيير مجموعتك أو سكشنك.</p>
         </div>
       </div>
       <button type="button" class="btn-reveal-hidden-ta px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 flex-shrink-0 cursor-pointer">
         <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
-        <span>عرض محتوى (${entry.ta}) والتوجه للمصدر</span>
+        <span>عرض محتوى (${safeTa}) والتوجه للمصدر</span>
       </button>
     `;
     const btn = notice.querySelector('.btn-reveal-hidden-ta');
@@ -293,13 +301,24 @@
     }
 
     if (action.url) {
+      const rawUrl = String(action.url).trim();
+      if (!rawUrl || rawUrl === '#' || rawUrl.startsWith('//')) {
+        return { valid: false, reason: 'unsafe_url_scheme' };
+      }
+      if (typeof window !== 'undefined' && window.PortalMedia && typeof window.PortalMedia.safeURL === 'function') {
+        const validated = window.PortalMedia.safeURL(rawUrl);
+        if (!validated) {
+          return { valid: false, reason: 'unsafe_url_scheme' };
+        }
+        return { valid: true, entry, action, url: action.url, isExternal: true };
+      }
       let parsedUrl;
       try {
-        parsedUrl = new URL(action.url, 'http://localhost/');
+        parsedUrl = new URL(rawUrl, 'http://localhost/');
       } catch (_) {
         return { valid: false, reason: 'invalid_url' };
       }
-      if (!['http:', 'https:'].includes(parsedUrl.protocol) && !action.url.startsWith('materials/')) {
+      if (!['http:', 'https:', 'file:'].includes(parsedUrl.protocol) && !rawUrl.startsWith('materials/')) {
         return { valid: false, reason: 'unsafe_url_scheme' };
       }
       return { valid: true, entry, action, url: action.url, isExternal: true };
@@ -362,7 +381,11 @@
     }
 
     if (row) {
-      const actionEl = row.querySelector(`[data-action-id="${actionId}"]`);
+      const cssApi = typeof window !== 'undefined' ? window.CSS : null;
+      const escapedActionId = (cssApi && typeof cssApi.escape === 'function')
+        ? cssApi.escape(actionId)
+        : String(actionId).replace(/["\\]/g, '\\$&');
+      const actionEl = row.querySelector(`[data-action-id="${escapedActionId}"]`);
       if (actionEl) {
         actionEl.focus?.({ preventScroll: true });
         actionEl.classList.add('ring-2', 'ring-indigo-400');

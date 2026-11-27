@@ -120,46 +120,66 @@
       rows.forEach(decorateRow);
     }
 
-    function init(options = {}) {
-      const courseId = options.courseId || new URL(window.location.href).searchParams.get('id');
-      const progressPanel = document.getElementById('atlas-course-progress-panel');
+    let initialized = false;
+    let activeCourseId = null;
+    let activeProgressPanel = null;
+    let updateQueued = false;
 
-      function updateAll() {
-        if (progressPanel && courseId) {
-          renderCourseSummary(progressPanel, courseId);
-        }
-        decorateAllRows();
+    function updateAll() {
+      if (activeProgressPanel && activeCourseId) {
+        renderCourseSummary(activeProgressPanel, activeCourseId);
       }
+      decorateAllRows();
+    }
 
-      // Event delegation for manual complete buttons
-      document.addEventListener('click', event => {
-        const btn = event.target.closest('[data-progress-manual]');
-        if (!btn) return;
-        const key = btn.dataset.progressManual;
-        const isPressed = btn.getAttribute('aria-pressed') === 'true';
+    function scheduleUpdateAll() {
+      if (updateQueued) return;
+      updateQueued = true;
+      Promise.resolve().then(() => {
+        updateQueued = false;
+        updateAll();
+      });
+    }
+
+    function init(options = {}) {
+      activeCourseId = options.courseId || new URL(window.location.href).searchParams.get('id');
+      activeProgressPanel = document.getElementById('atlas-course-progress-panel');
+
+      if (!initialized) {
+        initialized = true;
+
+        // Event delegation for manual complete buttons
+        document.addEventListener('click', event => {
+          const btn = event.target.closest('[data-progress-manual]');
+          if (!btn || btn.disabled || btn.getAttribute('aria-disabled') === 'true') return;
+          const key = btn.dataset.progressManual;
+          const isPressed = btn.getAttribute('aria-pressed') === 'true';
+          const service = getProgressService();
+          if (service) {
+            service.setManualComplete(key, !isPressed);
+          }
+        });
+
+        // Synchronize with state changes (coalesced to prevent double renders on subscribe + progress-changed/storage)
+        window.addEventListener('portal:progress-changed', scheduleUpdateAll);
+        window.addEventListener('studentProfileChanged', scheduleUpdateAll);
+        window.addEventListener('portal:content-ready', scheduleUpdateAll);
+        window.addEventListener('portal:family-changed', () => decorateAllRows());
+        window.addEventListener('pageshow', event => {
+          if (event.persisted) scheduleUpdateAll();
+        });
+
         const service = getProgressService();
-        if (service) {
-          service.setManualComplete(key, !isPressed);
+        if (service && typeof service.subscribe === 'function') {
+          // PortalStudyState already forwards cross-tab storage events to subscribers.
+          service.subscribe(scheduleUpdateAll);
+        } else {
+          window.addEventListener('storage', event => {
+            if (event.key === null || (event.key && event.key.startsWith('sem2_study_v1:'))) {
+              scheduleUpdateAll();
+            }
+          });
         }
-      });
-
-      // Synchronize with state changes
-      window.addEventListener('portal:progress-changed', updateAll);
-      window.addEventListener('studentProfileChanged', updateAll);
-      window.addEventListener('portal:content-ready', () => {
-        decorateAllRows();
-        if (progressPanel && courseId) renderCourseSummary(progressPanel, courseId);
-      });
-      window.addEventListener('portal:family-changed', () => decorateAllRows());
-      window.addEventListener('storage', event => {
-        if (event.key && event.key.startsWith('sem2_study_v1:')) {
-          updateAll();
-        }
-      });
-
-      const service = getProgressService();
-      if (service && typeof service.subscribe === 'function') {
-        service.subscribe(updateAll);
       }
 
       updateAll();
