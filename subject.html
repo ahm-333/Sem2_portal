@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark" class="dark">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <!-- Vercel Web Analytics -->
@@ -38,7 +38,6 @@
 
   <!-- التنسيقات المخصصة والأوضاع الثلاثة والمسارين -->
   <link rel="stylesheet" href="css/style.css?v=1792424832344">
-  <link rel="stylesheet" href="css/processor.css">
   <link rel="stylesheet" href="css/a1.css">
   <link rel="stylesheet" href="css/a1-journey.css">
   <link rel="stylesheet" href="css/studio.css">
@@ -56,11 +55,11 @@
   <a href="index.html" class="a1-brand"><span class="a1-brand-mark" aria-hidden="true"></span><span><strong lang="en">Kernal</strong><small>The core of every study</small></span></a>
   <div class="studio-topbar-title"><i data-lucide="graduation-cap" aria-hidden="true"></i><span>الفرقة الثانية — الترم الأول <span class="studio-dot">/</span> الذكاء الاصطناعي</span></div>
   <div class="a1-header-actions">
-    <button id="share-btn" aria-label="نسخ رابط المادة" title="نسخ رابط المادة"><i data-lucide="share-2" aria-hidden="true"></i></button>
+    <button id="share-btn" type="button" aria-label="نسخ رابط المادة" title="نسخ رابط المادة"><i data-lucide="share-2" aria-hidden="true"></i></button>
     <a href="index.html#library" class="studio-search-shortcut" aria-label="البحث في مكتبة المصادر"><i data-lucide="search" aria-hidden="true"></i><span>ابحث في المصادر</span><kbd>/</kbd></a>
-    <button data-open-profile-modal class="a1-profile" title="تغيير مجموعتك أو سكشنك"><span class="student-profile-badge"><i data-lucide="user" aria-hidden="true"></i><span>مجموعتي</span></span><i data-lucide="chevron-down" aria-hidden="true"></i></button>
-    <div class="a1-theme-options" role="group" aria-label="وضع العرض"><button data-theme-btn="light" aria-label="الوضع النهاري" title="الوضع النهاري"><i data-lucide="sun" aria-hidden="true"></i></button><button data-theme-btn="dark" aria-label="الوضع الليلي" title="الوضع الليلي"><i data-lucide="moon" aria-hidden="true"></i></button><button data-theme-btn="reading" aria-label="وضع القراءة" title="وضع القراءة"><i data-lucide="book-open" aria-hidden="true"></i></button></div>
-    <button id="cycle-theme-btn" class="a1-theme-cycle" aria-label="تبديل وضع العرض"><i data-lucide="sun" aria-hidden="true"></i></button>
+    <button type="button" data-open-profile-modal class="a1-profile" title="تغيير مجموعتك أو سكشنك"><span class="student-profile-badge"><i data-lucide="user" aria-hidden="true"></i><span>مجموعتي</span></span><i data-lucide="chevron-down" aria-hidden="true"></i></button>
+    <div class="a1-theme-options" role="group" aria-label="وضع العرض"><button type="button" data-theme-btn="light" aria-label="الوضع النهاري" title="الوضع النهاري"><i data-lucide="sun" aria-hidden="true"></i></button><button type="button" data-theme-btn="dark" aria-label="الوضع الليلي" title="الوضع الليلي"><i data-lucide="moon" aria-hidden="true"></i></button><button type="button" data-theme-btn="reading" aria-label="وضع القراءة" title="وضع القراءة"><i data-lucide="book-open" aria-hidden="true"></i></button></div>
+    <button id="cycle-theme-btn" type="button" class="a1-theme-cycle" aria-label="تبديل وضع العرض"><i data-lucide="sun" aria-hidden="true"></i></button>
   </div>
 </header>
 
@@ -83,7 +82,7 @@
       <!-- قائمة منسدلة للانتقال السريع لمادة أخرى -->
       <div class="flex items-center gap-2">
         <span class="text-[var(--text-dim)]">الانتقال السريع:</span>
-        <select id="quick-course-select" class="glass-panel text-xs rounded-xl px-3 py-1.5 border text-[var(--text-main)] bg-[var(--bg-surface)] focus:outline-none">
+        <select id="quick-course-select" aria-label="الانتقال السريع لمادة أخرى" class="glass-panel text-xs rounded-xl px-3 py-1.5 border text-[var(--text-main)] bg-[var(--bg-surface)] focus:outline-none">
           <!-- يتم الملء تلقائياً بجميع المواد -->
         </select>
       </div>
@@ -112,7 +111,7 @@
         <div class="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs space-y-2 min-w-[240px]">
           <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2 mb-2">
             <span class="text-[var(--text-dim)] font-medium">هيئة التدريس الخاصة بك:</span>
-            <button data-open-profile-modal class="text-[10px] text-indigo-400 hover:underline font-bold">تغيير</button>
+            <button type="button" data-open-profile-modal class="text-[10px] text-indigo-400 hover:underline font-bold">تغيير</button>
           </div>
           <div class="flex items-center gap-2 text-[var(--text-main)]" id="subject-doctor-info">
             <i data-lucide="graduation-cap" class="w-4 h-4 text-indigo-400 flex-shrink-0"></i>
@@ -139,6 +138,7 @@
         
         <!-- زر طريق المحاضرة -->
         <button 
+          type="button"
           data-track="lecture" 
           class="track-btn active-track-lecture p-4 sm:p-5 rounded-2xl border text-right flex items-center gap-4 transition-all btn-smooth"
         >
@@ -156,6 +156,7 @@
 
         <!-- زر طريق السكشن -->
         <button 
+          type="button"
           data-track="section" 
           class="track-btn p-4 sm:p-5 rounded-2xl border text-right flex items-center gap-4 transition-all border-[var(--border-subtle)] hover:border-cyan-500/40 text-[var(--text-muted)] btn-smooth"
         >
@@ -190,7 +191,7 @@
             <p class="text-[var(--text-muted)] mt-0.5" id="lecture-slot-desc">جارٍ التحميل...</p>
           </div>
         </div>
-        <button data-open-profile-modal class="text-indigo-400 hover:underline font-bold flex items-center gap-1 self-start sm:self-auto">
+        <button type="button" data-open-profile-modal class="text-indigo-400 hover:underline font-bold flex items-center gap-1 self-start sm:self-auto">
           <span>تغيير المجموعة</span>
           <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
         </button>
@@ -235,6 +236,7 @@
             </a>
 
             <button 
+              type="button"
               id="toggle-preview-btn" 
               class="w-full py-3 px-4 rounded-2xl glass-panel border text-xs sm:text-sm font-medium text-[var(--text-main)] hover:bg-indigo-600 hover:text-white transition-all flex items-center justify-center gap-2 btn-smooth"
             >
@@ -251,7 +253,7 @@
               <i data-lucide="monitor" class="w-4 h-4 text-indigo-400"></i>
               معاينة موقع الشرح مباشرة:
             </span>
-            <button id="close-preview-btn" class="hover:text-red-400 flex items-center gap-1 font-bold">
+            <button type="button" id="close-preview-btn" class="hover:text-red-400 flex items-center gap-1 font-bold">
               <i data-lucide="x" class="w-3.5 h-3.5"></i>
               إغلاق المعاينة
             </button>
@@ -358,7 +360,7 @@
             <p class="text-[var(--text-muted)] mt-0.5" id="section-slot-desc">جارٍ التحميل...</p>
           </div>
         </div>
-        <button data-open-profile-modal class="text-cyan-400 hover:underline font-bold flex items-center gap-1 self-start sm:self-auto">
+        <button type="button" data-open-profile-modal class="text-cyan-400 hover:underline font-bold flex items-center gap-1 self-start sm:self-auto">
           <span>تغيير السكشن</span>
           <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
         </button>
@@ -460,7 +462,7 @@
   </main>
 
   <!-- تنبيه منبثق (Toast) عند نسخ الرابط -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl glass-panel border border-emerald-500/30 text-emerald-400 text-xs font-bold shadow-xl flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-300">
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl glass-panel border border-emerald-500/30 text-emerald-400 text-xs font-bold shadow-xl flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-300">
     <i data-lucide="check-circle" class="w-4 h-4"></i>
     <span>تم نسخ الرابط بنجاح! يمكنك مشاركته مع زملائك.</span>
   </div>
@@ -480,7 +482,7 @@
           </div>
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
-          <a id="pdf-modal-open-new" href="#" target="_blank" class="px-3.5 py-2 rounded-xl glass-panel border text-xs font-bold text-[var(--text-main)] hover:bg-indigo-600 hover:text-white transition-all flex items-center gap-1.5 shadow-sm" title="فتح في نافذة كاملة">
+          <a id="pdf-modal-open-new" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl glass-panel border text-xs font-bold text-[var(--text-main)] hover:bg-indigo-600 hover:text-white transition-all flex items-center gap-1.5 shadow-sm" title="فتح في نافذة كاملة">
             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">نافذة جديدة</span>
           </a>
@@ -488,8 +490,8 @@
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">تحميل</span>
           </a>
-          <button id="pdf-modal-close" class="w-9 h-9 rounded-xl glass-panel border text-[var(--text-muted)] hover:text-red-400 hover:border-red-400/30 flex items-center justify-center transition-all" title="إغلاق">
-            <i data-lucide="x" class="w-4 h-4"></i>
+          <button id="pdf-modal-close" type="button" aria-label="إغلاق" class="w-9 h-9 rounded-xl glass-panel border text-[var(--text-muted)] hover:text-red-400 hover:border-red-400/30 flex items-center justify-center transition-all" title="إغلاق">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
           </button>
         </div>
       </div>
@@ -519,14 +521,14 @@
             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">فتح في YouTube</span>
           </a>
-          <button id="video-modal-close" class="w-9 h-9 rounded-xl glass-panel border text-[var(--text-muted)] hover:text-red-400 hover:border-red-400/30 flex items-center justify-center transition-all" title="إغلاق">
-            <i data-lucide="x" class="w-4 h-4"></i>
+          <button id="video-modal-close" type="button" aria-label="إغلاق" class="w-9 h-9 rounded-xl glass-panel border text-[var(--text-muted)] hover:text-red-400 hover:border-red-400/30 flex items-center justify-center transition-all" title="إغلاق">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
           </button>
         </div>
       </div>
       <!-- محتوى الفيديو iframe -->
       <div class="flex-1 w-full h-full bg-black relative">
-        <iframe id="video-modal-frame" src="" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        <iframe id="video-modal-frame" src="" class="w-full h-full border-0" title="مشاهدة الشرح بالفيديو" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
       </div>
     </div>
   </div>
@@ -555,22 +557,22 @@
         <div class="flex items-center gap-2 flex-shrink-0">
           <!-- أزرار تكبير وتصغير حجم الخط للقراءة المريحة -->
           <div class="a1-reader-zoom flex items-center gap-1 glass-panel px-1.5 py-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
-            <button id="study-font-zoom-out" type="button" class="w-7 h-7 rounded-lg text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface)] flex items-center justify-center transition-all cursor-pointer" title="تصغير حجم الخط">
+            <button id="study-font-zoom-out" type="button" aria-label="تصغير حجم الخط" class="w-7 h-7 rounded-lg text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface)] flex items-center justify-center transition-all cursor-pointer" title="تصغير حجم الخط">
               A-
             </button>
-            <button id="study-font-zoom-in" type="button" class="w-7 h-7 rounded-lg text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface)] flex items-center justify-center transition-all cursor-pointer" title="تكبير حجم الخط">
+            <button id="study-font-zoom-in" type="button" aria-label="تكبير حجم الخط" class="w-7 h-7 rounded-lg text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface)] flex items-center justify-center transition-all cursor-pointer" title="تكبير حجم الخط">
               A+
             </button>
           </div>
 
           <!-- زر وضع ملء الشاشة وتكبير الصفحة -->
-          <button id="study-modal-fullscreen" type="button" class="w-9 h-9 rounded-xl glass-panel border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-indigo-500 dark:hover:text-indigo-300 hover:border-indigo-500/30 flex items-center justify-center transition-all cursor-pointer" title="وضع ملء الشاشة (تكبير النافذة)">
-            <i id="fullscreen-icon" data-lucide="maximize-2" class="w-4 h-4"></i>
+          <button id="study-modal-fullscreen" type="button" aria-label="وضع ملء الشاشة" class="w-9 h-9 rounded-xl glass-panel border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-indigo-500 dark:hover:text-indigo-300 hover:border-indigo-500/30 flex items-center justify-center transition-all cursor-pointer" title="وضع ملء الشاشة (تكبير النافذة)">
+            <i id="fullscreen-icon" data-lucide="maximize-2" class="w-4 h-4" aria-hidden="true"></i>
           </button>
 
           <!-- زر إغلاق النافذة -->
-          <button id="study-modal-close" type="button" class="w-9 h-9 rounded-xl glass-panel border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-rose-500 hover:border-rose-500/30 flex items-center justify-center transition-all cursor-pointer" title="إغلاق">
-            <i data-lucide="x" class="w-4 h-4"></i>
+          <button id="study-modal-close" type="button" aria-label="إغلاق" class="w-9 h-9 rounded-xl glass-panel border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-rose-500 hover:border-rose-500/30 flex items-center justify-center transition-all cursor-pointer" title="إغلاق">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
           </button>
         </div>
       </div>
@@ -669,8 +671,8 @@
 
   <!-- ملفات الجافاسكربت -->
   <script defer src="js/shared/dialog.js"></script>
-  <script defer src="js/shared/ui.js"></script>
   <script defer src="js/shared/media.js"></script>
+  <script defer src="js/shared/ui.js"></script>
   <script defer src="js/courses-data.js?v=1792424832344"></script>
   <script defer src="js/schedule-data.js?v=1792424832344"></script>
   <script defer src="js/a1-identity.js"></script>
@@ -700,6 +702,9 @@
   <script defer src="js/studio-course.js"></script>
   <script defer src="js/course-power-data.js"></script>
   <script defer src="js/question-bank-loader.js"></script>
+  <script defer src="js/power-tools/notifications-feed.js"></script>
+  <script defer src="js/power-tools/study-timer-engine.js"></script>
+  <script defer src="js/power-tools/midterm-engine.js"></script>
   <script defer src="js/course-power-tools.js"></script>
   <script defer src="js/vendor/gsap/gsap.min.js"></script>
   <script defer src="js/studio-motion.js"></script>

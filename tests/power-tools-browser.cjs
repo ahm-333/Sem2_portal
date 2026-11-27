@@ -393,4 +393,217 @@ exports.register = async ({scenario: runScenario}) => {
     assert((await page.locator('#midterm-flag-btn').innerText()).includes('إزالة'));
     assert.equal(await page.locator('#start-midterm-btn').count(), 0);
   });
+  await scenario('power-home-does-not-tick-or-autosubmit-active-midterm-and-lazy-mounts-modal', async ({page, go}) => {
+    await settled(page);
+    await page.addInitScript(() => {
+      const courseId = 'computer-architecture';
+      const expiredExam = {
+        questions: [
+          { uid: 'computer-architecture:1:q1', courseId, lectureLabel: 'المحاضرة 1', topic: 'IAS', question: 'Q1?', options: ['A', 'B'], correct: 0, explanation: 'Exp' }
+        ],
+        answers: {},
+        flags: [],
+        currentIndex: 0,
+        submitted: false,
+        totalSec: 600,
+        remainingSec: 10,
+        deadline: Date.now() - 5000,
+        paused: false,
+        timerId: null
+      };
+      localStorage.setItem('sem2_active_exam_v1:' + courseId, JSON.stringify(expiredExam));
+    });
+    await go('index.html');
+    await page.waitForTimeout(1200);
+    const savedAfterHome = await page.evaluate(() => JSON.parse(localStorage.getItem('sem2_active_exam_v1:' + window.COURSES_DATA[0].id)));
+    assert.equal(savedAfterHome.submitted, false, 'home page must never tick or auto-submit an active course exam');
+    assert.equal(await page.locator('#course-power-modal').count(), 0, 'power modal should be lazy-injected only on first open');
+    assert.equal(await page.evaluate(() => typeof window.COURSE_POWER_DATA), 'undefined', 'heavy per-course power data stays off index.html cold path');
+    await page.locator('#portal-notif-bell-btn').click();
+    await page.locator('#course-power-modal').waitFor({state: 'visible'});
+    assert.equal(await page.locator('#course-power-modal').count(), 1);
+  });
+  await scenario('power-paused-exam-stops-polling-interval', async ({page, go}) => {
+    await settled(page);
+    await page.addInitScript(() => {
+      window.__activeIntervals = new Set();
+      const origSet = window.setInterval.bind(window);
+      const origClear = window.clearInterval.bind(window);
+      window.setInterval = function (...args) {
+        const id = origSet(...args);
+        window.__activeIntervals.add(id);
+        return id;
+      };
+      window.clearInterval = function (id) {
+        window.__activeIntervals.delete(id);
+        return origClear(id);
+      };
+    });
+    await go('subject.html?id=database-systems');
+    await page.locator('[data-open-power-tool="midterm"]').click();
+    await page.locator('#start-midterm-btn').click();
+    const runningCount = await page.evaluate(() => window.__activeIntervals.size);
+    assert(runningCount >= 1, 'running timed exam registers an interval');
+    await page.locator('#midterm-pause-btn').click();
+    const pausedCount = await page.evaluate(() => window.__activeIntervals.size);
+    assert.equal(pausedCount, runningCount - 1, 'pausing the exam stops its 1s polling interval');
+    await page.locator('#midterm-pause-btn').click();
+    const resumedCount = await page.evaluate(() => window.__activeIntervals.size);
+    assert.equal(resumedCount, runningCount, 'resuming the exam restores its 1s polling interval');
+  });
+  await scenario('power-midterm-reconciles-across-tabs-via-storage', async ({page, context, go}) => {
+    await openExam(page, go);
+    const other = await context.newPage();
+    await settled(other);
+    other.setDefaultTimeout(6000);
+    await other.goto(page.url(), {waitUntil: 'domcontentloaded'});
+    await other.locator('#portal-timer-nav-btn').waitFor({state: 'visible'});
+    await other.locator('[data-open-power-tool="midterm"]').click();
+    await other.locator('[data-midterm-opt="0"]').click();
+    await page.waitForFunction(() => document.querySelector('[data-midterm-opt="0"]')?.getAttribute('aria-pressed') === 'true');
+    await other.locator('#midterm-submit-btn').click();
+    await other.locator('#midterm-confirm-submit').click();
+    await other.locator('#midterm-result-banner').waitFor({state: 'visible'});
+    await page.locator('#midterm-result-banner').waitFor({state: 'visible'});
+    assert((await page.locator('#midterm-result-banner').innerText()).includes('نتيجة امتحان الميدتيرم'));
+  });
+  await scenario('power-rejects-unsafe-urls-and-uses-valid-home-anchors', async ({page, go}) => {
+    await settled(page);
+    await go('subject.html?id=data-structure');
+    const notifUrls = await page.evaluate(() => (window.PORTAL_NOTIFICATIONS || []).map(n => ({ id: n.id, url: n.url })));
+    assert.equal(notifUrls.find(n => n.id === 'notif-studio-continue-summaries')?.url, 'index.html#continue');
+    assert.equal(notifUrls.find(n => n.id === 'notif-studio-search-ranking')?.url, 'index.html#library');
+    assert.equal(notifUrls.some(n => String(n.url).includes('#studio')), false, 'no broken #studio anchor remains in notifications');
+
+    await page.evaluate(() => {
+      window.PORTAL_NOTIFICATIONS = [
+        { id: 'unsafe-js', isNew: true, dateLabel: 'test', courseId: 'data-structure', courseName: 'DS', typeLabel: 't', title: '<img src=x onerror=alert(1)>', desc: 'd', url: 'javascript:alert(1)' },
+        { id: 'unsafe-data', isNew: true, dateLabel: 'test', courseId: 'data-structure', courseName: 'DS', typeLabel: 't', title: 'Data URL', desc: 'd', url: 'data:text/html,<script>alert(1)</script>' },
+        { id: 'unsafe-vbs', isNew: true, dateLabel: 'test', courseId: 'data-structure', courseName: 'DS', typeLabel: 't', title: 'VBS URL', desc: 'd', url: 'vbscript:msgbox(1)' },
+        { id: 'unsafe-hash', isNew: true, dateLabel: 'test', courseId: 'data-structure', courseName: 'DS', typeLabel: 't', title: 'Hash URL', desc: 'd', url: '#' }
+      ];
+      window.COURSE_POWER_DATA['data-structure'].interactiveHub.mainUrl = 'javascript:alert(2)';
+      window.COURSE_POWER_DATA['data-structure'].interactiveHub.items = [
+        { title: 'Unsafe Hub Item', sub: 'Sub', url: 'data:text/html,evil' },
+        { title: 'Bare Hash Item', sub: 'Sub', url: '#' }
+      ];
+    });
+    await page.locator('#portal-notif-bell-btn').click();
+    for (const id of ['unsafe-js', 'unsafe-data', 'unsafe-vbs', 'unsafe-hash']) {
+      const link = page.locator(`[data-mark-notif-read="${id}"]`);
+      assert.equal(await link.getAttribute('href'), null, id + ' must not emit href');
+      assert.equal(await link.getAttribute('aria-disabled'), 'true', id + ' must be marked aria-disabled');
+    }
+    await page.locator('#power-modal-close').click();
+    await page.locator('[data-open-power-tool="interactive"]').click();
+    assert.equal(await page.locator('#interactive-hub-main-link').getAttribute('href'), null, 'unsafe interactive mainUrl must not emit href');
+    assert.equal(await page.locator('#interactive-hub-main-link').getAttribute('aria-disabled'), 'true');
+    const hubHrefs = await page.locator('#interactive-units-list a.power-action-link').evaluateAll(els => els.map(el => ({ id: el.id, href: el.getAttribute('href'), disabled: el.getAttribute('aria-disabled') })));
+    assert.equal(hubHrefs[0].href, null, 'unsafe data: hub item must not emit href');
+    assert.equal(hubHrefs[0].disabled, 'true');
+    assert.equal(hubHrefs[1].href, null, 'bare # hub item must not emit href');
+    assert.equal(hubHrefs[1].disabled, 'true');
+  });
+  await scenario('power-storage-warning-on-notif-save-failure-and-zero-1hz-timer-storage-churn', async ({page, go}) => {
+    await settled(page);
+    await go('index.html');
+    await page.clock.install();
+    await page.locator('#portal-timer-nav-btn').click();
+    await page.locator('#study-timer-toggle-btn').click();
+    const readsDuringTick = await page.evaluate(async () => {
+      let reads = 0;
+      const origGet = Storage.prototype.getItem;
+      Storage.prototype.getItem = function (...args) {
+        if (args[0] === 'sem2_study_timer_active_v1') reads++;
+        return origGet.apply(this, args);
+      };
+      return new Promise(resolve => {
+        window.__restoreGet = () => { Storage.prototype.getItem = origGet; return reads; };
+        resolve(0);
+      });
+    });
+    assert.equal(readsDuringTick, 0);
+    await page.clock.runFor(5200);
+    const totalReads = await page.evaluate(() => window.__restoreGet());
+    assert.equal(totalReads, 0, 'tickStudyTimer must not poll localStorage/JSON.parse at 1Hz');
+    await page.locator('#power-modal-close').click();
+    await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error('blocked'); }; });
+    await page.locator('#portal-notif-bell-btn').click();
+    await page.locator('#mark-all-notifs-read').click();
+    await page.locator('#power-storage-warning').waitFor({state: 'visible'});
+  });
+  await scenario('power-shell-wcag-and-processor-ready-aria', async ({page, go}) => {
+    await settled(page);
+    await go('subject.html?id=database-systems');
+    assert.equal(await page.locator('link[href*="processor.css"]').count(), 0, 'subject.html must not load dead processor.css');
+    assert.equal(await page.locator('#toast').getAttribute('role'), 'status');
+    assert.equal(await page.locator('#toast').getAttribute('aria-live'), 'polite');
+    assert.ok((await page.locator('#video-modal-frame').getAttribute('title') || '').trim().length > 0, 'video iframe needs accessible title');
+    assert.equal(await page.locator('#pdf-modal-open-new').getAttribute('rel'), 'noopener noreferrer');
+    for (const id of ['pdf-modal-close', 'video-modal-close', 'study-modal-close', 'study-modal-fullscreen']) {
+      assert.equal(await page.locator('#' + id).getAttribute('type'), 'button', id + ' must have type="button"');
+      assert.ok((await page.locator('#' + id).getAttribute('aria-label') || '').trim().length > 0, id + ' must have aria-label');
+    }
+  });
+  await runScenario('power-processor-ready-toggles-aria-hidden-with-visibility', async ({page, go}) => {
+    await page.addInitScript(() => localStorage.setItem('sem2_first_visit_configured', 'true'));
+    await go('index.html?intro=processor');
+    await page.locator('.processor-intro').waitFor();
+    assert.equal(await page.locator('.processor-ready').getAttribute('aria-hidden'), 'true');
+    assert.equal(await page.locator('.processor-enter-btn').getAttribute('tabindex'), '-1');
+    await page.evaluate(() => {
+      const t = window.ScrollTrigger.getById('sem2-processor-intro');
+      window.scrollTo(0, t.end);
+      window.ScrollTrigger.update();
+    });
+    await page.waitForFunction(() => document.querySelector('.processor-ready')?.getAttribute('aria-hidden') === 'false');
+    assert.equal(await page.locator('.processor-enter-btn').getAttribute('tabindex'), '0');
+  });
+  await scenario('power-new-exam-does-not-resurrect-when-storage-setitem-fails', async ({page, go}) => {
+    await settled(page);
+    await go('subject.html?id=database-systems');
+    await page.evaluate(() => {
+      Storage.prototype.setItem = () => { throw new Error('QuotaExceededError'); };
+    });
+    await page.locator('[data-open-power-tool="midterm"]').click();
+    await page.locator('#start-midterm-btn:enabled').waitFor();
+    await page.locator('#start-midterm-btn').click();
+    await page.locator('#power-storage-warning').waitFor({state: 'visible'});
+    await page.locator('#midterm-submit-btn').click();
+    await page.locator('#midterm-confirm-submit').click();
+    await page.locator('#midterm-result-banner').waitFor({state: 'visible'});
+    await page.locator('#midterm-new-exam-btn').click();
+    await page.locator('#start-midterm-btn:enabled').waitFor();
+    await page.evaluate(() => window.dispatchEvent(new window.Event('focus')));
+    assert.equal(await page.locator('#midterm-result-banner').count(), 0, 'window focus must not resurrect cleared exam from PortalStorage memory overlay');
+    await page.locator('#start-midterm-btn').click();
+    assert.equal(await page.locator('#midterm-result-banner').count(), 0, 'starting a new exam must not resurrect the prior submitted exam');
+    await page.locator('[data-midterm-opt="0"]').waitFor({state: 'visible'});
+    assert.equal(await page.locator('[data-midterm-opt="0"]').isDisabled(), false);
+  });
+  await scenario('power-restored-exam-renders-synchronously-before-bank-loads', async ({page, go}) => {
+    await openExam(page, go);
+    const originalOptions = await page.locator('[data-midterm-opt] > span:first-child').allTextContents();
+    assert(originalOptions.length >= 2);
+    let releaseBank;
+    let routeSettled;
+    const bankGate = new Promise(resolve => { releaseBank = resolve; });
+    const routeDone = new Promise(resolve => { routeSettled = resolve; });
+    await page.route('**/js/course-question-bank.js*', async route => {
+      await bankGate;
+      await route.continue().catch(() => {});
+      routeSettled();
+    });
+    try {
+      await reloadTools(page);
+      await page.locator('[data-open-power-tool="midterm"]').click();
+      // Must render restored exam synchronously without waiting for the delayed question bank.
+      const restoredOptions = await page.locator('[data-midterm-opt] > span:first-child').allTextContents();
+      assert.deepEqual(restoredOptions, originalOptions, 'restored exam options must render synchronously before bank fetch resolves');
+    } finally {
+      releaseBank();
+      await Promise.race([routeDone, page.waitForTimeout(500)]);
+      await page.unroute('**/js/course-question-bank.js*');
+    }
+  });
 };
