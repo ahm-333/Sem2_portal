@@ -25,6 +25,7 @@ html[data-study-shell] :is(#btnFontDec,#btnFontInc,#btn-open-toc,.chapter-pill) 
 html[data-study-shell] :is(#btnThemeSepia,#btnThemeWhite,#btnThemeDark) { min-width:36px;min-height:36px; }
 html[data-study-shell] :is(.inline-code,[class*="inline-code-"],.en-inline) { unicode-bidi:isolate; }
 html[data-study-shell] :is(#part-2,#part-3,#part-4,#part-5,#part-6) { content-visibility:auto;contain-intrinsic-size:auto 900px; }
+html[data-study-shell]:has(#part-2,#part-3,#part-4,#part-5,#part-6) { scroll-behavior:auto; }
 html[data-study-course="operating-system"] body > :is(.site-header,.skip) { display:none; }
 html[data-study-shell] :is(a,button,select,input,summary,textarea):focus-visible { outline:3px solid var(--study-focus)!important;outline-offset:3px; }
 html[data-study-shell][data-theme="dark"] button:not([class*="bg-"]) { background:var(--study-soft);color:var(--study-ink); }
