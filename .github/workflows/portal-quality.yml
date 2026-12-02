@@ -1,9 +1,9 @@
 name: Portal quality checks
 on:
   push:
-    paths: ['index.html', 'subject.html', 'js/**', 'css/**', 'education-preview/os/**', 'study/**', 'vercel.json', '.vercelignore', 'tests/**', 'tools/*.cjs', 'tools/pending-schedule.json', '*config.cjs', 'package*.json', '.github/workflows/portal-quality.yml']
+    paths: ['index.html', 'subject.html', 'js/**', 'css/**', 'education-preview/os/**', 'study/**', 'materials/**', 'docs/education/**', 'docs/A1-CONTENT-BASELINE.json', 'docs/review/performance/content-baseline.json', 'site.webmanifest', 'favicon*', '*.png', '.gitattributes', 'vercel.json', '.vercelignore', 'tests/**', 'tools/*.cjs', 'tools/*.js', 'tools/pending-schedule.json', '*config.cjs', 'package*.json', '.github/workflows/portal-quality.yml']
   pull_request:
-    paths: ['index.html', 'subject.html', 'js/**', 'css/**', 'education-preview/os/**', 'study/**', 'vercel.json', '.vercelignore', 'tests/**', 'tools/*.cjs', 'tools/pending-schedule.json', '*config.cjs', 'package*.json', '.github/workflows/portal-quality.yml']
+    paths: ['index.html', 'subject.html', 'js/**', 'css/**', 'education-preview/os/**', 'study/**', 'materials/**', 'docs/education/**', 'docs/A1-CONTENT-BASELINE.json', 'docs/review/performance/content-baseline.json', 'site.webmanifest', 'favicon*', '*.png', '.gitattributes', 'vercel.json', '.vercelignore', 'tests/**', 'tools/*.cjs', 'tools/*.js', 'tools/pending-schedule.json', '*config.cjs', 'package*.json', '.github/workflows/portal-quality.yml']
 permissions:
   contents: read
 jobs:
@@ -29,5 +29,37 @@ jobs:
             test-results/**/*.json
             test-results/**/*.png
             test-results/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  study-matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, msedge, firefox, webkit]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx --no-install playwright install --with-deps ${{ matrix.engine }}
+      - name: Run study feature suite (${{ matrix.engine }})
+        env:
+          PORTAL_STUDY_ENGINE: ${{ matrix.engine }}
+          PORTAL_TEST_OUTPUT: test-results/${{ matrix.engine }}
+        run: npm run test:study
+      - name: Save study matrix evidence (${{ matrix.engine }})
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: portal-study-evidence-${{ matrix.engine }}
+          path: |
+            test-results/${{ matrix.engine }}/**/*.json
+            test-results/${{ matrix.engine }}/**/*.png
+            test-results/${{ matrix.engine }}/**/*.log
           if-no-files-found: ignore
           retention-days: 7
