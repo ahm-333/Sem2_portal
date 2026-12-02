@@ -1,5 +1,10 @@
 /* Slide walkthrough, navigation and reader controls. */
 (function () {
+  function escapeHtml(value) {
+    if (window.PortalUI?.escapeHtml) return window.PortalUI.escapeHtml(value);
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+
   function create() {
   // ============================================================================
   // المذاكرة والشرح الذكي للمحاضرات (Smart Lecture Study Modal)
@@ -19,6 +24,9 @@
   const studyFullscreenBtn = document.getElementById("study-modal-fullscreen");
   const studyFontZoomIn = document.getElementById("study-font-zoom-in");
   const studyFontZoomOut = document.getElementById("study-font-zoom-out");
+  if (!studyModal || !studyTabBtnSlides || !studySlidesView || !studySlidesFeed) {
+    return {open() {}, close() {}};
+  }
 
   let imageZoom;
   function openImageZoom(src, title) {
@@ -48,11 +56,13 @@
   let readerMode = "explanation";
   let activeContentKey = null, activeQuizVersion = null, restoringPosition = true;
   function saveReaderPosition() {
-    if (restoringPosition || !activeContentKey || !currentLecture) return;
+    if (restoringPosition || !activeContentKey || !currentLecture || !Array.isArray(currentLecture.slides) || !currentLecture.slides.length) return;
+    const activeSlide = currentLecture.slides[currentSlideIndex];
+    if (!activeSlide) return;
     const existing = window.PortalStudyState.getItem(activeContentKey);
     window.PortalStudyState.updateItem(activeContentKey, {
       startedAt: existing?.startedAt || new Date().toISOString(),
-      reader: {slideId: currentLecture.slides[currentSlideIndex].num, tab: Boolean(studyTabBtnQuiz && studyTabBtnQuiz.classList.contains('active')) ? 'quiz' : (readerMode === 'slide' ? 'original' : 'explanation'), updatedAt: new Date().toISOString()}
+      reader: {slideId: activeSlide.num, tab: Boolean(studyTabBtnQuiz && studyTabBtnQuiz.classList.contains('active')) ? 'quiz' : (readerMode === 'slide' ? 'original' : 'explanation'), updatedAt: new Date().toISOString()}
     });
   }
   studyModal.classList.add("a1-reader-workspace");
@@ -68,29 +78,32 @@
   pagination.innerHTML = '<button type="button" data-reader-step="prev">السابق</button><span data-reader-position role="status"></span><button type="button" data-reader-step="next">التالي</button>';
   outline.append(studyJumpBar); body.append(studySlidesFeed, pagination); layout.append(outline, body); studySlidesView.append(layout);
   function selectSlide(index, focus = false) {
-    if (!currentLecture) return;
+    if (!currentLecture || !Array.isArray(currentLecture.slides) || !currentLecture.slides.length) return;
     currentSlideIndex = Math.max(0, Math.min(currentLecture.slides.length - 1, index));
     const slide = currentLecture.slides[currentSlideIndex];
+    if (!slide) return;
     studySlidesFeed.querySelectorAll('.slide-study-card').forEach(card => { card.hidden = Number(card.dataset.slideNum) !== slide.num; });
-    studyJumpBar.querySelectorAll('button').forEach(button => {
-      const active = button.dataset.jumpTo === 'slide-card-' + slide.num;
-      button.className = 'study-jump-pill' + (active ? ' a1-current-slide' : '');
-      if (active) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
-    });
-    const activePill = studyJumpBar.querySelector('[aria-current="step"]');
-    if (activePill) {
-      const viewport = window.matchMedia('(max-width:760px)').matches ? studyJumpBar : outline;
-      const box = viewport.getBoundingClientRect(), pill = activePill.getBoundingClientRect();
-      const left = pill.left < box.left ? pill.left - box.left : pill.right > box.right ? pill.right - box.right : 0;
-      const top = pill.top < box.top ? pill.top - box.top : pill.bottom > box.bottom ? pill.bottom - box.bottom : 0;
-      viewport.scrollBy({left, top, behavior: 'instant'});
+    if (studyJumpBar) {
+      studyJumpBar.querySelectorAll('button').forEach(button => {
+        const active = button.dataset.jumpTo === 'slide-card-' + slide.num;
+        button.className = 'study-jump-pill' + (active ? ' a1-current-slide' : '');
+        if (active) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
+      });
+      const activePill = studyJumpBar.querySelector('[aria-current="step"]');
+      if (activePill) {
+        const viewport = window.matchMedia('(max-width:760px)').matches ? studyJumpBar : outline;
+        const box = viewport.getBoundingClientRect(), pill = activePill.getBoundingClientRect();
+        const left = pill.left < box.left ? pill.left - box.left : pill.right > box.right ? pill.right - box.right : 0;
+        const top = pill.top < box.top ? pill.top - box.top : pill.bottom > box.bottom ? pill.bottom - box.bottom : 0;
+        viewport.scrollBy({left, top, behavior: 'instant'});
+      }
     }
     pagination.querySelector('[data-reader-position]').textContent = `سلايد ${currentSlideIndex + 1} من ${currentLecture.slides.length}`;
     pagination.querySelector('[data-reader-step="prev"]').disabled = currentSlideIndex === 0;
     pagination.querySelector('[data-reader-step="next"]').disabled = currentSlideIndex === currentLecture.slides.length - 1;
-    studyProgressBar.style.width = `${(currentSlideIndex + 1) / currentLecture.slides.length * 100}%`;
+    if (studyProgressBar) studyProgressBar.style.width = `${(currentSlideIndex + 1) / currentLecture.slides.length * 100}%`;
     studySlidesFeed.scrollTop = 0;
-    if (focus) { const card = document.getElementById('slide-card-' + slide.num); card.tabIndex = -1; card.focus({preventScroll: true}); }
+    if (focus) { const card = document.getElementById('slide-card-' + slide.num); if (card) { card.tabIndex = -1; card.focus({preventScroll: true}); } }
     saveReaderPosition();
   }
   function setReaderMode(mode) {
@@ -123,7 +136,7 @@
     }
   }
 
-  function switchStudyTab(tab) {
+  function switchStudyTab(tab, options = {}) {
     if (tab === "slides") {
       if (studyTabBtnSlides) studyTabBtnSlides.classList.add("active");
       if (studyTabBtnQuiz) studyTabBtnQuiz.classList.remove("active");
@@ -140,7 +153,9 @@
       if (studySlidesView) studySlidesView.classList.add("hidden");
       if (studyFullQuizView) studyFullQuizView.classList.remove("hidden");
     }
-    window.PortalUI.icons(studyModal);
+    if (options.refreshIcons !== false && !restoringPosition) {
+      window.PortalUI.icons(studyModal);
+    }
     saveReaderPosition();
   }
 
@@ -215,7 +230,7 @@
       ]);
       if (sequence !== requestSequence) return;
       data = allExp[courseId]?.[lectureId];
-      if (!data) throw new Error("Study lecture unavailable");
+      if (!data || !Array.isArray(data.slides) || !data.slides.length) throw new Error("Study lecture unavailable");
     } catch {
       if (sequence !== requestSequence) return;
       studyModal.removeAttribute("aria-busy");
@@ -224,7 +239,7 @@
       return;
     }
     currentLecture = data;
-    studyTabBtnQuiz.disabled = false;
+    if (studyTabBtnQuiz) studyTabBtnQuiz.disabled = false;
     studyModal.removeAttribute("aria-busy");
 
     if (studyModalTitle) {
@@ -238,22 +253,22 @@
     }
 
     // إعادة التبويب الافتراضي لتاب الشرح
-    switchStudyTab("slides");
+    switchStudyTab("slides", { refreshIcons: false });
 
     // بناء شريط القفز السريع للشرائح
     if (studyJumpBar) {
       studyJumpBar.innerHTML = data.slides.map((s, idx) => `
         <button 
           type="button" 
-          data-jump-to="slide-card-${s.num}" 
+          data-jump-to="slide-card-${escapeHtml(s.num)}" 
           class="study-jump-pill px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap border cursor-pointer ${
             idx === 0 
               ? 'bg-purple-600 text-white border-purple-500 shadow-sm' 
               : 'glass-panel text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-purple-500/30'
           }"
         >
-          <span class="font-mono">#${s.num}</span>
-          <span class="text-[11px] font-medium hidden sm:inline max-w-[120px] truncate">${s.title}</span>
+          <span class="font-mono">#${escapeHtml(s.num)}</span>
+          <span class="text-[11px] font-medium hidden sm:inline max-w-[120px] truncate">${escapeHtml(s.title)}</span>
         </button>
       `).join("");
 
@@ -269,14 +284,14 @@
     studySlidesFeed.innerHTML = window.PortalSlideView.renderSlideCards(data.slides, {
       totalSlides: data.totalSlides
     });
-    window.PortalSlideView.bindSlideInteractions(studySlidesFeed, {onImageZoom: openImageZoom});
+    window.PortalSlideView.bindSlideInteractions(studySlidesFeed, {onImageZoom: openImageZoom, skipIcons: true});
 
     // The full quiz is built only when its tab is selected.
 
     studySlidesFeed.querySelectorAll('.slide-study-card').forEach(card => {
       const image = card.querySelector('img');
       if (image) image.parentElement.dataset.readerPart = 'slide';
-      card.lastElementChild.dataset.readerPart = 'explanation';
+      if (card.lastElementChild) card.lastElementChild.dataset.readerPart = 'explanation';
     });
     const savedPosition = window.PortalStudyState.getItem(activeContentKey)?.reader;
     const deepLink = window.PortalContentLinks.parse(window.location);
@@ -287,12 +302,12 @@
     if (slideIdx < 0) slideIdx = 0;
     selectSlide(slideIdx);
     if (requestedTab === 'quiz' && data.fullQuiz && data.fullQuiz.length > 0) {
-      switchStudyTab('quiz');
+      switchStudyTab('quiz', { refreshIcons: false });
     } else if (requestedTab === 'original') {
-      switchStudyTab('slides');
+      switchStudyTab('slides', { refreshIcons: false });
       setReaderMode('slide');
     } else {
-      switchStudyTab('slides');
+      switchStudyTab('slides', { refreshIcons: false });
       setReaderMode('explanation');
     }
     restoringPosition = false;
@@ -313,7 +328,7 @@
   }
 
 
-    const instance = {open: openSmartStudyModal};
+    const instance = {open: openSmartStudyModal, close: closeSmartStudyModal};
     if (typeof window !== 'undefined' && window.PortalStudyReader) {
       window.PortalStudyReader.current = instance;
     }

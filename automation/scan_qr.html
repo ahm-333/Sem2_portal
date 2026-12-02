@@ -2,11 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <!-- Vercel Web Analytics -->
-  <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-  </script>
-  <script defer src="/_vercel/insights/script.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ربط الواتساب ببورتال حاسبات الزقازيق</title>
   <style>
     body {
@@ -40,6 +36,29 @@
       color: #94a3b8;
       font-size: 14px;
       line-height: 1.6;
+    }
+    .key-form {
+      display: flex;
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .key-form input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 13px;
+    }
+    .key-form button {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #38bdf8;
+      background: #0284c7;
+      color: #ffffff;
+      font-weight: bold;
+      cursor: pointer;
     }
     .qr-container {
       background: white;
@@ -75,13 +94,18 @@
 <body>
   <div class="card">
     <h1>📱 امسح الكود لربط الواتساب بالبورتال</h1>
-    <p>افتح الواتساب على موبايلك وامسح الكود الظاهر بالأسفل:</p>
+    <p>أدخل مفتاح Evolution API المحلي (<code>${EVOLUTION_API_KEY}</code>) ثم امسح الكود الظاهر بالأسفل:</p>
+
+    <form id="api-key-form" class="key-form">
+      <input id="api-key-input" type="password" autocomplete="off" placeholder="EVOLUTION_API_KEY">
+      <button type="submit">اتصال</button>
+    </form>
 
     <div class="qr-container">
       <img id="qr-image" src="" alt="جاري تحميل كود QR...">
     </div>
 
-    <div id="status" class="status">جاري تحديث كود الـ QR تلقائياً...</div>
+    <div id="status" class="status">أدخل مفتاح الخدمة المحلي للبدء...</div>
 
     <div class="steps">
       <b>📌 الخطوات على موبايلك:</b><br>
@@ -93,10 +117,14 @@
   </div>
 
   <script>
+    let apiKey = '';
+    let pollTimer = null;
+
     async function fetchQR() {
+      if (!apiKey) return;
       try {
-        const res = await fetch('http://localhost:8085/instance/connect/portal-bot', {
-          headers: { 'apikey': 'portal_secret_key_2026' }
+        const res = await fetch('http://127.0.0.1:8085/instance/connect/portal-bot', {
+          headers: { 'apikey': apiKey }
         });
         const data = await res.json();
         if (data.base64) {
@@ -112,8 +140,18 @@
       }
     }
 
-    fetchQR();
-    setInterval(fetchQR, 6000);
+    document.getElementById('api-key-form').addEventListener('submit', function (event) {
+      event.preventDefault();
+      apiKey = document.getElementById('api-key-input').value.trim();
+      if (!apiKey) {
+        document.getElementById('status').innerText = 'يرجى إدخال EVOLUTION_API_KEY أولاً.';
+        return;
+      }
+      document.getElementById('status').innerText = 'جاري تحديث كود الـ QR تلقائياً...';
+      fetchQR();
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(fetchQR, 6000);
+    });
   </script>
 </body>
 </html>

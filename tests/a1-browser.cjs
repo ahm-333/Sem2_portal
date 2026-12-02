@@ -1,17 +1,40 @@
-/* A1 behavior regression suite; uses real Chrome and the production entrypoints. */
+/* A1 behavior regression suite; uses Playwright and the production entrypoints. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const {chromium} = require('playwright');
 const {resource,question,details} = require('./journey-helpers.cjs');
+const browserOptions = require('../education-preview/os/browser-options.cjs');
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+  '.ico': 'image/x-icon',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.pdf': 'application/pdf',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp'
+};
+
 const root = path.resolve(__dirname, '..');
-const output = path.join(root, 'test-results', 'a1');
+const outputBase = process.env.PORTAL_TEST_OUTPUT ? path.resolve(process.env.PORTAL_TEST_OUTPUT) : path.join(root, 'test-results');
+const output = path.join(outputBase, 'a1');
 const results = [];
-const filter = new RegExp(process.env.PORTAL_A1_FILTER || '.*');
+const filterPattern = process.env.PORTAL_A1_FILTER || process.env.PORTAL_TEST_FILTER || '.*';
+const filter = new RegExp(filterPattern);
 let browser, server, base;
 async function scenario(name, fn, options = {}) {
   if (!filter.test(name)) return;
+  const failurePng = path.join(output, name + '-failure.png');
+  fs.rmSync(failurePng, {force: true});
   const context = await browser.newContext({viewport: {width: 1440, height: 900}, ...options});
   await context.route('https://**', route => route.abort());
   const page = await context.newPage();
@@ -25,9 +48,17 @@ async function scenario(name, fn, options = {}) {
     console.log('PASS', name);
   } catch (error) {
     results.push({name, passed: false, error: error.stack, errors});
-    await page.screenshot({path: path.join(output, name + '-failure.png')}).catch(() => {});
+    await page.screenshot({path: failurePng}).catch(() => {});
     console.log('FAIL', name, error.message.slice(0, 220));
-  } finally { await context.close(); }
+  } finally {
+    await page.evaluate(() => {
+      document.querySelectorAll('iframe').forEach(frame => {
+        try { frame.src = 'about:blank'; } catch {}
+      });
+    }).catch(() => {});
+    await page.close().catch(() => {});
+    await context.close().catch(() => {});
+  }
 }
 async function settled(page) {
   await page.addInitScript(() => {
@@ -43,16 +74,18 @@ async function main() {
     if (!target.startsWith(root + path.sep)) { response.writeHead(403); response.end(); return; }
     fs.readFile(target, (error, bytes) => {
       if (error) { response.writeHead(404); response.end(); return; }
-      response.setHeader('Content-Type', ({'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2'})[path.extname(target)] || 'application/octet-stream');
-      response.end(bytes);
+      response.setHeader('Content-Type', MIME_TYPES[path.extname(target).toLowerCase()] || 'application/octet-stream');
+      response.setHeader('Cache-Control', 'no-cache');
+      response.end(request.method === 'HEAD' ? undefined : bytes);
     });
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   base = `http://127.0.0.1:${server.address().port}/Sem2_portal/`;
-  browser = await chromium.launch({headless: true,
+  browser = await chromium.launch({
+    ...browserOptions,
     // Hosted CI has no physical GPU; keep the WebGL path reproducible in isolation.
-    args: process.env.CI ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [],
-    ...(fs.existsSync('C:/Program Files/Google/Chrome/Application/chrome.exe') ? {executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe'} : {})});
+    args: process.env.CI ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : (browserOptions.args || [])
+  });
   await require('./studio-scroll-intro.cjs').register({scenario});
   await require('./studio-features.cjs').register({scenario});
   await require('./power-tools-browser.cjs').register({scenario});
@@ -454,6 +487,11 @@ async function main() {
 main().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => {
   await browser?.close();
   if (server) await new Promise(resolve => server.close(resolve));
+  fs.mkdirSync(output, {recursive: true});
   fs.writeFileSync(path.join(output, process.env.PORTAL_A1_REPORT || 'results.json'), JSON.stringify({results}, null, 2));
+  if (results.length === 0) {
+    console.error(`Error: filter (${filterPattern}) matched 0 scenarios`);
+    process.exitCode = 1;
+  }
   if (results.some(result => !result.passed)) process.exitCode = 1;
 });

@@ -5,7 +5,7 @@ services:
     container_name: portal-n8n
     restart: unless-stopped
     ports:
-      - "5678:5678"
+      - "127.0.0.1:5678:5678"
     environment:
       - N8N_HOST=localhost
       - N8N_PORT=5678
@@ -15,6 +15,8 @@ services:
       - GENERIC_TIMEZONE=Africa/Cairo
       - TZ=Africa/Cairo
       - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - PORTAL_WEBHOOK_SECRET=${PORTAL_WEBHOOK_SECRET}
+      - EVOLUTION_API_KEY=${EVOLUTION_API_KEY}
     volumes:
       - n8n_data:/home/node/.n8n
     networks:
@@ -26,15 +28,15 @@ services:
     container_name: portal-evolution-api
     restart: unless-stopped
     ports:
-      - "8085:8080"
+      - "127.0.0.1:8085:8080"
     environment:
       - SERVER_URL=http://localhost:8085
       - DOCKER_ENV=true
       - AUTHENTICATION_TYPE=apikey
-      - AUTHENTICATION_API_KEY=portal_secret_key_2026
+      - AUTHENTICATION_API_KEY=${EVOLUTION_API_KEY}
       - DATABASE_ENABLED=true
       - DATABASE_PROVIDER=postgresql
-      - DATABASE_CONNECTION_URI=postgresql://evolution:evolution_secret@portal-postgres:5432/evolution
+      - DATABASE_CONNECTION_URI=postgresql://evolution:${PORTAL_WEBHOOK_SECRET}@portal-postgres:5432/evolution
       - DATABASE_SAVE_DATA_INSTANCE=true
       - DATABASE_SAVE_DATA_NEW_MESSAGE=true
       - CACHE_REDIS_ENABLED=false
@@ -52,7 +54,7 @@ services:
     restart: unless-stopped
     environment:
       - POSTGRES_USER=evolution
-      - POSTGRES_PASSWORD=evolution_secret
+      - POSTGRES_PASSWORD=${PORTAL_WEBHOOK_SECRET}
       - POSTGRES_DB=evolution
     volumes:
       - postgres_data:/var/lib/postgresql/data

@@ -68,7 +68,7 @@
     const submit=el('button',{type:'submit'},'راجع الإجابة');
     const validation=paragraph('اختار إجابة الأول، وبعدها راجع السبب.','validation-message');validation.hidden=true;validation.setAttribute('role','alert');
     form.append(fieldset,submit,validation);box.append(form);
-    const feedback=el('div',{class:'feedback',role:'status','aria-live':'polite',hidden:''});box.append(feedback);
+    const feedback=el('div',{class:'feedback',role:'status','aria-live':'polite',tabindex:'-1',hidden:''});box.append(feedback);
     box.append(anchors(q.sourceRefs));
     if(q.provenance.kind!=='new'){
       const details=el('details');details.append(el('summary',{},'أصل السؤال ونوع الإجابة'),originalBlock(data.historicalItems.find(x=>x.id===q.provenance.originalId)));
@@ -82,7 +82,9 @@
       const correct=selected.value===q.correctOptionId;answers.set(q.id,correct);
       feedback.classList.toggle('correct',correct);feedback.replaceChildren(el('strong',{},correct?'إجابة صحيحة':'إجابة محتاجة تصحيح'),paragraph(q.feedback[selected.value]));
       if(!correct){const p=paragraph('الإجابة الصحيحة: ');p.append(optionText(q.options.find(o=>o.id===q.correctOptionId),q.type));feedback.append(p,paragraph(q.feedback[q.correctOptionId]));}
-      feedback.hidden=false;fieldset.disabled=true;submit.disabled=true;updateScore();
+      feedback.hidden=false;
+      if(document.activeElement===submit||fieldset.contains(document.activeElement)){feedback.focus({preventScroll:true});}
+      fieldset.disabled=true;submit.disabled=true;updateScore();
     });
     return box;
   }

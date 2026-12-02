@@ -1,9 +1,12 @@
 /* Provider links, delegated preview actions and a copy fallback shared by every list. */
 (function () {
   function safeURL(value) {
-    if (typeof value !== 'string' || !value.trim()) return '';
+    if (typeof value !== 'string') return '';
+    const trimmed = value.trim();
+    if (!trimmed || trimmed === '#') return '';
     try {
-      const url = new URL(value, document.baseURI);
+      const base = (typeof document !== 'undefined' && document?.baseURI) || (typeof location !== 'undefined' && location?.href) || undefined;
+      const url = new URL(trimmed, base);
       return ['https:', 'http:', 'file:'].includes(url.protocol) ? url.href : '';
     } catch { return ''; }
   }
@@ -15,31 +18,42 @@
       const match = url.pathname.match(/^\/file\/d\/([\w-]+)/);
       if (match) return `https://drive.google.com/file/d/${match[1]}/preview`;
     }
-    if (['youtube.com','www.youtube.com','youtu.be','www.youtu.be'].includes(url.hostname)) {
+    if (['youtube.com','www.youtube.com','m.youtube.com','youtu.be','www.youtu.be'].includes(url.hostname)) {
       const list = url.searchParams.get('list');
       if (list && /^[\w-]+$/.test(list)) return `https://www.youtube.com/embed/videoseries?list=${list}&autoplay=1`;
-      const id = url.hostname.includes('youtu.be') ? url.pathname.slice(1) : url.searchParams.get('v');
+      let id = null;
+      if (url.hostname.includes('youtu.be')) {
+        id = url.pathname.replace(/^\/|\/$/g, '');
+      } else {
+        const shortsMatch = url.pathname.match(/^\/shorts\/([\w-]+)\/?$/);
+        id = shortsMatch ? shortsMatch[1] : url.searchParams.get('v');
+      }
       if (id && /^[\w-]+$/.test(id)) return `https://www.youtube.com/embed/${id}?autoplay=1`;
     }
     return safe;
   }
   function canPreviewSite(value) {
     const safe = safeURL(value);
-    return !!safe && !(new URL(safe).hostname === 'drive.google.com' && new URL(safe).pathname.startsWith('/drive/folders/'));
+    if (!safe) return false;
+    const url = new URL(safe);
+    return !(url.hostname === 'drive.google.com' && /^\/drive\/(?:u\/\d+\/)?folders\//.test(url.pathname));
   }
   function sanitizeLinks(root) {
+    if (!root || typeof root.querySelectorAll !== 'function') return;
     root.querySelectorAll('a[href]').forEach(link => {
       if (!safeURL(link.getAttribute('href'))) {
         link.removeAttribute('href');
         link.setAttribute('aria-disabled', 'true');
+      } else if (link.getAttribute('aria-disabled') === 'true') {
+        link.removeAttribute('aria-disabled');
       }
       if (link.target === '_blank') link.rel = 'noopener noreferrer';
     });
   }
-  const isMobile = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const isMobile = () => typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   function openPreview(kind, value) {
     const source = safeURL(value.url);
-    const view = safeURL(value.viewUrl || source);
+    const view = safeURL(value.viewUrl) || source;
     if (!source || !view) return;
     if (isMobile()) { window.open(view, '_blank', 'noopener'); return; }
     const modal = document.getElementById(kind + '-modal');
@@ -53,10 +67,16 @@
     const external = document.getElementById(kind + '-modal-open-new');
     if (external) {
       external.href = view;
-      if (kind === 'video') external.querySelector('span').textContent = new URL(view).hostname === 'drive.google.com' ? 'فتح في Google Drive' : 'فتح الفيديو خارجيًا';
+      external.removeAttribute('aria-disabled');
+      const label = external.querySelector('span');
+      if (kind === 'video' && label) label.textContent = new URL(view).hostname === 'drive.google.com' ? 'فتح في Google Drive' : 'فتح الفيديو خارجيًا';
     }
     const download = document.getElementById(kind + '-modal-download');
-    if (download) { download.href = safeURL(value.downloadUrl || source); download.setAttribute('download', value.filename || 'lecture.pdf'); }
+    if (download) {
+      download.href = safeURL(value.downloadUrl) || source;
+      download.removeAttribute('aria-disabled');
+      download.setAttribute('download', value.filename || 'lecture.pdf');
+    }
     window.PortalDialog.open(modal, {onClose: () => frame.removeAttribute('src')});
   }
   function copyFallback(url) {
@@ -83,7 +103,8 @@
       await navigator.clipboard.writeText(url);
       const toast = document.getElementById('toast');
       if (toast) {
-        toast.querySelector('span').textContent = 'تم نسخ الرابط بنجاح';
+        const toastLabel = toast.querySelector('span');
+        if (toastLabel) toastLabel.textContent = 'تم نسخ الرابط بنجاح';
         toast.classList.remove('opacity-0','pointer-events-none');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toast.classList.add('opacity-0','pointer-events-none'), 2500);

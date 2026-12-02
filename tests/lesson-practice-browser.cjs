@@ -251,9 +251,10 @@ async function register({ scenario: testScenario }) {
     assert(storedQuiz.answers['1'] !== undefined, 'Authored question ID 1 must be keyed');
     assert.equal(typeof storedQuiz.answers['1'], 'number', 'Choice index must be integer');
 
-    // Reload page and verify state hydrates
+    // Reload page and verify state hydrates (practice view resumes cleanly)
     await go('study/db/lesson.html?lecture=2');
-    await page.locator('.topic-block-wrapper').first().waitFor();
+    await page.locator('.topic-block-wrapper').first().waitFor({ state: 'attached' });
+    await page.locator('#practice-hub').waitFor({ state: 'visible' });
     await page.locator('#view-btn-practice').click();
     await page.locator('[data-practice-group-tab="full"]').click();
 
@@ -280,7 +281,8 @@ async function register({ scenario: testScenario }) {
     });
 
     await go('study/db/lesson.html?lecture=2');
-    await page.locator('.topic-block-wrapper').first().waitFor();
+    await page.locator('.topic-block-wrapper').first().waitFor({ state: 'attached' });
+    await page.locator('#practice-hub').waitFor({ state: 'visible' });
     await page.locator('#view-btn-practice').click();
     await page.locator('[data-practice-group-tab="full"]').click();
 
@@ -466,6 +468,67 @@ async function register({ scenario: testScenario }) {
       assert.deepEqual(await page.evaluate(auditActionContrast, '#full-quiz-host'), [], `Full quiz contrast meets WCAG AA in ${theme} theme`);
     });
   }
+
+  await testScenario('wp03-practice-tabpanel-a11y-no-duplicate-listeners-and-stable-choice-key', async ({ page, context, go, errors }) => {
+    let attempts = 0;
+    await context.route('**/js/course-question-bank.js', route => {
+      attempts++;
+      if (attempts === 1) return route.abort();
+      return route.continue();
+    });
+
+    await go('study/db/lesson.html?lecture=2');
+    await page.locator('.topic-block-wrapper').first().waitFor();
+    await page.locator('#view-btn-practice').click();
+    await page.locator('#practice-hub [role="alert"]').waitFor({ state: 'visible' });
+    await page.getByRole('button', { name: 'إعادة المحاولة', exact: true }).click();
+    await page.locator('.topic-practice-card').first().waitFor();
+
+    // Verify tabpanel roles and aria-labelledby wiring
+    const a11y = await page.evaluate(() => {
+      return ['topic-practice-view', 'full-quiz-view', 'slide-questions-view'].map(id => {
+        const panel = document.getElementById(id);
+        const labelId = panel?.getAttribute('aria-labelledby');
+        return {
+          id,
+          role: panel?.getAttribute('role'),
+          labelExists: Boolean(labelId && document.getElementById(labelId))
+        };
+      });
+    });
+    for (const item of a11y) {
+      assert.equal(item.role, 'tabpanel', item.id + ' has role="tabpanel"');
+      assert.equal(item.labelExists, true, item.id + ' aria-labelledby points to existing tab');
+    }
+
+    // Verify retry did NOT duplicate delegated click listeners on #practice-hub
+    const clickCount = await page.evaluate(() => {
+      let calls = 0;
+      const origShowSlide = window.LessonWorkspace.showSlide;
+      window.LessonWorkspace.showSlide = () => { calls++; };
+      // Re-creating a practice host on the same container must tear down prior listener
+      const hub = document.getElementById('practice-hub');
+      const h1 = window.PortalLessonPractice.create(hub, { onJumpSlide: () => { calls++; } });
+      const h2 = window.PortalLessonPractice.create(hub, { onJumpSlide: () => { calls++; } });
+      return h2.mount('2', { 'database-systems': { '2': window.LECTURE_EXPLANATIONS?.['database-systems']?.['2'] || { slides: [{ num: 1, title: 'S1', quiz: { question: 'Q', options: ['A', 'B'], correct: 0, explanation: 'E' } }], fullQuiz: [] } } }, { skipResourceLoad: true })
+        .then(() => {
+          hub.querySelector('[data-practice-group-tab="slides"]').click();
+          hub.querySelector('[data-jump-slide]').click();
+          window.LessonWorkspace.showSlide = origShowSlide;
+          h1.destroy();
+          return calls;
+        });
+    });
+    assert.equal(clickCount, 1, 'delegated click handler must fire exactly once even after retry/re-create');
+
+    // Verify quiz-choices sessionStorage key ignores ?view=practice / ?slide=4 churn
+    const firstOrder = await page.locator('.topic-practice-card').first().locator('.topic-opt-btn').allTextContents();
+    await go('study/db/lesson.html?lecture=2&view=practice');
+    await page.locator('.topic-practice-card').first().waitFor();
+    const reloadOrder = await page.locator('.topic-practice-card').first().locator('.topic-opt-btn').allTextContents();
+    assert.deepEqual(reloadOrder, firstOrder, 'choice order stays stable across ?view=practice URL churn');
+    assert.deepEqual(errors, []);
+  });
 }
 
 async function runStandalone() {

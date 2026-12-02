@@ -1,14 +1,17 @@
 /* A1 information architecture over the real portal modules. No demo data or new study storage. */
 (function () {
-  const entry = new URL(window.location.href);
   function home() {
     const schedule = document.getElementById('schedule-section');
     const courses = document.getElementById('courses-section');
     const welcome = document.querySelector('.a1-welcome');
     function show() {
-      const timetable = window.location.hash === '#schedule-section';
+      const hash = window.location.hash;
+      if (hash === '#library' || hash === '#continue') return;
+      const timetable = hash === '#schedule-section';
       document.body.dataset.homeView = timetable ? 'schedule' : 'courses';
-      schedule.hidden = !timetable; courses.hidden = timetable; welcome.hidden = timetable;
+      if (schedule) schedule.hidden = !timetable;
+      if (courses) courses.hidden = timetable;
+      if (welcome) welcome.hidden = timetable;
       document.querySelectorAll('.a1-desktop-nav a,.a1-mobile-nav a').forEach(link => {
         const active = link.hash === (timetable ? '#schedule-section' : '#courses-section');
         if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
@@ -16,8 +19,14 @@
       if (timetable) window.PortalIntro?.dismiss();
     }
     show();
-    window.addEventListener('hashchange', () => { show(); window.scrollTo({top: 0, behavior: 'instant'}); document.querySelector('main').focus({preventScroll: true}); });
-    const subtitle = courses.querySelector('p');
+    window.addEventListener('hashchange', () => {
+      const hash = window.location.hash;
+      if (hash === '#library' || hash === '#continue') return;
+      show();
+      window.scrollTo({top: 0, behavior: 'instant'});
+      document.querySelector('main')?.focus({preventScroll: true});
+    });
+    const subtitle = courses?.querySelector('p');
     if (subtitle) subtitle.textContent = 'محاضرات وسكاشن ومصادر. ابدأ من اللي محتاجه.';
   }
   function subject() {
@@ -106,9 +115,10 @@
     nav.addEventListener('click', event => { const button = event.target.closest('[data-resource-kind]'); if (button) show(button.dataset.resourceKind, true); });
     trackButtons.forEach(button => button.addEventListener('click', () => { if (!syncing) show(button.dataset.track === 'lecture' ? 'lectures' : 'sections'); }));
     function requested() {
-      const value = new URL(window.location.href).searchParams.get('kind');
+      const currentUrl = new URL(window.location.href);
+      const value = currentUrl.searchParams.get('kind');
       if (validKind(value)) return value;
-      if (entry.searchParams.get('track') === 'section') {
+      if (currentUrl.searchParams.get('track') === 'section') {
         if (window.location.hash === '#assignments-section-panel') return 'assignments';
         if (window.location.hash === '#practical-resources-panel') return 'resources';
         return 'sections';
@@ -120,20 +130,58 @@
       if (window.location.hash === '#assignments-section-panel') show('assignments');
       if (window.location.hash === '#practical-resources-panel') show('resources');
     });
-    const lists = [['lectures-list', course.lectures], ['sections-list', course.sections], ['video-explanations-list', course.videoExplanations], ['assignments-list', course.assignments], ['theory-resources-list', course.resources], ['practical-resources-list', course.practicalResources]];
-    function compact(list, items = []) {
+    function canonicalKey(type, id) {
+      return window.PortalCatalog
+        ? window.PortalCatalog.key(course.id, type, id)
+        : JSON.stringify([String(course.id), String(type), String(id)]);
+    }
+    function setActionLabel(action, label) {
+      const span = action.querySelector('span');
+      if (span) {
+        span.textContent = label;
+        return;
+      }
+      const icon = action.querySelector('svg, i[data-lucide]');
+      action.textContent = label;
+      if (icon) action.prepend(icon);
+    }
+    const lists = [
+      ['lectures-list', 'lecture', course.lectures],
+      ['sections-list', 'section', course.sections],
+      ['video-explanations-list', 'video', course.videoExplanations],
+      ['assignments-list', 'assignment', course.assignments],
+      ['theory-resources-list', 'theory-resource', course.resources],
+      ['practical-resources-list', 'practical-resource', course.practicalResources]
+    ];
+    function compact(list, type, items = []) {
+      const itemMap = new Map();
+      for (const value of items || []) {
+        if (value == null || value.id === null || value.id === undefined) continue;
+        itemMap.set(canonicalKey(type, value.id), value);
+      }
       for (const row of [...list.children]) {
         if (row.dataset.a1Row || !row.querySelector('a[href],button')) continue;
         const title = row.querySelector('h4'); if (!title) continue;
         const savedKey = row.getAttribute('data-content-key') || row.dataset.contentKey;
-        const item = items.find(value => value.title === title.textContent.trim());
+        const item = (savedKey && itemMap.get(savedKey)) || (items || []).find(value => value.title === title.textContent.trim());
         let subtitle = title.nextElementSibling?.tagName === 'P' ? title.nextElementSibling : null;
         if (!subtitle && (item?.arabicTitle || item?.subtitle)) { subtitle = document.createElement('p'); subtitle.textContent = item.arabicTitle || item.subtitle; }
         const localStudySelector = window.PortalContentLinks?.LOCAL_STUDY_SELECTOR || '[data-open-study-lecture],[data-os-course-link],[data-standalone-study-link][data-action-id="standalone-study"]';
         const actions = document.createElement('div'); actions.className = 'a1-source-actions';
         let internal = false;
         for (const action of [...row.querySelectorAll('a[href],button')]) {
-          if (action.matches(localStudySelector)) { if (internal) { action.remove(); continue; } internal = true; action.textContent = 'فتح الشرح'; } else if (action.matches('[data-standalone-study-link]')) { action.textContent = 'فتح الشرح'; } else if (action.matches('[data-study-unavailable]')) { action.setAttribute('disabled', 'true'); action.setAttribute('aria-disabled', 'true'); action.classList.add('a1-action-disabled'); action.textContent = 'الشرح — قريبًا'; }
+          if (action.matches(localStudySelector)) {
+            if (internal) { action.remove(); continue; }
+            internal = true;
+            setActionLabel(action, 'فتح الشرح');
+          } else if (action.matches('[data-standalone-study-link]')) {
+            setActionLabel(action, 'فتح الشرح');
+          } else if (action.matches('[data-study-unavailable]')) {
+            action.setAttribute('disabled', 'true');
+            action.setAttribute('aria-disabled', 'true');
+            action.classList.add('a1-action-disabled');
+            setActionLabel(action, 'الشرح — قريبًا');
+          }
           actions.append(action);
         }
         // Also promote external studyManualUrl lecture links (e.g., Arch L1-L4) as primary CTA while keeping localStudySelector internal-only.
@@ -147,11 +195,29 @@
         row.className = 'a1-source-row'; row.dataset.a1Row = 'true'; if (savedKey) row.setAttribute('data-content-key', savedKey); row.append(copy, actions, details);
       }
     }
-    for (const [id, items] of lists) {
-      const list = byId(id); compact(list, items);
-      const observer = new window.MutationObserver(() => compact(list, items)); observer.observe(list, {childList: true});
+    for (const [id, type, items] of lists) {
+      const list = byId(id);
+      if (!list) continue;
+      let compacting = false;
+      const runCompact = () => {
+        if (compacting) return;
+        compacting = true;
+        try { compact(list, type, items); } finally { compacting = false; }
+      };
+      runCompact();
+      const observer = new window.MutationObserver(() => {
+        if (compacting) return;
+        const hasUncompacted = [...list.children].some(row => !row.dataset.a1Row && row.querySelector('a[href],button'));
+        if (hasUncompacted) runCompact();
+      });
+      observer.observe(list, {childList: true});
       window.addEventListener('pagehide', () => observer.disconnect());
-      window.addEventListener('pageshow', () => observer.observe(list, {childList: true}));
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+          observer.observe(list, {childList: true});
+          runCompact();
+        }
+      });
     }
     show(requested());
     window.dispatchEvent(new CustomEvent('portal:content-ready', { detail: { courseId: course.id } }));

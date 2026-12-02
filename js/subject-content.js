@@ -1,7 +1,36 @@
 /* Theory and practical track rendering, with one instance of filter state. */
 (function () {
+  const FEMALE_TA_NAMES = new Set([
+    "أمل", "امل", "تقى", "تقي", "شاهده", "شاهدة", "شيماء",
+    "آية", "آيه", "اية", "ايه", "رحمه", "رحمة", "ميرنا", "فاطمة", "فاطمه", "هاجر"
+  ]);
+  const MALE_TA_NAMES = new Set([
+    "أحمد", "احمد", "محمد", "عبد", "عبدالرحمن", "حسن", "حسام", "محمود", "علي", "خالد", "نبيل"
+  ]);
+
+  function getTaRoleLabel(taName) {
+    if (!taName) return "المعيد";
+    const first = String(taName).replace(/^(?:أ\.م\.د\.|أ\.د\.|م\.م\.|م\.|د\.)\s*/u, "").trim().split(/\s+/)[0] || "";
+    if (FEMALE_TA_NAMES.has(first)) return "المعيدة";
+    if (MALE_TA_NAMES.has(first)) return "المعيد";
+    return "هيئة التدريس";
+  }
+
   function create(course) {
     const createEmptyNotice = window.PortalUI.emptyNotice;
+    const esc = (value) => window.PortalUI.escapeHtml(value ?? "");
+    const safeUrl = (value) => {
+      const raw = value == null ? "" : String(value).trim();
+      if (!raw || raw === "#" || raw.startsWith("//")) return "";
+      const validated = window.PortalMedia ? window.PortalMedia.safeURL(raw) : "";
+      if (!validated) return "";
+      return !/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(raw) ? raw : validated;
+    };
+    const hrefAttr = (url) => (url ? `href="${esc(url)}"` : 'aria-disabled="true"');
+    const safeClasses = (value, fallback) => {
+      const raw = value == null ? "" : String(value).trim();
+      return raw && /^[a-z0-9\s\-/:[\]]+$/i.test(raw) ? raw : fallback;
+    };
   // 6. بنك مذكرات وامتحانات النظري (Theory Resources) مع التصفية الذكية حسب معيد السكشن
   const theoryResourcesList = document.getElementById("theory-resources-list");
   let theoryFilterMode = "my-ta"; // "my-ta" or "all"
@@ -53,7 +82,7 @@
             <i data-lucide="archive" class="w-6 h-6"></i>
           </div>
           <h4 class="text-sm font-bold text-[var(--text-main)]">
-            لا توجد مذكرات مرفوعة حالياً لمعيد سكشنك المعتمد (${studentTa})
+            لا توجد مذكرات مرفوعة حالياً لمعيد سكشنك المعتمد (${esc(studentTa)})
           </h4>
           <p class="text-xs text-[var(--text-muted)] max-w-md mx-auto leading-relaxed">
             ${hasOtherTaResources ? 'تتوفر مذكرات وملخصات مفيدة مرفوعة من معيدي السكاشن الأخرى يمكنك الاطلاع عليها والاستفادة منها.' : 'سيتم إضافة المذكرات ونماذج الامتحانات فور توفرها.'}
@@ -81,8 +110,9 @@
     theoryResourcesList.className = "grid grid-cols-1 md:grid-cols-2 gap-4";
     const resourcesCardsHtml = filteredResources.map((res) => {
       const contentKey = window.PortalCatalog ? window.PortalCatalog.key(course.id, "theory-resource", res.id) : JSON.stringify([String(course.id), "theory-resource", String(res.id)]);
+      const fileUrl = safeUrl(res.fileUrl);
       return `
-      <div class="glass-panel p-5 rounded-2xl border flex flex-col justify-between gap-4 card-hover-effect" data-content-key='${contentKey}'>
+      <div class="glass-panel p-5 rounded-2xl border flex flex-col justify-between gap-4 card-hover-effect" data-content-key='${esc(contentKey)}'>
         <div class="flex items-start gap-3">
           <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-xs flex-shrink-0 border border-indigo-500/20">
             <i data-lucide="file-check" class="w-5 h-5"></i>
@@ -90,29 +120,29 @@
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2 mb-1">
               <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-bold">
-                ${res.type}
+                ${esc(res.type)}
               </span>
-              <span class="text-[11px] text-[var(--text-dim)] font-mono">${res.year}</span>
+              <span class="text-[11px] text-[var(--text-dim)] font-mono">${esc(res.year)}</span>
               ${res.ta ? `
                 <span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-bold">
-                  ${res.ta}
+                  ${esc(res.ta)}
                 </span>
               ` : ''}
             </div>
-            <h4 class="text-xs sm:text-sm font-bold text-[var(--text-main)] mb-1">${res.title}</h4>
+            <h4 class="text-xs sm:text-sm font-bold text-[var(--text-main)] mb-1">${esc(res.title)}</h4>
             ${res.notes ? `
               <div class="my-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300 flex items-start gap-1.5 leading-relaxed">
                 <i data-lucide="message-square" class="w-3.5 h-3.5 text-amber-400 flex-shrink-0 mt-0.5"></i>
-                <span>💡 <strong>ملاحظة:</strong> ${res.notes}</span>
+                <span>💡 <strong>ملاحظة:</strong> ${esc(res.notes)}</span>
               </div>
             ` : ""}
-            <span class="text-[11px] text-[var(--text-dim)] font-mono">${res.size || ""}</span>
+            <span class="text-[11px] text-[var(--text-dim)] font-mono">${esc(res.size || "")}</span>
           </div>
         </div>
 
         <div class="flex items-center gap-2 pt-2 border-t border-[var(--border-subtle)]">
           <a 
-            href="${res.fileUrl}" 
+            ${hrefAttr(fileUrl)} 
             target="_blank" 
             rel="noopener noreferrer" 
             class="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm btn-smooth"
@@ -141,7 +171,7 @@
       <div class="col-span-full p-3 rounded-2xl glass-panel border border-[var(--border-subtle)] flex items-center justify-between gap-3 text-xs">
         <span class="text-[var(--text-muted)] flex items-center gap-1.5">
           <i data-lucide="filter" class="w-3.5 h-3.5 text-cyan-400"></i>
-          <span>معروض مذكرات معيد سكشنك (${studentTa}). يتوفر مذكرات لمعيدين آخرين.</span>
+          <span>معروض مذكرات معيد سكشنك (${esc(studentTa)}). يتوفر مذكرات لمعيدين آخرين.</span>
         </span>
         <button type="button" class="btn-toggle-all-theory text-indigo-400 hover:underline font-bold flex items-center gap-1 cursor-pointer">
           <span>عرض جميع المذكرات</span>
@@ -193,36 +223,41 @@
 
     let driveButtonsHtml = "";
     if (visibleFolders.length > 0) {
-      driveButtonsHtml = visibleFolders.map(folder => `
+      driveButtonsHtml = visibleFolders.map(folder => {
+        const folderUrl = safeUrl(folder.url);
+        const color = safeClasses(folder.color, "from-cyan-600 to-emerald-600");
+        return `
         <a 
-          href="${folder.url}" 
+          ${hrefAttr(folderUrl)} 
           target="_blank" 
           rel="noopener noreferrer" 
-          class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r ${folder.color || 'from-cyan-600 to-emerald-600'} hover:opacity-95 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-md btn-smooth"
-          title="تصفح ${folder.title} على Google Drive"
+          class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r ${color} hover:opacity-95 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-md btn-smooth"
+          title="تصفح ${esc(folder.title)} على Google Drive"
         >
           <i data-lucide="folder-symlink" class="w-3.5 h-3.5"></i>
-          <span>${folder.title}</span>
+          <span>${esc(folder.title)}</span>
         </a>
-      `).join("");
+      `;
+      }).join("");
     } else if (course.sectionsDriveFolderUrl && (selectedTa === "all" || !course.sectionsDriveFolders || course.sectionsDriveFolders.length === 0)) {
+      const driveUrl = safeUrl(course.sectionsDriveFolderUrl);
       driveButtonsHtml = `
         <a 
-          href="${course.sectionsDriveFolderUrl}" 
+          ${hrefAttr(driveUrl)} 
           target="_blank" 
           rel="noopener noreferrer" 
           class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-700 hover:to-emerald-700 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-md btn-smooth"
           title="تصفح مجلد السكاشن على Google Drive"
         >
           <i data-lucide="folder-symlink" class="w-3.5 h-3.5"></i>
-          <span>${course.sectionsDriveFolderTitle || "مجلد درايف السكاشن"}</span>
+          <span>${esc(course.sectionsDriveFolderTitle || "مجلد درايف السكاشن")}</span>
         </a>
       `;
     }
 
     const countNumber = typeof filteredCount === "number" ? filteredCount : (course.sections ? course.sections.length : 0);
     const countLabel = selectedTa === "my-ta" ? `${countNumber} سكاشن (معيد سكشنك)` : `${countNumber} سكاشن`;
-    const badgeHtml = `<span class="text-xs px-3 py-1 rounded-full glass-panel border text-cyan-400 font-mono font-bold" id="badge-sections-count">${countLabel}</span>`;
+    const badgeHtml = `<span class="text-xs px-3 py-1 rounded-full glass-panel border text-cyan-400 font-mono font-bold" id="badge-sections-count">${esc(countLabel)}</span>`;
     
     sectionsDriveContainer.innerHTML = badgeHtml + driveButtonsHtml;
     window.PortalUI.icons(sectionsDriveContainer);
@@ -245,7 +280,7 @@
     const isMyTaActive = selectedTa === "my-ta";
     const isAllActive = selectedTa === "all";
 
-    const cleanShortName = studentTa.replace(/^(م\.م\.|م\.|د\.)\s*/, "");
+    const cleanShortName = String(studentTa ?? "").replace(/^(م\.م\.|م\.|د\.)\s*/, "");
 
     sectionsFilterContainer.classList.remove("hidden");
     sectionsFilterContainer.innerHTML = `
@@ -265,10 +300,10 @@
                 ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-md' 
                 : 'glass-panel border text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-cyan-500/30'
             }"
-            title="عرض ملفات معيد سكشنك فقط (${studentTa})"
+            title="عرض ملفات معيد سكشنك فقط (${esc(studentTa)})"
           >
             <i data-lucide="user-check" class="w-3.5 h-3.5 ${isMyTaActive ? 'text-white' : 'text-cyan-400'}"></i>
-            <span>معيد سكشنك: ${cleanShortName}</span>
+            <span>معيد سكشنك: ${esc(cleanShortName)}</span>
             <span class="text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
               isMyTaActive ? 'bg-white/20 text-white' : 'bg-cyan-500/10 text-cyan-400'
             }">
@@ -299,14 +334,14 @@
             return `
               <button 
                 type="button" 
-                data-ta-filter="${ta}" 
+                data-ta-filter="${esc(ta)}" 
                 class="ta-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer btn-smooth ${
                   isSelected 
                     ? 'bg-cyan-600 text-white shadow-md' 
                     : 'glass-panel border text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-cyan-500/30'
                 }"
               >
-                <span>${ta}</span>
+                <span>${esc(ta)}</span>
                 <span class="text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
                   isSelected ? 'bg-white/20 text-white' : 'bg-gray-500/10 text-[var(--text-dim)]'
                 }">${count}</span>
@@ -318,7 +353,7 @@
 
         <button data-open-profile-modal class="text-xs text-cyan-400 hover:underline font-bold flex items-center gap-1 cursor-pointer">
           <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
-          <span>تغيير السكشن (${staff.section})</span>
+          <span>تغيير السكشن (${esc(staff.section)})</span>
         </button>
       </div>
     `;
@@ -363,10 +398,10 @@
             </div>
             <div class="max-w-lg mx-auto">
               <h4 class="text-base font-bold text-[var(--text-main)] mb-1.5">
-                معيد سكشنك المعتمد (${studentTa}) لم يقم برفع ملفات أو شيتات خاصة به بعد
+                معيد سكشنك المعتمد (${esc(studentTa)}) لم يقم برفع ملفات أو شيتات خاصة به بعد
               </h4>
               <p class="text-xs text-[var(--text-muted)] leading-relaxed">
-                حسب جدول الكلية، سكشن ${staff.section} مسند إلى (${studentTa}). لضمان عدم تأخرك وتسهيل المذاكرة، يمكنك استعراض الملفات والشيتات المرفوعة من معيدي السكاشن الأخرى.
+                حسب جدول الكلية، سكشن ${esc(staff.section)} مسند إلى (${esc(studentTa)}). لضمان عدم تأخرك وتسهيل المذاكرة، يمكنك استعراض الملفات والشيتات المرفوعة من معيدي السكاشن الأخرى.
               </p>
             </div>
             <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
@@ -401,9 +436,11 @@
 
     sectionsList.innerHTML = filteredSections.map((sec) => {
       const contentKey = window.PortalCatalog ? window.PortalCatalog.key(course.id, "section", sec.id) : JSON.stringify([String(course.id), "section", String(sec.id)]);
-      const previewUrl = sec.drivePreviewUrl || sec.sheetUrl || "#";
-      const viewUrl = sec.driveViewUrl || sec.sheetUrl || "#";
-      const downloadUrl = sec.localFile || sec.driveDownloadUrl || sec.sheetUrl || "#";
+      const previewUrl = safeUrl(sec.drivePreviewUrl || sec.sheetUrl);
+      const viewUrl = safeUrl(sec.driveViewUrl || sec.sheetUrl);
+      const downloadUrl = safeUrl(sec.localFile || sec.driveDownloadUrl || sec.sheetUrl);
+      const videoUrl = safeUrl(sec.videoUrl);
+      const codeUrl = safeUrl(sec.codeUrl);
       const filename = `${course.name}_Section_${sec.id}.${sec.fileType || 'pptx'}`;
       const fileTypeLabel = (sec.fileType || 'pptx').toUpperCase();
       const fileTypeBadgeColor = fileTypeLabel === 'PDF' 
@@ -424,9 +461,10 @@
         : isToqa
           ? "from-teal-600 to-emerald-500"
           : "from-cyan-600 to-teal-500";
-      const taRoleLabel = (sec.ta && (sec.ta.includes("أحمد") || sec.ta.includes("محمد") || sec.ta.includes("م.م."))) ? "المعيد" : "المعيدة";
+      const taRoleLabel = getTaRoleLabel(sec.ta);
 
       const isMyTaSec = window.StudentProfile && window.StudentProfile.isTaMatch(sec.ta, studentTa);
+      const codeActionId = (sec.sheetUrl && sec.codeUrl === sec.sheetUrl) ? "sheetUrl" : "codeUrl";
 
       const topicsHtml = sec.topics && sec.topics.length > 0 ? `
         <div class="mt-3 pt-3 border-t border-[var(--border-subtle)]">
@@ -435,27 +473,27 @@
             المواضيع والتطبيقات المغطاة في هذا السكشن:
           </span>
           <div class="flex flex-wrap gap-1.5">
-            ${sec.topics.map(t => `<span class="text-[11px] px-2.5 py-0.5 rounded-lg bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-subtle)]">${t}</span>`).join("")}
+            ${sec.topics.map(t => `<span class="text-[11px] px-2.5 py-0.5 rounded-lg bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-subtle)]">${esc(t)}</span>`).join("")}
           </div>
         </div>
       ` : "";
 
       return `
-        <div class="glass-panel p-5 sm:p-6 rounded-3xl border flex flex-col justify-between gap-5 card-hover-effect" data-content-key='${contentKey}'>
+        <div class="glass-panel p-5 sm:p-6 rounded-3xl border flex flex-col justify-between gap-5 card-hover-effect" data-content-key='${esc(contentKey)}'>
           <div class="flex items-start gap-3.5">
             <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr ${iconGradient} text-white font-bold flex flex-col items-center justify-center text-xs flex-shrink-0 shadow-md font-mono icon-box-modern">
-              <span>${tagText}</span>
-              <span class="text-[9px] opacity-80">${subTagText}</span>
+              <span>${esc(tagText)}</span>
+              <span class="text-[9px] opacity-80">${esc(subTagText)}</span>
             </div>
 
             <div class="flex-1 min-w-0">
               <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                <span class="text-xs font-bold text-cyan-400">${sec.date || `السكشن ${sec.id}`}</span>
-                <span class="text-[11px] text-[var(--text-dim)] font-mono">• أسبوع ${sec.week || sec.id}</span>
+                <span class="text-xs font-bold text-cyan-400">${esc(sec.date || `السكشن ${sec.id}`)}</span>
+                <span class="text-[11px] text-[var(--text-dim)] font-mono">• أسبوع ${esc(sec.week ?? sec.id)}</span>
                 <span class="text-[10px] px-2 py-0.5 rounded-full font-mono font-bold border ${fileTypeBadgeColor}">
-                  ${fileTypeLabel}
+                  ${esc(fileTypeLabel)}
                 </span>
-                ${sec.pages ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 font-mono">${sec.pages} صفحة</span>` : ""}
+                ${sec.pages ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 font-mono">${esc(sec.pages)} صفحة</span>` : ""}
                 ${sec.driveId ? `
                   <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold flex items-center gap-1">
                     <i data-lucide="cloud" class="w-3 h-3"></i>
@@ -465,27 +503,27 @@
                 ${sec.ta ? `
                   <span class="text-[11px] px-2.5 py-0.5 rounded-full ${taBadgeClass} border font-bold flex items-center gap-1">
                     <i data-lucide="user-check" class="w-3 h-3"></i>
-                    <span>${taRoleLabel}: ${sec.ta}</span>
+                    <span>${esc(taRoleLabel)}: ${esc(sec.ta)}</span>
                     ${isMyTaSec ? '<span class="text-[9px] px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">معيد سكشنك</span>' : ''}
                   </span>
                 ` : ""}
-                ${sec.videoUrl ? `
+                ${videoUrl ? `
                   <span class="text-[10px] px-2 py-0.5 rounded-full bg-red-500/10 text-red-400 border border-red-500/20 font-bold flex items-center gap-1 animate-pulse">
                     <i data-lucide="video" class="w-3 h-3"></i>
                     <span>فيديو شرح مسجل</span>
                   </span>
                 ` : ""}
-                ${sec.size ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-gray-500/10 text-[var(--text-muted)] border border-gray-500/20 font-mono">${sec.size}</span>` : ""}
+                ${sec.size ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-gray-500/10 text-[var(--text-muted)] border border-gray-500/20 font-mono">${esc(sec.size)}</span>` : ""}
               </div>
 
-              <h4 class="text-base font-bold text-[var(--text-main)] mb-1">${sec.title}</h4>
-              <p class="text-xs font-semibold text-[var(--text-muted)] mb-2">${sec.arabicTitle || ""}</p>
+              <h4 class="text-base font-bold text-[var(--text-main)] mb-1">${esc(sec.title)}</h4>
+              <p class="text-xs font-semibold text-[var(--text-muted)] mb-2">${esc(sec.arabicTitle || "")}</p>
               ${sec.notes ? `
                 <div class="mt-2.5 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-2 leading-relaxed">
                   <i data-lucide="message-square" class="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5"></i>
                   <div class="text-xs">
-                    <span class="font-bold text-amber-400 block mb-0.5">توجيه وملاحظة ${taRoleLabel} (${sec.ta || ''}):</span>
-                    <span class="text-[var(--text-main)] font-semibold">${sec.notes}</span>
+                    <span class="font-bold text-amber-400 block mb-0.5">توجيه وملاحظة ${esc(taRoleLabel)} (${esc(sec.ta || '')}):</span>
+                    <span class="text-[var(--text-main)] font-semibold">${esc(sec.notes)}</span>
                   </div>
                 </div>
               ` : ""}
@@ -498,24 +536,25 @@
             <div class="flex flex-wrap items-center gap-2">
               <button 
                 type="button"
-                data-preview-file="${previewUrl}"
-                data-preview-title="${sec.title}"
-                data-preview-subtitle="${sec.arabicTitle || ""}"
-                data-preview-filename="${filename}"
-                data-preview-download="${downloadUrl}"
-                data-preview-view="${viewUrl}"
+                data-preview-file="${esc(previewUrl)}"
+                data-preview-title="${esc(sec.title)}"
+                data-preview-subtitle="${esc(sec.arabicTitle || "")}"
+                data-preview-filename="${esc(filename)}"
+                data-preview-download="${esc(downloadUrl)}"
+                data-preview-view="${esc(viewUrl)}"
+                ${previewUrl ? "" : 'disabled aria-disabled="true"'}
                 data-action-id="drivePreviewUrl" class="btn-preview-pdf px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-sm cursor-pointer btn-smooth"
               >
                 <i data-lucide="eye" class="w-4 h-4"></i>
                 <span>${sec.fileType === 'cpp' ? 'معاينة الكود' : 'معاينة السلايدات'}</span>
               </button>
 
-              ${sec.videoUrl ? `
+              ${videoUrl ? `
                 <button 
                   type="button"
-                  data-play-url="${sec.videoUrl}"
-                  data-play-title="${sec.videoTitle || `شرح ${sec.title}`}"
-                  data-play-subtitle="${sec.videoSubtitle || (sec.ta ? `تقديم ${taRoleLabel}: ${sec.ta}` : '')}"
+                  data-play-url="${esc(videoUrl)}"
+                  data-play-title="${esc(sec.videoTitle || `شرح ${sec.title}`)}"
+                  data-play-subtitle="${esc(sec.videoSubtitle || (sec.ta ? `تقديم ${taRoleLabel}: ${sec.ta}` : ''))}"
                   data-action-id="videoUrl" class="btn-play-video px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-sm cursor-pointer btn-smooth"
                 >
                   <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
@@ -524,7 +563,7 @@
               ` : ""}
 
               <a 
-                href="${viewUrl}" 
+                ${hrefAttr(viewUrl)} 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 class="px-3.5 py-2 rounded-xl glass-panel border text-xs font-bold text-[var(--text-main)] hover:bg-cyan-600 hover:text-white transition-all flex items-center gap-1.5 shadow-sm btn-smooth"
@@ -535,8 +574,8 @@
               </a>
 
               <a 
-                href="${downloadUrl}" 
-                download="${filename}"
+                ${hrefAttr(downloadUrl)} 
+                download="${esc(filename)}"
                 target="_blank" 
                 rel="noopener noreferrer" 
                 class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm btn-smooth"
@@ -546,10 +585,10 @@
                 <span>${sec.fileType === 'cpp' ? 'تحميل الكود C++' : 'تحميل مباشر'}</span>
               </a>
 
-              ${sec.codeUrl ? `
+              ${codeUrl ? `
                 <a 
-                  href="${sec.codeUrl}" 
-                  data-action-id="sheetUrl" target="_blank" 
+                  ${hrefAttr(codeUrl)} 
+                  data-action-id="${codeActionId}" target="_blank" 
                   rel="noopener noreferrer" 
                   class="px-3.5 py-2 rounded-xl glass-panel border border-emerald-500/30 text-emerald-400 text-xs font-bold hover:bg-emerald-600 hover:text-white transition-all flex items-center gap-1.5 shadow-sm btn-smooth"
                 >
@@ -615,7 +654,7 @@
             <i data-lucide="clipboard-check" class="w-6 h-6"></i>
           </div>
           <h4 class="text-sm sm:text-base font-bold text-[var(--text-main)]">
-            لا توجد تكليفات مطلوبة حالياً لسكشن ${staff.section} (${studentTa})
+            لا توجد تكليفات مطلوبة حالياً لسكشن ${esc(staff.section)} (${esc(studentTa)})
           </h4>
           <p class="text-xs text-[var(--text-muted)] max-w-md mx-auto leading-relaxed">
             معيد سكشنك المعتمد لم يقم برفع تكليف خاص بعد. يتوفر تكليف متاح من معيدي السكاشن الأخرى يمكنك الاطلاع عليه والتمرن منه.
@@ -646,30 +685,33 @@
       };
       const colorClass = statusColors[task.status] || statusColors["قريباً"];
 
-      const previewUrl = task.localFile || task.drivePreviewUrl || task.fileUrl || "#";
-      const viewUrl = task.driveViewUrl || task.fileUrl || "#";
-      const downloadUrl = task.driveDownloadUrl || task.localFile || task.fileUrl || "#";
+      const previewUrl = safeUrl(task.localFile || task.drivePreviewUrl || task.fileUrl);
+      const viewUrl = safeUrl(task.driveViewUrl || task.fileUrl);
+      const downloadUrl = safeUrl(task.driveDownloadUrl || task.localFile || task.fileUrl);
       const filename = `${course.name}_Task_${task.number || task.id}.${task.fileType || 'pdf'}`;
       const fileTypeLabel = (task.fileType || 'pdf').toUpperCase();
       const contentKey = window.PortalCatalog ? window.PortalCatalog.key(course.id, "assignment", task.id) : JSON.stringify([String(course.id), "assignment", String(task.id)]);
 
       const isMyTask = !task.ta || (window.StudentProfile && window.StudentProfile.isTaMatch(task.ta, studentTa));
+      const totalProblems = Array.isArray(task.levels)
+        ? task.levels.reduce((sum, lvl) => sum + (Array.isArray(lvl.tasks) ? lvl.tasks.length : 0), 0)
+        : 0;
 
       const levelsHtml = task.levels && task.levels.length > 0 ? `
         <div class="mt-4 pt-3 border-t border-[var(--border-subtle)]">
           <span class="text-xs font-bold text-[var(--text-dim)] block mb-2.5 flex items-center gap-1.5">
             <i data-lucide="layers" class="w-3.5 h-3.5 text-amber-400"></i>
-            أقسام ومستويات مسائل التكليف (${task.levels.length} مستويات • 20 مسألة عملية متدرجة):
+            أقسام ومستويات مسائل التكليف (${task.levels.length} مستويات • ${totalProblems} مسألة عملية متدرجة):
           </span>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             ${task.levels.map(lvl => `
               <div class="p-3 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
                 <div class="flex items-center justify-between mb-1.5">
-                  <span class="text-xs font-bold text-amber-400">${lvl.arabicLevel || lvl.level}</span>
-                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20">${lvl.tasks ? lvl.tasks.length : 5} مسائل</span>
+                  <span class="text-xs font-bold text-amber-400">${esc(lvl.arabicLevel || lvl.level)}</span>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20">${Array.isArray(lvl.tasks) ? lvl.tasks.length : 0} مسائل</span>
                 </div>
                 <ul class="text-[11px] text-[var(--text-muted)] space-y-1">
-                  ${lvl.tasks ? lvl.tasks.map(t => `<li class="flex items-start gap-1.5"><span class="text-amber-400 font-bold">•</span><span>${t}</span></li>`).join("") : ""}
+                  ${Array.isArray(lvl.tasks) ? lvl.tasks.map(t => `<li class="flex items-start gap-1.5"><span class="text-amber-400 font-bold">•</span><span>${esc(t)}</span></li>`).join("") : ""}
                 </ul>
               </div>
             `).join("")}
@@ -681,33 +723,33 @@
         <div class="mt-3 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-2 leading-relaxed">
           <i data-lucide="info" class="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5"></i>
           <div class="text-xs">
-            <span class="font-bold text-amber-400 block mb-0.5">تعليمات وقواعد الحل (${task.ta || 'المعيد'}):</span>
-            <span class="text-[var(--text-main)] font-semibold">${task.rules}</span>
+            <span class="font-bold text-amber-400 block mb-0.5">تعليمات وقواعد الحل (${esc(task.ta || 'المعيد')}):</span>
+            <span class="text-[var(--text-main)] font-semibold">${esc(task.rules)}</span>
           </div>
         </div>
       ` : "";
 
       return `
-        <div class="glass-panel p-5 sm:p-6 rounded-3xl border flex flex-col justify-between gap-5 card-hover-effect" data-content-key='${contentKey}'>
+        <div class="glass-panel p-5 sm:p-6 rounded-3xl border flex flex-col justify-between gap-5 card-hover-effect" data-content-key='${esc(contentKey)}'>
           <div class="flex items-start gap-3.5">
             <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-600 to-orange-500 text-white font-bold flex flex-col items-center justify-center text-xs flex-shrink-0 shadow-md font-mono icon-box-modern">
               <span>Task</span>
-              <span class="text-[9px] opacity-80">${task.number || task.id}</span>
+              <span class="text-[9px] opacity-80">${esc(task.number ?? task.id)}</span>
             </div>
 
             <div class="flex-1 min-w-0">
               <div class="flex flex-wrap items-center gap-2 mb-1.5">
                 <span class="text-[11px] px-2.5 py-0.5 rounded-full border font-bold ${colorClass}">
-                  ${task.status}
+                  ${esc(task.status)}
                 </span>
                 <span class="text-xs text-[var(--text-dim)] flex items-center gap-1 font-mono">
                   <i data-lucide="clock" class="w-3 h-3"></i>
-                  الموعد النهائي: ${task.deadline}
+                  الموعد النهائي: ${esc(task.deadline)}
                 </span>
                 <span class="text-[10px] px-2 py-0.5 rounded-full font-mono font-bold border bg-red-500/10 text-red-400 border-red-500/20">
-                  ${fileTypeLabel}
+                  ${esc(fileTypeLabel)}
                 </span>
-                ${task.pages ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 font-mono">${task.pages} صفحات</span>` : ""}
+                ${task.pages ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 font-mono">${esc(task.pages)} صفحات</span>` : ""}
                 ${task.driveId ? `
                   <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold flex items-center gap-1">
                     <i data-lucide="cloud" class="w-3 h-3"></i>
@@ -717,16 +759,16 @@
                 ${task.ta ? `
                   <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 font-bold flex items-center gap-1">
                     <i data-lucide="user-check" class="w-3 h-3"></i>
-                    <span>المعيد: ${task.ta}</span>
+                    <span>${esc(getTaRoleLabel(task.ta))}: ${esc(task.ta)}</span>
                     ${isMyTask ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">معيد سكشنك</span>' : '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">للتمرن</span>'}
                   </span>
                 ` : ""}
-                ${task.size ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-gray-500/10 text-[var(--text-muted)] border border-gray-500/20 font-mono">${task.size}</span>` : ""}
+                ${task.size ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-gray-500/10 text-[var(--text-muted)] border border-gray-500/20 font-mono">${esc(task.size)}</span>` : ""}
               </div>
 
-              <h4 class="text-base font-bold text-[var(--text-main)] mb-1">${task.title}</h4>
-              <p class="text-xs font-semibold text-amber-400 mb-2">${task.arabicTitle || ""}</p>
-              <p class="text-xs text-[var(--text-dim)] leading-relaxed">${task.details || ""}</p>
+              <h4 class="text-base font-bold text-[var(--text-main)] mb-1">${esc(task.title)}</h4>
+              <p class="text-xs font-semibold text-amber-400 mb-2">${esc(task.arabicTitle || "")}</p>
+              <p class="text-xs text-[var(--text-dim)] leading-relaxed">${esc(task.details || "")}</p>
 
               ${rulesHtml}
               ${levelsHtml}
@@ -738,12 +780,13 @@
             <div class="flex flex-wrap items-center gap-2">
               <button 
                 type="button"
-                data-preview-file="${previewUrl}"
-                data-preview-title="${task.title}"
-                data-preview-subtitle="${task.arabicTitle || ""}"
-                data-preview-filename="${filename}"
-                data-preview-download="${downloadUrl}"
-                data-preview-view="${viewUrl}"
+                data-preview-file="${esc(previewUrl)}"
+                data-preview-title="${esc(task.title)}"
+                data-preview-subtitle="${esc(task.arabicTitle || "")}"
+                data-preview-filename="${esc(filename)}"
+                data-preview-download="${esc(downloadUrl)}"
+                data-preview-view="${esc(viewUrl)}"
+                ${previewUrl ? "" : 'disabled aria-disabled="true"'}
                 data-action-id="drivePreviewUrl" class="btn-preview-pdf px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-sm cursor-pointer btn-smooth"
               >
                 <i data-lucide="eye" class="w-4 h-4"></i>
@@ -751,7 +794,7 @@
               </button>
 
               <a 
-                href="${viewUrl}" 
+                ${hrefAttr(viewUrl)} 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 class="px-3.5 py-2 rounded-xl glass-panel border text-xs font-bold text-[var(--text-main)] hover:bg-amber-600 hover:text-white transition-all flex items-center gap-1.5 shadow-sm btn-smooth"
@@ -763,8 +806,8 @@
             </div>
 
             <a 
-              href="${downloadUrl}" 
-              download="${filename}"
+              ${hrefAttr(downloadUrl)} 
+              download="${esc(filename)}"
               target="_blank" 
               rel="noopener noreferrer" 
               class="px-3.5 py-2 rounded-xl glass-panel border text-xs font-bold text-[var(--text-main)] hover:bg-amber-600 hover:text-white transition-all flex items-center gap-1.5 shadow-sm btn-smooth"
@@ -829,8 +872,12 @@
     }
 
     practicalResourcesList.className = "grid grid-cols-1 md:grid-cols-2 gap-4";
-    practicalResourcesList.innerHTML = filteredPractical.map((res) => `
-      <div class="glass-panel p-5 rounded-2xl border flex items-center justify-between gap-4 card-hover-effect" data-content-key='${window.PortalUI.escapeHtml(window.PortalCatalog.key(course.id, "practical-resource", res.id))}'>
+    practicalResourcesList.innerHTML = filteredPractical.map((res) => {
+      const contentKey = window.PortalCatalog ? window.PortalCatalog.key(course.id, "practical-resource", res.id) : JSON.stringify([String(course.id), "practical-resource", String(res.id)]);
+      const folderUrl = safeUrl(res.folderUrl);
+      const fileUrl = safeUrl(res.fileUrl);
+      return `
+      <div class="glass-panel p-5 rounded-2xl border flex items-center justify-between gap-4 card-hover-effect" data-content-key='${esc(contentKey)}'>
         <div class="flex items-center gap-3">
           <div class="w-11 h-11 rounded-2xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center text-xs flex-shrink-0 border border-cyan-500/20 icon-box-modern">
             <i data-lucide="cpu" class="w-5 h-5"></i>
@@ -838,22 +885,23 @@
           <div>
             <div class="flex items-center gap-2 mb-1">
               <span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-bold">
-                ${res.type || "أداة عملي"}
+                ${esc(res.type || "أداة عملي")}
               </span>
-              ${res.ta ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 font-bold font-mono">${res.ta}</span>` : ""}
-              ${res.badge ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">${res.badge}</span>` : ""}
+              ${res.ta ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 font-bold font-mono">${esc(res.ta)}</span>` : ""}
+              ${res.badge ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">${esc(res.badge)}</span>` : ""}
             </div>
-            <h4 class="text-xs sm:text-sm font-bold text-[var(--text-main)] mb-1">${res.title}</h4>
-            <p class="text-xs text-[var(--text-muted)] line-clamp-2">${res.notes || ""}</p>
-            ${res.licenseKey ? `<span class="text-[10px] text-amber-400 block mt-1 font-mono font-bold">🔑 ${res.licenseKey}</span>` : ""}
+            <h4 class="text-xs sm:text-sm font-bold text-[var(--text-main)] mb-1">${esc(res.title)}</h4>
+            <p class="text-xs text-[var(--text-muted)] line-clamp-2">${esc(res.notes || "")}</p>
+            ${res.licenseKey ? `<span class="text-[10px] text-amber-400 block mt-1 font-mono font-bold">🔑 ${esc(res.licenseKey)}</span>` : ""}
           </div>
         </div>
 
         <div class="flex items-center gap-1.5 flex-shrink-0">
-          ${res.folderUrl ? `
+          ${folderUrl ? `
             <a 
-              href="${res.folderUrl}" 
+              ${hrefAttr(folderUrl)} 
               target="_blank" 
+              rel="noopener noreferrer" 
               class="p-2.5 rounded-xl glass-panel border text-xs font-bold flex items-center justify-center hover:bg-cyan-600 hover:text-white transition-all btn-smooth"
               data-action-id="folderUrl" title="فتح مجلد الأداة في Google Drive"
             >
@@ -861,8 +909,9 @@
             </a>
           ` : ""}
           <a 
-            href="${res.fileUrl}" 
+            ${hrefAttr(fileUrl)} 
             target="_blank" 
+            rel="noopener noreferrer" 
             class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm btn-smooth"
             data-action-id="fileUrl" title="تحميل مباشر"
           >
@@ -871,7 +920,8 @@
           </a>
         </div>
       </div>
-    `).join("");
+    `;
+    }).join("");
 
     window.PortalUI.icons(practicalResourcesList);
   }
