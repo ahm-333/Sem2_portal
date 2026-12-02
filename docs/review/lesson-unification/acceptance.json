@@ -1,0 +1,114 @@
+{
+  "issue": 39,
+  "parentIssue": 27,
+  "downstreamIssue": 15,
+  "workPackage": "WP-08",
+  "defectLedgerRef": "DL-016",
+  "branch": "codex/wp-08-issue-39-learning-ui-12",
+  "verifiedBaseCommit": "50507ad83ecb0883f68248502fe93c930c37f08a",
+  "runtime": {
+    "os": "windows",
+    "node": "v24.13.0",
+    "browser": "chromium-headless"
+  },
+  "status": "passed_local_integration_and_packaging_gates",
+  "checks": {
+    "lint": {
+      "command": "npm run lint",
+      "passed": true,
+      "errors": 0,
+      "warnings": 0
+    },
+    "unitAndPreservationSuites": {
+      "command": "npm test",
+      "passed": true,
+      "testsPassed": 165,
+      "testsTotal": 165,
+      "suites": 6
+    },
+    "lessonIntegrationBrowser": {
+      "command": "node tests/lesson-integration-browser.cjs",
+      "passed": true,
+      "scenariosPassed": 6,
+      "scenariosTotal": 6,
+      "routesVerifiedAt320px": 42,
+      "themesVerified": ["light", "dark", "reading"],
+      "maxHorizontalOverflowPx320": 0
+    },
+    "productionPackagedBrowser": {
+      "command": "npm run test:production",
+      "passed": true,
+      "checksPassed": 162,
+      "prefixes": ["/", "/Sem2_portal/"],
+      "viewports": [320, 390, 1440],
+      "themesVerified": ["light", "dark", "reading"],
+      "cspViolations": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "externalCdnRequests": 0
+    },
+    "staticAndContentGuards": {
+      "syntaxFilesChecked": 138,
+      "dataErrors": 0,
+      "dbImagesVerified": 62,
+      "dbTopicBlocks": 13,
+      "dbSlides": 62,
+      "dbAuthoredQuestionRecords": {
+        "total": 166,
+        "topic": 54,
+        "fullQuiz": 50,
+        "slideMicro": 62,
+        "note": "Authored question records across views, not unique concepts"
+      }
+    }
+  },
+  "coverage": {
+    "curriculumModules": 30,
+    "studyIndexes": 4,
+    "dsQuestionBankQuestions": 97,
+    "cgChapter2Questions": 48,
+    "cgChapter3Questions": 34,
+    "osUnits": 19,
+    "courseSurfaces": 6,
+    "totalMatrixRoutes": 42
+  },
+  "packagedAssets": {
+    "homeJs": { "file": "assets/home.9aa80afa487b.js", "bytes": 435337 },
+    "homeCss": { "file": "assets/home.e3d2626ef34e.css", "bytes": 198739 },
+    "subjectJs": { "file": "assets/subject.fd8fe2a67527.js", "bytes": 605051 },
+    "subjectCss": { "file": "assets/subject.5626daae3da0.css", "bytes": 188817 },
+    "dbLessonJs": { "file": "assets/db-lesson.9fa2fbf6865d.js", "bytes": 179270 },
+    "dbLessonCss": { "file": "assets/db-lesson.91e5c3064daf.css", "bytes": 99974 },
+    "dbLessonDepthInvariant": true,
+    "lazyDataVerified": [
+      "LECTURE_EXPLANATIONS",
+      "COURSE_QUESTION_BANK",
+      "DS_QUESTION_BANK_DATA",
+      "QUIZ_QUESTIONS",
+      "os-01..os-19"
+    ]
+  },
+  "cspVerification": {
+    "source": "vercel.json",
+    "strictCoreRoutes": [
+      "/index.html",
+      "/subject.html?id=database-systems",
+      "/study/db/lesson.html?lecture=2",
+      "/study/cg/index.html",
+      "/education-preview/os/index.html"
+    ],
+    "legacyExceptionRoutes": [
+      "/study/arch/chapter-7.html",
+      "/study/db/chapter-1.html?raw=1",
+      "/study/ds/lecture-2.html",
+      "/study/cg/chapter-2.html"
+    ],
+    "violationsObserved": 0
+  },
+  "notRunHere": [
+    "Cross-browser matrix (msedge, firefox, webkit) tracked in WP-09 / #15",
+    "Full-order npm run verify telemetry orchestration tracked in WP-09 / #15",
+    "Real-phone network test, manual screen-reader check, and 5-student pilot tracked in WP-10 / #15",
+    "Live public host parity (Vercel / GitHub Pages) tracked in WP-09 / WP-10 / #15"
+  ]
+}

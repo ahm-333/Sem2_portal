@@ -1,35 +1,109 @@
-// Test the actual published artifact, including bundles, lazy content and its public boundary.
+// Test the actual published artifact, including bundles, lazy content, 320px/3-theme reflow, CSP, and its public boundary.
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {chromium}=require('playwright');
-const root=path.resolve(__dirname,'../dist');
-async function main(){
-  assert(fs.existsSync(path.join(root,'index.html')),'run npm run package first');
-  const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.json':'application/json','.webmanifest':'application/manifest+json'};
-  const server=http.createServer((req,res)=>{
-    const relative=new URL(req.url,'http://local').pathname.replace(/^\/Sem2_portal\//,'/');
+const studyModules=require('../js/study-modules.js');
+const browserOptions=require('../education-preview/os/browser-options.cjs');
+const repoRoot=path.resolve(__dirname,'..');
+const root=path.resolve(process.env.PORTAL_DIST_DIR||path.join(repoRoot,'dist'));
+const vercelConfig=JSON.parse(fs.readFileSync(path.join(repoRoot,'vercel.json'),'utf8'));
+
+function resolveVercelHeaders(pathname){
+  const resolved={};
+  for(const rule of vercelConfig.headers||[]){
+    const pattern=new RegExp('^'+rule.source+'$');
+    if(pattern.test(pathname)){
+      for(const header of rule.headers||[]){
+        resolved[header.key]=header.value;
+      }
+    }
+  }
+  return resolved;
+}
+
+function createDistServer({applyVercelCsp=false}={}){
+  const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.json':'application/json','.webmanifest':'application/manifest+json','.ico':'image/x-icon','.pdf':'application/pdf','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp'};
+  return http.createServer((req,res)=>{
+    const pathname=decodeURIComponent(new URL(req.url,'http://local').pathname);
+    const relative=pathname.replace(/^\/Sem2_portal\//,'/');
     const file=path.resolve(root,'.'+relative+(relative.endsWith('/')?'index.html':''));
     if(!file.startsWith(root+path.sep)||relative.split('/').some(part=>part.startsWith('.'))){res.writeHead(404);res.end();return;}
-    fs.readFile(file,(error,bytes)=>{if(error){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',types[path.extname(file)]||'application/octet-stream');res.setHeader('X-Content-Type-Options','nosniff');res.end(bytes);});
+    fs.readFile(file,(error,bytes)=>{
+      if(error){res.writeHead(404);res.end();return;}
+      if(applyVercelCsp){
+        for(const [key,value] of Object.entries(resolveVercelHeaders(pathname))){
+          res.setHeader(key,value);
+        }
+      }
+      res.setHeader('Content-Type',types[path.extname(file).toLowerCase()]||'application/octet-stream');
+      res.setHeader('X-Content-Type-Options','nosniff');
+      res.end(req.method==='HEAD'?undefined:bytes);
+    });
   });
-  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+}
+
+function attachGuards(page,base){
+  const errors=[],consoleErrors=[],missing=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('console',msg=>{
+    if(msg.type()==='error'){
+      const text=msg.text();
+      if(!text.includes('ERR_FAILED')&&!text.includes('net::ERR_BLOCKED_BY_CLIENT'))consoleErrors.push(text);
+    }
+  });
+  page.on('response',res=>{if(res.url().startsWith(base)&&res.status()>=400)missing.push(`${res.status()} ${res.url()}`);});
+  return {errors,consoleErrors,missing};
+}
+
+async function setupContext(browser,base,viewport){
+  const context=await browser.newContext({viewport,reducedMotion:'reduce'});
+  await context.addInitScript(()=>{
+    localStorage.setItem('sem2_first_visit_configured','true');
+    window.sessionStorage.setItem('sem2-studio-rift-intro-v3','seen');
+    window.__cspViolations=[];
+    document.addEventListener('securitypolicyviolation',event=>{
+      window.__cspViolations.push({directive:event.violatedDirective,blockedURI:event.blockedURI,disposition:event.disposition});
+    });
+  });
+  const external=[];
+  await context.route('https://**',r=>{
+    if(new URL(r.request().url()).origin===new URL(base).origin)return r.continue();
+    external.push(r.request().url());return r.abort();
+  });
+  // Vercel serves this endpoint; the local static server has no analytics service.
+  if(!process.env.PORTAL_RELEASE_URL)await context.route('**/_vercel/insights/script.js',route=>route.fulfill({contentType:'application/javascript',body:'window.__analyticsScriptLoaded = true;'}));
+  return {context,external};
+}
+
+async function main(){
+  assert(fs.existsSync(path.join(root,'index.html')),'run npm run package first');
+  // Verify depth-invariant DB lesson bundle references on packaged HTML before serving.
+  const dbLessonDistHtml=fs.readFileSync(path.join(root,'study/db/lesson.html'),'utf8');
+  const dbScripts=[...dbLessonDistHtml.matchAll(/<script defer src="([^"]+)"><\/script>/g)].map(m=>m[1]);
+  assert.equal(dbScripts.length,1,'packaged study/db/lesson.html must have exactly 1 deferred JS bundle');
+  assert.match(dbScripts[0],/^\.\.\/\.\.\/assets\/db-lesson\.[0-9a-f]{12}\.js$/,'db-lesson JS bundle must be depth-invariant under assets/');
+  assert(fs.existsSync(path.join(root,dbScripts[0].replace(/^\.\.\/\.\.\//,''))),'packaged db-lesson JS bundle exists on disk');
+  const dbStyles=[...dbLessonDistHtml.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map(m=>m[1]);
+  assert(dbStyles.some(href=>/^\.\.\/\.\.\/css\/fonts\//.test(href)),'font stylesheets remain external in packaged db-lesson');
+  const dbNonFontStyles=dbStyles.filter(href=>!/^\.\.\/\.\.\/css\/fonts\//.test(href));
+  assert.equal(dbNonFontStyles.length,1,'packaged study/db/lesson.html must have exactly 1 bundled CSS file');
+  assert.match(dbNonFontStyles[0],/^\.\.\/\.\.\/assets\/db-lesson\.[0-9a-f]{12}\.css$/,'db-lesson CSS bundle must be depth-invariant under assets/');
+  assert(fs.existsSync(path.join(root,dbNonFontStyles[0].replace(/^\.\.\/\.\.\//,''))),'packaged db-lesson CSS bundle exists on disk');
+
+  const requestedPort=Number(process.env.PORTAL_TEST_PORT)||0;
+  const server=createDistServer({applyVercelCsp:false});
+  await new Promise(resolve=>server.listen(requestedPort,'127.0.0.1',resolve));
   const base=process.env.PORTAL_RELEASE_URL || `http://127.0.0.1:${server.address().port}/`;
-  const browser=await chromium.launch({headless:true,...(process.env.PORTAL_BROWSER_CHANNEL?{channel:process.env.PORTAL_BROWSER_CHANNEL}:{})});
+  const browser=await chromium.launch({
+    ...browserOptions,
+    ...(process.env.PORTAL_BROWSER_CHANNEL?{channel:process.env.PORTAL_BROWSER_CHANNEL}:{})
+  });
   let cases=0;
   try{
     for(const prefix of ['',...(process.env.PORTAL_RELEASE_URL?[]:['Sem2_portal/'])])for(const width of [390,1440]){
-      const context=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
-      await context.addInitScript(()=>{localStorage.setItem('sem2_first_visit_configured','true');});
-      const external=[];
-      await context.route('https://**',r=>{
-        if(new URL(r.request().url()).origin===new URL(base).origin)return r.continue();
-        external.push(r.request().url());return r.abort();
-      });
-      // Vercel serves this endpoint; the local static server has no analytics service.
-      if(!process.env.PORTAL_RELEASE_URL)await context.route('**/_vercel/insights/script.js',route=>route.fulfill({contentType:'application/javascript',body:'window.__analyticsScriptLoaded = true;'}));
-      const page=await context.newPage(),errors=[],missing=[];
-      page.on('pageerror',error=>errors.push(error.message));
-      page.on('response',res=>{if(res.url().startsWith(base)&&res.status()>=400)missing.push(res.url());});
+      const {context,external}=await setupContext(browser,base,{width,height:900});
+      const page=await context.newPage();
+      const {errors,consoleErrors,missing}=attachGuards(page,base);
       await page.goto(base+prefix+'index.html');await page.locator('#courses-grid article').first().waitFor();
       assert.equal(await page.locator('#courses-grid article').count(),6);
       assert.equal(await page.locator('#library-results .studio-library-row').count(),0);
@@ -73,22 +147,158 @@ async function main(){
       }
       if(width===1440){
         for(let unit=1;unit<=19;unit++){
-          await page.goto(base+prefix+`education-preview/os/?unit=os-${String(unit).padStart(2,'0')}`);
-          await page.locator('#glossary-content article').last().waitFor();cases++;
+          const unitId=`os-${String(unit).padStart(2,'0')}`;
+          await page.goto(base+prefix+`education-preview/os/?unit=${unitId}`);
+          await page.locator('#glossary-content article').last().waitFor();
+          if(unit===1||unit===19){
+            await page.locator('.question input[type="radio"]').first().check();
+            assert.equal(await page.locator('.question input[type="radio"]').first().isChecked(),true,`${unitId} radio interactive`);
+          }
+          cases++;
         }
         for(const folder of ['arch','db','ds','cg'])for(const file of fs.readdirSync(path.join(root,'study',folder)).filter(name=>name.endsWith('.html'))){
           await page.goto(base+prefix+`study/${folder}/${file}`);assert(await page.locator('h1').first().isVisible());cases++;
         }
+        // Verify packaged DB lesson bundle & lazy LECTURE_EXPLANATIONS + COURSE_QUESTION_BANK execution for both lectures.
+        for(const [lec,expectedBlocks,expectedSlides,expectedTopicQs,expectedFullQs,expectedMicroQs] of [
+          [2,7,30,34,20,30],
+          [3,6,32,20,30,32]
+        ]){
+          await page.goto(base+prefix+`study/db/lesson.html?lecture=${lec}&view=topics`);
+          await page.locator('.topic-block-wrapper').first().waitFor();
+          assert.equal(await page.locator('.topic-block-wrapper').count(),expectedBlocks,`packaged db-lesson L${lec} blocks`);
+          assert.equal(await page.evaluate(l=>window.LECTURE_EXPLANATIONS?.['database-systems']?.[String(l)]?.slides?.length,lec),expectedSlides,`packaged db-lesson L${lec} lazy LECTURE_EXPLANATIONS`);
+          await page.locator('#view-btn-slides').click();
+          await page.waitForFunction(()=>document.querySelector('.slide-study-card:not([hidden]) img')?.naturalWidth>0);
+          await page.locator('#view-btn-practice').click();
+          await page.locator('.topic-practice-card').first().waitFor();
+          assert.equal(await page.evaluate(()=>Boolean(window.COURSE_QUESTION_BANK&&window.COURSE_QUESTION_BANK['database-systems'])),true,'packaged lazy COURSE_QUESTION_BANK loaded');
+          assert.equal(await page.locator('.topic-practice-card').count(),expectedTopicQs,`packaged db-lesson L${lec} topic Qs`);
+          await page.locator('[data-practice-group-tab="full"]').click();
+          assert.equal(await page.locator('#full-quiz-host .a1-quiz-main > [data-qid]').count(),expectedFullQs,`packaged db-lesson L${lec} full Qs`);
+          await page.locator('[data-practice-group-tab="slides"]').click();
+          assert.equal(await page.locator('.slide-micro-card').count(),expectedMicroQs,`packaged db-lesson L${lec} micro Qs`);
+          cases++;
+        }
+        // Verify packaged minified DS question bank & CG interactive chapters execute cleanly.
+        await page.goto(base+prefix+'study/ds/question-bank.html');
+        assert.equal(await page.evaluate(()=>window.DS_QUESTION_BANK_DATA?.length),97,'packaged DS question bank has 97 records');
+        await page.fill('#searchInput','Circular Queue');
+        await page.waitForFunction(()=>{const n=document.querySelectorAll('.question-card').length;return n>0&&n<97;});
+        cases++;
+
+        await page.goto(base+prefix+'study/cg/chapter-2.html');
+        assert.equal(await page.evaluate(()=>window.QUIZ_QUESTIONS?.length),48,'packaged CG ch2 QUIZ_QUESTIONS has 48 records');
+        await page.locator('#quiz-sec1 .quiz-option-btn').first().click();
+        assert(await page.locator('#quiz-sec1 .quiz-explanation').count()>=1,'packaged CG ch2 interactive answer works');
+        cases++;
+
+        await page.goto(base+prefix+'study/cg/chapter-3.html');
+        assert.equal(await page.evaluate(()=>window.QUIZ_QUESTIONS?.length),34,'packaged CG ch3 QUIZ_QUESTIONS has 34 records');
+        await page.locator('#screenCoordSvg .coord-pixel-cell[data-col="4"][data-scan="3"]').click();
+        assert.equal(await page.locator('#coordReadout').innerText(),'Pixel: (Col X = 4, Scan Line Y = 3)');
+        cases++;
       }
       assert.deepEqual(errors,[]);
+      assert.deepEqual(consoleErrors,[]);
       assert.deepEqual(missing,[]);
       assert.deepEqual(external,[],'core routes, fonts, diagrams and icons are independent of external CDNs');
       await context.close();
     }
+
+    // 320px narrow mobile reflow + 3 themes across all 30 modules, 4 study indexes, DS question bank, home, and 6 courses in dist/.
+    {
+      const {context,external}=await setupContext(browser,base,{width:320,height:800});
+      const page=await context.newPage();
+      const {errors,consoleErrors,missing}=attachGuards(page,base);
+      const reflowRoutes=[
+        ...studyModules.map(m=>m.url),
+        'study/arch/index.html',
+        'study/db/index.html',
+        'study/ds/index.html',
+        'study/cg/index.html',
+        'study/ds/question-bank.html',
+        'index.html',
+        'subject.html?id=database-systems',
+        'subject.html?id=data-structure',
+        'subject.html?id=computer-architecture',
+        'subject.html?id=operating-system',
+        'subject.html?id=computer-graphics',
+        'subject.html?id=report-writing'
+      ];
+      for(const route of reflowRoutes){
+        await page.goto(base+route);
+        for(const theme of ['light','dark','reading']){
+          await page.evaluate(t=>{if(window.PortalTheme?.setTheme)window.PortalTheme.setTheme(t);},theme);
+          const check=await page.evaluate(()=>({
+            scrollWidth:document.documentElement.scrollWidth,
+            innerWidth:window.innerWidth,
+            theme:document.documentElement.getAttribute('data-theme'),
+            h1:Boolean(document.querySelector('h1'))
+          }));
+          assert.equal(check.h1,true,`dist ${route} must render <h1>`);
+          assert.equal(check.theme,theme,`dist ${route} must apply ${theme}`);
+          assert.equal(check.scrollWidth<=check.innerWidth,true,`dist ${route} (${theme}) 320px overflow: ${check.scrollWidth}>${check.innerWidth}`);
+        }
+        cases++;
+      }
+      assert.deepEqual(errors,[]);
+      assert.deepEqual(consoleErrors,[]);
+      assert.deepEqual(missing,[]);
+      assert.deepEqual(external,[]);
+      await context.close();
+    }
+
     for(const file of ['automation/README.md','tools/package-site.cjs','docs/STUDIO-REVIEW.md','package.json','tests/browser.cjs']){
       const response=await fetch(new URL(file,base));assert.equal(response.status,404,file);cases++;
     }
-    console.log(`PASS packaged release: ${cases} routes/boundaries, bundles, six courses, lazy reader/quiz, 19 OS units, standalone chapters, mobile and desktop.`);
-  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
+
+    // Verify route-scoped vercel.json CSP headers on dist/ routes.
+    if(!process.env.PORTAL_RELEASE_URL){
+      await new Promise(resolve=>server.close(resolve));
+      const cspServer=createDistServer({applyVercelCsp:true});
+      await new Promise(resolve=>cspServer.listen(requestedPort,'127.0.0.1',resolve));
+      const cspBase=`http://127.0.0.1:${cspServer.address().port}/`;
+      try{
+        const {context,external}=await setupContext(browser,cspBase,{width:1440,height:900});
+        const page=await context.newPage();
+        const {errors,consoleErrors,missing}=attachGuards(page,cspBase);
+        for(const route of [
+          'index.html',
+          'subject.html?id=database-systems',
+          'study/db/lesson.html?lecture=2',
+          'study/cg/index.html',
+          'education-preview/os/index.html',
+          'study/arch/chapter-7.html',
+          'study/db/chapter-1.html?raw=1',
+          'study/ds/lecture-2.html',
+          'study/cg/chapter-2.html'
+        ]){
+          const res=await page.goto(cspBase+route,{waitUntil:'load'});
+          assert.equal(res.status(),200,`dist CSP ${route} status`);
+          assert.ok(res.headers()['content-security-policy'],`dist CSP header present on ${route}`);
+          const violations=await page.evaluate(()=>window.__cspViolations||[]);
+          assert.deepEqual(violations,[],`dist CSP violations on ${route}: ${JSON.stringify(violations)}`);
+          cases++;
+        }
+        await page.goto(cspBase+'study/db/lesson.html?lecture=2',{waitUntil:'load'});
+        await page.locator('#view-btn-practice').click();
+        await page.locator('.topic-practice-card').first().waitFor();
+        assert.deepEqual(await page.evaluate(()=>window.__cspViolations||[]),[],'dist db-lesson practice lazy load under CSP');
+        assert.deepEqual(errors,[]);
+        assert.deepEqual(consoleErrors,[]);
+        assert.deepEqual(missing,[]);
+        assert.deepEqual(external,[]);
+        await context.close();
+      }finally{
+        await new Promise(resolve=>cspServer.close(resolve));
+      }
+    }
+
+    console.log(`PASS packaged release: ${cases} routes/boundaries, bundles, six courses, lazy reader/quiz, 19 OS units, standalone chapters, 320px/3-theme reflow, CSP, mobile and desktop.`);
+  }finally{
+    await browser.close();
+    if(server.listening)await new Promise(resolve=>server.close(resolve));
+  }
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
