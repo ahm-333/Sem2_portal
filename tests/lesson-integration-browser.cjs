@@ -345,6 +345,79 @@ async function main() {
           await page.evaluate(t => window.PortalTheme.setTheme(t), theme);
           assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
         }
+
+        // Verify every single slide via #workspace-outline [data-slide-link] across 390x844 and 1440x900 and all 3 themes
+        for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+          await page.setViewportSize(vp);
+          await go(`study/db/lesson.html?lecture=${lecture}&view=topics`);
+          await page.locator('#workspace-outline [data-slide-link]').first().waitFor({ state: 'visible' });
+
+          const outlineSlideNums = await page.evaluate(() => {
+            const seen = new Set();
+            const nums = [];
+            document.querySelectorAll('#workspace-outline [data-slide-link]').forEach(el => {
+              const num = el.getAttribute('data-slide-link');
+              if (num && !seen.has(num)) {
+                seen.add(num);
+                nums.push(num);
+              }
+            });
+            return nums;
+          });
+          assert.equal(
+            outlineSlideNums.length,
+            expected.slides,
+            `DB L${lecture} (${vp.width}x${vp.height}) outline must expose all ${expected.slides} unique slides`
+          );
+
+          for (const slideNum of outlineSlideNums) {
+            const link = page.locator(`#workspace-outline [data-slide-link="${slideNum}"]`).first();
+            await link.click();
+            await page.waitForFunction(num => {
+              const visibleCards = Array.from(document.querySelectorAll('.slide-study-card:not([hidden])'));
+              if (visibleCards.length !== 1) return false;
+              const card = visibleCards[0];
+              if (card.dataset.slideNum !== String(num)) return false;
+              const img = card.querySelector('img');
+              return Boolean(img && img.complete && img.naturalWidth > 0);
+            }, slideNum);
+
+            const themeChecks = await page.evaluate(num => {
+              const card = document.querySelector('.slide-study-card:not([hidden])');
+              const img = card ? card.querySelector('img') : null;
+              const explanation = card ? card.querySelector('[data-reader-part="explanation"]') : null;
+              const explanationText = (explanation ? explanation.textContent : card?.textContent || '').trim();
+              const results = [];
+              for (const theme of ['light', 'dark', 'reading']) {
+                window.PortalTheme.setTheme(theme);
+                results.push({
+                  theme,
+                  appliedTheme: document.documentElement.getAttribute('data-theme'),
+                  slideNum: card ? card.dataset.slideNum : null,
+                  hasExplanation: explanationText.length > 0,
+                  imageLoaded: Boolean(img && img.complete && img.naturalWidth > 0),
+                  scrollWidth: document.documentElement.scrollWidth,
+                  innerWidth: window.innerWidth
+                });
+              }
+              return results;
+            }, slideNum);
+
+            for (const check of themeChecks) {
+              const ctxLabel = `DB L${lecture} slide #${slideNum} (${vp.width}x${vp.height}/${check.theme})`;
+              assert.equal(check.appliedTheme, check.theme, `${ctxLabel} theme applied`);
+              assert.equal(check.slideNum, String(slideNum), `${ctxLabel} active card matches data-slide-num`);
+              assert.equal(check.hasExplanation, true, `${ctxLabel} explanation text must be non-empty`);
+              assert.equal(check.imageLoaded, true, `${ctxLabel} slide image must be loaded (complete && naturalWidth > 0)`);
+              assert.equal(
+                check.scrollWidth <= check.innerWidth,
+                true,
+                `${ctxLabel} horizontal overflow: scrollWidth=${check.scrollWidth} > innerWidth=${check.innerWidth}`
+              );
+            }
+          }
+        }
+        await page.setViewportSize({ width: 1440, height: 900 });
       }
 
       assert.equal(totalBlocks, 13, 'Combined topic blocks = 13');

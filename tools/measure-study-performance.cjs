@@ -147,16 +147,19 @@ function startStaticServer(root, requestedPort) {
   });
 }
 
-async function prepareContext(browser, viewport, baseUrl, externalBlocked) {
+async function prepareContext(browser, viewport, baseUrl, externalBlocked, options = {}) {
+  const { blockExternal = true } = options;
   const context = await browser.newContext({ viewport });
-  await context.route(/^https:\/\//, route => {
-    const reqUrl = route.request().url();
-    if (baseUrl.protocol === 'https:' && new URL(reqUrl).origin === baseUrl.origin) {
-      return route.continue();
-    }
-    externalBlocked.push(reqUrl);
-    return route.abort();
-  });
+  if (blockExternal) {
+    await context.route(/^https:\/\//, route => {
+      const reqUrl = route.request().url();
+      if (baseUrl.protocol === 'https:' && new URL(reqUrl).origin === baseUrl.origin) {
+        return route.continue();
+      }
+      externalBlocked.push(reqUrl);
+      return route.abort();
+    });
+  }
   await context.addInitScript(() => {
     try {
       localStorage.setItem('sem2_first_visit_configured', 'true');
@@ -343,7 +346,7 @@ async function main() {
         }
       }
 
-      const warmCtx = await prepareContext(browser, { width: 1440, height: 900 }, baseUrl, externalBlocked);
+      const warmCtx = await prepareContext(browser, { width: 1440, height: 900 }, baseUrl, externalBlocked, { blockExternal: false });
       try {
         await measureSurfaceRun(warmCtx, base, route);
         for (let i = 0; i < RUNS_PER_MODE; i++) {
@@ -376,6 +379,15 @@ async function main() {
     const interactions = await measureStudyInteractions(browser, base, baseUrl, externalBlocked);
     if (interactions.pageErrors.length) hasErrors = true;
 
+    const warmCacheVerified = CORE_SURFACES.every(route => {
+      const surface = surfaces[route];
+      return Boolean(surface && surface.warm.median.transferKB < surface.cold.median.transferKB);
+    });
+    if (!warmCacheVerified) {
+      hasErrors = true;
+      console.error('Warm cache verification failed: expected warm.median.transferKB < cold.median.transferKB on all core surfaces.');
+    }
+
     const report = {
       generatedAt: new Date().toISOString(),
       engine: engineName,
@@ -387,7 +399,8 @@ async function main() {
         lazyLibraryInitialRows: surfaces['index.html']?.lazyLibraryInitialRows ?? null,
         lazyExplanationsOnSubjectBoot: surfaces['subject.html?id=database-systems']?.lazyExplanationsOnBoot ?? null,
         lazyExplanationsBeforeOpen: interactions.lazyExplanationsBeforeOpen,
-        externalRequestsBlocked: externalBlocked.length
+        externalRequestsBlocked: externalBlocked.length,
+        warmCacheVerified
       },
       interactions,
       surfaces
