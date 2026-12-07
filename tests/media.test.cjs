@@ -131,7 +131,7 @@ test('PortalLessonLocation resolves lecture-2/aliases, explicit view=topics, anc
   assert.equal(nanReaderTs.topicId,'block-4');
   // Consistent #original and #explanation
   assert.equal(PortalLessonLocation.toWorkspaceUrl('2',{anchor:'original'}),'study/db/lesson.html?lecture=2&tab=original');
-  assert.equal(PortalLessonLocation.toWorkspaceUrl('2',{anchor:'explanation'}),'study/db/lesson.html?lecture=2');
+  assert.equal(PortalLessonLocation.toWorkspaceUrl('2',{anchor:'explanation'}),'study/db/lesson.html?lecture=2&view=topics');
   const origHash=PortalLessonLocation.resolveLocation({lectureKey:'2',url:'http://localhost/study/db/lesson.html?lecture=2#original'});
   assert.equal(origHash.view,'slides');
   assert.equal(origHash.tab,'original');

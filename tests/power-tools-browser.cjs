@@ -606,4 +606,36 @@ exports.register = async ({scenario: runScenario}) => {
       await page.unroute('**/js/course-question-bank.js*');
     }
   });
+  await scenario('power-stale-option-and-flag-clicks-refresh-without-writing-to-wrong-question', async ({page, go}) => {
+    await openExam(page, go);
+    const examKey = 'sem2_active_exam_v1:database-systems';
+    const initial = await page.evaluate(key => {
+      const saved = JSON.parse(localStorage.getItem(key));
+      saved.currentIndex = 1;
+      localStorage.setItem(key, JSON.stringify(saved));
+      return {
+        q0Uid: saved.questions[0].uid,
+        q1Uid: saved.questions[1].uid,
+        renderedQid: document.querySelector('[data-midterm-opt="0"]')?.dataset.midtermQid || '',
+        renderedAttempt: document.querySelector('[data-midterm-opt="0"]')?.dataset.midtermAttempt || ''
+      };
+    }, examKey);
+    assert.equal(initial.renderedQid, initial.q0Uid, 'option button carries rendered question uid');
+    assert.ok(initial.renderedAttempt.length > 0, 'option button carries rendered attempt id');
+
+    await page.locator('[data-midterm-opt="0"]').click();
+    assert.equal(await page.locator('[data-midterm-jump="1"]').getAttribute('aria-current'), 'step', 'stale option click refreshes to active question 1');
+    const afterOptClick = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), examKey);
+    assert.deepEqual(afterOptClick.answers, {}, 'stale option click must not record an answer on the wrong question');
+
+    await page.evaluate(key => {
+      const saved = JSON.parse(localStorage.getItem(key));
+      saved.currentIndex = 2;
+      localStorage.setItem(key, JSON.stringify(saved));
+    }, examKey);
+    await page.locator('#midterm-flag-btn').click();
+    assert.equal(await page.locator('[data-midterm-jump="2"]').getAttribute('aria-current'), 'step', 'stale flag click refreshes to active question 2');
+    const afterFlagClick = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), examKey);
+    assert.deepEqual(afterFlagClick.flags, [], 'stale flag click must not toggle flag on the wrong question');
+  });
 };

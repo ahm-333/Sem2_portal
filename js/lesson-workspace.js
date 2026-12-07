@@ -872,7 +872,8 @@
     if (btnSlides) {
       btnSlides.addEventListener('click', () => {
         if (Array.isArray(currentLectureData?.slides) && currentLectureData.slides.length > 0) {
-          showSlide(currentLectureData.slides[0].num);
+          const targetSlide = currentLectureData.slides[currentSlideIndex] || currentLectureData.slides[0];
+          showSlide(targetSlide.num, null, { tab: currentSlideTab });
         }
       });
     }

@@ -182,6 +182,17 @@ test('Database Systems lesson modules and standalone-study links route to unifie
       links.href(db2Key, { actionId: 'standalone-study', slide: 5, tab: 'explanation' }),
       'study/db/lesson.html?lecture=2&slide=5'
     );
+    const explanationHref = links.href(db2Key, { actionId: 'standalone-study', anchor: 'explanation' });
+    assert.equal(explanationHref, 'study/db/lesson.html?lecture=2&view=topics');
+    const resolvedExplanation = scope.window.PortalLessonLocation.resolveLocation({
+      url: 'http://localhost/' + explanationHref,
+      lectureKey: '2',
+      lastUsed: { key: db2Key, actionId: 'internal-study', updatedAt: '2026-11-08T12:00:00Z' },
+      studyItem: { reader: { slideId: 5, tab: 'quiz', updatedAt: '2026-11-08T12:00:00Z' } },
+      bridge: { version: 1, anchor: 'practice', updatedAt: '2026-11-08T12:00:00Z', checks: [] }
+    });
+    assert.equal(resolvedExplanation.view, 'topics');
+    assert.equal(resolvedExplanation.source, 'url');
   }
 
   // Fallback anchor normalization without PortalLessonLocation matches canonical slide/topic aliases

@@ -157,6 +157,7 @@
     const answerPairs = uidList.map(uid => [uid, exam.answers?.[uid] ?? null]);
     const sortedFlags = [...exam.flags].sort();
     return JSON.stringify([
+      exam.startedAt ?? null,
       uidList,
       answerPairs,
       sortedFlags,
@@ -337,7 +338,9 @@
       const totalSec = Number(durationMinutes) > 0 ? Number(durationMinutes) * 60 : 0;
       const choiceAttempt = window.PortalQuizChoices.createAttempt();
       const questions = questionsPool.map(q => choiceAttempt.present(q, q.uid));
+      const startedAt = Date.now();
       activeExam = {
+        startedAt,
         questions,
         answers: {},
         flags: new Set(),
@@ -345,7 +348,7 @@
         submitted: false,
         totalSec,
         remainingSec: totalSec,
-        deadline: totalSec ? Date.now() + totalSec * 1000 : null,
+        deadline: totalSec ? startedAt + totalSec * 1000 : null,
         paused: false,
         timerId: null
       };
@@ -470,6 +473,8 @@
             type="button"
             class="midterm-opt-btn ${btnClass}"
             data-midterm-opt="${idx}"
+            data-midterm-qid="${escapeHtml(String(currentQ.uid || ''))}"
+            data-midterm-attempt="${escapeHtml(String(activeExam.startedAt || ''))}"
             aria-pressed="${idx === chosenIdx}"
             ${submitted ? 'disabled' : ''}
           >
@@ -518,7 +523,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             ${!submitted ? `
-              <button type="button" class="power-action-btn" id="midterm-flag-btn">
+              <button type="button" class="power-action-btn" id="midterm-flag-btn" data-midterm-qid="${escapeHtml(String(currentQ.uid || ''))}" data-midterm-attempt="${escapeHtml(String(activeExam.startedAt || ''))}">
                 <span>${flags.has(currentQ.uid) ? '🚩 إزالة العلامة' : '🚩 علّم للمراجعة'}</span>
               </button>
               <button type="button" class="power-action-btn is-submit" id="midterm-submit-btn">
@@ -614,6 +619,9 @@
 
       const optBtn = event.target.closest('[data-midterm-opt]');
       if (optBtn) {
+        const renderedQid = optBtn.dataset.midtermQid || '';
+        const renderedAttempt = optBtn.dataset.midtermAttempt || '';
+        const option = optBtn.dataset.midtermOpt;
         reconcile({ shouldRender: false });
         tick({ skipReconcile: true });
         if (!activeExam || activeExam.submitted) {
@@ -621,7 +629,10 @@
           return true;
         }
         const q = activeExam.questions[activeExam.currentIndex];
-        const option = optBtn.dataset.midtermOpt;
+        if (!q || String(q.uid || '') !== renderedQid || String(activeExam.startedAt || '') !== renderedAttempt) {
+          render();
+          return true;
+        }
         activeExam.answers[q.uid] = Number(option);
         persistExam();
         render();
@@ -661,7 +672,10 @@
         return true;
       }
 
-      if (event.target.closest('#midterm-flag-btn')) {
+      const flagBtn = event.target.closest('#midterm-flag-btn');
+      if (flagBtn) {
+        const renderedQid = flagBtn.dataset.midtermQid || '';
+        const renderedAttempt = flagBtn.dataset.midtermAttempt || '';
         reconcile({ shouldRender: false });
         tick({ skipReconcile: true });
         if (!activeExam || activeExam.submitted) {
@@ -669,6 +683,10 @@
           return true;
         }
         const q = activeExam.questions[activeExam.currentIndex];
+        if (!q || String(q.uid || '') !== renderedQid || String(activeExam.startedAt || '') !== renderedAttempt) {
+          render();
+          return true;
+        }
         if (activeExam.flags.has(q.uid)) activeExam.flags.delete(q.uid);
         else activeExam.flags.add(q.uid);
         persistExam();
