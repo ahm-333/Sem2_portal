@@ -401,16 +401,13 @@
     });
   }
 
-  var MAX_SOLVER_COORD = 200;
+  var MAX_SOLVER_ABS_COORD = 1e6;
   var MAX_SOLVER_DELTA = 30;
 
-  function clampCoord(val) {
+  function parseSolverCoord(val) {
     var num = Number(val);
     if (!Number.isFinite(num)) return 0;
-    num = Math.trunc(num);
-    if (num > MAX_SOLVER_COORD) return MAX_SOLVER_COORD;
-    if (num < -MAX_SOLVER_COORD) return -MAX_SOLVER_COORD;
-    return num;
+    return Math.trunc(num);
   }
 
   function solveCustomBresenham(x0, y0, x1, y1) {
@@ -419,29 +416,46 @@
     var svg = document.getElementById('customSolverSvg');
     if (!summaryEl || !tbody || !svg) return;
 
-    x0 = clampCoord(x0);
-    y0 = clampCoord(y0);
-    x1 = clampCoord(x1);
-    y1 = clampCoord(y1);
-
-    var wasClamped = false;
-    if (Math.abs(x1 - x0) > MAX_SOLVER_DELTA) {
-      x1 = x0 + (x1 > x0 ? MAX_SOLVER_DELTA : -MAX_SOLVER_DELTA);
-      wasClamped = true;
-    }
-    if (Math.abs(y1 - y0) > MAX_SOLVER_DELTA) {
-      y1 = y0 + (y1 > y0 ? MAX_SOLVER_DELTA : -MAX_SOLVER_DELTA);
-      wasClamped = true;
-    }
+    x0 = parseSolverCoord(x0);
+    y0 = parseSolverCoord(y0);
+    x1 = parseSolverCoord(x1);
+    y1 = parseSolverCoord(y1);
 
     var rawDx = x1 - x0;
     var rawDy = y1 - y0;
     var dx = Math.abs(rawDx);
     var dy = Math.abs(rawDy);
-    var sx = x0 < x1 ? 1 : x0 > x1 ? -1 : 0;
-    var sy = y0 < y1 ? 1 : y0 > y1 ? -1 : 0;
 
     syncPresetButtons(x0, y0, x1, y1);
+
+    if (
+      Math.abs(x0) > MAX_SOLVER_ABS_COORD ||
+      Math.abs(y0) > MAX_SOLVER_ABS_COORD ||
+      Math.abs(x1) > MAX_SOLVER_ABS_COORD ||
+      Math.abs(y1) > MAX_SOLVER_ABS_COORD ||
+      dx > MAX_SOLVER_DELTA ||
+      dy > MAX_SOLVER_DELTA
+    ) {
+      summaryEl.innerHTML =
+        '<div class="card-surface p-2.5 rounded-lg"><div class="text-xs" style="color:var(--study-muted)">Δx , Δy</div><div class="font-mono font-bold text-sm" dir="ltr">Δx=' + dx + ', Δy=' + dy + '</div></div>' +
+        '<div class="card-surface p-2.5 rounded-lg"><div class="text-xs" style="color:var(--study-muted)">الحالة (Case)</div><div class="font-bold text-xs">نطاق غير مدعوم — الحد الأقصى للمدى ±' + MAX_SOLVER_DELTA + '</div></div>' +
+        '<div class="card-surface p-2.5 rounded-lg"><div class="text-xs" style="color:var(--study-muted)">حد الإحداثيات</div><div class="font-mono font-bold text-xs" dir="ltr">±1,000,000</div></div>' +
+        '<div class="card-surface p-2.5 rounded-lg"><div class="text-xs" style="color:var(--study-muted)">التنبيه</div><div class="font-bold text-xs cg-text-amber">المدى المسموح ±' + MAX_SOLVER_DELTA + ' بكسل</div></div>';
+
+      tbody.innerHTML =
+        '<tr>' +
+        '<td class="p-2 font-mono font-bold" dir="ltr">—</td>' +
+        '<td class="p-2 font-mono font-bold" dir="ltr">—</td>' +
+        '<td class="p-2 text-xs font-bold cg-text-amber" colspan="3">المدى المطلوب يتجاوز الحد المسموح للعرض التفاعلي (الحد الأقصى للفرق ±' + MAX_SOLVER_DELTA + ' بكسل ولكل إحداثي ±1,000,000). أدخل نقطتين أقرب للمتابعة.</td>' +
+        '</tr>';
+
+      svg.innerHTML =
+        '<text x="200" y="120" text-anchor="middle" font-size="13" font-family="inherit" font-weight="bold" fill="var(--study-muted)">المدى يتجاوز ±' + MAX_SOLVER_DELTA + ' — أدخل نقطتين بفرق لا يتجاوز ' + MAX_SOLVER_DELTA + ' بكسل</text>';
+      return;
+    }
+
+    var sx = x0 < x1 ? 1 : x0 > x1 ? -1 : 0;
+    var sy = y0 < y1 ? 1 : y0 > y1 ? -1 : 0;
 
     // Boundary Case 0: Identical endpoints (dx = 0, dy = 0)
     if (dx === 0 && dy === 0) {
@@ -482,10 +496,6 @@
       caseLabel = 'ميل سالب خفيف (-1 ≤ m < 0)';
     } else {
       caseLabel = 'قياسية 0 < m ≤ 1 (المحور السريع X)';
-    }
-
-    if (wasClamped) {
-      caseLabel += ' (تم تحديد المدى إلى ±' + MAX_SOLVER_DELTA + ')';
     }
 
     summaryEl.innerHTML =

@@ -586,12 +586,37 @@ async function register({ scenario: testScenario }) {
       return {
         elapsed: performance.now() - start,
         rects: document.querySelectorAll('#customSolverSvg rect').length,
-        rows: document.querySelectorAll('#customSolverTableBody tr').length
+        rows: document.querySelectorAll('#customSolverTableBody tr').length,
+        summary: document.getElementById('solverSummaryCards')?.innerText || '',
+        bodyText: document.getElementById('customSolverTableBody')?.innerText || ''
       };
     });
     assert(bresenham.elapsed < 1000, 'bounded Bresenham solver completes quickly: ' + bresenham.elapsed + 'ms');
     assert(bresenham.rects <= 1200, 'bounded SVG grid rect count: ' + bresenham.rects);
     assert(bresenham.rows <= 35, 'bounded step rows: ' + bresenham.rows);
+    assert.equal(bresenham.rows, 1, 'oversized span renders a single bounded validation row');
+    assert.match(bresenham.summary + ' ' + bresenham.bodyText, /±30|30/, 'oversized span shows ±30 validation notice');
+
+    // Short span beyond 200 (201,0)->(202,0) must solve accurately as a 2-pixel line, NOT collapse to Single Point
+    const highCoordSpan = await page.evaluate(() => {
+      window.solveCustomBresenham(201, 0, 202, 0);
+      const rows = [...document.querySelectorAll('#customSolverTableBody tr')].map(tr =>
+        [...tr.querySelectorAll('td')].map(td => td.innerText.trim())
+      );
+      const labels = [...document.querySelectorAll('#customSolverSvg text')].map(t => t.textContent.trim());
+      return {
+        summary: document.getElementById('solverSummaryCards')?.innerText || '',
+        rows,
+        circles: document.querySelectorAll('#customSolverSvg circle').length,
+        labels
+      };
+    });
+    assert.match(highCoordSpan.summary, /Δx=1,\s*Δy=0/, '(201,0)->(202,0) computes Δx=1, Δy=0');
+    assert.equal(highCoordSpan.summary.includes('Single Point'), false, '(201,0)->(202,0) must not collapse to Single Point');
+    assert.equal(highCoordSpan.rows.length, 1, '(201,0)->(202,0) has 1 step row');
+    assert.equal(highCoordSpan.rows[0][3], '(202, 0)', '(201,0)->(202,0) plots (202, 0)');
+    assert.equal(highCoordSpan.circles, 2, '(201,0)->(202,0) plots 2 pixels');
+    assert(highCoordSpan.labels.includes('201') && highCoordSpan.labels.includes('202'), 'SVG axis labels preserve 201 and 202');
 
     // 2. DB standalone study-session scroll does not flood op-log on repeated scrolls at same block
     await go('study/db/chapter-1.html?raw=1#block-2');
@@ -687,6 +712,32 @@ async function register({ scenario: testScenario }) {
       const preserved = await page.evaluate(k => localStorage.getItem(k), bridgeKey);
       assert.equal(preserved, rawBytes, label + ': raw protected bridge bytes preserved');
     }
+    assert.deepEqual(errors, []);
+  });
+
+  await testScenario('lesson-workspace-slides-button-restores-active-slide-after-practice', async ({ page, go, errors }) => {
+    await go('study/db/lesson.html?lecture=2&slide=12');
+    await page.locator('#slide-card-12').waitFor({ state: 'visible' });
+
+    await page.locator('#view-btn-practice').click();
+    await page.locator('#practice-hub').waitFor({ state: 'visible' });
+
+    await page.locator('#view-btn-slides').click();
+    await page.locator('#slide-card-12').waitFor({ state: 'visible' });
+
+    const state = await page.evaluate(() => {
+      const key = window.PortalCatalog.key('database-systems', 'lecture', '2');
+      return {
+        url: location.href,
+        slide12Visible: !document.getElementById('slide-card-12')?.hidden,
+        slide1Hidden: Boolean(document.getElementById('slide-card-1')?.hidden),
+        persistedSlideId: window.PortalStudyState.getItem(key)?.reader?.slideId
+      };
+    });
+    assert.equal(state.slide12Visible, true, 'slide 12 stays active after returning from practice');
+    assert.equal(state.slide1Hidden, true, 'slide 1 must not replace active slide 12');
+    assert.equal(state.persistedSlideId, 12, 'persisted slideId remains 12');
+    assert.ok(state.url.includes('slide=12'), 'URL preserves slide=12');
     assert.deepEqual(errors, []);
   });
 }

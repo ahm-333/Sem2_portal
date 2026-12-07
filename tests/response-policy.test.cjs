@@ -43,6 +43,11 @@ function getScriptSrc(csp) {
   return directive || '';
 }
 
+function getFrameSrc(csp) {
+  const directive = String(csp || '').split(';').map(part => part.trim()).find(part => part.startsWith('frame-src '));
+  return directive || '';
+}
+
 function extractInlineScriptHashes(html) {
   const hashes = [];
   const normalized = html.replace(/\r\n/g, '\n');
@@ -93,6 +98,10 @@ test('vercel.json enforces security headers, cache policy, and strict hash-scope
       assert.equal(inlineHashes.length, 2, `${route} should keep only the 2 preserved boot/analytics inline snippets`);
       for (const h of inlineHashes) {
         assert.ok(scriptSrc.includes(h), `${route} CSP script-src must include exact hash ${h}`);
+      }
+      if (route === '/subject.html') {
+        const frameSrc = getFrameSrc(headers['content-security-policy']);
+        assert.ok(frameSrc.includes('https://ahm-333.github.io'), '/subject.html CSP frame-src must allow https://ahm-333.github.io');
       }
     }
 

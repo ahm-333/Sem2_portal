@@ -526,7 +526,7 @@
         } else if (norm === 'original') {
           params.set('tab', 'original');
         } else if (norm === 'explanation') {
-          // Canonical topics explanation view without redundant #explanation fragment
+          params.set('view', 'topics');
         } else if (norm.startsWith('slide-')) {
           const num = Number(norm.slice(6));
           if (Number.isSafeInteger(num) && num > 0) params.set('slide', String(num));
