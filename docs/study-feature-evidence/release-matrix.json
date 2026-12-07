@@ -3,8 +3,8 @@
   "issue": 15,
   "workPackage": "WP-09",
   "defectLedgerIds": ["DL-017", "DL-003"],
-  "baseCommit": "50507ad83ecb0883f68248502fe93c930c37f08a",
-  "generatedAt": "2026-12-02T12:29:03Z",
+  "baseCommit": "dbe2020c8aa6811cac6dd4ccf27ec57ab9107dcc",
+  "generatedAt": "2026-12-07T22:31:43Z",
   "ciMatrix": {
     "workflow": ".github/workflows/portal-quality.yml",
     "job": "study-matrix",
@@ -42,88 +42,89 @@
           "lazyLibraryInitialRows": 0,
           "lazyExplanationsOnSubjectBoot": false,
           "lazyExplanationsBeforeOpen": false,
-          "externalRequestsBlocked": 0
+          "externalRequestsBlocked": 0,
+          "warmCacheVerified": true
         },
         "interactions": {
-          "libraryOpenMs": 129.3,
-          "librarySearchMs": 39.93,
-          "backupModalOpenMs": 144.39,
-          "readerOpenMs": 116.91,
-          "quizTabOpenMs": 59.53
+          "libraryOpenMs": 164.22,
+          "librarySearchMs": 70.95,
+          "backupModalOpenMs": 127.15,
+          "readerOpenMs": 241.59,
+          "quizTabOpenMs": 159.22
         },
         "surfaces": {
           "index.html": {
             "coldMedian": {
-              "domContentLoadedMs": 129.1,
-              "loadEventMs": 144.7,
+              "domContentLoadedMs": 189.3,
+              "loadEventMs": 216.6,
               "domNodes": 1350,
               "requests": 45,
               "transferKB": 878.84,
               "decodedKB": 865.66
             },
             "warmMedian": {
-              "domContentLoadedMs": 118.2,
-              "loadEventMs": 121,
+              "domContentLoadedMs": 147.7,
+              "loadEventMs": 149.9,
               "domNodes": 1350,
               "requests": 45,
-              "transferKB": 878.84,
+              "transferKB": 0,
               "decodedKB": 865.66
             },
             "overflowPx": { "1440": 0, "640": 0, "390": 0, "320": 0 }
           },
           "subject.html?id=database-systems": {
             "coldMedian": {
-              "domContentLoadedMs": 165.2,
-              "loadEventMs": 176.9,
+              "domContentLoadedMs": 203.2,
+              "loadEventMs": 218.4,
               "domNodes": 2435,
               "requests": 55,
               "transferKB": 1137.77,
               "decodedKB": 1121.65
             },
             "warmMedian": {
-              "domContentLoadedMs": 161.9,
-              "loadEventMs": 178.9,
+              "domContentLoadedMs": 203.2,
+              "loadEventMs": 216.5,
               "domNodes": 2435,
               "requests": 55,
-              "transferKB": 1137.77,
+              "transferKB": 0,
               "decodedKB": 1121.65
             },
             "overflowPx": { "1440": 0, "640": 0, "390": 0, "320": 0 }
           },
           "study/db/lesson.html?lecture=2": {
             "coldMedian": {
-              "domContentLoadedMs": 60.3,
-              "loadEventMs": 308.4,
+              "domContentLoadedMs": 89.4,
+              "loadEventMs": 451,
               "domNodes": 5525,
               "requests": 36,
               "transferKB": 1057.12,
               "decodedKB": 1046.58
             },
             "warmMedian": {
-              "domContentLoadedMs": 63.4,
-              "loadEventMs": 349.2,
+              "domContentLoadedMs": 70.5,
+              "loadEventMs": 435.8,
               "domNodes": 5525,
               "requests": 36,
-              "transferKB": 1057.12,
+              "transferKB": 0,
               "decodedKB": 1046.58
             },
             "overflowPx": { "1440": 0, "640": 0, "390": 0, "320": 0 }
           },
           "study/ds/lecture-2.html": {
             "coldMedian": {
-              "domContentLoadedMs": 256.3,
-              "loadEventMs": 407.4,
+              "domContentLoadedMs": 352.7,
+              "loadEventMs": 501.3,
               "domNodes": 4049,
               "requests": 17,
               "transferKB": 742.35,
               "decodedKB": 737.37
             },
             "warmMedian": {
-              "domContentLoadedMs": 300.1,
-              "loadEventMs": 446.9,
+              "domContentLoadedMs": 382,
+              "loadEventMs": 469.9,
               "domNodes": 4049,
               "requests": 17,
-              "transferKB": 742.35,
+              "transferKB": 0,
               "decodedKB": 737.37
             },
             "overflowPx": { "1440": 0, "640": 0, "390": 0, "320": 0 }
@@ -134,7 +135,7 @@
     "msedge": {
       "localStatus": "PASS",
       "ciStatus": "configured",
-      "browserVersion": "158.0.4370.45",
+      "browserVersion": "158.0.4370.61",
       "channel": "msedge",
       "studySuite": {
         "command": "PORTAL_STUDY_ENGINE=msedge npm run test:study",
@@ -148,89 +149,90 @@
           "lazyLibraryInitialRows": 0,
           "lazyExplanationsOnSubjectBoot": false,
           "lazyExplanationsBeforeOpen": false,
-          "externalRequestsBlocked": 0
+          "externalRequestsBlocked": 0,
+          "warmCacheVerified": true
         },
         "interactions": {
-          "libraryOpenMs": 97.45,
-          "librarySearchMs": 55.31,
-          "backupModalOpenMs": 85.94,
-          "readerOpenMs": 137.15,
-          "quizTabOpenMs": 67.21
+          "libraryOpenMs": 212.5,
+          "librarySearchMs": 81.65,
+          "backupModalOpenMs": 143.62,
+          "readerOpenMs": 301.97,
+          "quizTabOpenMs": 129.77
         },
         "surfaces": {
           "index.html": {
             "coldMedian": {
-              "domContentLoadedMs": 1088.2,
-              "loadEventMs": 1115.1,
+              "domContentLoadedMs": 1059.5,
+              "loadEventMs": 1079.4,
               "domNodes": 1350,
               "requests": 46,
               "transferKB": 878.84,
               "decodedKB": 865.66
             },
             "warmMedian": {
-              "domContentLoadedMs": 138.2,
-              "loadEventMs": 156.5,
+              "domContentLoadedMs": 148.7,
+              "loadEventMs": 174.2,
               "domNodes": 1350,
               "requests": 46,
-              "transferKB": 878.84,
-              "decodedKB": 865.66
+              "transferKB": 0,
+              "decodedKB": 870.94
             },
             "overflowPx": { "1440": 0, "640": 0, "390": 0, "320": 0 }
           },
           "subject.html?id=database-systems": {
             "coldMedian": {
-              "domContentLoadedMs": 1209.8,
-              "loadEventMs": 1231.3,
+              "domContentLoadedMs": 1187.8,
+              "loadEventMs": 1208.8,
               "domNodes": 2435,
               "requests": 56,
               "transferKB": 1137.77,
               "decodedKB": 1121.65
             },
             "warmMedian": {
-              "domContentLoadedMs": 237.8,
-              "loadEventMs": 257,
+              "domContentLoadedMs": 216.9,
+              "loadEventMs": 235.3,
               "domNodes": 2435,
               "requests": 56,
-              "transferKB": 1137.77,
-              "decodedKB": 1121.65
+              "transferKB": 0,
+              "decodedKB": 1126.93
             },
             "overflowPx": { "1440": 0, "640": 0, "390": 0, "320": 0 }
           },
           "study/db/lesson.html?lecture=2": {
             "coldMedian": {
-              "domContentLoadedMs": 1032.8,
-              "loadEventMs": 1399.8,
+              "domContentLoadedMs": 979,
+              "loadEventMs": 1313.5,
               "domNodes": 5525,
               "requests": 36,
               "transferKB": 1057.12,
               "decodedKB": 1046.58
             },
             "warmMedian": {
-              "domContentLoadedMs": 89.1,
-              "loadEventMs": 461.6,
+              "domContentLoadedMs": 84.6,
+              "loadEventMs": 421.6,
               "domNodes": 5525,
               "requests": 36,
-              "transferKB": 1057.12,
+              "transferKB": 0,
               "decodedKB": 1046.58
             },
             "overflowPx": { "1440": 0, "640": 0, "390": 0, "320": 0 }
           },
           "study/ds/lecture-2.html": {
             "coldMedian": {
-              "domContentLoadedMs": 1277.5,
-              "loadEventMs": 1430.8,
+              "domContentLoadedMs": 1261.1,
+              "loadEventMs": 1438.4,
               "domNodes": 4049,
               "requests": 18,
               "transferKB": 742.35,
               "decodedKB": 737.37
             },
             "warmMedian": {
-              "domContentLoadedMs": 304.3,
-              "loadEventMs": 379.1,
+              "domContentLoadedMs": 529.4,
+              "loadEventMs": 674.7,
               "domNodes": 4049,
               "requests": 18,
-              "transferKB": 742.35,
-              "decodedKB": 737.37
+              "transferKB": 0,
+              "decodedKB": 742.64
             },
             "overflowPx": { "1440": 0, "640": 0, "390": 0, "320": 0 }
           }
