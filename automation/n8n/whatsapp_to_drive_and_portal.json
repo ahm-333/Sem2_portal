@@ -144,7 +144,7 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "portal_secret_key_2026"
+              "value": "={{ $env.EVOLUTION_API_KEY || '${EVOLUTION_API_KEY}' }}"
             },
             {
               "name": "Content-Type",
@@ -249,7 +249,7 @@
           "parameters": [
             {
               "name": "apikey",
-              "value": "portal_secret_key_2026"
+              "value": "={{ $env.EVOLUTION_API_KEY || '${EVOLUTION_API_KEY}' }}"
             },
             {
               "name": "Content-Type",

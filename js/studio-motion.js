@@ -48,10 +48,14 @@
     function cards() { document.querySelectorAll('.a1-course').forEach(wireCard); }
     cards();
     const grid = document.getElementById('courses-grid');
-    if (grid) new window.MutationObserver(() => {
-      cards();
-      if (enabled) gsap.fromTo([...grid.children], {y:20,rotation:2,scale:.97}, {y:0,rotation:0,scale:1,duration:.5,stagger:.035,ease:'back.out(1.8)',overwrite:true});
-    }).observe(grid, {childList:true});
+    let gridObserver = null;
+    if (grid) {
+      gridObserver = new window.MutationObserver(() => {
+        cards();
+        if (enabled) gsap.fromTo([...grid.children], {y:20,rotation:2,scale:.97}, {y:0,rotation:0,scale:1,duration:.5,stagger:.035,ease:'back.out(1.8)',overwrite:true});
+      });
+      gridObserver.observe(grid, {childList:true});
+    }
     document.querySelectorAll('.studio-button,.filter-chip').forEach(button => {
       button.addEventListener('pointerleave', () => { if (enabled) gsap.to(button,{x:0,y:0,duration:.6,ease:'elastic.out(1,.3)',overwrite:true}); });
     });
@@ -94,7 +98,15 @@
       const visible = [...document.querySelectorAll('main>section')].find(section => !section.hidden);
       if (visible) gsap.fromTo(visible,{opacity:.45,y:15},{opacity:1,y:0,duration:.35,ease:'power3.out',clearProps:'transform,opacity',overwrite:true});
     });
-    window.addEventListener('pagehide', stop);
+    window.addEventListener('pagehide', () => {
+      stop();
+      if (gridObserver) gridObserver.disconnect();
+    });
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted && grid && gridObserver) {
+        gridObserver.observe(grid, {childList:true});
+      }
+    });
     document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   });
 })();

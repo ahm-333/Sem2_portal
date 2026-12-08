@@ -4,9 +4,18 @@
   function init() {
     const root = document.documentElement;
     const path = window.location.pathname;
-    if (/\/study\/(arch|db|ds)\/index\.html$/.test(path)) root.setAttribute('data-study-index','');
-    const course = path.includes('/ds/') ? ['data-structure','هياكل البيانات'] : path.includes('/db/') ? ['database-systems','قواعد البيانات'] : path.includes('/arch/') ? ['computer-architecture','معمارية الحاسب'] : ['operating-system','نظم التشغيل'];
-    root.setAttribute('data-study-course',course[0]);
+    const indexMatch = path.match(/\/study\/(arch|db|ds|cg)\/index\.html$/);
+    if (indexMatch) root.setAttribute('data-study-index', indexMatch[1] === 'cg' ? 'cg' : '');
+    const course = path.includes('/ds/')
+      ? ['data-structure', 'هياكل البيانات']
+      : path.includes('/db/')
+        ? ['database-systems', 'قواعد البيانات']
+        : path.includes('/arch/')
+          ? ['computer-architecture', 'معمارية الحاسب']
+          : path.includes('/cg/')
+            ? ['computer-graphics', 'الرسم بالحاسوب']
+            : ['operating-system', 'نظم التشغيل'];
+    root.setAttribute('data-study-course', course[0]);
     const shell = document.createElement('header');
     shell.className = 'study-portal-bar';
     shell.innerHTML = '<a class="study-shell-brand" href="../../index.html" aria-label="Kernal — الصفحة الرئيسية"><span aria-hidden="true"></span><b lang="en">Kernal</b></a>' +
@@ -40,7 +49,7 @@
         }
       });
     }
-    selector.addEventListener('change',() => window.PortalTheme.setTheme(selector.value));
+    selector.addEventListener('change',() => window.PortalTheme?.setTheme?.(selector.value));
     // Delegate after the original handlers, including handlers that replace body.className.
     document.addEventListener('click',event => {
       const button = event.target.closest('button');
@@ -48,12 +57,26 @@
       const id = button.id;
       if (/^btnTheme|^btn-theme-/.test(id)) {
         const value = /Sepia|sepia/.test(id) ? 'reading' : /Dark|dark/.test(id) ? 'dark' : 'light';
-        window.PortalTheme.setTheme(value);
+        window.PortalTheme?.setTheme?.(value);
         syncTheme();
       }
     });
-    new MutationObserver(syncTheme).observe(root,{attributes:true,attributeFilter:['data-theme']});
-    window.addEventListener('pageshow',syncTheme);
+    const themeObserver = new MutationObserver(syncTheme);
+    themeObserver.observe(root,{attributes:true,attributeFilter:['data-theme']});
+    let drawerObserver = null;
+    let reconnectDrawerObserver = null;
+    const cleanupObservers = () => {
+      themeObserver.disconnect();
+      if (drawerObserver) drawerObserver.disconnect();
+    };
+    window.addEventListener('pagehide', cleanupObservers);
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) {
+        themeObserver.observe(root,{attributes:true,attributeFilter:['data-theme']});
+        if (reconnectDrawerObserver) reconnectDrawerObserver();
+      }
+      syncTheme();
+    });
     syncTheme();
     // The existing standalone title and lesson controls stay in place.
     document.querySelectorAll('body > header:not(.study-portal-bar)').forEach(header => header.classList.add('study-native-header'));
@@ -131,7 +154,10 @@
           else if (!event.shiftKey && document.activeElement === last) {event.preventDefault();first?.focus();}
         }
       });
-      new MutationObserver(syncDrawer).observe(drawer,{attributes:true,attributeFilter:['class']});
+      drawer.dataset.shellManaged = 'true';
+      drawerObserver = new MutationObserver(syncDrawer);
+      reconnectDrawerObserver = () => drawerObserver.observe(drawer,{attributes:true,attributeFilter:['class']});
+      reconnectDrawerObserver();
       syncDrawer();
     }
   }

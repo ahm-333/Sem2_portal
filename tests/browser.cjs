@@ -4,15 +4,37 @@ const path = require('node:path');
 const http = require('node:http');
 const {chromium} = require('playwright');
 const {resource,question} = require('./journey-helpers.cjs');
+const browserOptions = require('../education-preview/os/browser-options.cjs');
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+  '.ico': 'image/x-icon',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.pdf': 'application/pdf',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp'
+};
+
 const root=path.resolve(__dirname,'..');
 const output=path.resolve(process.env.PORTAL_TEST_OUTPUT || path.join(root,'test-results'));
 fs.mkdirSync(output,{recursive:true});
 const results=[];
 const coverage=[];
 let browser,server,base;
-const filter=new RegExp(process.env.PORTAL_TEST_FILTER || '.*');
+const filterPattern=process.env.PORTAL_TEST_FILTER || '.*';
+const filter=new RegExp(filterPattern);
 async function scenario(name,fn,options={}) {
   if(!filter.test(name))return;
+  const failurePng=path.join(output,name+'.png');
+  fs.rmSync(failurePng,{force:true});
   const context=await browser.newContext({viewport:{width:1440,height:900},...options});
   await context.route('https://**', route => route.abort());
   // Functional regressions start after onboarding; dedicated A1 cases cover the intro itself.
@@ -22,8 +44,13 @@ async function scenario(name,fn,options={}) {
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const go=async route=>{await page.goto(base+route,{waitUntil:'load'});};
   try{await fn({page,context,go,errors});results.push({name,passed:true});console.log('PASS',name);}
-  catch(e){results.push({name,passed:false,error:e.stack,errors});await page.screenshot({path:path.join(output,name+'.png')}).catch(()=>{});console.log('FAIL',name,e.message.slice(0,180));}
-  finally{coverage.push(...await page.coverage.stopJSCoverage());await context.close();}
+  catch(e){results.push({name,passed:false,error:e.stack,errors});await page.screenshot({path:failurePng}).catch(()=>{});console.log('FAIL',name,e.message.slice(0,180));}
+  finally{
+    await page.evaluate(()=>{document.querySelectorAll('iframe').forEach(frame=>{try{frame.src='about:blank';}catch{}});}).catch(()=>{});
+    try{coverage.push(...await page.coverage.stopJSCoverage());}catch{}
+    await page.close().catch(()=>{});
+    await context.close().catch(()=>{});
+  }
 }
 async function main(){
   server=http.createServer((req,res)=>{
@@ -31,10 +58,13 @@ async function main(){
     const relative=decodeURIComponent(url.pathname).replace(/^\/Sem2_portal\//,'/');
     const target=path.resolve(root,'.'+relative+(relative.endsWith('/')?'index.html':''));
     if(!target.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}
-    fs.readFile(target,(err,bytes)=>{if(err){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.png':'image/png','.pdf':'application/pdf'})[path.extname(target)]||'application/octet-stream');res.end(bytes);});
+    fs.readFile(target,(err,bytes)=>{if(err){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',MIME_TYPES[path.extname(target).toLowerCase()]||'application/octet-stream');res.setHeader('Cache-Control','no-cache');res.end(req.method==='HEAD'?undefined:bytes);});
   });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));base=`http://127.0.0.1:${server.address().port}/Sem2_portal/`;
-  browser=await chromium.launch({headless:true,...(process.env.PORTAL_BROWSER_CHANNEL?{channel:process.env.PORTAL_BROWSER_CHANNEL}:{})});
+  browser=await chromium.launch({
+    ...browserOptions,
+    args: process.env.CI ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : (browserOptions.args || [])
+  });
   await scenario('dynamic-profile-buttons',async({page,go})=>{
     await go('subject.html?id=computer-architecture&track=section');await page.evaluate(()=>StudentProfile.set('B3',10));
     for(let i=0;i<3;i++){await page.locator('#sections-filter-container [data-open-profile-modal]').click();await page.locator('#student-profile-modal').waitFor({state:'visible'});await page.locator('#close-profile-modal').click();await page.locator('#student-profile-modal').waitFor({state:'hidden'});await page.locator('[data-ta-filter="all"]').click();}
@@ -109,6 +139,7 @@ async function main(){
     await resource(page,'videos');await page.locator('.btn-play-video').first().click();await page.locator('#video-modal').waitFor({state:'visible'});assert((await page.locator('#video-modal-frame').getAttribute('src')).includes('youtube.com/embed/'));await page.locator('#video-modal-close').click();assert.equal(await page.locator('#video-modal-frame').getAttribute('src'),null);
     await resource(page, 'sections');await page.locator('#sections-list .btn-preview-pdf').first().click();await page.locator('#pdf-modal').waitFor({state:'visible'});await page.locator('#pdf-modal-close').click();
     await go('subject.html?id=data-structure&track=section');await resource(page,'assignments');await page.locator('#assignments-list .btn-preview-pdf').first().click();assert((await page.locator('#pdf-modal-frame').getAttribute('src')).includes('materials/ds/'));await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>document.body.style.overflow),'');
+    await page.evaluate(()=>{['#pdf-modal-frame','#video-modal-frame'].forEach(sel=>{const el=document.querySelector(sel);if(el)el.src='about:blank';});});
   });
   await scenario('quiz-scoring-completion-and-reset',async({page,go})=>{
     await go('subject.html?id=database-systems');await page.evaluate(()=>window.PortalStudyReader.current.open('database-systems',2));await page.locator('#study-tab-btn-quiz').click();const answers=await page.evaluate(()=>LECTURE_EXPLANATIONS['database-systems'][2].fullQuiz.map(q=>({id:q.id,correctText:q.options[q.correct],wrongText:q.options[(q.correct+1)%q.options.length]})));
@@ -133,6 +164,7 @@ async function main(){
   fs.writeFileSync(path.join(output,'browser-results.json'),JSON.stringify(results,null,2));
   fs.writeFileSync(path.join(output,'browser-coverage.json'),JSON.stringify(coverage));
   console.log(`${results.filter(x=>x.passed).length}/${results.length} scenarios passed`);
+  if(results.length===0){console.error(`Error: PORTAL_TEST_FILTER (${filterPattern}) matched 0 scenarios`);process.exitCode=1;}
   if(results.some(x=>!x.passed))process.exitCode=1;
 }
 main().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{if(browser)await browser.close();if(server)await new Promise(resolve=>server.close(resolve));});

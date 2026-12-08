@@ -499,6 +499,45 @@ async function register({ scenario: testScenario }) {
       assert.equal(behavior, expected);
     }
   });
+
+  await testScenario('wp03-zero-control-bytes-and-latex-rendering-integrity', async ({ page, go, errors }) => {
+    await go('study/ds/question-bank.html');
+    const check = await page.evaluate(() => {
+      const bad = [];
+      for (const q of window.DS_QUESTION_BANK_DATA || []) {
+        for (const [k, v] of Object.entries(q)) {
+          const vals = Array.isArray(v) ? v : [v];
+          for (const s of vals) {
+            if (typeof s === 'string' && /[\x00-\x09\x0b-\x1f]/.test(s)) {
+              bad.push(q.id + '.' + k);
+            }
+          }
+        }
+      }
+      return {
+        bad,
+        hasPortalUI: typeof window.PortalUI?.escapeHtml === 'function'
+      };
+    });
+    assert.deepEqual(check.bad, [], 'zero ASCII control bytes in DS_QUESTION_BANK_DATA');
+    assert.equal(check.hasPortalUI, true, 'question-bank.html loads shared PortalUI.escapeHtml');
+
+    // Verify previously corrupted math cards render clean × and → symbols
+    for (const [id, pattern] of [
+      ['L1-PRAC-2D-ROWMJR', /4\s*×\s*20\s*=\s*80/],
+      ['L1-PRAC-2D-COLMJR', /6\s*×\s*10\s*=\s*60/],
+      ['L3-PRAC-ARRAY-SUM', /2 \+ 0 = 2\s*→\s*4 \+ 2 = 6/],
+      ['ADV-FIN25-Q3-II', /Root\s*→\s*Left\s*→\s*Right/],
+      ['ADV-FIN25-Q4-I', /الشمال أولاً\s*→\s*بعدين الأب\s*→\s*بعدين اليمين/]
+    ]) {
+      const card = page.locator('#card-' + id);
+      await card.locator('.solution-toggle-btn').click();
+      const text = await card.locator('.explanation-ar-content').textContent();
+      assert.match(text, pattern, id + ' renders clean math symbol');
+      assert.doesNotMatch(text, /ightarrow|\bimes\b/, id + ' has no corrupted LaTeX tail');
+    }
+    assert.deepEqual(errors, []);
+  });
 }
 
 async function runStandalone() {

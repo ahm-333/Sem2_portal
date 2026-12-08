@@ -63,10 +63,10 @@
     if (trimmed === 'original' || trimmed === 'tab-original') return 'original';
 
     // Slide aliases
-    const slideMatch = trimmed.match(/^(?:slide(?:-card)?[:\-_]?|slide-)(\d+)$/i);
+    const slideMatch = trimmed.match(/^(?:slide(?:-card)?[:\-_]?|slide-)(-?\d+)$/i);
     if (slideMatch) {
       const num = Number(slideMatch[1]);
-      if (Number.isSafeInteger(num) && num > 0) return 'slide-' + num;
+      return (Number.isSafeInteger(num) && num > 0) ? 'slide-' + num : null;
     }
 
     // Topic block aliases
@@ -128,11 +128,36 @@
   }
 
   function resolveLectureKey(raw) {
-    if (!raw) return null;
-    const str = String(raw);
-    if (str === '2' || str === '3') return str;
-    if (str.includes('chapter-1') || str.includes('lecture-1')) return '2';
-    if (str.includes('chapter-2') || str.includes('lecture-2')) return '3';
+    if (raw === null || raw === undefined || raw === '') return null;
+    const str = String(raw).trim();
+    const lower = str.toLowerCase();
+    if (lower === '2' || lower === '3') return lower;
+    if (
+      lower === 'db-lec2' ||
+      lower === 'chapter-1' ||
+      lower === 'chapter1' ||
+      lower === 'lecture-2' ||
+      lower === 'lecture2' ||
+      lower === 'database-systems/2' ||
+      lower.includes('chapter-1') ||
+      lower.includes('chapter1') ||
+      lower.includes('lecture-2') ||
+      lower.includes('db-lec2') ||
+      lower.includes('lecture=2')
+    ) return '2';
+    if (
+      lower === 'db-lec3' ||
+      lower === 'chapter-2' ||
+      lower === 'chapter2' ||
+      lower === 'lecture-3' ||
+      lower === 'lecture3' ||
+      lower === 'database-systems/3' ||
+      lower.includes('chapter-2') ||
+      lower.includes('chapter2') ||
+      lower.includes('lecture-3') ||
+      lower.includes('db-lec3') ||
+      lower.includes('lecture=3')
+    ) return '3';
     try {
       const parsed = JSON.parse(str);
       if (Array.isArray(parsed) && parsed[0] === 'database-systems') {
@@ -206,9 +231,10 @@
         const sectionAnchor = legacySectionAnchor(key, params.get('section'));
         if (sectionAnchor) return legacySectionLocation(sectionAnchor, 'url');
 
-        // Hash check
-        if (hash) {
-          const normHash = normalizeAnchor(hash);
+        // Hash or legacy ?anchor= parameter check
+        const rawTarget = hash || params.get('anchor') || '';
+        if (rawTarget) {
+          const normHash = normalizeAnchor(rawTarget);
           if (normHash) {
             if (normHash === 'practice') {
               return {
@@ -220,16 +246,38 @@
                 source: 'url'
               };
             }
-            if (normHash.startsWith('slide-')) {
-              const num = Number(normHash.slice(6));
+            if (normHash === 'original') {
               return {
                 view: 'slides',
                 topicId: null,
-                slideNum: Number.isSafeInteger(num) ? num : 1,
-                tab: tabParam === 'original' ? 'original' : 'explanation',
-                anchor: normHash,
+                slideNum: 1,
+                tab: 'original',
+                anchor: 'slide-1',
                 source: 'url'
               };
+            }
+            if (normHash === 'explanation') {
+              return {
+                view: 'topics',
+                topicId: 'block-1',
+                slideNum: null,
+                tab: 'explanation',
+                anchor: 'topic-block-1',
+                source: 'url'
+              };
+            }
+            if (normHash.startsWith('slide-')) {
+              const num = Number(normHash.slice(6));
+              if (Number.isSafeInteger(num) && num > 0) {
+                return {
+                  view: 'slides',
+                  topicId: null,
+                  slideNum: num,
+                  tab: tabParam === 'original' ? 'original' : 'explanation',
+                  anchor: normHash,
+                  source: 'url'
+                };
+              }
             }
             if (normHash.startsWith('topic-')) {
               const topicId = normHash.slice(6);
@@ -252,6 +300,16 @@
             };
           }
         }
+        if (viewParam === 'topics') {
+          return {
+            view: 'topics',
+            topicId: 'block-1',
+            slideNum: null,
+            tab: 'explanation',
+            anchor: 'topic-block-1',
+            source: 'url'
+          };
+        }
         if (tabParam === 'original') {
           return {
             view: 'slides',
@@ -271,55 +329,75 @@
     const reader = studyItem?.reader;
     const bridgeAnchor = validBridge?.anchor ? normalizeAnchor(validBridge.anchor) : null;
 
-    // Check timestamps for disambiguation
-    const bridgeTime = validBridge?.updatedAt ? Date.parse(validBridge.updatedAt) : 0;
-    const readerTime = reader?.updatedAt ? Date.parse(reader.updatedAt) : 0;
+    // Check timestamps for disambiguation (guard NaN)
+    const parsedBridgeTime = validBridge?.updatedAt ? Date.parse(validBridge.updatedAt) : NaN;
+    const parsedReaderTime = reader?.updatedAt ? Date.parse(reader.updatedAt) : NaN;
+    const bridgeTime = Number.isFinite(parsedBridgeTime) ? parsedBridgeTime : 0;
+    const readerTime = Number.isFinite(parsedReaderTime) ? parsedReaderTime : 0;
     const bridgeIsNewer = bridgeTime > 0 && bridgeTime > readerTime;
     const readerIsNewer = readerTime > 0 && readerTime > bridgeTime;
+
+    function resolveBridgeAnchor(anchorValue) {
+      if (anchorValue === 'practice') {
+        return {
+          view: 'practice',
+          topicId: null,
+          slideNum: null,
+          tab: 'quiz',
+          anchor: 'practice',
+          source: 'bridge'
+        };
+      }
+      if (anchorValue === 'original') {
+        return {
+          view: 'slides',
+          topicId: null,
+          slideNum: 1,
+          tab: 'original',
+          anchor: 'slide-1',
+          source: 'bridge'
+        };
+      }
+      if (anchorValue === 'explanation') {
+        return {
+          view: 'topics',
+          topicId: 'block-1',
+          slideNum: null,
+          tab: 'explanation',
+          anchor: 'topic-block-1',
+          source: 'bridge'
+        };
+      }
+      if (anchorValue.startsWith('slide-')) {
+        const num = Number(anchorValue.slice(6));
+        if (Number.isSafeInteger(num) && num > 0) {
+          return {
+            view: 'slides',
+            topicId: null,
+            slideNum: num,
+            tab: Number(reader?.slideId) === num && reader.tab === 'original' ? 'original' : 'explanation',
+            anchor: anchorValue,
+            source: 'bridge'
+          };
+        }
+        return null;
+      }
+      const topicId = anchorValue.startsWith('topic-') ? anchorValue.slice(6) : anchorValue;
+      return {
+        view: 'topics',
+        topicId,
+        slideNum: null,
+        tab: 'explanation',
+        anchor: anchorValue.startsWith('topic-') ? anchorValue : 'topic-' + anchorValue,
+        source: 'bridge'
+      };
+    }
 
     // Originating action check
     if (actionId === 'standalone-study' || (!actionId && bridgeIsNewer)) {
       if (bridgeAnchor) {
-        if (bridgeAnchor === 'practice') {
-          return {
-            view: 'practice',
-            topicId: null,
-            slideNum: null,
-            tab: 'quiz',
-            anchor: 'practice',
-            source: 'bridge'
-          };
-        }
-        if (bridgeAnchor.startsWith('slide-')) {
-          const num = Number(bridgeAnchor.slice(6));
-          return {
-            view: 'slides',
-            topicId: null,
-            slideNum: Number.isSafeInteger(num) ? num : 1,
-            tab: Number(reader?.slideId) === num && reader.tab === 'original' ? 'original' : 'explanation',
-            anchor: bridgeAnchor,
-            source: 'bridge'
-          };
-        }
-        if (bridgeAnchor.startsWith('topic-')) {
-          const topicId = bridgeAnchor.slice(6);
-          return {
-            view: 'topics',
-            topicId,
-            slideNum: null,
-            tab: 'explanation',
-            anchor: bridgeAnchor,
-            source: 'bridge'
-          };
-        }
-        return {
-          view: 'topics',
-          topicId: bridgeAnchor,
-          slideNum: null,
-          tab: 'explanation',
-          anchor: bridgeAnchor,
-          source: 'bridge'
-        };
+        const resolved = resolveBridgeAnchor(bridgeAnchor);
+        if (resolved) return resolved;
       }
 
       // Standalone wrote section index + 1 to reader.slideId
@@ -357,36 +435,8 @@
 
     // If bridge has explicit anchor even without lastUsed
     if (bridgeAnchor) {
-      if (bridgeAnchor === 'practice') {
-        return {
-          view: 'practice',
-          topicId: null,
-          slideNum: null,
-          tab: 'quiz',
-          anchor: 'practice',
-          source: 'bridge'
-        };
-      }
-      if (bridgeAnchor.startsWith('slide-')) {
-        const num = Number(bridgeAnchor.slice(6));
-        return {
-          view: 'slides',
-          topicId: null,
-          slideNum: Number.isSafeInteger(num) ? num : 1,
-          tab: Number(reader?.slideId) === num && reader.tab === 'original' ? 'original' : 'explanation',
-          anchor: bridgeAnchor,
-          source: 'bridge'
-        };
-      }
-      const topicId = bridgeAnchor.startsWith('topic-') ? bridgeAnchor.slice(6) : bridgeAnchor;
-      return {
-        view: 'topics',
-        topicId,
-        slideNum: null,
-        tab: 'explanation',
-        anchor: bridgeAnchor.startsWith('topic-') ? bridgeAnchor : 'topic-' + bridgeAnchor,
-        source: 'bridge'
-      };
+      const resolved = resolveBridgeAnchor(bridgeAnchor);
+      if (resolved) return resolved;
     }
 
     // Reader fallback if present
@@ -437,7 +487,7 @@
         const hash = u.hash ? u.hash.slice(1) : '';
         const params = u.searchParams;
         options = {
-          anchor: hash || undefined,
+          anchor: hash || params.get('anchor') || undefined,
           slide: params.get('slide') || undefined,
           section: params.get('section') || undefined,
           view: params.get('view') || undefined,
@@ -473,10 +523,19 @@
       if (norm) {
         if (norm === 'practice') {
           params.set('view', 'practice');
+        } else if (norm === 'original') {
+          params.set('tab', 'original');
+        } else if (norm === 'explanation') {
+          params.set('view', 'topics');
+        } else if (norm.startsWith('slide-')) {
+          const num = Number(norm.slice(6));
+          if (Number.isSafeInteger(num) && num > 0) params.set('slide', String(num));
         } else {
           hash = '#' + norm;
         }
       }
+    } else if (options.view === 'topics') {
+      params.set('view', 'topics');
     }
     if (options.tab === 'original' && params.get('view') !== 'practice') params.set('tab', 'original');
 
@@ -498,6 +557,7 @@
       normalizeAnchor,
       formatBridgeAnchor,
       validateBridge,
+      resolveLectureKey,
       resolveLocation,
       toWorkspaceUrl
     };

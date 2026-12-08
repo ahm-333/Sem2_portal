@@ -4,7 +4,7 @@
   const current = new URL(window.location.href);
   const currentPath = current.pathname.endsWith('/') ? current.pathname + 'index.html' : current.pathname;
   function matchesLessonUrl(candidate) {
-    const url = new URL(candidate, current.origin + '/');
+    const url = new URL(candidate, 'https://portal.local/');
     return currentPath.endsWith('/' + url.pathname.slice(1)) &&
       (!url.searchParams.has('unit') || (current.searchParams.get('unit') || 'os-01') === url.searchParams.get('unit')) &&
       (!url.searchParams.has('lecture') || current.searchParams.get('lecture') === url.searchParams.get('lecture'));
@@ -88,13 +88,16 @@
     return [...ids];
   }
   const isDb = lesson?.courseId === 'database-systems';
+  function normalizeBridgeAnchor(anchor) {
+    const loc = window.PortalLessonLocation;
+    return isDb && loc ? loc.formatBridgeAnchor('topic', anchor) : anchor;
+  }
   function recordSection(anchor) {
     const sections = anchors();
     const index = sections.indexOf(anchor);
     if (index < 0 && !document.getElementById(anchor)) return false;
     const updatedAt = new Date().toISOString();
-    const loc = window.PortalLessonLocation;
-    const bridgeAnchor = (isDb && loc ? loc.formatBridgeAnchor('topic', anchor) : anchor);
+    const bridgeAnchor = normalizeBridgeAnchor(anchor);
     if (isDb) {
       // Zero means no saved slide. The topic position belongs to the bridge.
       const slideId = state.getItem(lesson.key)?.reader?.slideId ?? 0;
@@ -179,8 +182,10 @@
         });
       }
       window.addEventListener('storage', event => {
+        if (corrupt) return;
         if (event.key !== checkKey && event.key !== null) return;
         const next = readCheck(event.key === null ? null : event.newValue);
+        if (corrupt) return;
         if (next !== checked) { replaying = true; button.click(); replaying = false; }
       });
     }
@@ -196,7 +201,9 @@
       const visible = anchors().map(id => ({id, rect: document.getElementById(id).getBoundingClientRect()}))
         .filter(value => value.rect.height > 0 && value.rect.top < window.innerHeight * .6 && value.rect.bottom > 120)
         .sort((a, b) => b.rect.top - a.rect.top)[0];
-      if (visible && visible.id !== bridge.anchor) recordSection(visible.id);
+      if (visible && visible.id !== bridge.anchor && normalizeBridgeAnchor(visible.id) !== bridge.anchor) {
+        recordSection(visible.id);
+      }
     }
     window.addEventListener('scroll', () => {
       clearTimeout(scrollTimer); scrollTimer = setTimeout(rememberVisibleSection, 160);

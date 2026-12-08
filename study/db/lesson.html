@@ -18,15 +18,18 @@
   <link rel="stylesheet" href="../../css/lesson-workspace.css">
 
   <script defer src="../../js/vendor/lucide.min.js"></script>
+  <script defer src="../../js/shared/media.js"></script>
   <script defer src="../../js/shared/ui.js"></script>
   <script defer src="../../js/shared/dialog.js"></script>
+  <script defer src="../../js/study-catalog.js"></script>
+  <script defer src="../../js/study-modules.js"></script>
   <script defer src="../../js/shared/content-catalog.js"></script>
   <script defer src="../../js/shared/content-links.js"></script>
   <script defer src="../../js/shared/study-state.js"></script>
-  <script defer src="../../js/study-catalog.js"></script>
-  <script defer src="../../js/study-modules.js"></script>
+  <script defer src="../../js/study-save-status.js"></script>
   <script defer src="../../js/study-loader.js"></script>
   <script defer src="../../js/shared/quiz-choices.js"></script>
+  <script defer src="../../js/shared/lesson-location.js"></script>
   <script defer src="../../js/shared/db-lesson-map.js"></script>
   <script defer src="../../js/shared/lesson-source.js"></script>
   <script defer src="../../js/lesson-slide-view.js"></script>
@@ -37,6 +40,7 @@
   <a class="skip" href="#main">تخطّى للمحتوى</a>
 
   <main id="main" class="workspace-page" tabindex="-1">
+    <div id="study-save-status" class="study-save-status" role="status" aria-live="polite" hidden></div>
     <!-- Intro Header based on OS visual reference -->
     <div id="lesson-intro" class="lesson-intro">
       <div class="lesson-badge">
@@ -131,7 +135,7 @@
         <span id="slide-zoom-title" class="image-zoom-title"></span>
         <button type="button" id="slide-zoom-close" class="image-zoom-close" aria-label="إغلاق تكبير الصورة">✕</button>
       </div>
-      <img id="slide-zoom-img" class="image-zoom-img" src="" alt="صورة السلايد بالحجم الكامل">
+      <img id="slide-zoom-img" class="image-zoom-img" alt="صورة السلايد بالحجم الكامل">
     </div>
   </div>
 
@@ -139,13 +143,5 @@
     <p>مساحة المذاكرة الموحدة · مقرر نظم قواعد البيانات (Database Systems)</p>
     <p>مراجعة المحتوى وحفظ البيانات العلمية مطابقة للمصادر المعتمدة.</p>
   </footer>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      if (window.LessonWorkspace && typeof window.LessonWorkspace.init === 'function') {
-        window.LessonWorkspace.init();
-      }
-    });
-  </script>
 </body>
 </html>

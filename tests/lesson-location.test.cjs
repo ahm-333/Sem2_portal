@@ -311,6 +311,19 @@ test('PortalLessonLocation: toWorkspaceUrl converts legacy DB links into canonic
 
   // Preserves base path if baseUrl provided
   assert.equal(toUrl('2', { anchor: 'block-1' }, 'http://localhost/Sem2_portal/study/db/chapter-1.html'), 'lesson.html?lecture=2#topic-block-1');
+
+  // Normalizing explanation anchor emits explicit view=topics and beats conflicting saved practice/quiz state
+  const explanationUrl = toUrl('2', { anchor: 'explanation' });
+  assert.equal(explanationUrl, 'study/db/lesson.html?lecture=2&view=topics');
+  const resolvedExplanation = PortalLessonLocation.resolveLocation({
+    url: 'http://localhost/' + explanationUrl,
+    lectureKey: '2',
+    lastUsed: { key: '["database-systems","lecture","2"]', actionId: 'internal-study', updatedAt: '2026-11-08T12:00:00Z' },
+    studyItem: { reader: { slideId: 5, tab: 'quiz', updatedAt: '2026-11-08T12:00:00Z' } },
+    bridge: { version: 1, anchor: 'practice', updatedAt: '2026-11-08T12:00:00Z', checks: [] }
+  });
+  assert.equal(resolvedExplanation.view, 'topics');
+  assert.equal(resolvedExplanation.source, 'url');
 });
 
 test('PortalLessonLocation: validateBridge preserves sem2_standalone_v1 shape and validates checks', () => {

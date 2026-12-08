@@ -94,7 +94,9 @@
             }
           } else if (anchor === 'original') {
             url.searchParams.set('tab', 'original');
-          } else if (anchor !== 'explanation') {
+          } else if (anchor === 'explanation') {
+            url.searchParams.set('view', 'topics');
+          } else {
             url.hash = anchor;
           }
         } else if (Number.isSafeInteger(slideNum) && slideNum > 0) {

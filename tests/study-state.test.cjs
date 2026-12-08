@@ -547,3 +547,354 @@ describe('Study storage acceptance regressions', () => {
     assert.doesNotThrow(() => assert.equal(state.updateItem(key, patch).saved, false));
   });
 });
+
+describe('PortalStudyState R4 persistence, boundary & long-history invariants', () => {
+  test('long-lived op histories (200 and 500 ops) replay deterministically, track storage footprint, and preserve bytes on subsequent corruption', () => {
+    for (const totalOps of [200, 500]) {
+      const storage = createMockStorage();
+      const writerA = createStudyState({ storage });
+      const writerB = createStudyState({ storage });
+      const keyPrimary = JSON.stringify(['database-systems', 'lecture', '2']);
+      const keySecondary = JSON.stringify(['data-structure', 'lecture', '0']);
+      const keyStandalone = JSON.stringify(['computer-graphics', 'lecture', '1']);
+      const baseTime = Date.parse('2026-11-01T00:00:00.000Z');
+
+      for (let i = 1; i <= totalOps; i++) {
+        const ts = new Date(baseTime + i * 1000).toISOString();
+        const actor = i % 2 === 0 ? writerA : writerB;
+        if (i % 10 === 0) {
+          assert.equal(actor.setLastUsed({ key: keySecondary, actionId: 'internal-study', updatedAt: ts }).saved, true);
+        } else if (i % 7 === 0) {
+          assert.equal(actor.setStandaloneBridge(keyStandalone, {
+            version: 1,
+            anchor: 'topic-block-' + i,
+            updatedAt: ts,
+            checks: ['c-' + i]
+          }).saved, true);
+        } else if (i % 5 === 0) {
+          assert.equal(actor.setStandaloneCheck(keyStandalone, 'check-' + (i % 4), i % 2 === 0).saved, true);
+        } else if (i % 3 === 0) {
+          assert.equal(actor.updateItem(keySecondary, {
+            startedAt: '2026-11-01T00:00:00.000Z',
+            manualComplete: i % 2 === 0
+          }).saved, true);
+        } else {
+          assert.equal(actor.updateItem(keyPrimary, {
+            reader: { slideId: i, tab: i % 2 === 0 ? 'explanation' : 'quiz', updatedAt: ts },
+            quiz: {
+              version: 'v1',
+              answers: { q1: i % 4 },
+              activeQuestionId: i
+            }
+          }).saved, true);
+        }
+      }
+
+      // Compute expected final state independently
+      const lastPrimaryOp = (() => {
+        for (let i = totalOps; i >= 1; i--) {
+          if (i % 10 !== 0 && i % 7 !== 0 && i % 5 !== 0 && i % 3 !== 0) return i;
+        }
+        return 0;
+      })();
+      const lastSecondaryOp = (() => {
+        for (let i = totalOps; i >= 1; i--) {
+          if (i % 10 !== 0 && i % 7 !== 0 && i % 5 !== 0 && i % 3 === 0) return i;
+        }
+        return 0;
+      })();
+      const lastBridgeOp = (() => {
+        for (let i = totalOps; i >= 1; i--) {
+          if (i % 10 !== 0 && i % 7 === 0) return i;
+        }
+        return 0;
+      })();
+      const lastLastUsedOp = Math.floor(totalOps / 10) * 10;
+
+      // Storage footprint bounds: exactly totalOps op keys (+ mirrored standalone keys)
+      const opKeys = Array.from(storage._store.keys()).filter(k => k.startsWith('sem2_study_v1:op:'));
+      assert.equal(opKeys.length, totalOps, `Expected ${totalOps} immutable op keys`);
+      const totalOpBytes = opKeys.reduce((sum, k) => sum + Buffer.byteLength(storage.getItem(k), 'utf8'), 0);
+      assert.ok(totalOpBytes > 0 && totalOpBytes < totalOps * 512, `Op log footprint (${totalOpBytes} B) should stay bounded`);
+
+      // Reverse storage key iteration order to verify Lamport clock replay is storage-order independent
+      const reversedEntries = Array.from(storage._store.entries()).reverse();
+      const reversedStorage = createMockStorage(Object.fromEntries(reversedEntries));
+      const replayedA = createStudyState({ storage });
+      const replayedB = createStudyState({ storage: reversedStorage });
+
+      const snapA1 = replayedA.getSnapshot();
+      const snapA2 = replayedA.getSnapshot();
+      const snapB = replayedB.getSnapshot();
+      assert.deepEqual(snapA1, snapA2);
+      assert.deepEqual(snapA1, snapB);
+      assert.deepEqual(replayedA.getStandaloneSnapshot(), replayedB.getStandaloneSnapshot());
+
+      // Repeated getItem() reads stay consistent and isolated from caller mutation
+      const itemRead1 = replayedA.getItem(keyPrimary);
+      const itemRead2 = replayedA.getItem(keyPrimary);
+      assert.deepEqual(itemRead1, itemRead2);
+      assert.equal(itemRead1.reader.slideId, lastPrimaryOp);
+      assert.equal(itemRead1.quiz.activeQuestionId, lastPrimaryOp);
+      itemRead1.reader.slideId = -999;
+      assert.equal(replayedA.getItem(keyPrimary).reader.slideId, lastPrimaryOp);
+
+      assert.equal(replayedA.getItem(keySecondary).manualComplete, lastSecondaryOp % 2 === 0);
+      assert.equal(replayedA.getStandaloneBridge(keyStandalone).anchor, 'topic-block-' + lastBridgeOp);
+      assert.equal(snapA1.lastUsed.updatedAt, new Date(baseTime + lastLastUsedOp * 1000).toISOString());
+
+      // No extra keys written during reads
+      assert.equal(Array.from(storage._store.keys()).filter(k => k.startsWith('sem2_study_v1:op:')).length, totalOps);
+
+      // Corrupt & unsupported-version byte preservation even with long op histories
+      const corruptKey = 'sem2_study_v1:op:corrupt.1';
+      const corruptPayload = '{"schemaVersion":1,"broken":';
+      storage.setItem(corruptKey, corruptPayload);
+      const beforeCorrupt = new Map(storage._store);
+
+      const corruptReader = createStudyState({ storage });
+      assert.equal(corruptReader.getStatus(), 'corrupt');
+      assert.equal(corruptReader.updateItem(keyPrimary, { manualComplete: true }).saved, false);
+      assert.equal(corruptReader.replaceAll({ schemaVersion: 1, items: {} }).saved, false);
+      assert.deepEqual(new Map(storage._store), beforeCorrupt);
+
+      // Replace corrupt record with unsupported future schema version
+      const futureOp = JSON.stringify({ schemaVersion: 99, clock: 99999, id: 'future.1', kind: 'replace', value: { schemaVersion: 99, items: {} } });
+      storage.removeItem(corruptKey);
+      storage.setItem('sem2_study_v1:op:future.1', futureOp);
+      const beforeFuture = new Map(storage._store);
+
+      const futureReader = createStudyState({ storage });
+      assert.equal(futureReader.getStatus(), 'unsupported-version');
+      assert.equal(futureReader.updateItem(keyPrimary, { manualComplete: false }).reason, 'unsupported-version');
+      assert.equal(futureReader.replaceBundle({ studyState: { schemaVersion: 1, items: {} }, standalone: { bridges: {}, checks: {} } }).reason, 'unsupported-version');
+      assert.deepEqual(new Map(storage._store), beforeFuture);
+    }
+  });
+
+  test('prototype pollution, malicious safeTree keys, custom prototypes, and extreme nesting fail safely', () => {
+    const storage = createMockStorage();
+    const state = createStudyState({ storage });
+    const key = JSON.stringify(['database-systems', 'lecture', '2']);
+
+    // JSON.parse produces own __proto__, constructor, prototype properties
+    const protoPayload = JSON.parse('{"__proto__":{"polluted":true}}');
+    const constructorPayload = JSON.parse('{"constructor":{"prototype":{"polluted":true}}}');
+    const nestedProtoQuiz = JSON.parse('{"version":"v1","answers":{"__proto__":0,"constructor":1,"prototype":2}}');
+
+    assert.equal(state.updateItem(key, protoPayload).saved, false);
+    assert.equal(state.updateItem(key, constructorPayload).saved, false);
+    assert.equal(state.updateItem(key, { quiz: nestedProtoQuiz }).saved, false);
+    assert.equal(state.replaceAll(JSON.parse('{"schemaVersion":1,"items":{},"__proto__":{"polluted":true}}')).saved, false);
+    assert.equal(state.replaceBundle(JSON.parse('{"studyState":{"schemaVersion":1,"items":{}},"standalone":{"bridges":{},"checks":{}},"constructor":{"polluted":true}}')).saved, false);
+    assert.equal(state.setStandaloneBridge(key, JSON.parse('{"version":1,"anchor":"a","__proto__":{"x":1}}')).saved, false);
+    assert.equal(state.setStandaloneCheck(key, '__proto__', true).saved, false);
+    assert.equal(state.setStandaloneCheck(key, 'constructor', true).saved, false);
+    assert.equal(state.setStandaloneCheck(key, 'prototype', true).saved, false);
+
+    // Non-plain prototype, non-enumerable properties, symbols, and non-finite numbers
+    class CustomItem { constructor() { this.manualComplete = true; } }
+    assert.equal(state.updateItem(key, new CustomItem()).saved, false);
+    const withSym = { manualComplete: true };
+    withSym[Symbol('secret')] = 1;
+    assert.equal(state.updateItem(key, withSym).saved, false);
+    const nonEnum = {};
+    Object.defineProperty(nonEnum, 'manualComplete', { value: true, enumerable: false });
+    assert.equal(state.updateItem(key, nonEnum).saved, false);
+    assert.equal(state.updateItem(key, { quiz: { version: 'v1', answers: { q1: NaN } } }).saved, false);
+    assert.equal(state.updateItem(key, { quiz: { version: 'v1', answers: { q1: Infinity } } }).saved, false);
+
+    // Moderate nesting (depth 100) and extreme nesting (depth 12000) boundary behavior (L1-17 / S2-10):
+    // stage() wraps safeTree in try/catch so updateItem/replaceAll reject extreme depth safely;
+    // replaceBundle validates top-level safeTree directly and rejects depth 100 cleanly without writing.
+    let nested100 = { leaf: 1 };
+    for (let i = 0; i < 100; i++) nested100 = { next: nested100 };
+    assert.equal(state.updateItem(key, { quiz: nested100 }).saved, false);
+    assert.equal(state.replaceAll(nested100).saved, false);
+    assert.equal(state.replaceBundle({ studyState: nested100, standalone: { bridges: {}, checks: {} } }).reason, 'invalid_candidate');
+
+    let deep12000 = { leaf: 1 };
+    for (let i = 0; i < 12000; i++) deep12000 = { next: deep12000 };
+    assert.doesNotThrow(() => {
+      assert.equal(state.updateItem(key, { quiz: deep12000 }).saved, false);
+      assert.equal(state.replaceAll(deep12000).saved, false);
+    });
+    assert.throws(() => state.replaceBundle({ studyState: deep12000, standalone: { bridges: {}, checks: {} } }), RangeError);
+
+    // Storage physically poisoned with __proto__ or prototype keys triggers corrupt without mutating Object.prototype
+    const poisonedStorage = createMockStorage({
+      'sem2_study_v1:meta': '{"schemaVersion":1,"__proto__":{"polluted":true}}'
+    });
+    const poisonedState = createStudyState({ storage: poisonedStorage });
+    assert.equal(poisonedState.getStatus(), 'corrupt');
+
+    const poisonedStandalone = createMockStorage({
+      ['sem2_standalone_v1:' + encodeURIComponent(key)]: '{"version":1,"anchor":"a","constructor":{"polluted":true}}'
+    });
+    const poisonedStandaloneState = createStudyState({ storage: poisonedStandalone });
+    assert.equal(poisonedStandaloneState.getStandaloneStatus(), 'corrupt');
+    assert.equal(poisonedStandaloneState.getStandaloneBridgeState(key).status, 'corrupt');
+
+    assert.equal(Object.prototype.polluted, undefined);
+    assert.equal(storage.length, 0);
+  });
+
+  test('subscribe, unsubscribe, error isolation, storage events, and argument guards', () => {
+    const storage = createMockStorage();
+    const listeners = [];
+    const context = {
+      module: { exports: {} },
+      console: { error() {} },
+      window: {
+        localStorage: storage,
+        addEventListener(type, cb) { if (type === 'storage') listeners.push(cb); }
+      }
+    };
+    vm.runInNewContext(fs.readFileSync(require.resolve('../js/shared/study-state.js'), 'utf8'), context);
+    const state = context.module.exports.createStudyState({ storage });
+    const key = JSON.stringify(['operating-system', 'lecture', '1']);
+
+    assert.throws(() => createStudyState({ storage }).subscribe('not-a-fn'), TypeError);
+    assert.throws(() => state.subscribe('not-a-fn'), { name: 'TypeError' });
+    assert.throws(() => state.updateItem(null, { manualComplete: true }), { name: 'TypeError' });
+    assert.throws(() => state.updateItem(undefined, { manualComplete: true }), { name: 'TypeError' });
+
+    const events = [];
+    const unsubThrowing = state.subscribe(() => { throw new Error('subscriber boom'); });
+    const unsubOk = state.subscribe(evt => events.push(evt));
+
+    assert.equal(state.updateItem(key, { manualComplete: true }).saved, true);
+    assert.equal(events.length, 1);
+    assert.equal(events[0].snapshot.items[key].manualComplete, true);
+
+    // Unrelated storage key event should not notify; matching prefix or null (clear) should notify
+    listeners.forEach(fn => fn({ key: 'sem2_portal_theme', newValue: 'light' }));
+    assert.equal(events.length, 1);
+
+    const otherTab = createStudyState({ storage });
+    otherTab.setStandaloneCheck(key, 'sec-a', true);
+    listeners.forEach(fn => fn({ key: 'sem2_standalone_check_v1:' + encodeURIComponent(key) + ':sec-a', newValue: '{}' }));
+    assert.equal(events.length, 2);
+    assert.equal(state.getStandaloneCheck(key, 'sec-a')?.checked, true);
+
+    listeners.forEach(fn => fn({ key: null, newValue: null }));
+    assert.equal(events.length, 3);
+
+    // Unsubscribing twice is safe and prevents further notifications
+    unsubThrowing();
+    unsubThrowing();
+    unsubOk();
+    state.updateItem(key, { manualComplete: false });
+    assert.equal(events.length, 3);
+  });
+
+  test('null/throwing storage, standalone check/bridge invariants, sessionOnly recovery via replaceBundle, and concurrent corrupt guards', () => {
+    const key = JSON.stringify(['data-structure', 'lecture', '2']);
+
+    // Null storage -> session mode for both journal and standalone
+    const nullState = createStudyState({ storage: null });
+    assert.equal(nullState.getStatus(), 'session');
+    assert.equal(nullState.getStandaloneStatus(), 'session');
+    assert.equal(nullState.setStandaloneBridge(key, { version: 1, anchor: 'topic-1', updatedAt: '', checks: [] }).saved, false);
+    assert.equal(nullState.getStandaloneBridge(key).anchor, 'topic-1');
+    assert.equal(nullState.setStandaloneCheck(key, 'sec-1', true).saved, false);
+    assert.equal(nullState.getStandaloneCheck(key, 'sec-1').checked, true);
+
+    // Throwing storage.key during standalone scan degrades gracefully to session
+    const flakyStorage = createMockStorage({ 'sem2_standalone_v1:x': '{}' });
+    flakyStorage.key = () => { throw new Error('SecurityError'); };
+    const flakyState = createStudyState({ storage: flakyStorage });
+    assert.equal(flakyState.getStandaloneStatus(), 'session');
+
+    // Standalone bridge/check state statuses: invalid, missing, corrupt, unsupported-version, ok
+    const storage = createMockStorage({
+      'sem2_standalone_v1:%E0%A4%A': '{"version":1}',
+      'sem2_standalone_v1:not-canonical': '{"version":1}',
+      'sem2_standalone_check_v1:no-colon': '{"version":1,"checked":true}',
+      ['sem2_standalone_v1:' + encodeURIComponent(JSON.stringify(['os', 'lecture', '1']))]: '{"version":1,"anchor":"bad:anchor"}',
+      ['sem2_standalone_check_v1:' + encodeURIComponent(key) + ':bad_v']: '{"version":7,"checked":true}'
+    });
+    const standaloneInspect = createStudyState({ storage });
+    assert.equal(standaloneInspect.getStandaloneStatus(), 'corrupt');
+    assert.equal(standaloneInspect.getStandaloneBridgeState('bad-key').status, 'invalid');
+    assert.equal(standaloneInspect.getStandaloneBridgeState(key).status, 'missing');
+    assert.equal(standaloneInspect.getStandaloneBridgeState(JSON.stringify(['os', 'lecture', '1'])).status, 'corrupt');
+    assert.equal(standaloneInspect.getStandaloneCheckState('bad-key', 'c1').status, 'invalid');
+    assert.equal(standaloneInspect.getStandaloneCheckState(key, 'bad/id').status, 'invalid');
+    assert.equal(standaloneInspect.getStandaloneCheckState(key, 'missing-id').status, 'missing');
+    assert.equal(standaloneInspect.getStandaloneCheckState(key, 'bad_v').status, 'unsupported-version');
+    assert.equal(standaloneInspect.setStandaloneBridge(JSON.stringify(['os', 'lecture', '1']), { version: 1, anchor: 'ok', updatedAt: '', checks: [] }).reason, 'corrupt');
+    assert.equal(standaloneInspect.setStandaloneCheck(key, 'bad_v', false).reason, 'unsupported-version');
+    assert.equal(standaloneInspect.setStandaloneBridge(key, { version: 1, anchor: 'bad:anchor', updatedAt: '', checks: [] }).reason, 'invalid_bridge');
+    assert.equal(standaloneInspect.setStandaloneCheck(key, 'bad/id', true).reason, 'invalid_check');
+
+    // sessionOnly fallback on quota error & mirror write tolerance & replaceBundle recovery
+    const qStorage = createMockStorage();
+    const sState = createStudyState({ storage: qStorage });
+    const origSet = qStorage.setItem.bind(qStorage);
+
+    // Mirror write fails after op log succeeds -> op log still commits atomically
+    qStorage.setItem = (k, v) => {
+      if (k.startsWith('sem2_standalone_v1:')) throw new Error('mirror denied');
+      origSet(k, v);
+    };
+    const bridgeRes = sState.setStandaloneBridge(key, { version: 1, anchor: 'sec-1', updatedAt: '', checks: ['c1'] });
+    assert.equal(bridgeRes.saved, true);
+    assert.equal(createStudyState({ storage: qStorage }).getStandaloneBridge(key).anchor, 'sec-1');
+
+    // Quota failure puts instance into sessionOnly=true; subsequent updateItem stays in session without touching storage
+    qStorage.setItem = () => {
+      const err = new Error('QuotaExceededError');
+      err.name = 'QuotaExceededError';
+      throw err;
+    };
+    const failedUpdate = sState.updateItem(key, { startedAt: '2026-11-10T10:00:00Z' });
+    assert.equal(failedUpdate.saved, false);
+    assert.equal(failedUpdate.reason, 'quota');
+    assert.equal(sState.getStatus(), 'session');
+
+    // Even if storage recovers, non-replace updateItem stays sessionOnly until explicit replaceAll/replaceBundle
+    let setCallsDuringSessionOnly = 0;
+    qStorage.setItem = (k, v) => { setCallsDuringSessionOnly++; origSet(k, v); };
+    const stillSession = sState.updateItem(key, { manualComplete: true });
+    assert.equal(stillSession.saved, false);
+    assert.equal(stillSession.reason, 'session');
+    assert.equal(setCallsDuringSessionOnly, 0);
+    assert.equal(sState.getItem(key).manualComplete, true);
+
+    // replaceBundle rejects invalid candidates and journal corrupt/unsupported state without modifying bytes
+    assert.equal(sState.replaceBundle(null).reason, 'invalid_candidate');
+    assert.equal(sState.replaceBundle({
+      studyState: { schemaVersion: 1, items: {} },
+      standalone: { bridges: {}, checks: {}, baseline: { 'sem2_standalone_v1:x': '1:abc' } }
+    }).reason, 'invalid_candidate');
+
+    // Valid replaceBundle clears pending session overlay and restores persistent status
+    const rev = sState.getRevisionToken();
+    const bundleOk = sState.replaceBundle({
+      studyState: { schemaVersion: 1, items: { [key]: { manualComplete: false } } },
+      standalone: { bridges: {}, checks: {} },
+      expectedRevision: rev
+    });
+    assert.equal(bundleOk.saved, true);
+    assert.equal(sState.getStatus(), 'persistent');
+    assert.equal(sState.getItem(key).manualComplete, false);
+    assert.equal(sState.getItem(key).startedAt, undefined);
+
+    // Concurrent corrupt journal check in replaceBundle (scope: 'journal')
+    const beforeCorrupt = new Map(qStorage._store);
+    qStorage.setItem('sem2_study_v1:meta', '{bad');
+    const tabB = createStudyState({ storage: qStorage });
+    const blockedJournal = sState.replaceBundle({
+      studyState: { schemaVersion: 1, items: {} },
+      standalone: { bridges: {}, checks: {} }
+    });
+    assert.equal(blockedJournal.saved, false);
+    assert.equal(blockedJournal.reason, 'corrupt');
+    assert.equal(blockedJournal.scope, 'journal');
+    assert.equal(tabB.getStatus(), 'corrupt');
+    assert.equal(qStorage.getItem('sem2_study_v1:meta'), '{bad');
+    qStorage.removeItem('sem2_study_v1:meta');
+    assert.deepEqual(new Map(qStorage._store), beforeCorrupt);
+  });
+});

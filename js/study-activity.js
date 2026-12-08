@@ -1,11 +1,24 @@
 /* Study activity recording for keyed source and reader actions. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.PortalStudyActivity = factory().createStudyActivity();
+  const api = factory();
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  } else {
+    root.PortalStudyActivity = api.PortalStudyActivity;
+    if (typeof document !== 'undefined') {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => api.PortalStudyActivity.init(), { once: true });
+      } else {
+        api.PortalStudyActivity.init();
+      }
+    }
+  }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
   function createStudyActivity(options = {}) {
+    let initialized = false;
+
     function getCatalog() {
       if (options.catalog) return options.catalog;
       if (typeof window !== 'undefined' && window.PortalCatalog) return window.PortalCatalog;
@@ -36,14 +49,16 @@
         state.updateItem(key, { startedAt: updatedAt });
       }
       const result = state.setLastUsed({ key, actionId, updatedAt });
-      return Boolean(result?.saved !== false);
+      return Boolean(result && result.saved !== false);
     }
 
     function init() {
-      if (typeof document === 'undefined') return;
+      if (initialized || typeof document === 'undefined') return;
+      initialized = true;
       document.addEventListener('click', event => {
         const actionEl = event.target.closest('[data-action-id]');
         if (!actionEl) return;
+        if (actionEl.disabled || actionEl.hasAttribute('disabled') || actionEl.getAttribute('aria-disabled') === 'true') return;
         const row = actionEl.closest('[data-content-key]');
         if (!row) return;
         const key = row.getAttribute('data-content-key');
@@ -61,13 +76,6 @@
   }
 
   const defaultInstance = createStudyActivity();
-  if (typeof document !== 'undefined') {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => defaultInstance.init());
-    } else {
-      defaultInstance.init();
-    }
-  }
 
   return {
     PortalStudyActivity: defaultInstance,

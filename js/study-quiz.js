@@ -2,6 +2,11 @@
 (function () {
   'use strict';
 
+  function escapeHtml(value) {
+    if (window.PortalUI?.escapeHtml) return window.PortalUI.escapeHtml(value);
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+
   function create(studyFullQuizView) {
     let unsubscribe = null;
     function renderFullQuiz(data, context = {}) {
@@ -21,6 +26,12 @@
       let quizVersion = context?.quizVersion || null;
       if (!quizVersion && canonicalKey && window.PortalCatalog) {
         quizVersion = window.PortalCatalog.get(canonicalKey)?.study?.quizVersion || null;
+      }
+      if (!quizVersion && canonicalKey && window.STUDY_CATALOG) {
+        try {
+          const [courseId, , itemId] = JSON.parse(canonicalKey);
+          quizVersion = window.STUDY_CATALOG[courseId]?.[itemId]?.quizVersion || null;
+        } catch { /* ignore malformed key */ }
       }
       if (!quizVersion) quizVersion = '0f77d6ceae5a';
 
@@ -89,7 +100,7 @@
         currentAttempt.activeQuestionId = id;
 
         studyFullQuizView.querySelectorAll('[data-qid].glass-panel').forEach(card => {
-          card.hidden = Number(card.dataset.qid) !== id;
+          card.hidden = String(card.dataset.qid) !== String(id);
         });
         studyFullQuizView.querySelectorAll('.q-map-pill').forEach(button => {
           const active = button.dataset.jumpQ === 'full-q-' + id;
@@ -113,32 +124,33 @@
       }
 
       function renderQuestion(q) {
-        const srcQ = sourceQuestions.find(item => item.id === q.id) || q;
+        const srcQ = sourceQuestions.find(item => String(item.id) === String(q.id)) || q;
         const qKey = 'full:' + srcQ.id + ':' + srcQ.question;
-        const order = window.PortalQuizChoices.order(qKey, srcQ.options, srcQ.question);
+        const order = window.PortalQuizChoices.order(qKey, srcQ.options, srcQ.question, srcQ.explanation);
 
         const answered = userAnswers[String(q.id)] !== undefined;
         const userAuthoredChoice = answered ? userAnswers[String(q.id)] : undefined;
         const userChoiceDisplayed = answered ? order.indexOf(userAuthoredChoice) : -1;
         const correctDisplayed = order.indexOf(srcQ.correct);
+        const safeId = escapeHtml(q.id);
 
         return `
-          <div id="full-q-${q.id}" class="glass-panel p-5 sm:p-6 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-md space-y-4" data-qid="${q.id}">
+          <div id="full-q-${safeId}" class="glass-panel p-5 sm:p-6 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-md space-y-4" data-qid="${safeId}">
 
             <!-- هيدر السؤال -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]">
               <div class="flex items-center gap-2.5">
                 <span class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-500 dark:text-indigo-300 font-mono font-bold text-xs flex items-center justify-center border border-indigo-500/20">
-                  Q${q.id}
+                  Q${safeId}
                 </span>
-                ${q.topic ? `<span class="text-xs font-bold text-[var(--text-main)] font-mono">${q.topic}</span>` : ""}
+                ${q.topic ? `<span class="text-xs font-bold text-[var(--text-main)] font-mono">${escapeHtml(q.topic)}</span>` : ""}
               </div>
               ${Number.isInteger(q.slideNum) ? `<span class="text-[10px] px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-500 dark:text-indigo-300 font-mono font-bold self-start sm:self-auto border border-indigo-500/20">Slide #${q.slideNum}</span>` : ""}
             </div>
 
             <!-- نص السؤال بالإنجليزية -->
             <div class="p-3.5 rounded-xl bg-[var(--bg-main)] border border-[var(--border-subtle)] text-left dir-ltr">
-              <p class="text-xs sm:text-sm font-bold text-[var(--text-main)] font-sans leading-relaxed">${q.question}</p>
+              <p class="text-xs sm:text-sm font-bold text-[var(--text-main)] font-sans leading-relaxed">${escapeHtml(q.question)}</p>
             </div>
 
             <!-- خيارات السؤال -->
@@ -158,11 +170,11 @@
                   <button 
                     type="button" 
                     dir="ltr" class="full-quiz-opt-btn w-full text-left dir-ltr p-3 rounded-xl border text-xs font-medium transition-all flex items-center justify-between gap-3 ${optClass}"
-                    data-qid="${q.id}"
+                    data-qid="${safeId}"
                     data-opt-idx="${optIdx}"
                     ${answered ? "disabled" : ""}
                   >
-                    <span class="flex-1 font-sans">${opt}</span>
+                    <span class="flex-1 font-sans">${escapeHtml(opt)}</span>
                     <span class="w-6 h-6 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-center text-[11px] font-mono font-bold flex-shrink-0">
                       ${String.fromCharCode(65 + optIdx)}
                     </span>
@@ -184,7 +196,7 @@
                     <strong class="font-black block mb-1 ${userAuthoredChoice === srcQ.correct ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}">
                       ${userAuthoredChoice === srcQ.correct ? "إجابة صحيحة يا بطل!" : "ركز في التريكة دي:"}
                     </strong>
-                    <p class="leading-relaxed font-medium">${q.explanation}</p>
+                    <p class="leading-relaxed font-medium">${escapeHtml(q.explanation)}</p>
                   </div>
                 </div>
               </div>
@@ -215,14 +227,15 @@
                 <div class="a1-question-map">
                   ${questions.map(q => {
                     const ans = userAnswers[String(q.id)];
-                    const srcQ = sourceQuestions.find(item => item.id === q.id) || q;
+                    const srcQ = sourceQuestions.find(item => String(item.id) === String(q.id)) || q;
                     let pillStyle = "q-map-pill glass-panel";
                     if (ans !== undefined) {
                       pillStyle = "q-map-pill " + (ans === srcQ.correct
                         ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border-emerald-500/40"
                         : "bg-rose-500/20 text-rose-600 dark:text-rose-300 border-rose-500/40");
                     }
-                    return `<button type="button" data-jump-q="full-q-${q.id}" class="${pillStyle}">${q.id}</button>`;
+                    const safeId = escapeHtml(q.id);
+                    return `<button type="button" data-jump-q="full-q-${safeId}" class="${pillStyle}">${safeId}</button>`;
                   }).join('')}
                 </div>
               </details>
@@ -279,13 +292,14 @@
         syncQuizState();
         const option = event.target.closest(".full-quiz-opt-btn");
         if (option && studyFullQuizView.contains(option)) {
-          const qid = Number(option.dataset.qid);
+          const rawQid = option.dataset.qid;
           const optIdx = Number(option.dataset.optIdx);
-          const srcQ = sourceQuestions.find(item => item.id === qid);
-          if (!srcQ || userAnswers[String(qid)] !== undefined || !Number.isInteger(optIdx) || optIdx < 0 || optIdx >= srcQ.options.length) return;
+          const srcQ = sourceQuestions.find(item => String(item.id) === String(rawQid));
+          if (!srcQ || userAnswers[String(srcQ.id)] !== undefined || !Number.isInteger(optIdx) || optIdx < 0 || optIdx >= srcQ.options.length) return;
+          const qid = srcQ.id;
 
           const qKey = 'full:' + srcQ.id + ':' + srcQ.question;
-          const order = window.PortalQuizChoices.order(qKey, srcQ.options, srcQ.question);
+          const order = window.PortalQuizChoices.order(qKey, srcQ.options, srcQ.question, srcQ.explanation);
           const authoredChoice = order[optIdx];
 
           currentAttempt = window.PortalQuizAttempt.transitionAttempt(currentAttempt, sourceQuestions, quizVersion, {
@@ -298,7 +312,7 @@
 
           persistQuizState();
 
-          const presentedQ = questions.find(item => item.id === qid) || srcQ;
+          const presentedQ = questions.find(item => String(item.id) === String(qid)) || srcQ;
           const cardEl = document.getElementById(`full-q-${qid}`);
           if (cardEl) {
             cardEl.outerHTML = renderQuestion(presentedQ);
@@ -311,7 +325,7 @@
           const countVal = document.getElementById("full-quiz-answered-count");
           if (countVal) countVal.textContent = `${answered} من ${questions.length} تم حله`;
 
-          const pill = studyFullQuizView.querySelector(`[data-jump-q="full-q-${qid}"]`);
+          const pill = [...studyFullQuizView.querySelectorAll('.q-map-pill')].find(btn => btn.dataset.jumpQ === `full-q-${qid}`);
           if (pill) {
             pill.className = "q-map-pill w-8 h-8 rounded-xl text-xs font-mono font-bold border transition-all flex items-center justify-center cursor-pointer " +
               (authoredChoice === srcQ.correct ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border-emerald-500/40" : "bg-rose-500/20 text-rose-600 dark:text-rose-300 border-rose-500/40");
@@ -356,7 +370,7 @@
         if (event.target.closest("#full-quiz-review-wrong-btn")) {
           const wrongList = window.PortalQuizAttempt ? window.PortalQuizAttempt.getWrongQuestions(sourceQuestions, userAnswers) : [];
           if (wrongList.length > 0) {
-            const firstWrongIdx = questions.findIndex(q => q.id === wrongList[0].id);
+            const firstWrongIdx = questions.findIndex(q => String(q.id) === String(wrongList[0].id));
             selectQuestion(firstWrongIdx >= 0 ? firstWrongIdx : 0, true);
             const backBtn = document.getElementById("full-quiz-back-to-results-btn");
             if (backBtn) backBtn.classList.remove("hidden");

@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "issue": 15,
+  "workPackage": "WP-09",
+  "defectLedgerIds": ["DL-017", "DL-003"],
+  "baseCommit": "dbe2020c8aa6811cac6dd4ccf27ec57ab9107dcc",
+  "generatedAt": "2026-12-07T22:31:43Z",
+  "ciMatrix": {
+    "workflow": ".github/workflows/portal-quality.yml",
+    "job": "study-matrix",
+    "configuredEngines": ["chromium", "msedge", "firefox", "webkit"],
+    "failFast": false,
+    "pathTriggersComplete": true
+  },
+  "runnerGuards": {
+    "invalidEngineFailFast": {
+      "command": "PORTAL_STUDY_ENGINE=invalid node tests/study-features-browser.cjs",
+      "exitCode": 1,
+      "status": "PASS"
+    },
+    "zeroMatchFilterFail": {
+      "command": "PORTAL_TEST_FILTER=nonexistent node tests/study-features-browser.cjs",
+      "exitCode": 1,
+      "status": "PASS"
+    }
+  },
+  "engines": {
+    "chromium": {
+      "localStatus": "PASS",
+      "ciStatus": "configured",
+      "browserVersion": "151.0.7922.34",
+      "channel": null,
+      "studySuite": {
+        "command": "PORTAL_STUDY_ENGINE=chromium npm run test:study",
+        "passed": 46,
+        "failed": 0,
+        "total": 46
+      },
+      "performance": {
+        "command": "PORTAL_STUDY_ENGINE=chromium npm run perf:study",
+        "guards": {
+          "lazyLibraryInitialRows": 0,
+          "lazyExplanationsOnSubjectBoot": false,
+          "lazyExplanationsBeforeOpen": false,
+          "externalRequestsBlocked": 0,
+          "warmCacheVerified": true
+        },
+        "interactions": {
+          "libraryOpenMs": 164.22,
+          "librarySearchMs": 70.95,
+          "backupModalOpenMs": 127.15,
+          "readerOpenMs": 241.59,
+          "quizTabOpenMs": 159.22
+        },
+        "surfaces": {
+          "index.html": {
+            "coldMedian": {
+              "domContentLoadedMs": 189.3,
+              "loadEventMs": 216.6,
+              "domNodes": 1350,
+              "requests": 45,
+              "transferKB": 878.84,
+              "decodedKB": 865.66
+            },
+            "warmMedian": {
+              "domContentLoadedMs": 147.7,
+              "loadEventMs": 149.9,
+              "domNodes": 1350,
+              "requests": 45,
+              "transferKB": 0,
+              "decodedKB": 865.66
+            },
+            "overflowPx": { "1440": 0, "640": 0, "390": 0, "320": 0 }
+          },
+          "subject.html?id=database-systems": {
+            "coldMedian": {
+              "domContentLoadedMs": 203.2,
+              "loadEventMs": 218.4,
+              "domNodes": 2435,
+              "requests": 55,
+              "transferKB": 1137.77,
+              "decodedKB": 1121.65
+            },
+            "warmMedian": {
+              "domContentLoadedMs": 203.2,
+              "loadEventMs": 216.5,
+              "domNodes": 2435,
+              "requests": 55,
+              "transferKB": 0,
+              "decodedKB": 1121.65
+            },
+            "overflowPx": { "1440": 0, "640": 0, "390": 0, "320": 0 }
+          },
+          "study/db/lesson.html?lecture=2": {
+            "coldMedian": {
+              "domContentLoadedMs": 89.4,
+              "loadEventMs": 451,
+              "domNodes": 5525,
+              "requests": 36,
+              "transferKB": 1057.12,
+              "decodedKB": 1046.58
+            },
+            "warmMedian": {
+              "domContentLoadedMs": 70.5,
+              "loadEventMs": 435.8,
+              "domNodes": 5525,
+              "requests": 36,
+              "transferKB": 0,
+              "decodedKB": 1046.58
+            },
+            "overflowPx": { "1440": 0, "640": 0, "390": 0, "320": 0 }
+          },
+          "study/ds/lecture-2.html": {
+            "coldMedian": {
+              "domContentLoadedMs": 352.7,
+              "loadEventMs": 501.3,
+              "domNodes": 4049,
+              "requests": 17,
+              "transferKB": 742.35,
+              "decodedKB": 737.37
+            },
+            "warmMedian": {
+              "domContentLoadedMs": 382,
+              "loadEventMs": 469.9,
+              "domNodes": 4049,
+              "requests": 17,
+              "transferKB": 0,
+              "decodedKB": 737.37
+            },
+            "overflowPx": { "1440": 0, "640": 0, "390": 0, "320": 0 }
+          }
+        }
+      }
+    },
+    "msedge": {
+      "localStatus": "PASS",
+      "ciStatus": "configured",
+      "browserVersion": "158.0.4370.61",
+      "channel": "msedge",
+      "studySuite": {
+        "command": "PORTAL_STUDY_ENGINE=msedge npm run test:study",
+        "passed": 46,
+        "failed": 0,
+        "total": 46
+      },
+      "performance": {
+        "command": "PORTAL_STUDY_ENGINE=msedge npm run perf:study",
+        "guards": {
+          "lazyLibraryInitialRows": 0,
+          "lazyExplanationsOnSubjectBoot": false,
+          "lazyExplanationsBeforeOpen": false,
+          "externalRequestsBlocked": 0,
+          "warmCacheVerified": true
+        },
+        "interactions": {
+          "libraryOpenMs": 212.5,
+          "librarySearchMs": 81.65,
+          "backupModalOpenMs": 143.62,
+          "readerOpenMs": 301.97,
+          "quizTabOpenMs": 129.77
+        },
+        "surfaces": {
+          "index.html": {
+            "coldMedian": {
+              "domContentLoadedMs": 1059.5,
+              "loadEventMs": 1079.4,
+              "domNodes": 1350,
+              "requests": 46,
+              "transferKB": 878.84,
+              "decodedKB": 865.66
+            },
+            "warmMedian": {
+              "domContentLoadedMs": 148.7,
+              "loadEventMs": 174.2,
+              "domNodes": 1350,
+              "requests": 46,
+              "transferKB": 0,
+              "decodedKB": 870.94
+            },
+            "overflowPx": { "1440": 0, "640": 0, "390": 0, "320": 0 }
+          },
+          "subject.html?id=database-systems": {
+            "coldMedian": {
+              "domContentLoadedMs": 1187.8,
+              "loadEventMs": 1208.8,
+              "domNodes": 2435,
+              "requests": 56,
+              "transferKB": 1137.77,
+              "decodedKB": 1121.65
+            },
+            "warmMedian": {
+              "domContentLoadedMs": 216.9,
+              "loadEventMs": 235.3,
+              "domNodes": 2435,
+              "requests": 56,
+              "transferKB": 0,
+              "decodedKB": 1126.93
+            },
+            "overflowPx": { "1440": 0, "640": 0, "390": 0, "320": 0 }
+          },
+          "study/db/lesson.html?lecture=2": {
+            "coldMedian": {
+              "domContentLoadedMs": 979,
+              "loadEventMs": 1313.5,
+              "domNodes": 5525,
+              "requests": 36,
+              "transferKB": 1057.12,
+              "decodedKB": 1046.58
+            },
+            "warmMedian": {
+              "domContentLoadedMs": 84.6,
+              "loadEventMs": 421.6,
+              "domNodes": 5525,
+              "requests": 36,
+              "transferKB": 0,
+              "decodedKB": 1046.58
+            },
+            "overflowPx": { "1440": 0, "640": 0, "390": 0, "320": 0 }
+          },
+          "study/ds/lecture-2.html": {
+            "coldMedian": {
+              "domContentLoadedMs": 1261.1,
+              "loadEventMs": 1438.4,
+              "domNodes": 4049,
+              "requests": 18,
+              "transferKB": 742.35,
+              "decodedKB": 737.37
+            },
+            "warmMedian": {
+              "domContentLoadedMs": 529.4,
+              "loadEventMs": 674.7,
+              "domNodes": 4049,
+              "requests": 18,
+              "transferKB": 0,
+              "decodedKB": 742.64
+            },
+            "overflowPx": { "1440": 0, "640": 0, "390": 0, "320": 0 }
+          }
+        }
+      }
+    },
+    "firefox": {
+      "localStatus": "NOT_RUN",
+      "reason": "Playwright Firefox executable not installed locally (AppData/Local/ms-playwright/firefox-1538/firefox/firefox.exe missing)",
+      "ciStatus": "configured",
+      "browserVersion": null,
+      "channel": null
+    },
+    "webkit": {
+      "localStatus": "NOT_RUN",
+      "reason": "Playwright WebKit executable not installed locally (AppData/Local/ms-playwright/webkit-2336/Playwright.exe missing)",
+      "ciStatus": "configured",
+      "browserVersion": null,
+      "channel": null
+    }
+  },
+  "liveHostingStatus": {
+    "actionOwner": "WP-10 (Maintainers)",
+    "targets": [
+      {
+        "url": "https://sem2portall.vercel.app/",
+        "status": "BLOCKED",
+        "finding": "HTTP 404 DEPLOYMENT_NOT_FOUND recorded in Wave 1 audit (DL-003); requires maintainer Vercel project/domain reconciliation."
+      },
+      {
+        "url": "https://kernal-study-portal.vercel.app/",
+        "status": "STALE",
+        "finding": "Serves outdated build missing recent study-shell.css and unified DB lesson updates (DL-003); requires authorized WP-10 deployment."
+      },
+      {
+        "url": "https://ahm-333.github.io/Sem2_portal/",
+        "status": "SUBPATH_VERIFIED_LOCALLY",
+        "finding": "Local /Sem2_portal/ subpath routes verified; live Pages sync depends on merging PR to main."
+      }
+    ]
+  },
+  "humanPilotRemainingForIssue15": [
+    "Real-phone external source sample (Google Drive & YouTube permissions with student accounts)",
+    "Five-student unaided task pilot (find specified source, resume after leaving, explain completed vs remaining; target >= 4/5 unaided)",
+    "Manual screen-reader walkthrough across studio/reader/quiz dialogs",
+    "Post-merge live Vercel/Pages deployment & parity recheck (WP-10)"
+  ]
+}
