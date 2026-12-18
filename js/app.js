@@ -38,9 +38,9 @@ document.addEventListener("DOMContentLoaded", function () {
   function createCourseCard(course, index) {
     const display = window.PortalPresentation.course(course);
     const staff = window.StudentProfile.getCourseStaff(course.id);
-    const sections = window.StudentProfile.filterItemsForTa(course.sections || [], "my-ta", staff.ta);
     const assignments = window.StudentProfile.filterItemsForTa(course.assignments || [], "my-ta", staff.ta, true);
     const lecturesCount = (course.lectures || []).length;
+    const videosCount = (course.videoExplanations || []).length;
     const pct = getCourseProgressPercent(course.id);
     const radius = 17;
     const circumference = (2 * Math.PI * radius).toFixed(2);
@@ -49,7 +49,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const delay = Math.min(index * 55, 280);
 
     return `<article class="a1-course glass-panel kernal-reveal" style="--reveal-delay:${delay}ms" data-course-id="${course.id}">
-      <a class="a1-course-link" href="subject.html?id=${course.id}&track=lecture" aria-label="فتح ${display.name}">
+      <a class="a1-course-link" href="subject.html?id=${course.id}&tab=files" aria-label="فتح ${display.name}">
         <div class="kernal-card-top">
           <div class="kernal-card-meta-start">
             <span class="a1-course-icon"><i data-lucide="${display.icon}" aria-hidden="true"></i></span>
@@ -68,13 +68,13 @@ document.addEventListener("DOMContentLoaded", function () {
           <p>${course.arabicName}</p>
         </div>
         <div class="a1-course-counts">
-          <span>${lecturesCount} محاضرة</span>
-          <span>${sections.length} سكشن</span>
+          <span>${lecturesCount} محاضرات</span>
+          ${videosCount ? `<span>${videosCount} فيديوهات</span>` : ""}
           ${featureLabel ? `<span class="is-feature-pill">${featureLabel}</span>` : ""}
         </div>
         <span class="a1-course-enter">افتح المادة <i data-lucide="arrow-left" aria-hidden="true"></i></span>
       </a>
-      ${assignments.length ? `<a class="a1-assignment-link" href="subject.html?id=${course.id}&track=section#assignments-section-panel">${assignments.length} تكليف لسكشنك</a>` : ""}
+      ${assignments.length ? `<a class="a1-assignment-link" href="subject.html?id=${course.id}&tab=summaries">${assignments.length} تكليف لسكشنك</a>` : ""}
     </article>`;
   }
 
