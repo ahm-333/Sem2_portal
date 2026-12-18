@@ -42,9 +42,9 @@
   }
   const href = hash => (home ? '' : 'index.html') + hash;
   const navigation = [
+    ['#top', 'home', 'الرئيسية', 'الرئيسية'],
     ['#courses-section', 'layout-grid', 'المواد', 'المواد'],
-    ['#continue', 'history', 'كمّل رحلتك', 'كمّل'],
-    ['#schedule-section', 'calendar-days', 'جدول الجامعة', 'الجدول']
+    ['#schedule-section', 'calendar-days', 'الجدول', 'الجدول']
   ];
   function navigationHtml(mobile) {
     return navigation.map(([hash, icon, desktopLabel, mobileLabel]) => `<a href="${href(hash)}" data-studio-nav="${hash}"><i data-lucide="${icon}" aria-hidden="true"></i><span>${mobile ? mobileLabel : desktopLabel}</span></a>`).join('');
@@ -151,7 +151,7 @@
         const id = encodeURIComponent(article.dataset.courseId);
         const courseObj = window.COURSES_DATA.find(c => c.id === article.dataset.courseId);
         const courseName = courseObj ? window.PortalPresentation.course(courseObj).name : article.dataset.courseId;
-        quick.innerHTML = `<div class="kernal-card-quick-links"><a href="subject.html?id=${id}&kind=lectures" aria-label="محاضرات ${escape(courseName)}"><i data-lucide="book-open" aria-hidden="true"></i>المحاضرات</a><a href="subject.html?id=${id}&track=section&kind=sections" aria-label="سكاشن ${escape(courseName)}"><i data-lucide="notebook-pen" aria-hidden="true"></i>السكاشن</a></div><a class="kernal-open-course" href="subject.html?id=${id}&track=lecture" aria-label="فتح ${escape(courseName)}">فتح المادة<i data-lucide="arrow-left" aria-hidden="true"></i></a>`;
+        quick.innerHTML = `<div class="kernal-card-quick-links"><a href="subject.html?id=${id}&tab=files" aria-label="محاضرات ${escape(courseName)}">المحاضرات</a><span class="kernal-card-quick-dot" aria-hidden="true">·</span><a href="subject.html?id=${id}&tab=interactive" aria-label="شرح ${escape(courseName)}">الشرح</a></div><a class="kernal-open-course" href="subject.html?id=${id}&tab=files" aria-label="فتح ${escape(courseName)}">فتح المادة<i data-lucide="arrow-left" aria-hidden="true"></i></a>`;
         article.append(quick);
         mutated = true;
       }
@@ -312,33 +312,57 @@
     return { refresh: scheduleRender };
   }
   function homeViews() {
-    const sections = {courses: ['.a1-welcome', '#courses-section'], continue: ['#studio-continue'], schedule: ['#schedule-section']};
-    function show() {
-      const hash = window.location.hash || '#courses-section';
-      const view = ({'#continue': 'continue', '#schedule-section': 'schedule'})[hash] || 'courses';
-      for (const [name, selectors] of Object.entries(sections)) {
-        for (const selector of selectors) {
-          const el = document.querySelector(selector);
-          if (el) el.hidden = name !== view;
-        }
-      }
-      document.body.dataset.studioView = view;
+    function setActiveNav(hashKey) {
       for (const link of document.querySelectorAll('[data-studio-nav]')) {
-        if (link.dataset.studioNav === (view === 'courses' ? '#courses-section' : hash)) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+        if (link.dataset.studioNav === hashKey) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
       }
-      if (view === 'continue') readingHistory();
-      window.dispatchEvent(new CustomEvent('portal:view-changed', {detail:{view}}));
+    }
+    function show() {
+      const welcome = document.querySelector('.a1-welcome');
+      const courses = document.getElementById('courses-section');
+      const schedule = document.getElementById('schedule-section');
+      const cont = document.getElementById('studio-continue');
+      if (welcome) welcome.hidden = false;
+      if (courses) courses.hidden = false;
+      if (schedule) schedule.hidden = false;
+      if (cont) cont.hidden = true;
+      const hash = window.location.hash || '#top';
+      const activeKey = ['#top', '#courses-section', '#schedule-section'].includes(hash) ? hash : '#top';
+      document.body.dataset.studioView = activeKey === '#schedule-section' ? 'schedule' : 'courses';
+      setActiveNav(activeKey);
+      window.dispatchEvent(new CustomEvent('portal:view-changed', {detail:{view: document.body.dataset.studioView}}));
     }
     window.addEventListener('hashchange', show); show();
+    document.querySelectorAll('[data-studio-nav]').forEach(link => {
+      link.addEventListener('click', event => {
+        const targetHash = link.dataset.studioNav;
+        if (!targetHash || !targetHash.startsWith('#')) return;
+        const targetEl = document.querySelector(targetHash);
+        if (!targetEl) return;
+        event.preventDefault();
+        setActiveNav(targetHash);
+        if (targetHash === '#top') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          targetEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        }
+        window.history.replaceState(null, '', targetHash);
+      });
+    });
+    // Live scroll-spy for single-page Home flow
+    window.addEventListener('scroll', () => {
+      const schedEl = document.getElementById('schedule-section');
+      const coursesEl = document.getElementById('courses-section');
+      const y = window.scrollY + 140;
+      if (schedEl && y >= schedEl.offsetTop) setActiveNav('#schedule-section');
+      else if (coursesEl && y >= coursesEl.offsetTop) setActiveNav('#courses-section');
+      else setActiveNav('#top');
+    }, { passive: true });
     document.querySelectorAll('.kernal-hero a[href="#courses-section"], .studio-hero a[href="#courses-section"]').forEach(link => {
       link.addEventListener('click', event => {
         event.preventDefault();
-        const jump = () => {
-          document.getElementById('courses-section').scrollIntoView({block: 'start', behavior: document.body.dataset.motion === 'on' ? 'smooth' : 'instant'});
-          document.getElementById('search-input').focus({preventScroll: true});
-        };
-        if (window.location.hash === '#courses-section') jump();
-        else { window.addEventListener('hashchange', () => window.requestAnimationFrame(jump), {once: true}); window.location.hash = '#courses-section'; }
+        document.getElementById('courses-section')?.scrollIntoView({block: 'start', behavior: 'smooth'});
       });
     });
     document.getElementById('studio-reset-courses').addEventListener('click', () => { document.querySelector('[data-filter="all"]').click(); document.getElementById('clear-search').click(); document.getElementById('search-input').focus(); });

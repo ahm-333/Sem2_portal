@@ -247,15 +247,13 @@
     badges.forEach((b) => {
       b.innerHTML = `
         <span class="inline-flex items-center gap-1.5">
-          <i data-lucide="user" class="w-3.5 h-3.5 text-cyan-400"></i>
-          <span>مجموعتي: <strong data-profile-group></strong></span>
-          <span class="opacity-40" aria-hidden="true">•</span>
-          <span>سكشن <strong data-profile-section></strong></span>
+          <strong data-profile-group></strong>
+          <span class="opacity-50" aria-hidden="true">·</span>
+          <span>س<strong data-profile-section></strong></span>
         </span>
       `;
       b.querySelector("[data-profile-group]").textContent = profile.group;
       b.querySelector("[data-profile-section]").textContent = String(profile.section);
-      window.PortalUI.icons(b);
     });
   }
 

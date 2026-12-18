@@ -5,29 +5,13 @@
     const courses = document.getElementById('courses-section');
     const welcome = document.querySelector('.a1-welcome');
     function show() {
-      const hash = window.location.hash;
-      if (hash === '#library' || hash === '#continue') return;
-      const timetable = hash === '#schedule-section';
-      document.body.dataset.homeView = timetable ? 'schedule' : 'courses';
-      if (schedule) schedule.hidden = !timetable;
-      if (courses) courses.hidden = timetable;
-      if (welcome) welcome.hidden = timetable;
-      document.querySelectorAll('.a1-desktop-nav a,.a1-mobile-nav a').forEach(link => {
-        const active = link.hash === (timetable ? '#schedule-section' : '#courses-section');
-        if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
-      });
-      if (timetable) window.PortalIntro?.dismiss();
+      document.body.dataset.homeView = 'courses';
+      if (schedule) schedule.hidden = false;
+      if (courses) courses.hidden = false;
+      if (welcome) welcome.hidden = false;
     }
     show();
-    window.addEventListener('hashchange', () => {
-      const hash = window.location.hash;
-      if (hash === '#library' || hash === '#continue') return;
-      show();
-      window.scrollTo({top: 0, behavior: 'instant'});
-      document.querySelector('main')?.focus({preventScroll: true});
-    });
-    const subtitle = courses?.querySelector('p');
-    if (subtitle) subtitle.textContent = 'محاضرات وسكاشن ومصادر. ابدأ من اللي محتاجه.';
+    window.addEventListener('hashchange', show);
   }
   function subject() {
     const main = document.getElementById('main-content');

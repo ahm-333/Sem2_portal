@@ -201,29 +201,20 @@ document.addEventListener("DOMContentLoaded", function () {
     const upcoming = findNextUpcomingClass(activeDays);
     if (upcoming) {
       const item = upcoming.item;
-      const isLecture = item.type === "lecture";
       const courseTitle = window.PortalPresentation.byCode(item.code)?.name || item.courseName;
       nextBanner.hidden = false;
       nextBanner.className = "kernal-next-class";
       nextBanner.innerHTML = `
         <div class="kernal-next-class-main">
-          <span class="kernal-next-class-icon" aria-hidden="true">
-            <i data-lucide="${isLecture ? "graduation-cap" : "book-open"}"></i>
-          </span>
-          <div>
-            <span class="kernal-next-class-kicker">
-              ${upcoming.isToday ? "الموعد القادم اليوم" : `الموعد القادم • يوم ${upcoming.day.name}`}
-            </span>
-            <h3 class="kernal-next-class-title"><bdi lang="en">${courseTitle}</bdi></h3>
-            <p class="kernal-next-class-sub">${item.arabicName} • ${item.instructor}</p>
-          </div>
+          <span class="kernal-next-class-kicker">الموعد القادم لمجموعتك</span>
+          <h3 class="kernal-next-class-title">${item.typeLabel} ${item.arabicName} (<bdi lang="en">${courseTitle}</bdi>) – ${upcoming.day.name} · <bdi>${item.time}</bdi></h3>
         </div>
         <div class="kernal-next-class-meta">
-          <span class="kernal-next-pill"><i data-lucide="clock" aria-hidden="true"></i><bdi>${item.time}</bdi></span>
-          <span class="kernal-next-pill"><i data-lucide="map-pin" aria-hidden="true"></i><bdi>${item.place}</bdi></span>
+          <span><bdi>${item.place}</bdi></span>
+          <span aria-hidden="true">·</span>
+          <span>${item.instructor}</span>
         </div>
       `;
-      window.PortalUI.icons(nextBanner);
     } else {
       nextBanner.hidden = true;
       nextBanner.innerHTML = "";
@@ -255,10 +246,7 @@ document.addEventListener("DOMContentLoaded", function () {
     tabsBar.hidden = false;
     tabsBar.innerHTML = activeDays.map((day) => {
       const isSelected = day.name === selectedDayKey;
-      return `<button type="button" role="tab" class="kernal-day-tab" data-schedule-day="${day.name}" aria-selected="${isSelected ? "true" : "false"}">
-        <span>${day.name}</span>
-        <span class="kernal-day-tab-count">${day.items.length}</span>
-      </button>`;
+      return `<button type="button" role="tab" class="kernal-day-tab" data-schedule-day="${day.name}" aria-selected="${isSelected ? "true" : "false"}">${day.name}</button>`;
     }).join("");
 
     function renderSelectedDay() {
@@ -269,34 +257,15 @@ document.addEventListener("DOMContentLoaded", function () {
         const courseTitle = window.PortalPresentation.byCode(item.code)?.name || item.courseName;
         return `
           <article class="kernal-sched-card ${isLecture ? "is-lecture" : "is-section"}" aria-label="${item.typeLabel} ${courseTitle}">
-            <div class="kernal-sched-card-top">
-              <span class="kernal-sched-type ${isLecture ? "is-lecture" : "is-section"}">
-                <i data-lucide="${isLecture ? "graduation-cap" : "book-open"}" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                <span>${item.typeLabel}</span>
-              </span>
-              <span class="kernal-sched-time">
-                <i data-lucide="clock" class="w-3.5 h-3.5" aria-hidden="true"></i>
-                <bdi>${item.time}</bdi>
-              </span>
-            </div>
-            <div class="kernal-sched-body">
+            <div class="kernal-sched-info">
+              <span class="kernal-sched-time"><bdi>${item.time}</bdi></span>
               <h4><bdi lang="en">${courseTitle}</bdi></h4>
-              <small>${item.arabicName}</small>
+              <small>${item.instructor} · <bdi>${item.place}</bdi></small>
             </div>
-            <div class="kernal-sched-footer">
-              <span title="${item.instructor}">
-                <i data-lucide="${isLecture ? "graduation-cap" : "user"}" aria-hidden="true"></i>
-                <span>${item.instructor}</span>
-              </span>
-              <span>
-                <i data-lucide="map-pin" aria-hidden="true"></i>
-                <bdi>${item.place}</bdi>
-              </span>
-            </div>
+            <span class="kernal-sched-type ${isLecture ? "is-lecture" : "is-section"}">${isLecture ? "محاضرة" : "سكشن"}</span>
           </article>
         `;
       }).join("");
-      window.PortalUI.icons(scheduleGrid);
     }
 
     tabsBar.querySelectorAll("[data-schedule-day]").forEach((btn) => {

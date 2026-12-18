@@ -1,4 +1,11 @@
-/* Kernal V2 Subject Workspace — Sticky 5-Tab Sub-Navbar + Clean Identity Strip */
+/* Kernal V2 Subject Workspace — 100% Pure Approved Sticky 5-Tab Architecture
+ * Exact match to sticky-tab-1..5 prototypes:
+ * - Tab 1 (ملفات الدكتور): ONLY Doctor Lecture Files (no sections, no clutter)
+ * - Tab 2 (الشرح التفاعلي): Clean 2-col interactive lesson cards
+ * - Tab 3 (الفيديوهات): Clean 3-col video cards with live #video-modal
+ * - Tab 4 (الملخصات): Clean single-line summary & exam rows
+ * - Tab 5 (الكويزات): Midterm simulator banner + 3-col quiz & question bank cards
+ */
 (function () {
   'use strict';
 
@@ -50,39 +57,51 @@
     const courseId = params.get('id') || courses[0]?.id;
     const course = courses.find((c) => c.id === courseId);
     const main = document.getElementById('main-content');
-    const materials = document.querySelector('.a1-materials');
     const header = document.querySelector('body > header');
-    if (!course || !main || !materials || !header) return;
+    if (!course || !main || !header) return;
 
     document.body.classList.add('kernal-subject-v2');
+
+    // Highlight "المواد" in desktop topbar & mobile bottom dock
+    document.querySelectorAll('[data-studio-nav]').forEach((link) => {
+      if (link.dataset.studioNav === '#courses-section') link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
 
     const display = window.PortalPresentation ? window.PortalPresentation.course(course) : { name: course.name, icon: 'book-open' };
     const powerData = window.COURSE_POWER_DATA?.[course.id] || null;
     const hub = powerData?.interactiveHub || null;
-    const hasInteractiveItems = Boolean(hub && hub.status !== 'coming-soon' && (hub.items?.length || hub.mainUrl));
+    const hasInteractiveHub = Boolean(hub && hub.status !== 'coming-soon' && (hub.items?.length || hub.mainUrl));
 
-    // Locate native rendered panels
-    const trackLecture = document.getElementById('track-panel-lecture');
-    const trackSection = document.getElementById('track-panel-section');
-    const lecturesPanel = document.getElementById('lectures-list')?.closest('.a1-family-panel') || document.getElementById('lectures-list')?.parentElement;
-    const videosPanel = document.getElementById('video-explanations-section');
-    const theoryPanel = document.getElementById('theory-resources-list')?.closest('.a1-family-panel') || document.getElementById('theory-resources-list')?.parentElement;
-    const externalPanel = document.getElementById('exp-title')?.closest('.a1-family-panel') || document.getElementById('exp-title')?.closest('.hero-explanation-card');
-    const sectionsPanel = document.getElementById('sections-card');
-    const assignmentsPanel = document.getElementById('assignments-section-panel');
-    const practicalPanel = document.getElementById('practical-resources-panel');
-    const sectionsFilter = document.getElementById('sections-filter-container');
+    const lectures = Array.isArray(course.lectures) ? course.lectures : [];
+    const videos = Array.isArray(course.videoExplanations) ? course.videoExplanations : [];
+    const summaries = [
+      ...(Array.isArray(course.resources) ? course.resources : []),
+      ...(Array.isArray(course.practicalResources) ? course.practicalResources : [])
+    ];
+    const interactiveItems = hasInteractiveHub ? (Array.isArray(hub.items) ? hub.items : []) : [];
+    const midtermQuestions = Array.isArray(powerData?.midtermQuestions) ? powerData.midtermQuestions : [];
+    const practiceBank = hub?.practiceBank || null;
+    const smartStudyCourse = window.STUDY_CATALOG?.[course.id] || null;
 
-    const allNativePanels = [lecturesPanel, videosPanel, theoryPanel, externalPanel, sectionsPanel, assignmentsPanel, practicalPanel].filter(Boolean);
-
-    function getCourseSwitcherOptionsHtml() {
-      return courses.map((c) => {
-        const name = window.PortalPresentation ? window.PortalPresentation.course(c).name : c.name;
-        return `<option value="${esc(c.id)}" ${c.id === course.id ? 'selected' : ''}>${esc(name)} (${esc(c.code)})</option>`;
-      }).join('');
+    // Count quizzes sets cleanly
+    const quizTopicGroups = new Map();
+    for (const q of midtermQuestions) {
+      const label = q.lectureLabel || 'أسئلة تدريبية';
+      if (!quizTopicGroups.has(label)) quizTopicGroups.set(label, []);
+      quizTopicGroups.get(label).push(q);
     }
+    const quizzesCount =
+      (practiceBank ? 1 : 0) +
+      (smartStudyCourse ? Object.keys(smartStudyCourse).length : 0) +
+      quizTopicGroups.size;
 
-    // 1. Build Sticky Course Sub-Navbar right below main topbar
+    const courseSwitcherOptions = courses.map((c) => {
+      const name = window.PortalPresentation ? window.PortalPresentation.course(c).name : c.name;
+      return `<option value="${esc(c.id)}" ${c.id === course.id ? 'selected' : ''}>${esc(c.code)} — ${esc(name)}</option>`;
+    }).join('');
+
+    // 1. Sticky 5-Tab Sub-Navbar pinned right below main topbar
     const subnav = document.createElement('nav');
     subnav.id = 'kernal-course-subnav';
     subnav.className = 'kernal-subnav';
@@ -95,123 +114,246 @@
           </a>
           <div class="kernal-subnav-title">
             <strong lang="en" dir="ltr">${esc(display.name)}</strong>
-            <small lang="en">${esc(course.code)}</small>
+            <small>${esc(course.code)} · ${esc(course.arabicName)}</small>
           </div>
         </div>
 
-        <div class="kernal-subnav-tabs" role="tablist" aria-label="تصفح محتوى المادة">
+        <div class="kernal-subnav-tabs" role="tablist" aria-label="تبويبات المادة">
           <button type="button" role="tab" class="kernal-subnav-tab" data-kernal-tab="files" aria-selected="true">
             <i data-lucide="file-text" aria-hidden="true"></i>
             <span>ملفات الدكتور</span>
-            <span class="kernal-subnav-count" data-tab-count="files">0</span>
+            <span class="kernal-subnav-count">${lectures.length}</span>
           </button>
           <button type="button" role="tab" class="kernal-subnav-tab" data-kernal-tab="interactive" aria-selected="false">
-            <i data-lucide="sparkles" aria-hidden="true"></i>
+            <i data-lucide="book-open" aria-hidden="true"></i>
             <span>الشرح التفاعلي</span>
-            <span class="kernal-subnav-count" data-tab-count="interactive">0</span>
+            ${interactiveItems.length ? `<span class="kernal-subnav-count">${interactiveItems.length}</span>` : ''}
           </button>
           <button type="button" role="tab" class="kernal-subnav-tab" data-kernal-tab="videos" aria-selected="false">
             <i data-lucide="play" aria-hidden="true"></i>
             <span>الفيديوهات</span>
-            <span class="kernal-subnav-count" data-tab-count="videos">0</span>
+            ${videos.length ? `<span class="kernal-subnav-count">${videos.length}</span>` : ''}
           </button>
           <button type="button" role="tab" class="kernal-subnav-tab" data-kernal-tab="summaries" aria-selected="false">
             <i data-lucide="archive" aria-hidden="true"></i>
             <span>الملخصات</span>
-            <span class="kernal-subnav-count" data-tab-count="summaries">0</span>
+            ${summaries.length ? `<span class="kernal-subnav-count">${summaries.length}</span>` : ''}
           </button>
           <button type="button" role="tab" class="kernal-subnav-tab" data-kernal-tab="quizzes" aria-selected="false">
             <i data-lucide="check-circle-2" aria-hidden="true"></i>
             <span>الكويزات</span>
-            <span class="kernal-subnav-count" data-tab-count="quizzes">0</span>
+            ${quizzesCount ? `<span class="kernal-subnav-count">${quizzesCount}</span>` : ''}
           </button>
         </div>
 
         <div class="kernal-subnav-switcher">
-          <select class="kernal-subnav-select" id="kernal-desktop-course-select" aria-label="الانتقال السريع لمادة أخرى">
-            ${getCourseSwitcherOptionsHtml()}
+          <select class="kernal-subnav-select" id="kernal-desktop-course-select" aria-label="تبديل المادة">
+            ${courseSwitcherOptions}
           </select>
         </div>
       </div>
     `;
     header.after(subnav);
 
-    // 2. Build Compact Course Identity Strip at top of main
-    const banner = document.createElement('section');
-    banner.id = 'kernal-course-banner';
-    banner.className = 'kernal-course-banner';
-    banner.setAttribute('aria-label', 'بطاقة تعريف المادة');
-    banner.innerHTML = `
-      <div class="kernal-course-banner-mobile-bar">
-        <a href="index.html#courses-section" class="kernal-mobile-back-pill">
-          <i data-lucide="arrow-right" aria-hidden="true"></i>
-          <span>كل المواد</span>
-        </a>
-        <select class="kernal-subnav-select" id="kernal-mobile-course-select" aria-label="تبديل المادة">
-          ${getCourseSwitcherOptionsHtml()}
-        </select>
-      </div>
-
-      <div class="kernal-course-banner-grid">
-        <div class="kernal-course-banner-info">
-          <div class="kernal-course-banner-icon" aria-hidden="true">
+    // 2. Pure V2 Subject App Root (all legacy DOM inside main is hidden cleanly)
+    const app = document.createElement('div');
+    app.id = 'kernal-subject-app';
+    app.innerHTML = `
+      <section class="kernal-course-strip" aria-label="تعريف المادة">
+        <div class="kernal-course-strip-main">
+          <div class="kernal-course-strip-icon" aria-hidden="true">
             <i data-lucide="${esc(display.icon)}"></i>
           </div>
-          <div class="min-w-0 flex-1">
-            <div class="kernal-course-banner-badges">
-              <span class="kernal-course-code-pill" lang="en">${esc(course.code)}</span>
-              <span class="kernal-course-cat-pill">${esc(course.category || '')}</span>
-            </div>
-            <h1 class="kernal-course-banner-title" lang="en" dir="ltr">${esc(display.name)}</h1>
-            <p class="kernal-course-banner-ar">${esc(course.arabicName)}</p>
-            <div class="kernal-course-staff-strip" id="kernal-banner-staff"></div>
+          <div class="kernal-course-strip-copy">
+            <h1 lang="en" dir="ltr">${esc(display.name)}</h1>
+            <p id="kernal-strip-subtitle">${esc(course.arabicName)}</p>
           </div>
         </div>
-
-        <div class="kernal-course-progress-box" aria-label="تقدمك في المادة">
+        <div class="kernal-course-strip-progress" aria-label="إنجازك في المادة">
+          <div>
+            <strong>إنجازك في المادة</strong>
+            <small id="kernal-strip-progress-text">0 من ${lectures.length} محاضرات</small>
+          </div>
           <div class="kernal-ring-wrap" id="kernal-subject-ring" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <svg class="kernal-ring-svg" viewBox="0 0 54 54" aria-hidden="true">
-              <circle class="kernal-ring-track" cx="27" cy="27" r="21"></circle>
-              <circle class="kernal-ring-fill" id="kernal-subject-ring-fill" cx="27" cy="27" r="21"></circle>
+            <svg class="kernal-ring-svg" viewBox="0 0 42 42" aria-hidden="true">
+              <circle class="kernal-ring-track" cx="21" cy="21" r="17"></circle>
+              <circle class="kernal-ring-fill" id="kernal-subject-ring-fill" cx="21" cy="21" r="17"></circle>
             </svg>
             <span class="kernal-ring-pct" id="kernal-subject-ring-pct">0%</span>
           </div>
-          <div class="kernal-course-progress-copy">
-            <strong>إنجاز المادة</strong>
-            <small id="kernal-subject-progress-detail">جارٍ الحساب…</small>
-          </div>
         </div>
-      </div>
+      </section>
+
+      <div id="kernal-pane-files" data-kernal-pane="files"></div>
+      <div id="kernal-pane-interactive" data-kernal-pane="interactive" hidden></div>
+      <div id="kernal-pane-videos" data-kernal-pane="videos" hidden></div>
+      <div id="kernal-pane-summaries" data-kernal-pane="summaries" hidden></div>
+      <div id="kernal-pane-quizzes" data-kernal-pane="quizzes" hidden></div>
     `;
-    const saveStatus = document.getElementById('study-save-status');
-    if (saveStatus) saveStatus.after(banner);
-    else main.prepend(banner);
+    main.prepend(app);
 
-    // Highlight "المواد" in desktop topbar & mobile bottom dock while inside a course
-    document.querySelectorAll('[data-studio-nav="#courses-section"]').forEach((link) => {
-      link.setAttribute('aria-current', 'page');
-    });
+    // Helpers for live completion tracking on lectures
+    function lectureKey(lec) {
+      return window.PortalCatalog
+        ? window.PortalCatalog.key(course.id, 'lecture', lec.id)
+        : JSON.stringify([String(course.id), 'lecture', String(lec.id)]);
+    }
 
-    // 3. Build Inner Sub-Filter Bar for Tab 1 (Files: Doctor Slides / Sections / All)
-    const filesSubbar = document.createElement('div');
-    filesSubbar.id = 'kernal-files-subbar';
-    filesSubbar.className = 'kernal-files-subbar';
-    filesSubbar.innerHTML = `
-      <div class="kernal-files-pills" role="group" aria-label="تصفية ملفات المادة">
-        <button type="button" class="kernal-files-pill" data-files-filter="lectures" aria-pressed="true">ملفات الدكتور</button>
-        <button type="button" class="kernal-files-pill" data-files-filter="sections" aria-pressed="false">السكاشن</button>
-        <button type="button" class="kernal-files-pill" data-files-filter="all" aria-pressed="false">الكل</button>
-      </div>
-    `;
-    materials.prepend(filesSubbar);
+    function isLectureDone(lec) {
+      const key = lectureKey(lec);
+      if (window.PortalStudyProgress && typeof window.PortalStudyProgress.getItemProgress === 'function') {
+        const prog = window.PortalStudyProgress.getItemProgress(key);
+        if (prog.isComplete) return true;
+      }
+      const item = window.PortalStudyState?.getItem?.(key);
+      return Boolean(item?.manualComplete);
+    }
 
-    // 4. Build Dedicated Interactive Study Panel (Tab 2)
-    const interactivePanel = document.createElement('section');
-    interactivePanel.id = 'kernal-interactive-panel';
-    interactivePanel.className = 'kernal-tab-panel';
-    interactivePanel.hidden = true;
-    interactivePanel.setAttribute('aria-label', 'الشرح التفاعلي للمادة');
+    function toggleLectureDone(lec) {
+      const key = lectureKey(lec);
+      const next = !isLectureDone(lec);
+      if (window.PortalStudyProgress && typeof window.PortalStudyProgress.setManualComplete === 'function') {
+        const res = window.PortalStudyProgress.setManualComplete(key, next);
+        if (!res?.saved && window.PortalStudyState?.updateItem) {
+          window.PortalStudyState.updateItem(key, { manualComplete: next, startedAt: new Date().toISOString() });
+        }
+      } else if (window.PortalStudyState?.updateItem) {
+        window.PortalStudyState.updateItem(key, { manualComplete: next, startedAt: new Date().toISOString() });
+      }
+      renderFilesPane();
+      updateStripProgress();
+    }
 
+    function updateStripStaff() {
+      const subEl = document.getElementById('kernal-strip-subtitle');
+      if (!subEl) return;
+      const staff = window.StudentProfile ? window.StudentProfile.getCourseStaff(course.id) : null;
+      const docPart = staff && staff.doctor && staff.doctor !== 'بيانات المحاضر غير متوفرة'
+        ? ` · ${staff.doctor}${staff.lectureHall ? ` (${staff.lectureHall})` : ''}`
+        : '';
+      subEl.textContent = `${course.arabicName}${docPart}`;
+    }
+
+    function updateStripProgress() {
+      const total = lectures.length;
+      const done = lectures.filter(isLectureDone).length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      const fillEl = document.getElementById('kernal-subject-ring-fill');
+      const pctEl = document.getElementById('kernal-subject-ring-pct');
+      const ringEl = document.getElementById('kernal-subject-ring');
+      const textEl = document.getElementById('kernal-strip-progress-text');
+
+      if (fillEl) {
+        const circ = 2 * Math.PI * 17;
+        fillEl.setAttribute('stroke-dasharray', circ.toFixed(2));
+        fillEl.setAttribute('stroke-dashoffset', (circ * (1 - pct / 100)).toFixed(2));
+      }
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (ringEl) ringEl.setAttribute('aria-valuenow', String(pct));
+      if (textEl) textEl.textContent = `${done} من ${total} محاضرات`;
+    }
+
+    // TAB 1: ملفات المحاضرات فقط (Doctor Lecture Files ONLY — zero clutter)
+    function renderFilesPane() {
+      const pane = document.getElementById('kernal-pane-files');
+      if (!pane) return;
+      const driveUrl = safeHref(course.driveFolderUrl || window.PORTAL_CONFIG?.driveMasterFolder || '');
+
+      const rowsHtml = lectures.length
+        ? lectures.map((lec, idx) => {
+            const num = String(idx + 1).padStart(2, '0');
+            const done = isLectureDone(lec);
+            const previewUrl = safeHref(lec.drivePreviewUrl || lec.pdfUrl || lec.slidesUrl);
+            const viewUrl = safeHref(lec.driveViewUrl || lec.pdfUrl || lec.slidesUrl);
+            const downloadUrl = safeHref(lec.driveDownloadUrl || lec.pdfUrl);
+            const filename = `${course.name}_Lecture_${lec.id}.${lec.fileType || 'pdf'}`;
+            const typeLabel = (lec.fileType || 'PDF').toUpperCase();
+            const metaExtra = [typeLabel, lec.pages ? `${lec.pages} صفحة` : ''].filter(Boolean).join(' · ');
+
+            return `
+              <article class="kernal-file-row" data-lec-index="${idx}">
+                <div class="kernal-file-row-main">
+                  <button
+                    type="button"
+                    class="kernal-file-check ${done ? 'is-done' : ''}"
+                    data-toggle-lecture="${idx}"
+                    aria-pressed="${done ? 'true' : 'false'}"
+                    aria-label="${done ? 'إلغاء اكتمال' : 'تحديد كمكتمل'} ${esc(lec.title)}"
+                    title="${done ? 'مكتمل — اضغط لإلغاء التحديد' : 'تحديد كمكتمل'}"
+                  >
+                    ${done ? '<i data-lucide="check" aria-hidden="true"></i>' : `<span>${num}</span>`}
+                  </button>
+                  <div class="kernal-file-copy">
+                    <div class="kernal-file-meta">
+                      <span lang="en">LEC ${num}</span>
+                      <span class="kernal-file-meta-muted">${esc(metaExtra)}</span>
+                    </div>
+                    <h3 dir="auto">${esc(lec.title)}</h3>
+                    ${lec.arabicTitle ? `<p>${esc(lec.arabicTitle)}</p>` : ''}
+                  </div>
+                </div>
+                <div class="kernal-file-actions">
+                  <button
+                    type="button"
+                    class="kernal-btn-soft btn-preview-pdf"
+                    data-preview-file="${esc(previewUrl)}"
+                    data-preview-title="${esc(lec.title)}"
+                    data-preview-subtitle="${esc(lec.arabicTitle || '')}"
+                    data-preview-filename="${esc(filename)}"
+                    data-preview-download="${esc(downloadUrl)}"
+                    data-preview-view="${esc(viewUrl)}"
+                    ${previewUrl ? '' : 'disabled aria-disabled="true"'}
+                  >
+                    <i data-lucide="eye" aria-hidden="true"></i>
+                    <span>معاينة الملف</span>
+                  </button>
+                  ${downloadUrl ? `
+                    <a
+                      href="${esc(downloadUrl)}"
+                      download="${esc(filename)}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="kernal-btn-icon"
+                      aria-label="تحميل ${esc(lec.title)}"
+                      title="تحميل الملف"
+                    >
+                      <i data-lucide="download" aria-hidden="true"></i>
+                    </a>
+                  ` : ''}
+                </div>
+              </article>
+            `;
+          }).join('')
+        : `<div class="studio-empty"><i data-lucide="file-text" aria-hidden="true"></i><h3>لا توجد ملفات محاضرات حالياً</h3><p>سيتم إضافة سلايدات وملفات المحاضرات فور توفرها.</p></div>`;
+
+      pane.innerHTML = `
+        <div class="kernal-pane-head">
+          <div>
+            <h2>ملفات المحاضرات</h2>
+            <p>سلايدات ومحاضرات الدكتور المعتمدة للمادة في مكان واحد.</p>
+          </div>
+          ${driveUrl ? `
+            <a ${linkAttrs(driveUrl)} class="kernal-drive-pill">
+              <span>مجلد Drive</span>
+              <i data-lucide="arrow-up-left" aria-hidden="true"></i>
+            </a>
+          ` : ''}
+        </div>
+        <div class="kernal-file-list">${rowsHtml}</div>
+      `;
+
+      pane.querySelectorAll('[data-toggle-lecture]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.getAttribute('data-toggle-lecture'), 10);
+          if (lectures[i]) toggleLectureDone(lectures[i]);
+        });
+      });
+
+      window.PortalUI?.icons(pane);
+    }
+
+    // TAB 2: الشرح التفاعلي
     function resolveInteractiveUrl(item) {
       const rawUrl = typeof item?.url === 'string' ? item.url : '';
       const catalog = window.PortalCatalog;
@@ -228,172 +370,258 @@
       return rawUrl;
     }
 
-    function renderInteractiveTab() {
-      if (!hasInteractiveItems) {
-        interactivePanel.innerHTML = `
+    function renderInteractivePane() {
+      const pane = document.getElementById('kernal-pane-interactive');
+      if (!pane) return;
+
+      if (!hasInteractiveHub) {
+        pane.innerHTML = `
+          <div class="kernal-pane-head">
+            <div>
+              <h2>الشرح التفاعلي للمادة</h2>
+              <p>دروس تفاعلية مريحة للعين بوضع القراءة والشرائح مع حفظ تلقائي لآخر نقطة.</p>
+            </div>
+          </div>
           <div class="studio-empty">
-            <i data-lucide="sparkles" aria-hidden="true"></i>
+            <i data-lucide="book-open" aria-hidden="true"></i>
             <h3>الشرح التفاعلي قادم قريبًا</h3>
-            <p>${esc(hub?.desc || 'يتم تجهيز شروحات تفاعلية منظمة لهذه المادة حالياً، ويمكنك الاعتماد على ملفات الدكتور والكويزات المتاحة الآن.')}</p>
+            <p>${esc(hub?.desc || 'يتم تجهيز دروس تفاعلية لهذه المادة حالياً.')}</p>
           </div>
         `;
-        window.PortalUI?.icons(interactivePanel);
+        window.PortalUI?.icons(pane);
         return;
       }
 
-      const items = Array.isArray(hub.items) ? hub.items : [];
-      const cardsHtml = items.map((item, idx) => {
-        const url = resolveInteractiveUrl(item);
+      const cardsHtml = interactiveItems.map((item, idx) => {
         const num = String(idx + 1).padStart(2, '0');
+        const url = resolveInteractiveUrl(item);
         return `
-          <article class="kernal-item-card">
+          <article class="kernal-lesson-card">
             <div>
-              <div class="kernal-item-card-top mb-2">
-                <span class="kernal-item-num" lang="en">LESSON ${num}</span>
+              <div class="kernal-lesson-top mb-3">
+                <span class="kernal-lesson-code" lang="en">LESSON ${num}</span>
+                <span class="kernal-lesson-tag">قراءة + شرائح</span>
               </div>
-              <h4 dir="auto">${esc(item.title)}</h4>
+              <h3 dir="auto">${esc(item.title)}</h3>
               <p dir="auto">${esc(item.sub || '')}</p>
             </div>
-            <div class="kernal-item-card-foot">
-              ${item.lectureReaderId ? `
-                <button type="button" class="kernal-secondary-btn" data-open-db-reader="${esc(item.lectureReaderId)}">
-                  <span>قراءة سريعة للشرائح</span>
-                </button>
-              ` : ''}
-              <a ${linkAttrs(url)} class="kernal-primary-btn">
-                <span>افتح الشرح</span>
-                <i data-lucide="arrow-left" aria-hidden="true"></i>
-              </a>
+            <div>
+              <div class="kernal-lesson-bar mb-3" aria-hidden="true"><span style="width:100%"></span></div>
+              <div class="kernal-lesson-foot">
+                <a ${linkAttrs(url)} class="kernal-btn-soft">
+                  <i data-lucide="book-open" aria-hidden="true"></i>
+                  <span>افتح الشرح</span>
+                </a>
+                <span class="kernal-lesson-status">متاح الآن</span>
+              </div>
             </div>
           </article>
         `;
       }).join('');
 
-      interactivePanel.innerHTML = `
-        <div class="kernal-hero-banner-card">
+      pane.innerHTML = `
+        <div class="kernal-pane-head">
           <div>
-            <span class="kernal-pill-badge"><i data-lucide="sparkles" class="w-3.5 h-3.5" aria-hidden="true"></i>بوابة الشرح التفاعلي</span>
-            <h3>${esc(course.arabicName)} — <bdi lang="en">${esc(display.name)}</bdi></h3>
-            <p>${esc(hub.desc || '')}</p>
+            <h2>الشرح التفاعلي للمادة</h2>
+            <p>دروس تفاعلية مريحة للعين بوضع القراءة والشرائح مع حفظ تلقائي لآخر نقطة.</p>
           </div>
           ${hub.mainUrl ? `
-            <a ${linkAttrs(hub.mainUrl)} class="kernal-primary-btn">
-              <span>${esc(hub.mainLabel || 'افتح بوابة الشرح')}</span>
-              <i data-lucide="arrow-left" aria-hidden="true"></i>
+            <a ${linkAttrs(hub.mainUrl)} class="kernal-drive-pill">
+              <span>بوابة المادة الكاملة</span>
+              <i data-lucide="arrow-up-left" aria-hidden="true"></i>
             </a>
           ` : ''}
         </div>
-        ${items.length ? `<div class="kernal-items-grid">${cardsHtml}</div>` : ''}
+        <div class="kernal-lessons-grid">${cardsHtml}</div>
       `;
-
-      interactivePanel.querySelectorAll('[data-open-db-reader]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const lecId = parseInt(btn.getAttribute('data-open-db-reader'), 10);
-          window.PortalStudyReader?.current?.open(course.id, lecId);
-        });
-      });
-
-      window.PortalUI?.icons(interactivePanel);
+      window.PortalUI?.icons(pane);
     }
 
-    // 5. Build Dedicated Quizzes Panel (Tab 5)
-    const quizzesPanel = document.createElement('section');
-    quizzesPanel.id = 'kernal-quizzes-panel';
-    quizzesPanel.className = 'kernal-tab-panel';
-    quizzesPanel.hidden = true;
-    quizzesPanel.setAttribute('aria-label', 'الكويزات والاختبارات التدريبية');
+    // TAB 3: الفيديوهات
+    function renderVideosPane() {
+      const pane = document.getElementById('kernal-pane-videos');
+      if (!pane) return;
 
-    function renderQuizzesTab() {
-      const midtermQuestions = Array.isArray(powerData?.midtermQuestions) ? powerData.midtermQuestions : [];
-      const practiceBank = hub?.practiceBank || null;
-      const smartStudyCourse = window.STUDY_CATALOG?.[course.id] || null;
+      const cardsHtml = videos.length
+        ? videos.map((vid) => {
+            const url = safeHref(vid.url);
+            return `
+              <article class="kernal-video-card">
+                <div>
+                  <button
+                    type="button"
+                    class="kernal-video-thumb btn-play-video mb-3"
+                    data-play-url="${esc(url)}"
+                    data-play-title="${esc(vid.title)}"
+                    data-play-subtitle="${esc(vid.subtitle || '')}"
+                    ${url ? '' : 'disabled'}
+                    aria-label="تشغيل ${esc(vid.title)}"
+                  >
+                    <span class="kernal-video-play-circle"><i data-lucide="play" aria-hidden="true"></i></span>
+                    <span class="kernal-video-badge">${esc(vid.language || 'عربي')}</span>
+                  </button>
+                  <span class="kernal-video-kicker">${esc(vid.typeArabic || 'قائمة تشغيل')}</span>
+                  <h3 dir="auto">${esc(vid.title)}</h3>
+                  <p dir="auto">${esc(vid.subtitle || vid.author || '')}</p>
+                </div>
+                <button
+                  type="button"
+                  class="kernal-video-cta btn-play-video"
+                  data-play-url="${esc(url)}"
+                  data-play-title="${esc(vid.title)}"
+                  data-play-subtitle="${esc(vid.subtitle || '')}"
+                  ${url ? '' : 'disabled'}
+                >
+                  <i data-lucide="external-link" aria-hidden="true"></i>
+                  <span>شاهد الآن</span>
+                </button>
+              </article>
+            `;
+          }).join('')
+        : `<div class="studio-empty"><i data-lucide="play" aria-hidden="true"></i><h3>لا توجد فيديوهات مضافة حالياً</h3><p>سيتم إضافة قوائم التشغيل والشروحات المرئية قريباً.</p></div>`;
 
-      // Group midterm questions by lectureLabel
-      const groupsMap = new Map();
-      for (const q of midtermQuestions) {
-        const key = q.lectureLabel || 'أسئلة تدريبية';
-        if (!groupsMap.has(key)) groupsMap.set(key, []);
-        groupsMap.get(key).push(q);
+      pane.innerHTML = `
+        <div class="kernal-pane-head">
+          <div>
+            <h2>الفيديوهات وقوائم التشغيل</h2>
+            <p>أفضل شروحات الفيديو الموصى بها للمادة مرتّبة وجاهزة.</p>
+          </div>
+        </div>
+        ${videos.length ? `<div class="kernal-videos-grid">${cardsHtml}</div>` : cardsHtml}
+      `;
+      window.PortalUI?.icons(pane);
+    }
+
+    // TAB 4: الملخصات
+    function renderSummariesPane() {
+      const pane = document.getElementById('kernal-pane-summaries');
+      if (!pane) return;
+
+      const rowsHtml = summaries.length
+        ? summaries.map((res) => {
+            const url = safeHref(res.fileUrl || res.url);
+            return `
+              <article class="kernal-file-row">
+                <div class="kernal-file-row-main">
+                  <div class="kernal-file-icon-box" aria-hidden="true">
+                    <i data-lucide="file-text"></i>
+                  </div>
+                  <div class="kernal-file-copy">
+                    <div class="kernal-file-meta">
+                      <span>${esc(res.type || 'ملخص')} · PDF</span>
+                      ${res.year ? `<span class="kernal-file-meta-muted">${esc(res.year)}</span>` : ''}
+                    </div>
+                    <h3 dir="auto">${esc(res.title)}</h3>
+                    ${res.notes ? `<p>${esc(res.notes)}</p>` : ''}
+                  </div>
+                </div>
+                <div class="kernal-file-actions">
+                  <a ${linkAttrs(url)} class="kernal-btn-soft">
+                    <i data-lucide="eye" aria-hidden="true"></i>
+                    <span>فتح الملخص</span>
+                  </a>
+                </div>
+              </article>
+            `;
+          }).join('')
+        : `<div class="studio-empty"><i data-lucide="archive" aria-hidden="true"></i><h3>لا توجد ملخصات مضافة حالياً</h3><p>سيتم رفع مذكرات المراجعة وامتحانات السنين السابقة فور توفرها.</p></div>`;
+
+      pane.innerHTML = `
+        <div class="kernal-pane-head">
+          <div>
+            <h2>الملخصات وامتحانات السنين السابقة</h2>
+            <p>مذكرات المراجعة النهائية وورق القوانين والامتحانات المحلولة.</p>
+          </div>
+        </div>
+        <div class="kernal-file-list">${rowsHtml}</div>
+      `;
+      window.PortalUI?.icons(pane);
+    }
+
+    // TAB 5: الكويزات
+    function renderQuizzesPane() {
+      const pane = document.getElementById('kernal-pane-quizzes');
+      if (!pane) return;
+
+      const cards = [];
+
+      if (practiceBank) {
+        cards.push(`
+          <article class="kernal-quiz-card">
+            <div>
+              <div class="kernal-lesson-top mb-3">
+                <span class="kernal-lesson-code" lang="en">QUESTION BANK</span>
+                <span class="kernal-lesson-tag">بنك شامل</span>
+              </div>
+              <h3 dir="auto">${esc(practiceBank.title)}</h3>
+              <p dir="auto">${esc(practiceBank.sub || '')}</p>
+            </div>
+            <a ${linkAttrs(practiceBank.url)} class="kernal-video-cta">
+              <i data-lucide="check-circle-2" aria-hidden="true"></i>
+              <span>${esc(practiceBank.label || 'افتح بنك الأسئلة')}</span>
+            </a>
+          </article>
+        `);
       }
-
-      const topicCards = [];
 
       if (smartStudyCourse) {
         for (const [lecId, meta] of Object.entries(smartStudyCourse)) {
-          topicCards.push(`
-            <article class="kernal-item-card">
+          cards.push(`
+            <article class="kernal-quiz-card">
               <div>
-                <div class="kernal-item-card-top mb-2">
-                  <span class="kernal-item-num" lang="en">QUIZ · L${esc(lecId)}</span>
+                <div class="kernal-lesson-top mb-3">
+                  <span class="kernal-lesson-code" lang="en">QUIZ · LEC ${esc(lecId)}</span>
+                  <span class="kernal-lesson-tag">تصحيح فوري</span>
                 </div>
-                <h4 dir="auto">كويز المحاضرة ${esc(lecId)} الشامل</h4>
-                <p>أسئلة اختيار من متعدد بالتصحيح الفوري وتفسير الإجابة على سلايدات المحاضرة (${esc(meta.totalSlides || '')} شريحة).</p>
+                <h3>كويز المحاضرة ${esc(lecId)} الشامل</h3>
+                <p>اختبار اختيار من متعدد مع تفسير كل إجابة (${esc(meta.totalSlides || '')} شريحة).</p>
               </div>
-              <div class="kernal-item-card-foot">
-                <button type="button" class="kernal-primary-btn" data-open-quiz-reader="${esc(lecId)}">
-                  <span>ابدأ الكويز</span>
-                  <i data-lucide="arrow-left" aria-hidden="true"></i>
-                </button>
-              </div>
+              <button type="button" class="kernal-video-cta" data-open-db-quiz="${esc(lecId)}">
+                <i data-lucide="check-circle-2" aria-hidden="true"></i>
+                <span>ابدأ الكويز</span>
+              </button>
             </article>
           `);
         }
       }
 
       let idx = 1;
-      for (const [label, list] of groupsMap.entries()) {
-        topicCards.push(`
-          <article class="kernal-item-card">
+      for (const [label, list] of quizTopicGroups.entries()) {
+        cards.push(`
+          <article class="kernal-quiz-card">
             <div>
-              <div class="kernal-item-card-top mb-2">
-                <span class="kernal-item-num" lang="en">SET ${String(idx++).padStart(2, '0')} · ${list.length} Qs</span>
+              <div class="kernal-lesson-top mb-3">
+                <span class="kernal-lesson-code" lang="en">QUIZ 0${idx++}</span>
+                <span class="kernal-lesson-tag">${list.length} أسئلة</span>
               </div>
-              <h4 dir="auto">${esc(label)}</h4>
-              <p>${list.length} أسئلة تدريبية مختارة بمستوى الامتحان مع شرح الإجابة الصحيحة.</p>
+              <h3 dir="auto">${esc(label)}</h3>
+              <p>أسئلة تدريبية مختارة بمستوى الامتحان مع تصحيح فوري وشرح الإجابة.</p>
             </div>
-            <div class="kernal-item-card-foot">
-              <button type="button" class="kernal-secondary-btn" data-open-power-tool="midterm">
-                <span>تدرّب في محاكي الامتحان</span>
-                <i data-lucide="arrow-left" aria-hidden="true"></i>
-              </button>
-            </div>
+            <button type="button" class="kernal-video-cta" data-open-power-tool="midterm">
+              <i data-lucide="check-circle-2" aria-hidden="true"></i>
+              <span>ابدأ الكويز</span>
+            </button>
           </article>
         `);
       }
 
-      quizzesPanel.innerHTML = `
-        <div class="kernal-hero-banner-card">
+      pane.innerHTML = `
+        <div class="kernal-midterm-banner">
           <div>
-            <span class="kernal-pill-badge"><i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>محاكي الامتحان التدريبي</span>
-            <h3>جهّز امتحان ميدتيرم مخصص لـ <bdi lang="en">${esc(display.name)}</bdi></h3>
-            <p>اختار المحاضرات اللي ذاكرتها، حدّد وقت الامتحان وعدد الأسئلة، وخد تصحيح فوري وشرح لكل سؤال.</p>
+            <h2>محاكي امتحان الميدتيرم (مخصص حسب محاضراتك)</h2>
+            <p>اختار المحاضرات اللي ذاكرتها وحدّد وقت الامتحان، وامتحن نفسك بتصحيح فوري وتقرير نقاط ضعفك.</p>
           </div>
-          <button type="button" class="kernal-primary-btn" data-open-power-tool="midterm">
-            <span>جهّز الامتحان الآن</span>
-            <i data-lucide="arrow-left" aria-hidden="true"></i>
+          <button type="button" class="kernal-btn-solid" data-open-power-tool="midterm">
+            <i data-lucide="sparkles" aria-hidden="true"></i>
+            <span>جهّز امتحان الميدتيرم</span>
           </button>
         </div>
-
-        ${practiceBank ? `
-          <div class="kernal-hero-banner-card">
-            <div>
-              <span class="kernal-pill-badge">بنك الأسئلة الشامل</span>
-              <h3>${esc(practiceBank.title)}</h3>
-              <p>${esc(practiceBank.sub)}</p>
-            </div>
-            <a ${linkAttrs(practiceBank.url)} class="kernal-primary-btn">
-              <span>${esc(practiceBank.label || 'افتح بنك الأسئلة')}</span>
-              <i data-lucide="arrow-left" aria-hidden="true"></i>
-            </a>
-          </div>
-        ` : ''}
-
-        ${topicCards.length ? `<div class="kernal-items-grid">${topicCards.join('')}</div>` : ''}
+        ${cards.length ? `<div class="kernal-quizzes-grid">${cards.join('')}</div>` : ''}
       `;
 
-      quizzesPanel.querySelectorAll('[data-open-quiz-reader]').forEach((btn) => {
+      pane.querySelectorAll('[data-open-db-quiz]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const lecId = parseInt(btn.getAttribute('data-open-quiz-reader'), 10);
+          const lecId = parseInt(btn.getAttribute('data-open-db-quiz'), 10);
           window.PortalStudyReader?.current?.open(course.id, lecId);
           window.setTimeout(() => {
             document.getElementById('study-tab-btn-quiz')?.click();
@@ -401,108 +629,11 @@
         });
       });
 
-      window.PortalUI?.icons(quizzesPanel);
+      window.PortalUI?.icons(pane);
     }
 
-    materials.append(interactivePanel, quizzesPanel);
-
-    // 6. Staff Strip, Progress Ring & Tab Counts Sync
-    function updateBannerStaff() {
-      const host = document.getElementById('kernal-banner-staff');
-      if (!host) return;
-      const staff = window.StudentProfile ? window.StudentProfile.getCourseStaff(course.id) : {
-        group: 'B1',
-        section: 1,
-        doctor: course.doctor || 'أستاذ المادة',
-        lectureHall: 'المدرج',
-        ta: course.ta || 'معيد السكشن',
-        sectionRoom: 'المعمل'
-      };
-      host.innerHTML = `
-        <span><i data-lucide="graduation-cap" aria-hidden="true"></i><strong>${esc(staff.doctor)}</strong> (${esc(staff.lectureHall)})</span>
-        <span><i data-lucide="user-check" aria-hidden="true"></i>${esc(staff.ta)} (${esc(staff.sectionRoom)})</span>
-        <button type="button" class="kernal-course-staff-edit" data-open-profile-modal>مجموعة ${esc(staff.group)} • س${esc(staff.section)} (تغيير)</button>
-      `;
-      window.PortalUI?.icons(host);
-    }
-
-    function updateProgressRing() {
-      const ringEl = document.getElementById('kernal-subject-ring');
-      const fillEl = document.getElementById('kernal-subject-ring-fill');
-      const pctEl = document.getElementById('kernal-subject-ring-pct');
-      const detailEl = document.getElementById('kernal-subject-progress-detail');
-      if (!ringEl || !fillEl || !pctEl) return;
-
-      const summary = window.PortalStudyProgress?.getCourseSummary?.(course.id) || null;
-      const pct = Math.max(0, Math.min(100, Number(summary?.percent) || 0));
-      const r = 21;
-      const circumference = 2 * Math.PI * r;
-      fillEl.setAttribute('stroke-dasharray', circumference.toFixed(2));
-      fillEl.setAttribute('stroke-dashoffset', (circumference * (1 - pct / 100)).toFixed(2));
-      pctEl.textContent = `${pct}%`;
-      ringEl.setAttribute('aria-valuenow', String(pct));
-      if (detailEl && summary) {
-        const done = (summary.lectures?.completed || 0) + (summary.sections?.completed || 0);
-        const total = done + (summary.lectures?.remaining || 0) + (summary.sections?.remaining || 0);
-        detailEl.textContent = total > 0 ? `${done} من ${total} ملف مكتمل` : 'جاهز لبدء المذاكرة';
-      }
-    }
-
-    function updateTabCounts() {
-      const countNodes = (sel) => document.querySelectorAll(`${sel} [data-content-key]`).length;
-      const lecturesCount = countNodes('#lectures-list') || (course.lectures?.length || 0);
-      const sectionsCount = countNodes('#sections-list');
-      const videosCount = countNodes('#video-explanations-list') || (course.videoExplanations?.length || 0);
-      const summariesCount = countNodes('#theory-resources-list') + countNodes('#practical-resources-list') + countNodes('#assignments-list');
-      const interactiveCount = hasInteractiveItems ? (hub.items?.length || 1) : 0;
-      const quizzesCount = (powerData?.midtermQuestions?.length || 0) + (hub?.practiceBank ? 1 : 0);
-
-      const map = {
-        files: lecturesCount + sectionsCount,
-        interactive: interactiveCount,
-        videos: videosCount,
-        summaries: summariesCount,
-        quizzes: quizzesCount
-      };
-
-      for (const [key, val] of Object.entries(map)) {
-        const badge = subnav.querySelector(`[data-tab-count="${key}"]`);
-        if (badge) {
-          badge.textContent = String(val);
-          badge.hidden = val === 0;
-        }
-      }
-    }
-
-    // 7. State Machine for the 5 Sticky Tabs + Inner Files Sub-Filter
+    // Tab Switcher
     let activeTab = 'files';
-    let filesFilter = 'lectures';
-
-    function applyFilesSubfilter(nextFilter) {
-      filesFilter = ['lectures', 'sections', 'all'].includes(nextFilter) ? nextFilter : 'lectures';
-      filesSubbar.querySelectorAll('[data-files-filter]').forEach((btn) => {
-        btn.setAttribute('aria-pressed', String(btn.dataset.filesFilter === filesFilter));
-      });
-
-      allNativePanels.forEach((p) => { p.hidden = true; });
-      if (filesFilter === 'lectures') {
-        if (lecturesPanel) lecturesPanel.hidden = false;
-        trackLecture?.classList.remove('hidden');
-        trackSection?.classList.add('hidden');
-        if (sectionsFilter) sectionsFilter.dataset.familyHidden = 'true';
-      } else if (filesFilter === 'sections') {
-        if (sectionsPanel) sectionsPanel.hidden = false;
-        trackLecture?.classList.add('hidden');
-        trackSection?.classList.remove('hidden');
-        if (sectionsFilter) sectionsFilter.dataset.familyHidden = 'false';
-      } else {
-        if (lecturesPanel) lecturesPanel.hidden = false;
-        if (sectionsPanel) sectionsPanel.hidden = false;
-        trackLecture?.classList.remove('hidden');
-        trackSection?.classList.remove('hidden');
-        if (sectionsFilter) sectionsFilter.dataset.familyHidden = 'false';
-      }
-    }
 
     function selectTab(nextTab, options = {}) {
       const valid = ['files', 'interactive', 'videos', 'summaries', 'quizzes'];
@@ -517,30 +648,9 @@
         }
       });
 
-      filesSubbar.hidden = activeTab !== 'files';
-      interactivePanel.hidden = activeTab !== 'interactive';
-      quizzesPanel.hidden = activeTab !== 'quizzes';
-
-      if (activeTab === 'files') {
-        applyFilesSubfilter(options.filesFilter || filesFilter);
-      } else if (activeTab === 'interactive' || activeTab === 'quizzes') {
-        allNativePanels.forEach((p) => { p.hidden = true; });
-        trackLecture?.classList.add('hidden');
-        trackSection?.classList.add('hidden');
-        if (sectionsFilter) sectionsFilter.dataset.familyHidden = 'true';
-      } else if (activeTab === 'videos') {
-        allNativePanels.forEach((p) => { p.hidden = p !== videosPanel; });
-        trackLecture?.classList.remove('hidden');
-        trackSection?.classList.add('hidden');
-        if (sectionsFilter) sectionsFilter.dataset.familyHidden = 'true';
-      } else if (activeTab === 'summaries') {
-        allNativePanels.forEach((p) => {
-          p.hidden = ![theoryPanel, practicalPanel, assignmentsPanel].includes(p);
-        });
-        trackLecture?.classList.remove('hidden');
-        trackSection?.classList.remove('hidden');
-        if (sectionsFilter) sectionsFilter.dataset.familyHidden = 'false';
-      }
+      app.querySelectorAll('[data-kernal-pane]').forEach((el) => {
+        el.hidden = el.dataset.kernalPane !== activeTab;
+      });
 
       if (options.updateUrl !== false) {
         const url = new URL(window.location.href);
@@ -549,83 +659,41 @@
       }
     }
 
-    // Wire events
     subnav.querySelectorAll('[data-kernal-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        selectTab(btn.dataset.kernalTab, { scrollTab: true });
-      });
+      btn.addEventListener('click', () => selectTab(btn.dataset.kernalTab, { scrollTab: true }));
     });
 
-    filesSubbar.querySelectorAll('[data-files-filter]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        applyFilesSubfilter(btn.dataset.filesFilter);
-      });
-    });
-
-    const switchers = [
-      document.getElementById('kernal-desktop-course-select'),
-      document.getElementById('kernal-mobile-course-select')
-    ].filter(Boolean);
-
-    switchers.forEach((sel) => {
-      sel.addEventListener('change', () => {
-        const nextId = sel.value;
-        window.location.href = `subject.html?id=${encodeURIComponent(nextId)}&tab=${encodeURIComponent(activeTab)}`;
-      });
-    });
-
-    // Keep backwards compatibility if PortalJourney.selectFamily is called externally
-    window.addEventListener('portal:family-changed', (event) => {
-      const kind = event?.detail?.kind;
-      if (!kind) return;
-      if (kind === 'lectures') selectTab('files', { filesFilter: 'lectures', updateUrl: false });
-      else if (kind === 'sections') selectTab('files', { filesFilter: 'sections', updateUrl: false });
-      else if (kind === 'videos') selectTab('videos', { updateUrl: false });
-      else if (kind === 'assignments' || kind === 'resources') selectTab('summaries', { updateUrl: false });
+    document.getElementById('kernal-desktop-course-select')?.addEventListener('change', (e) => {
+      window.location.href = `subject.html?id=${encodeURIComponent(e.target.value)}&tab=${encodeURIComponent(activeTab)}`;
     });
 
     window.addEventListener('studentProfileChanged', () => {
-      updateBannerStaff();
-      updateProgressRing();
-      window.requestAnimationFrame(updateTabCounts);
+      updateStripStaff();
     });
 
     window.addEventListener('portal:progress-changed', () => {
-      updateProgressRing();
+      updateStripProgress();
+      renderFilesPane();
     });
 
-    if (window.PortalStudyState && typeof window.PortalStudyState.subscribe === 'function') {
-      window.PortalStudyState.subscribe(() => {
-        updateProgressRing();
-      });
-    }
+    // Initial Render
+    updateStripStaff();
+    updateStripProgress();
+    renderFilesPane();
+    renderInteractivePane();
+    renderVideosPane();
+    renderSummariesPane();
+    renderQuizzesPane();
 
-    // Initial render
-    renderInteractiveTab();
-    renderQuizzesTab();
-    updateBannerStaff();
-    updateProgressRing();
-    updateTabCounts();
-
-    // Determine initial tab from URL params (?tab=... or legacy ?kind=... / ?track=...)
     const requestedTab = params.get('tab');
     const requestedKind = params.get('kind');
-    const requestedTrack = params.get('track');
-    if (requestedTab) {
-      selectTab(requestedTab, { updateUrl: false });
-    } else if (requestedKind === 'videos') {
-      selectTab('videos', { updateUrl: false });
-    } else if (requestedKind === 'assignments' || requestedKind === 'resources') {
-      selectTab('summaries', { updateUrl: false });
-    } else if (requestedKind === 'sections' || requestedTrack === 'section') {
-      selectTab('files', { filesFilter: 'sections', updateUrl: false });
-    } else {
-      selectTab('files', { filesFilter: 'lectures', updateUrl: false });
-    }
+    if (requestedTab) selectTab(requestedTab, { updateUrl: false });
+    else if (requestedKind === 'videos') selectTab('videos', { updateUrl: false });
+    else if (requestedKind === 'resources') selectTab('summaries', { updateUrl: false });
+    else selectTab('files', { updateUrl: false });
 
     window.PortalUI?.icons(subnav);
-    window.PortalUI?.icons(banner);
-    window.PortalUI?.icons(filesSubbar);
+    window.PortalUI?.icons(app);
   }
 
   document.addEventListener('DOMContentLoaded', initSubjectV2);

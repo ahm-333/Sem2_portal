@@ -54,16 +54,16 @@
   <!-- 1. شريط التنقل العلوي (Navbar) -->
   <!-- ========================================== -->
   <header class="a1-navbar studio-topbar" aria-label="التنقل الرئيسي">
-  <a href="index.html" class="a1-brand"><span class="a1-brand-mark" aria-hidden="true"></span><span><strong lang="en">Kernal</strong><small>The core of every study</small></span></a>
+  <a href="index.html" class="a1-brand"><span class="a1-brand-mark" aria-hidden="true"></span><span><strong>كيرنال</strong><small>نواة كل مذاكرة</small></span></a>
   <div class="studio-topbar-title"><i data-lucide="graduation-cap" aria-hidden="true"></i><span>الفرقة الثانية — الترم الأول <span class="studio-dot">/</span> الذكاء الاصطناعي</span></div>
   <nav class="kernal-top-nav" aria-label="الأقسام الرئيسية">
-    <a href="index.html#courses-section" data-studio-nav="#courses-section"><i data-lucide="layout-grid" aria-hidden="true"></i><span>المواد</span></a>
-    <a href="index.html#continue" data-studio-nav="#continue"><i data-lucide="history" aria-hidden="true"></i><span>كمّل رحلتك</span></a>
-    <a href="index.html#schedule-section" data-studio-nav="#schedule-section"><i data-lucide="calendar-days" aria-hidden="true"></i><span>جدول الجامعة</span></a>
+    <a href="index.html#top" data-studio-nav="#top"><span>الرئيسية</span></a>
+    <a href="index.html#courses-section" data-studio-nav="#courses-section" aria-current="page"><span>المواد</span></a>
+    <a href="index.html#schedule-section" data-studio-nav="#schedule-section"><span>الجدول</span></a>
   </nav>
   <div class="a1-header-actions">
     <button id="share-btn" type="button" aria-label="نسخ رابط المادة" title="نسخ رابط المادة"><i data-lucide="share-2" aria-hidden="true"></i></button>
-    <button type="button" data-open-profile-modal class="a1-profile" title="تغيير مجموعتك أو سكشنك"><span class="student-profile-badge"><i data-lucide="user" aria-hidden="true"></i><span>مجموعتي</span></span><i data-lucide="chevron-down" aria-hidden="true"></i></button>
+    <button type="button" data-open-profile-modal class="a1-profile" title="تغيير مجموعتك أو سكشنك"><span class="student-profile-badge">B1 · س1</span><i data-lucide="chevron-down" aria-hidden="true"></i></button>
     <div class="a1-theme-options" role="group" aria-label="وضع العرض"><button type="button" data-theme-btn="light" aria-label="الوضع النهاري" title="الوضع النهاري"><i data-lucide="sun" aria-hidden="true"></i></button><button type="button" data-theme-btn="dark" aria-label="الوضع الليلي" title="الوضع الليلي"><i data-lucide="moon" aria-hidden="true"></i></button><button type="button" data-theme-btn="reading" aria-label="وضع القراءة" title="وضع القراءة"><i data-lucide="book-open" aria-hidden="true"></i></button></div>
     <button id="cycle-theme-btn" type="button" class="a1-theme-cycle" aria-label="تبديل وضع العرض"><i data-lucide="sun" aria-hidden="true"></i></button>
   </div>
@@ -627,50 +627,37 @@
     <!-- ========================================== -->
   <!-- تذييل الصفحة (Footer) -->
   <!-- ========================================== -->
-    <footer class="studio-footer" aria-label="Platform Footer">
+  <footer class="studio-footer" aria-label="تذييل المنصة">
     <div class="studio-footer-container">
       <div class="studio-footer-main">
         <div class="studio-footer-brand">
-          <a href="index.html" class="studio-footer-logo" lang="en">
-            <span class="studio-footer-mark" aria-hidden="true"></span>
-            <span class="studio-footer-title">
-              <strong>Kernal</strong>
-              <small>The core of every study</small>
+          <a href="index.html" class="a1-brand">
+            <span class="a1-brand-mark" aria-hidden="true"></span>
+            <span>
+              <strong>كيرنال</strong>
+              <small>كلية الحاسبات والذكاء الاصطناعي – جامعة الزقازيق</small>
             </span>
           </a>
-          <p class="studio-footer-desc">
-            Unified academic platform engineered for Computer Science &amp; AI students.
-          </p>
         </div>
 
         <div class="studio-footer-creators">
-          <span class="creators-heading">Engineered by</span>
-          <div class="creators-list">
-            <span class="creator-badge"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg><strong>Ahmed Amir</strong></span>
-            <span class="creators-amp">&amp;</span>
-            <span class="creator-badge"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg><strong>Eyad Ahmed</strong></span>
-          </div>
+          <span>تطوير:</span>
+          <span class="creator-badge">أحمد أمير</span>
+          <span>و</span>
+          <span class="creator-badge">إياد أحمد</span>
         </div>
 
         <div class="studio-footer-motto-wrapper">
-          <span class="studio-footer-motto" dir="rtl">من طلاب لطلاب</span>
+          <span class="studio-footer-motto">من طلاب لطلاب</span>
         </div>
       </div>
 
       <div class="studio-footer-bottom">
-        <div class="studio-footer-academic">
-          <span>Faculty of Computers and Artificial Intelligence</span>
-          <span class="footer-dot" aria-hidden="true">•</span>
-          <span>Zagazig University</span>
-        </div>
-        <div class="studio-footer-legal">
-          <button type="button" class="studio-footer-backup-btn" data-open-backup-modal>
-            <i data-lucide="archive" class="w-3.5 h-3.5" aria-hidden="true"></i>
-            <span>النسخة الاحتياطية للمذاكرة</span>
-          </button>
-          <span class="footer-dot" aria-hidden="true">•</span>
-          <span>&copy; 2026 Kernal. All rights reserved.</span>
-        </div>
+        <span>&copy; 2026 كيرنال – جميع الحقوق محفوظة</span>
+        <button type="button" class="studio-footer-backup-btn" data-open-backup-modal>
+          <i data-lucide="archive" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          <span>النسخة الاحتياطية للمذاكرة</span>
+        </button>
       </div>
     </div>
   </footer>

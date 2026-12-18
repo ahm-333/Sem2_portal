@@ -51,22 +51,22 @@
   <div class="kernal-scroll-thread" aria-hidden="true"><span class="kernal-scroll-thread-fill" id="kernal-scroll-fill"></span></div>
   <a class="a1-skip" href="#main-content">تخطّي إلى المحتوى</a>
   <header class="a1-navbar studio-topbar" aria-label="التنقل الرئيسي">
-  <a href="index.html" class="a1-brand"><span class="a1-brand-mark" aria-hidden="true"></span><span><strong lang="en">Kernal</strong><small>The core of every study</small></span></a>
+  <a href="index.html" class="a1-brand"><span class="a1-brand-mark" aria-hidden="true"></span><span><strong>كيرنال</strong><small>نواة كل مذاكرة</small></span></a>
   <div class="studio-topbar-title"><i data-lucide="graduation-cap" aria-hidden="true"></i><span>الفرقة الثانية — الترم الأول <span class="studio-dot">/</span> الذكاء الاصطناعي</span></div>
   <nav class="kernal-top-nav" aria-label="الأقسام الرئيسية">
-    <a href="#courses-section" data-studio-nav="#courses-section" aria-current="page"><i data-lucide="layout-grid" aria-hidden="true"></i><span>المواد</span></a>
-    <a href="#continue" data-studio-nav="#continue"><i data-lucide="history" aria-hidden="true"></i><span>كمّل رحلتك</span></a>
-    <a href="#schedule-section" data-studio-nav="#schedule-section"><i data-lucide="calendar-days" aria-hidden="true"></i><span>جدول الجامعة</span></a>
+    <a href="#top" data-studio-nav="#top" aria-current="page"><span>الرئيسية</span></a>
+    <a href="#courses-section" data-studio-nav="#courses-section"><span>المواد</span></a>
+    <a href="#schedule-section" data-studio-nav="#schedule-section"><span>الجدول</span></a>
   </nav>
   <div class="a1-header-actions">
-    <button data-open-profile-modal class="a1-profile" title="تغيير مجموعتك أو سكشنك"><span class="student-profile-badge"><i data-lucide="user" aria-hidden="true"></i><span>مجموعتي</span></span><i data-lucide="chevron-down" aria-hidden="true"></i></button>
+    <button data-open-profile-modal class="a1-profile" title="تغيير مجموعتك أو سكشنك"><span class="student-profile-badge">B1 · س1</span><i data-lucide="chevron-down" aria-hidden="true"></i></button>
     <div class="a1-theme-options" role="group" aria-label="وضع العرض"><button data-theme-btn="light" aria-label="الوضع النهاري" title="الوضع النهاري"><i data-lucide="sun" aria-hidden="true"></i></button><button data-theme-btn="dark" aria-label="الوضع الليلي" title="الوضع الليلي"><i data-lucide="moon" aria-hidden="true"></i></button><button data-theme-btn="reading" aria-label="وضع القراءة" title="وضع القراءة"><i data-lucide="book-open" aria-hidden="true"></i></button></div>
     <button id="cycle-theme-btn" class="a1-theme-cycle" aria-label="تبديل وضع العرض"><i data-lucide="sun" aria-hidden="true"></i></button>
   </div>
 </header>
   <main id="main-content" tabindex="-1">
     <div id="study-save-status" class="study-save-status" role="status" aria-live="polite" hidden></div>
-    <section class="a1-welcome studio-welcome kernal-welcome">
+    <section id="top" class="a1-welcome studio-welcome kernal-welcome">
       <div class="kernal-hero">
         <div class="kernal-hero-grid">
           <div class="kernal-hero-copy">
@@ -156,81 +156,74 @@
       <div id="studio-resume" hidden></div>
     </section>
     <section id="courses-section" class="studio-courses">
-      <div class="studio-section-heading"><div><h2>المواد الدراسية</h2><p>اختار مادتك وادخل مباشرة على المحاضرات، السكاشن، الشرح التفاعلي، والكويزات.</p></div><span id="results-count" aria-live="polite">6 مواد متاحة</span></div>
-      <div class="studio-course-tools"><div class="studio-input"><i data-lucide="search" aria-hidden="true"></i><input id="search-input" type="search" placeholder="دور على مادتك…" aria-label="البحث في المواد والمحاضرات"><button id="clear-search" class="hidden" aria-label="مسح البحث"><i data-lucide="x" aria-hidden="true"></i></button></div><div class="studio-course-filters"><button class="filter-chip active-chip" data-filter="all">كل المواد</button><button class="filter-chip" data-filter="CS">علوم حاسب</button><button class="filter-chip" data-filter="IS">نظم معلومات</button><button class="filter-chip" data-filter="General">مهارات عامة</button></div></div>
+      <div class="studio-section-heading">
+        <div>
+          <span class="kernal-sec-kicker" lang="en">01 · YOUR COURSES</span>
+          <h2>المواد الدراسية</h2>
+          <p>اختار مادتك وادخل مباشرة على المحاضرات أو الشرح التفاعلي أو الكويزات.</p>
+        </div>
+        <span id="results-count" aria-live="polite">6 مواد متاحة</span>
+      </div>
+      <div class="studio-course-tools"><div class="studio-input"><i data-lucide="search" aria-hidden="true"></i><input id="search-input" type="search" placeholder="دور باسم المادة أو الكود…" aria-label="البحث في المواد والمحاضرات"><button id="clear-search" class="hidden" aria-label="مسح البحث"><i data-lucide="x" aria-hidden="true"></i></button></div><div class="studio-course-filters"><button class="filter-chip active-chip" data-filter="all">كل المواد</button><button class="filter-chip" data-filter="CS">علوم حاسب</button><button class="filter-chip" data-filter="IS">نظم معلومات</button><button class="filter-chip" data-filter="General">مهارات عامة</button></div></div>
       <div id="courses-grid"></div>
       <div id="no-results" class="hidden studio-empty"><i data-lucide="search-x" aria-hidden="true"></i><h3>مفيش مادة بالاسم ده</h3><p>جرّب اسم المادة بالعربي أو بالإنجليزي، أو كودها.</p><button id="studio-reset-courses" class="studio-button">عرض كل المواد</button></div>
     </section>
     <section id="studio-continue" hidden aria-labelledby="continue-title"><div class="studio-page-heading"><h1 id="continue-title">كمّل رحلتك</h1><p>الشرح اللي بدأت فيه، في انتظارك.</p></div><div id="continue-results"></div></section>
-        <section id="schedule-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-      <div class="glass-panel a1-schedule-shell border relative overflow-hidden">
-        
-        <div class="a1-schedule-header">
-          <div>
-            <h2 class="a1-schedule-title">
-              جدول مواعيد <span id="schedule-target-label" class="text-gradient">مجموعة B1 • سكشن 1</span>
-            </h2>
-            <p class="a1-schedule-subtitle">مواعيد محاضراتك وسكاشنك مع أرقام القاعات والمدرجات والمعامل المخصصة لمجموعتك وسكشنك</p>
-          </div>
-
-          <button data-open-profile-modal class="a1-schedule-change-btn glass-panel border" title="تغيير المجموعة أو السكشن" aria-label="تغيير المجموعة أو السكشن">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4" aria-hidden="true"></i>
-            <span>تغيير المجموعة أو السكشن</span>
-          </button>
+    <section id="schedule-section">
+      <div class="a1-schedule-header">
+        <div>
+          <span class="kernal-sec-kicker" lang="en">02 · WEEKLY SCHEDULE</span>
+          <h2 class="a1-schedule-title">
+            جدول <span id="schedule-target-label">مجموعة B1 • سكشن 1</span>
+          </h2>
+          <p class="a1-schedule-subtitle">أقرب موعد قدّام عينك، وتبديل نظيف بين أيامك الفعلية فقط بدون زحمة الأيام الفاضية.</p>
         </div>
 
+        <button type="button" data-open-profile-modal class="a1-schedule-change-btn" title="تغيير المجموعة أو السكشن" aria-label="تغيير المجموعة أو السكشن">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4" aria-hidden="true"></i>
+          <span>تغيير المجموعة أو السكشن</span>
+        </button>
+      </div>
+
+      <div class="glass-panel a1-schedule-shell border relative overflow-hidden">
         <!-- حاوية الأيام والجدول -->
-        <div id="weekly-schedule-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div id="weekly-schedule-grid" class="kernal-schedule-list">
           <!-- يتم الملء ديناميكياً بواسطة app.js -->
         </div>
-
       </div>
     </section>
   </main>
-    <footer class="studio-footer" aria-label="Platform Footer">
+  <footer class="studio-footer" aria-label="تذييل المنصة">
     <div class="studio-footer-container">
       <div class="studio-footer-main">
         <div class="studio-footer-brand">
-          <a href="index.html" class="studio-footer-logo" lang="en">
-            <span class="studio-footer-mark" aria-hidden="true"></span>
-            <span class="studio-footer-title">
-              <strong>Kernal</strong>
-              <small>The core of every study</small>
+          <a href="index.html" class="a1-brand">
+            <span class="a1-brand-mark" aria-hidden="true"></span>
+            <span>
+              <strong>كيرنال</strong>
+              <small>كلية الحاسبات والذكاء الاصطناعي – جامعة الزقازيق</small>
             </span>
           </a>
-          <p class="studio-footer-desc">
-            Unified academic platform engineered for Computer Science &amp; AI students.
-          </p>
         </div>
 
         <div class="studio-footer-creators">
-          <span class="creators-heading">Engineered by</span>
-          <div class="creators-list">
-            <span class="creator-badge"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg><strong>Ahmed Amir</strong></span>
-            <span class="creators-amp">&amp;</span>
-            <span class="creator-badge"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg><strong>Eyad Ahmed</strong></span>
-          </div>
+          <span>تطوير:</span>
+          <span class="creator-badge">أحمد أمير</span>
+          <span>و</span>
+          <span class="creator-badge">إياد أحمد</span>
         </div>
 
         <div class="studio-footer-motto-wrapper">
-          <span class="studio-footer-motto" dir="rtl">من طلاب لطلاب</span>
+          <span class="studio-footer-motto">من طلاب لطلاب</span>
         </div>
       </div>
 
       <div class="studio-footer-bottom">
-        <div class="studio-footer-academic">
-          <span>Faculty of Computers and Artificial Intelligence</span>
-          <span class="footer-dot" aria-hidden="true">•</span>
-          <span>Zagazig University</span>
-        </div>
-        <div class="studio-footer-legal">
-          <button type="button" class="studio-footer-backup-btn" data-open-backup-modal>
-            <i data-lucide="archive" class="w-3.5 h-3.5" aria-hidden="true"></i>
-            <span>النسخة الاحتياطية للمذاكرة</span>
-          </button>
-          <span class="footer-dot" aria-hidden="true">•</span>
-          <span>&copy; 2026 Kernal. All rights reserved.</span>
-        </div>
+        <span>&copy; 2026 كيرنال – جميع الحقوق محفوظة</span>
+        <button type="button" class="studio-footer-backup-btn" data-open-backup-modal>
+          <i data-lucide="archive" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          <span>النسخة الاحتياطية للمذاكرة</span>
+        </button>
       </div>
     </div>
   </footer>
