@@ -42,13 +42,12 @@
   }
   const href = hash => (home ? '' : 'index.html') + hash;
   const navigation = [
-    ['#courses-section', 'layout-grid', 'مساحة المذاكرة'],
-    ['#library', 'library', 'مكتبة المصادر'],
-    ['#continue', 'history', 'كمّل رحلتك'],
-    ['#schedule-section', 'calendar-days', 'جدول الجامعة']
+    ['#courses-section', 'layout-grid', 'المواد', 'المواد'],
+    ['#continue', 'history', 'كمّل رحلتك', 'كمّل'],
+    ['#schedule-section', 'calendar-days', 'جدول الجامعة', 'الجدول']
   ];
   function navigationHtml(mobile) {
-    return navigation.map(([hash, icon, label]) => `<a href="${href(hash)}" data-studio-nav="${hash}"><i data-lucide="${icon}" aria-hidden="true"></i><span>${mobile && hash === '#courses-section' ? 'المواد' : label}</span></a>`).join('');
+    return navigation.map(([hash, icon, desktopLabel, mobileLabel]) => `<a href="${href(hash)}" data-studio-nav="${hash}"><i data-lucide="${icon}" aria-hidden="true"></i><span>${mobile ? mobileLabel : desktopLabel}</span></a>`).join('');
   }
   function shell() {
     const rail = document.createElement('aside');
@@ -59,15 +58,13 @@
     scheduleIcons(rail); scheduleIcons(mobile);
     document.addEventListener('keydown', event => {
       if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.target.closest('input,textarea,select,[contenteditable="true"]') || document.querySelector('[aria-modal="true"]')) return;
-      event.preventDefault();
       if (home) {
-        if (window.location.hash === '#library') document.getElementById('library-query').focus();
-        else {
-          window.addEventListener('hashchange', () => window.requestAnimationFrame(() => document.getElementById('library-query').focus()), {once: true});
-          window.location.hash = '#library';
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) {
+          event.preventDefault();
+          searchInput.focus();
         }
       }
-      else window.location.href = 'index.html#library';
     });
   }
   function courseSummaryHtml(courseId) {
@@ -97,12 +94,30 @@
       <p class="studio-summary-scope"><small><span class="scope-text">${escape(summary.scope)}</span> <span class="grade-disclaimer">(مؤشر إنجاز للمحتوى المنشور ولا يعبر عن الدرجات أو إتقان المادة).</span></small></p>
     </div>`;
   }
+  function updateCourseRing(article, courseId) {
+    if (!window.PortalStudyProgress) return;
+    const summary = window.PortalStudyProgress.getCourseSummary(courseId);
+    if (!summary) return;
+    const pct = Math.max(0, Math.min(100, Number(summary.percent) || 0));
+    const ringFill = article.querySelector('[data-course-ring-fill]');
+    const ringPct = article.querySelector('[data-course-ring-pct]');
+    const ringWrap = article.querySelector('[data-course-ring]');
+    if (ringFill) {
+      const r = Number(ringFill.getAttribute('r')) || 17;
+      const circumference = 2 * Math.PI * r;
+      ringFill.setAttribute('stroke-dasharray', circumference.toFixed(2));
+      ringFill.setAttribute('stroke-dashoffset', (circumference * (1 - pct / 100)).toFixed(2));
+    }
+    if (ringPct) ringPct.textContent = `${pct}%`;
+    if (ringWrap) ringWrap.setAttribute('aria-valuenow', String(pct));
+  }
   function updateCourseSummaries() {
     const grid = document.getElementById('courses-grid');
     let mutated = false;
     for (const article of document.querySelectorAll('#courses-grid [data-course-id]')) {
       const courseId = article.dataset.courseId;
       if (!courseId) continue;
+      updateCourseRing(article, courseId);
       let summaryEl = article.querySelector('.studio-course-summary');
       const html = courseSummaryHtml(courseId);
       if (!html) continue;
@@ -136,7 +151,7 @@
         const id = encodeURIComponent(article.dataset.courseId);
         const courseObj = window.COURSES_DATA.find(c => c.id === article.dataset.courseId);
         const courseName = courseObj ? window.PortalPresentation.course(courseObj).name : article.dataset.courseId;
-        quick.innerHTML = `<a href="subject.html?id=${id}&kind=lectures" aria-label="محاضرات ${escape(courseName)}"><i data-lucide="book-open" aria-hidden="true"></i>محاضرات</a><a href="subject.html?id=${id}&track=section&kind=sections" aria-label="سكاشن ${escape(courseName)}"><i data-lucide="notebook-pen" aria-hidden="true"></i>سكاشن</a>`;
+        quick.innerHTML = `<div class="kernal-card-quick-links"><a href="subject.html?id=${id}&kind=lectures" aria-label="محاضرات ${escape(courseName)}"><i data-lucide="book-open" aria-hidden="true"></i>المحاضرات</a><a href="subject.html?id=${id}&track=section&kind=sections" aria-label="سكاشن ${escape(courseName)}"><i data-lucide="notebook-pen" aria-hidden="true"></i>السكاشن</a></div><a class="kernal-open-course" href="subject.html?id=${id}&track=lecture" aria-label="فتح ${escape(courseName)}">فتح المادة<i data-lucide="arrow-left" aria-hidden="true"></i></a>`;
         article.append(quick);
         mutated = true;
       }
@@ -211,7 +226,7 @@
         resume.innerHTML = `<a class="studio-resume-link" href="${escape(window.PortalContentLinks.href(entry.key, resumeOptions(entry, snapshot.items[entry.key], last)))}"><i data-lucide="history" aria-hidden="true"></i><div><strong>كمّل من آخر مرة</strong><p dir="auto">${escape(entry.title)}</p></div><span>كمّل المذاكرة</span><i data-lucide="arrow-left" aria-hidden="true"></i></a>`;
       } else if (last) {
         resume.hidden = false;
-        resume.innerHTML = `<div class="studio-resume-recovery" role="status"><i data-lucide="alert-circle" aria-hidden="true"></i><div><strong>المصدر السابق لم يعد متاحاً</strong><p>تم تحديث خطة المواد أو إزالة هذا المحتوى. يمكنك استكشاف المصادر الحالية أو متابعة مادة أخرى.</p></div><a href="#library" class="studio-button">استكشف المصادر</a></div>`;
+        resume.innerHTML = `<div class="studio-resume-recovery" role="status"><i data-lucide="alert-circle" aria-hidden="true"></i><div><strong>المصدر السابق لم يعد متاحاً</strong><p>تم تحديث خطة المواد أو إزالة هذا المحتوى. يمكنك استكشاف المواد الحالية أو متابعة مادة أخرى.</p></div><a href="#courses-section" class="studio-button">استكشف المواد</a></div>`;
       } else {
         resume.hidden = true;
         resume.innerHTML = '';
@@ -227,23 +242,26 @@
         .filter(value => Boolean(value.entry));
       continueResults.innerHTML = history.length
         ? history.map(({entry: value, item}) => resourceRow(value, resumeOptions(value, item, last?.key === value.key ? last : null))).join('')
-        : `<div class="studio-empty"><i data-lucide="book-open" aria-hidden="true"></i><h3>أول خطوة لسه قدّامك</h3><p>لما تبدأ شرح أو تدريب، هتلاقيه هنا عشان ترجع له بسهولة.</p><a href="#library" class="studio-button">استكشف المصادر</a></div>`;
+        : `<div class="studio-empty"><i data-lucide="book-open" aria-hidden="true"></i><h3>أول خطوة لسه قدّامك</h3><p>لما تبدأ شرح أو تدريب، هتلاقيه هنا عشان ترجع له بسهولة.</p><a href="#courses-section" class="studio-button">استكشف المواد</a></div>`;
       scheduleIcons(continueResults);
     }
   }
   function library() {
+    const librarySection = document.getElementById('studio-library');
+    if (!librarySection) return { refresh: () => {} };
     const query = document.getElementById('library-query');
     const courseSelect = document.getElementById('library-course');
     const kind = document.getElementById('library-kind');
     const statusSelect = document.getElementById('library-status');
     const allTas = document.getElementById('library-all-tas');
     const clear = document.getElementById('library-clear');
+    if (!query || !courseSelect || !kind || !allTas || !clear) return { refresh: () => {} };
     let dirty = true;
     let renderQueued = false;
     for (const course of window.COURSES_DATA) { const option = document.createElement('option'); option.value = course.id; option.textContent = window.PortalPresentation.course(course).name; courseSelect.append(option); }
     function render() {
       dirty = true;
-      if (document.getElementById('studio-library').hidden) return;
+      if (librarySection.hidden) return;
       dirty = false;
       const searchEngine = window.PortalContentSearch;
       const entries = searchEngine ? searchEngine.search({
@@ -270,7 +288,7 @@
     }
     function scheduleRender() {
       dirty = true;
-      if (document.getElementById('studio-library').hidden) return;
+      if (librarySection.hidden) return;
       if (renderQueued) return;
       renderQueued = true;
       Promise.resolve().then(() => {
@@ -294,11 +312,16 @@
     return { refresh: scheduleRender };
   }
   function homeViews() {
-    const sections = {courses: ['.a1-welcome', '#courses-section'], library: ['#studio-library'], continue: ['#studio-continue'], schedule: ['#schedule-section']};
+    const sections = {courses: ['.a1-welcome', '#courses-section'], continue: ['#studio-continue'], schedule: ['#schedule-section']};
     function show() {
       const hash = window.location.hash || '#courses-section';
-      const view = ({'#library': 'library', '#continue': 'continue', '#schedule-section': 'schedule'})[hash] || 'courses';
-      for (const [name, selectors] of Object.entries(sections)) for (const selector of selectors) document.querySelector(selector).hidden = name !== view;
+      const view = ({'#continue': 'continue', '#schedule-section': 'schedule'})[hash] || 'courses';
+      for (const [name, selectors] of Object.entries(sections)) {
+        for (const selector of selectors) {
+          const el = document.querySelector(selector);
+          if (el) el.hidden = name !== view;
+        }
+      }
       document.body.dataset.studioView = view;
       for (const link of document.querySelectorAll('[data-studio-nav]')) {
         if (link.dataset.studioNav === (view === 'courses' ? '#courses-section' : hash)) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
@@ -307,14 +330,16 @@
       window.dispatchEvent(new CustomEvent('portal:view-changed', {detail:{view}}));
     }
     window.addEventListener('hashchange', show); show();
-    document.querySelector('.studio-hero a[href="#courses-section"]').addEventListener('click', event => {
-      event.preventDefault();
-      const jump = () => {
-        document.getElementById('courses-section').scrollIntoView({block: 'start', behavior: document.body.dataset.motion === 'on' ? 'smooth' : 'instant'});
-        document.getElementById('search-input').focus({preventScroll: true});
-      };
-      if (window.location.hash === '#courses-section') jump();
-      else { window.addEventListener('hashchange', () => window.requestAnimationFrame(jump), {once: true}); window.location.hash = '#courses-section'; }
+    document.querySelectorAll('.kernal-hero a[href="#courses-section"], .studio-hero a[href="#courses-section"]').forEach(link => {
+      link.addEventListener('click', event => {
+        event.preventDefault();
+        const jump = () => {
+          document.getElementById('courses-section').scrollIntoView({block: 'start', behavior: document.body.dataset.motion === 'on' ? 'smooth' : 'instant'});
+          document.getElementById('search-input').focus({preventScroll: true});
+        };
+        if (window.location.hash === '#courses-section') jump();
+        else { window.addEventListener('hashchange', () => window.requestAnimationFrame(jump), {once: true}); window.location.hash = '#courses-section'; }
+      });
     });
     document.getElementById('studio-reset-courses').addEventListener('click', () => { document.querySelector('[data-filter="all"]').click(); document.getElementById('clear-search').click(); document.getElementById('search-input').focus(); });
     const grid = document.getElementById('courses-grid');

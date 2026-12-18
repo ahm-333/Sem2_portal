@@ -45,14 +45,20 @@
   <link rel="stylesheet" href="css/studio-motion.css">
   <link rel="stylesheet" href="css/studio-atlas.css">
   <link rel="stylesheet" href="css/course-power-tools.css">
+  <link rel="stylesheet" href="css/kernal-v2.css">
 </head>
 <body class="a1 studio min-h-screen flex flex-col" data-page="home">
+  <div class="kernal-scroll-thread" aria-hidden="true"><span class="kernal-scroll-thread-fill" id="kernal-scroll-fill"></span></div>
   <a class="a1-skip" href="#main-content">تخطّي إلى المحتوى</a>
   <header class="a1-navbar studio-topbar" aria-label="التنقل الرئيسي">
   <a href="index.html" class="a1-brand"><span class="a1-brand-mark" aria-hidden="true"></span><span><strong lang="en">Kernal</strong><small>The core of every study</small></span></a>
   <div class="studio-topbar-title"><i data-lucide="graduation-cap" aria-hidden="true"></i><span>الفرقة الثانية — الترم الأول <span class="studio-dot">/</span> الذكاء الاصطناعي</span></div>
+  <nav class="kernal-top-nav" aria-label="الأقسام الرئيسية">
+    <a href="#courses-section" data-studio-nav="#courses-section" aria-current="page"><i data-lucide="layout-grid" aria-hidden="true"></i><span>المواد</span></a>
+    <a href="#continue" data-studio-nav="#continue"><i data-lucide="history" aria-hidden="true"></i><span>كمّل رحلتك</span></a>
+    <a href="#schedule-section" data-studio-nav="#schedule-section"><i data-lucide="calendar-days" aria-hidden="true"></i><span>جدول الجامعة</span></a>
+  </nav>
   <div class="a1-header-actions">
-    <a href="index.html#library" class="studio-search-shortcut" aria-label="البحث في مكتبة المصادر"><i data-lucide="search" aria-hidden="true"></i><span>ابحث في المصادر</span><kbd>/</kbd></a>
     <button data-open-profile-modal class="a1-profile" title="تغيير مجموعتك أو سكشنك"><span class="student-profile-badge"><i data-lucide="user" aria-hidden="true"></i><span>مجموعتي</span></span><i data-lucide="chevron-down" aria-hidden="true"></i></button>
     <div class="a1-theme-options" role="group" aria-label="وضع العرض"><button data-theme-btn="light" aria-label="الوضع النهاري" title="الوضع النهاري"><i data-lucide="sun" aria-hidden="true"></i></button><button data-theme-btn="dark" aria-label="الوضع الليلي" title="الوضع الليلي"><i data-lucide="moon" aria-hidden="true"></i></button><button data-theme-btn="reading" aria-label="وضع القراءة" title="وضع القراءة"><i data-lucide="book-open" aria-hidden="true"></i></button></div>
     <button id="cycle-theme-btn" class="a1-theme-cycle" aria-label="تبديل وضع العرض"><i data-lucide="sun" aria-hidden="true"></i></button>
@@ -60,21 +66,101 @@
 </header>
   <main id="main-content" tabindex="-1">
     <div id="study-save-status" class="study-save-status" role="status" aria-live="polite" hidden></div>
-    <section class="a1-welcome studio-welcome">
-      <div class="studio-greeting"><h1>يلا نعمل خطوة لقدّام.</h1><p>مكانك جاهز. اختار مادة، افهم فكرة، وجرّب نفسك.</p></div>
-      <div class="studio-hero">
-        <div class="studio-hero-copy"><h2>كل فكرة صعبة،<br>ليها بداية بسيطة.</h2><p>محاضراتك، شروحاتك، وتدريباتك.<br>رتّب مذاكرتك وابدأ من اللي محتاجه دلوقتي.</p><div class="studio-hero-actions"><a href="#courses-section" class="studio-button studio-button-white">اختار مادتك <i data-lucide="arrow-down" aria-hidden="true"></i></a><a href="#library" class="studio-hero-secondary">استكشف المصادر <i data-lucide="arrow-up-left" aria-hidden="true"></i></a></div></div>
-        <div class="studio-book-stack" aria-label="وصول سريع للمواد"><a class="studio-book book-one" href="subject.html?id=database-systems"><i data-lucide="database" aria-hidden="true"></i><span lang="en">Database<br>Systems</span><small>افهم العلاقات بين البيانات</small><i data-lucide="arrow-up-left" aria-hidden="true"></i></a><a class="studio-book book-two" href="subject.html?id=operating-system"><i data-lucide="panels-top-left" aria-hidden="true"></i><span lang="en">Operating Systems</span><small>اكتشف اللي بيحصل في الخلفية</small></a><a class="studio-book book-three" href="subject.html?id=data-structure"><i data-lucide="network" aria-hidden="true"></i><span lang="en">Data Structures</span><small>فكّر بطريقة أذكى</small></a></div>
+    <section class="a1-welcome studio-welcome kernal-welcome">
+      <div class="kernal-hero">
+        <div class="kernal-hero-grid">
+          <div class="kernal-hero-copy">
+            <div class="kernal-eyebrow"><span class="kernal-eyebrow-dot" aria-hidden="true"></span><span>كلية الحاسبات والذكاء الاصطناعي • جامعة الزقازيق</span></div>
+            <h1 class="kernal-hero-title">
+              ابدأ مذاكرتك على طول،<br>
+              <span class="kernal-em">سيب التنظيم علينا.</span>
+            </h1>
+            <p class="kernal-hero-desc">
+              مواد الفرقة التانية كلها قدّامك؛ محاضرة، سكشن، شرح، وكويز على قد مادتك ومجموعتك.
+            </p>
+            <a href="#courses-section" class="kernal-hero-cta"><span>ابدأ المذاكرة الآن</span><i data-lucide="arrow-left" aria-hidden="true"></i></a>
+            <div class="kernal-trust-strip" aria-label="مميزات المنصة">
+              <span><i class="kernal-trust-dot" aria-hidden="true"></i>مسار المحاضرة والسكشن</span>
+              <span><i class="kernal-trust-dot" aria-hidden="true"></i>شروحات تفاعلية وبنك أسئلة</span>
+              <span><i class="kernal-trust-dot" aria-hidden="true"></i>3 أوضاع مريحة للعين</span>
+            </div>
+          </div>
+
+          <div class="kernal-ruler-col" data-kernal-ruler>
+            <div class="kernal-ruler-stage">
+              <article class="kernal-ruler-card" aria-live="polite">
+                <div class="kernal-ruler-card-top">
+                  <span class="kernal-ruler-tag" data-ruler-tag lang="en">01 · LECTURES &amp; SECTIONS</span>
+                  <span class="kernal-ruler-icon" data-ruler-icon aria-hidden="true"><i data-lucide="book-open"></i></span>
+                </div>
+                <h2 data-ruler-title>محاضرات وسكاشن</h2>
+                <p data-ruler-desc>سلايدات الدكاترة وملفات سكشنك مرتّبة حسب مجموعتك ومعيدك في مكان واحد.</p>
+                <div class="kernal-ruler-bar" aria-hidden="true"><span class="kernal-ruler-bar-fill" data-ruler-fill style="width:25%"></span></div>
+              </article>
+
+              <div class="kernal-ruler-rail" role="tablist" aria-label="أركان منصة كيرنال">
+                <button type="button" class="kernal-ruler-stop" role="tab" aria-selected="true" tabindex="0" data-ruler-stop="0">
+                  <span class="kernal-ruler-dot" aria-hidden="true"></span>
+                  <span>
+                    <strong class="kernal-stop-label-full">محاضرات وسكاشن</strong>
+                    <strong class="kernal-stop-label-short">محاضرات</strong>
+                    <small class="kernal-stop-num" lang="en">01</small>
+                  </span>
+                </button>
+                <button type="button" class="kernal-ruler-stop" role="tab" aria-selected="false" tabindex="-1" data-ruler-stop="1">
+                  <span class="kernal-ruler-dot" aria-hidden="true"></span>
+                  <span>
+                    <strong class="kernal-stop-label-full">شرح تفاعلي</strong>
+                    <strong class="kernal-stop-label-short">شرح</strong>
+                    <small class="kernal-stop-num" lang="en">02</small>
+                  </span>
+                </button>
+                <button type="button" class="kernal-ruler-stop" role="tab" aria-selected="false" tabindex="-1" data-ruler-stop="2">
+                  <span class="kernal-ruler-dot" aria-hidden="true"></span>
+                  <span>
+                    <strong class="kernal-stop-label-full">كويزات وأسئلة</strong>
+                    <strong class="kernal-stop-label-short">كويزات</strong>
+                    <small class="kernal-stop-num" lang="en">03</small>
+                  </span>
+                </button>
+                <button type="button" class="kernal-ruler-stop" role="tab" aria-selected="false" tabindex="-1" data-ruler-stop="3">
+                  <span class="kernal-ruler-dot" aria-hidden="true"></span>
+                  <span>
+                    <strong class="kernal-stop-label-full">جدولك</strong>
+                    <strong class="kernal-stop-label-short">جدولك</strong>
+                    <small class="kernal-stop-num" lang="en">04</small>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="kernal-stepper" aria-label="التنقل بين أركان المنصة">
+              <button type="button" class="kernal-stepper-btn" data-ruler-prev aria-label="الركن السابق"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+              <span data-ruler-counter>01 / 04</span>
+              <div class="kernal-step-dots" aria-hidden="true">
+                <button type="button" class="kernal-step-dot" data-ruler-dot="0" aria-selected="true" tabindex="-1"></button>
+                <button type="button" class="kernal-step-dot" data-ruler-dot="1" aria-selected="false" tabindex="-1"></button>
+                <button type="button" class="kernal-step-dot" data-ruler-dot="2" aria-selected="false" tabindex="-1"></button>
+                <button type="button" class="kernal-step-dot" data-ruler-dot="3" aria-selected="false" tabindex="-1"></button>
+              </div>
+              <button type="button" class="kernal-stepper-btn" data-ruler-next aria-label="الركن التالي"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="kernal-hero-foot">
+          <a href="#courses-section"><span>استكشف المواد الدراسية</span><i data-lucide="arrow-down" aria-hidden="true"></i></a>
+          <code lang="en">KERNAL · ZAGAZIG UNIVERSITY</code>
+        </div>
       </div>
       <div id="studio-resume" hidden></div>
     </section>
     <section id="courses-section" class="studio-courses">
-      <div class="studio-section-heading"><div><h2>هتذاكر إيه النهارده؟</h2><p>ست مواد، وكل اللي تحتاجه عشان تبدأ.</p></div><span id="results-count" aria-live="polite">6 مواد متاحة</span></div>
+      <div class="studio-section-heading"><div><h2>المواد الدراسية</h2><p>اختار مادتك وادخل مباشرة على المحاضرات، السكاشن، الشرح التفاعلي، والكويزات.</p></div><span id="results-count" aria-live="polite">6 مواد متاحة</span></div>
       <div class="studio-course-tools"><div class="studio-input"><i data-lucide="search" aria-hidden="true"></i><input id="search-input" type="search" placeholder="دور على مادتك…" aria-label="البحث في المواد والمحاضرات"><button id="clear-search" class="hidden" aria-label="مسح البحث"><i data-lucide="x" aria-hidden="true"></i></button></div><div class="studio-course-filters"><button class="filter-chip active-chip" data-filter="all">كل المواد</button><button class="filter-chip" data-filter="CS">علوم حاسب</button><button class="filter-chip" data-filter="IS">نظم معلومات</button><button class="filter-chip" data-filter="General">مهارات عامة</button></div></div>
       <div id="courses-grid"></div>
       <div id="no-results" class="hidden studio-empty"><i data-lucide="search-x" aria-hidden="true"></i><h3>مفيش مادة بالاسم ده</h3><p>جرّب اسم المادة بالعربي أو بالإنجليزي، أو كودها.</p><button id="studio-reset-courses" class="studio-button">عرض كل المواد</button></div>
     </section>
-    <section id="studio-library" class="studio-library" hidden aria-labelledby="library-title"><div class="studio-page-heading"><h1 id="library-title">مكتبة المصادر</h1><p>دور على المحاضرة نفسها، ووصل لها على طول.</p></div><div class="studio-library-tools"><div class="studio-input"><i data-lucide="search" aria-hidden="true"></i><input id="library-query" type="search" aria-label="البحث في مكتبة المصادر" placeholder="عنوان محاضرة، موضوع، أو اسم مادة…"><button id="library-clear" aria-label="مسح بحث المصادر" hidden><i data-lucide="x" aria-hidden="true"></i></button></div><label>المادة<select id="library-course"><option value="all">كل المواد</option></select></label><label>نوع المصدر<select id="library-kind"><option value="all">كل المصادر</option><option value="lectures">المحاضرات</option><option value="sections">السكاشن</option><option value="videos">الفيديو</option><option value="assignments">التكليفات</option><option value="resources">مصادر ومراجع</option><option value="interactive">شرح تفاعلي</option></select></label><label>حالة المذاكرة<select id="library-status"><option value="all">كل الحالات</option><option value="completed">مكتمل</option><option value="in-progress">قيد المذاكرة</option><option value="not-started">لم تبدأ</option></select></label></div><p class="studio-library-scope">البحث في عناوين ووصف المصادر المتاحة، ومحتوى السكاشن حسب اختيارك. تقدر توسّع البحث لكل المعيدين.</p><label class="studio-all-tas"><input id="library-all-tas" type="checkbox">عرض مصادر كل المعيدين</label><div id="library-result-count" class="studio-result-count" role="status" aria-live="polite"></div><div id="library-results"></div></section>
     <section id="studio-continue" hidden aria-labelledby="continue-title"><div class="studio-page-heading"><h1 id="continue-title">كمّل رحلتك</h1><p>الشرح اللي بدأت فيه، في انتظارك.</p></div><div id="continue-results"></div></section>
         <section id="schedule-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
       <div class="glass-panel a1-schedule-shell border relative overflow-hidden">
@@ -170,6 +256,7 @@
   <script defer src="js/a1-journey.js"></script>
 
   <script defer src="js/studio.js"></script>
+  <script defer src="js/kernal-hero-ruler.js"></script>
   <script defer src="js/vendor/gsap/gsap.min.js"></script>
   <script defer src="js/studio-motion.js"></script>
   <script defer src="js/studio-energy.js"></script>
