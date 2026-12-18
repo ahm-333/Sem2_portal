@@ -96,9 +96,21 @@
       (smartStudyCourse ? Object.keys(smartStudyCourse).length : 0) +
       quizTopicGroups.size;
 
-    const courseSwitcherOptions = courses.map((c) => {
+    const switcherMenuItemsHtml = courses.map((c) => {
       const name = window.PortalPresentation ? window.PortalPresentation.course(c).name : c.name;
-      return `<option value="${esc(c.id)}" ${c.id === course.id ? 'selected' : ''}>${esc(c.code)} — ${esc(name)}</option>`;
+      const isCurrent = c.id === course.id;
+      return `
+        <a class="kernal-switcher-item" href="subject.html?id=${encodeURIComponent(c.id)}&tab=files" data-switcher-course="${esc(c.id)}" ${isCurrent ? 'aria-current="page"' : ''}>
+          <span class="kernal-switcher-item-main">
+            <strong lang="en" dir="ltr">${esc(name)}</strong>
+            <small>${esc(c.arabicName)}</small>
+          </span>
+          <span class="kernal-switcher-item-end">
+            <span class="kernal-switcher-code" lang="en">${esc(c.code)}</span>
+            ${isCurrent ? '<i data-lucide="check" aria-hidden="true"></i>' : ''}
+          </span>
+        </a>
+      `;
     }).join('');
 
     // 1. Sticky 5-Tab Sub-Navbar pinned right below main topbar
@@ -146,10 +158,16 @@
           </button>
         </div>
 
-        <div class="kernal-subnav-switcher">
-          <select class="kernal-subnav-select" id="kernal-desktop-course-select" aria-label="تبديل المادة">
-            ${courseSwitcherOptions}
-          </select>
+        <div class="kernal-subnav-switcher" id="kernal-course-switcher">
+          <button type="button" class="kernal-switcher-trigger" id="kernal-switcher-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="kernal-switcher-menu" aria-label="تبديل المادة">
+            <span class="kernal-switcher-dot" aria-hidden="true"></span>
+            <span class="kernal-switcher-code" lang="en">${esc(course.code)}</span>
+            <span class="kernal-switcher-name" lang="en" dir="ltr">${esc(display.name)}</span>
+            <i data-lucide="chevron-down" class="kernal-switcher-chevron" aria-hidden="true"></i>
+          </button>
+          <div class="kernal-switcher-menu" id="kernal-switcher-menu" role="menu" hidden>
+            ${switcherMenuItemsHtml}
+          </div>
         </div>
       </div>
     `;
@@ -663,9 +681,39 @@
       btn.addEventListener('click', () => selectTab(btn.dataset.kernalTab, { scrollTab: true }));
     });
 
-    document.getElementById('kernal-desktop-course-select')?.addEventListener('change', (e) => {
-      window.location.href = `subject.html?id=${encodeURIComponent(e.target.value)}&tab=${encodeURIComponent(activeTab)}`;
-    });
+    // Wire bespoke course switcher dropdown
+    const switcherTrigger = document.getElementById('kernal-switcher-trigger');
+    const switcherMenu = document.getElementById('kernal-switcher-menu');
+    if (switcherTrigger && switcherMenu) {
+      const closeSwitcher = () => {
+        switcherMenu.hidden = true;
+        switcherTrigger.setAttribute('aria-expanded', 'false');
+      };
+      const openSwitcher = () => {
+        switcherMenu.querySelectorAll('[data-switcher-course]').forEach((link) => {
+          const cid = link.getAttribute('data-switcher-course');
+          link.href = `subject.html?id=${encodeURIComponent(cid)}&tab=${encodeURIComponent(activeTab)}`;
+        });
+        switcherMenu.hidden = false;
+        switcherTrigger.setAttribute('aria-expanded', 'true');
+      };
+      switcherTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (switcherMenu.hidden) openSwitcher();
+        else closeSwitcher();
+      });
+      document.addEventListener('click', (e) => {
+        if (!switcherMenu.hidden && !switcherMenu.contains(e.target) && !switcherTrigger.contains(e.target)) {
+          closeSwitcher();
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !switcherMenu.hidden) {
+          closeSwitcher();
+          switcherTrigger.focus();
+        }
+      });
+    }
 
     window.addEventListener('studentProfileChanged', () => {
       updateStripStaff();

@@ -15,9 +15,10 @@
     course: course => courses[course.id] || {name: course.name, icon: course.icon || 'book'},
     byCode: code => courses[Object.keys(courses).find(id => window.COURSES_DATA?.find(c => c.id === id)?.code === code)]
   };
+  const kernalLogoSvg = '<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 7.5V24.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M22.5 8L12.8 16L22.5 24" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="19.5" y="13.8" width="4.4" height="4.4" rx="1" transform="rotate(45 21.7 16)" fill="var(--accent)"/></svg>';
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.a1-brand-mark').forEach(el => {
-      el.replaceChildren();
+      el.innerHTML = kernalLogoSvg;
       el.setAttribute('aria-hidden', 'true');
     });
   });
