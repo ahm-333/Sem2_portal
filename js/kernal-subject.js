@@ -96,22 +96,7 @@
       (smartStudyCourse ? Object.keys(smartStudyCourse).length : 0) +
       quizTopicGroups.size;
 
-    const switcherMenuItemsHtml = courses.map((c) => {
-      const name = window.PortalPresentation ? window.PortalPresentation.course(c).name : c.name;
-      const isCurrent = c.id === course.id;
-      return `
-        <a class="kernal-switcher-item" href="subject.html?id=${encodeURIComponent(c.id)}&tab=files" data-switcher-course="${esc(c.id)}" ${isCurrent ? 'aria-current="page"' : ''}>
-          <span class="kernal-switcher-item-main">
-            <strong lang="en" dir="ltr">${esc(name)}</strong>
-            <small>${esc(c.arabicName)}</small>
-          </span>
-          <span class="kernal-switcher-item-end">
-            <span class="kernal-switcher-code" lang="en">${esc(c.code)}</span>
-            ${isCurrent ? '<i data-lucide="check" aria-hidden="true"></i>' : ''}
-          </span>
-        </a>
-      `;
-    }).join('');
+    const courseTagHtml = `<span class="kernal-pane-course-tag" lang="en" dir="ltr">${esc(course.code)} · ${esc(display.name)}</span>`;
 
     // 1. Sticky 5-Tab Sub-Navbar — Pure Full-Width 5 Tabs ONLY (Zero Crowding or Duplication)
     const subnav = document.createElement('nav');
@@ -156,54 +141,11 @@
     `;
     header.after(subnav);
 
-    // 2. Pure V2 Subject App Root (Clean Course Strip houses Back + Course Switcher + Title + Progress)
+    // 2. Pure V2 Subject App Root (Directly Into Active Tab Content — Zero Wasted Header Card)
     const app = document.createElement('div');
     app.id = 'kernal-subject-app';
     app.innerHTML = `
-      <section class="kernal-course-strip" aria-label="تعريف المادة">
-        <div class="kernal-course-strip-top">
-          <a href="index.html#courses-section" class="kernal-back-pill">
-            <i data-lucide="arrow-right" aria-hidden="true"></i>
-            <span>كل المواد</span>
-          </a>
-          <div class="kernal-subnav-switcher" id="kernal-course-switcher">
-            <button type="button" class="kernal-switcher-trigger" id="kernal-switcher-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="kernal-switcher-menu" aria-label="تبديل المادة">
-              <span class="kernal-switcher-code" lang="en">${esc(course.code)}</span>
-              <span>تبديل المادة</span>
-              <i data-lucide="chevron-down" class="kernal-switcher-chevron" aria-hidden="true"></i>
-            </button>
-            <div class="kernal-switcher-menu" id="kernal-switcher-menu" role="menu" hidden>
-              ${switcherMenuItemsHtml}
-            </div>
-          </div>
-        </div>
-
-        <div class="kernal-course-strip-body">
-          <div class="kernal-course-strip-main">
-            <div class="kernal-course-strip-icon" aria-hidden="true">
-              <i data-lucide="${esc(display.icon)}"></i>
-            </div>
-            <div class="kernal-course-strip-copy">
-              <h1 lang="en" dir="ltr">${esc(display.name)}</h1>
-              <p id="kernal-strip-subtitle">${esc(course.arabicName)}</p>
-            </div>
-          </div>
-          <div class="kernal-course-strip-progress" aria-label="إنجازك في المادة">
-            <div>
-              <strong>إنجازك في المادة</strong>
-              <small id="kernal-strip-progress-text">0 من ${lectures.length} محاضرات</small>
-            </div>
-            <div class="kernal-ring-wrap" id="kernal-subject-ring" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-              <svg class="kernal-ring-svg" viewBox="0 0 42 42" aria-hidden="true">
-                <circle class="kernal-ring-track" cx="21" cy="21" r="17"></circle>
-                <circle class="kernal-ring-fill" id="kernal-subject-ring-fill" cx="21" cy="21" r="17"></circle>
-              </svg>
-              <span class="kernal-ring-pct" id="kernal-subject-ring-pct">0%</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
+      <h1 class="sr-only">${esc(display.name)} — ${esc(course.arabicName)}</h1>
       <div id="kernal-pane-files" data-kernal-pane="files"></div>
       <div id="kernal-pane-interactive" data-kernal-pane="interactive" hidden></div>
       <div id="kernal-pane-videos" data-kernal-pane="videos" hidden></div>
@@ -241,37 +183,6 @@
         window.PortalStudyState.updateItem(key, { manualComplete: next, startedAt: new Date().toISOString() });
       }
       renderFilesPane();
-      updateStripProgress();
-    }
-
-    function updateStripStaff() {
-      const subEl = document.getElementById('kernal-strip-subtitle');
-      if (!subEl) return;
-      const staff = window.StudentProfile ? window.StudentProfile.getCourseStaff(course.id) : null;
-      const docPart = staff && staff.doctor && staff.doctor !== 'بيانات المحاضر غير متوفرة'
-        ? ` · ${staff.doctor}${staff.lectureHall ? ` (${staff.lectureHall})` : ''}`
-        : '';
-      subEl.textContent = `${course.arabicName}${docPart}`;
-    }
-
-    function updateStripProgress() {
-      const total = lectures.length;
-      const done = lectures.filter(isLectureDone).length;
-      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-
-      const fillEl = document.getElementById('kernal-subject-ring-fill');
-      const pctEl = document.getElementById('kernal-subject-ring-pct');
-      const ringEl = document.getElementById('kernal-subject-ring');
-      const textEl = document.getElementById('kernal-strip-progress-text');
-
-      if (fillEl) {
-        const circ = 2 * Math.PI * 17;
-        fillEl.setAttribute('stroke-dasharray', circ.toFixed(2));
-        fillEl.setAttribute('stroke-dashoffset', (circ * (1 - pct / 100)).toFixed(2));
-      }
-      if (pctEl) pctEl.textContent = `${pct}%`;
-      if (ringEl) ringEl.setAttribute('aria-valuenow', String(pct));
-      if (textEl) textEl.textContent = `${done} من ${total} محاضرات`;
     }
 
     // TAB 1: ملفات المحاضرات فقط (Doctor Lecture Files ONLY — zero clutter)
@@ -350,6 +261,7 @@
       pane.innerHTML = `
         <div class="kernal-pane-head">
           <div>
+            ${courseTagHtml}
             <h2>ملفات المحاضرات</h2>
             <p>سلايدات ومحاضرات الدكتور المعتمدة للمادة في مكان واحد.</p>
           </div>
@@ -398,6 +310,7 @@
         pane.innerHTML = `
           <div class="kernal-pane-head">
             <div>
+              ${courseTagHtml}
               <h2>الشرح التفاعلي للمادة</h2>
               <p>دروس تفاعلية مريحة للعين بوضع القراءة والشرائح مع حفظ تلقائي لآخر نقطة.</p>
             </div>
@@ -442,6 +355,7 @@
       pane.innerHTML = `
         <div class="kernal-pane-head">
           <div>
+            ${courseTagHtml}
             <h2>الشرح التفاعلي للمادة</h2>
             <p>دروس تفاعلية مريحة للعين بوضع القراءة والشرائح مع حفظ تلقائي لآخر نقطة.</p>
           </div>
@@ -503,6 +417,7 @@
       pane.innerHTML = `
         <div class="kernal-pane-head">
           <div>
+            ${courseTagHtml}
             <h2>الفيديوهات وقوائم التشغيل</h2>
             <p>أفضل شروحات الفيديو الموصى بها للمادة مرتّبة وجاهزة.</p>
           </div>
@@ -549,6 +464,7 @@
       pane.innerHTML = `
         <div class="kernal-pane-head">
           <div>
+            ${courseTagHtml}
             <h2>الملخصات وامتحانات السنين السابقة</h2>
             <p>مذكرات المراجعة النهائية وورق القوانين والامتحانات المحلولة.</p>
           </div>
@@ -626,6 +542,13 @@
       }
 
       pane.innerHTML = `
+        <div class="kernal-pane-head">
+          <div>
+            ${courseTagHtml}
+            <h2>الكويزات وبنك الأسئلة</h2>
+            <p>اختبر فهمك بأسئلة مصنّفة أو جهّز امتحان ميدتيرم بوقت حقيقي وتصحيح فوري.</p>
+          </div>
+        </div>
         <div class="kernal-midterm-banner">
           <div>
             <h2>محاكي امتحان الميدتيرم (مخصص حسب محاضراتك)</h2>
@@ -683,52 +606,11 @@
       btn.addEventListener('click', () => selectTab(btn.dataset.kernalTab, { scrollTab: true }));
     });
 
-    // Wire bespoke course switcher dropdown
-    const switcherTrigger = document.getElementById('kernal-switcher-trigger');
-    const switcherMenu = document.getElementById('kernal-switcher-menu');
-    if (switcherTrigger && switcherMenu) {
-      const closeSwitcher = () => {
-        switcherMenu.hidden = true;
-        switcherTrigger.setAttribute('aria-expanded', 'false');
-      };
-      const openSwitcher = () => {
-        switcherMenu.querySelectorAll('[data-switcher-course]').forEach((link) => {
-          const cid = link.getAttribute('data-switcher-course');
-          link.href = `subject.html?id=${encodeURIComponent(cid)}&tab=${encodeURIComponent(activeTab)}`;
-        });
-        switcherMenu.hidden = false;
-        switcherTrigger.setAttribute('aria-expanded', 'true');
-      };
-      switcherTrigger.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (switcherMenu.hidden) openSwitcher();
-        else closeSwitcher();
-      });
-      document.addEventListener('click', (e) => {
-        if (!switcherMenu.hidden && !switcherMenu.contains(e.target) && !switcherTrigger.contains(e.target)) {
-          closeSwitcher();
-        }
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !switcherMenu.hidden) {
-          closeSwitcher();
-          switcherTrigger.focus();
-        }
-      });
-    }
-
-    window.addEventListener('studentProfileChanged', () => {
-      updateStripStaff();
-    });
-
     window.addEventListener('portal:progress-changed', () => {
-      updateStripProgress();
       renderFilesPane();
     });
 
     // Initial Render
-    updateStripStaff();
-    updateStripProgress();
     renderFilesPane();
     renderInteractivePane();
     renderVideosPane();
