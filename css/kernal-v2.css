@@ -8,30 +8,31 @@
 html[data-theme="light"],
 body.studio[data-page="home"],
 body.studio[data-page="subject"] {
-  --bg: #f7f4f0;
-  --paper: #fffdf9;
-  --surface-2: #eee8df;
-  --glass-bg: rgba(255, 253, 249, 0.90);
+  --bg: #ede7dd;
+  --paper: #fcfaf6;
+  --surface-2: #e3dbce;
+  --glass-bg: rgba(252, 250, 246, 0.88);
   --ink: #1e1915;
-  --muted: #61574e;
-  --dim: #7a7066;
+  --muted: #5c5248;
+  --dim: #74695f;
   --accent: #945d3b;
   --accent-ink: #ffffff;
-  --accent-2: #336b58;
-  --accent-2-soft: rgba(51, 107, 88, 0.095);
-  --soft: rgba(148, 93, 59, 0.095);
-  --line: rgba(30, 25, 21, 0.10);
-  --line-strong: rgba(30, 25, 21, 0.20);
+  --accent-2: #2f6855;
+  --accent-2-soft: rgba(47, 104, 85, 0.105);
+  --soft: rgba(148, 93, 59, 0.11);
+  --line: rgba(45, 34, 24, 0.13);
+  --line-strong: rgba(45, 34, 24, 0.24);
   --focus: #945d3b;
   --positive: #2b684e;
   --warning: #925b14;
   --negative: #a93244;
-  --glow-1: rgba(148, 93, 59, 0.06);
-  --glow-2: rgba(51, 107, 88, 0.04);
-  --grid-dot: rgba(30, 25, 21, 0.052);
+  --glow-1: rgba(172, 108, 66, 0.155);
+  --glow-2: rgba(51, 107, 88, 0.10);
+  --grid-dot: rgba(45, 34, 24, 0.082);
+  --grid-line: rgba(45, 34, 24, 0.032);
   --grad-word: linear-gradient(125deg, #7c4c2e 0%, #b37853 100%);
-  --shadow-card: 0 18px 46px rgba(30, 25, 21, 0.075);
-  --shadow-subtle: 0 4px 16px rgba(30, 25, 21, 0.04);
+  --shadow-card: 0 18px 42px rgba(45, 34, 24, 0.085), 0 1px 3px rgba(45, 34, 24, 0.05);
+  --shadow-subtle: 0 4px 16px rgba(45, 34, 24, 0.055);
   --bg-main: var(--bg);
   --bg-surface: var(--paper);
   --bg-card: var(--paper);
@@ -133,6 +134,80 @@ body.studio[data-page="subject"] {
   background-attachment: fixed;
   color: var(--ink);
   overflow-x: clip;
+}
+
+/* Light Mode Subtle Architectural Blueprint Grid + Warm Atmospheric Washes */
+html[data-theme="light"] body.studio[data-page="home"],
+html[data-theme="light"] body.studio[data-page="subject"] {
+  background-image:
+    radial-gradient(ellipse 54% 48% at 18% 26%, var(--glow-1), transparent 68%),
+    radial-gradient(ellipse 48% 42% at 84% 16%, var(--glow-2), transparent 66%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+    radial-gradient(var(--grid-dot) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 100% 100%, 96px 96px, 96px 96px, 24px 24px !important;
+}
+
+/* Light Mode Tactile Ivory Card Elevation + Crisp Rim Highlight */
+html[data-theme="light"] .a1-course,
+html[data-theme="light"] .kernal-ruler-card,
+html[data-theme="light"] .kernal-file-row,
+html[data-theme="light"] .kernal-lesson-card,
+html[data-theme="light"] .kernal-video-card,
+html[data-theme="light"] .kernal-quiz-card,
+html[data-theme="light"] .kernal-midterm-banner,
+html[data-theme="light"] .kernal-creator-card,
+html[data-theme="light"] .a1-schedule-shell {
+  box-shadow: 0 2px 10px rgba(45, 34, 24, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+html[data-theme="light"] .kernal-ruler-card {
+  box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+}
+
+/* Light Mode Architectural Drafting Frame Behind Hero */
+html[data-theme="light"] .kernal-hero-grid,
+html[data-theme="reading"] .kernal-hero-grid {
+  position: relative;
+  padding: 40px 38px;
+  border-radius: 26px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--paper) 68%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 42%, transparent) 52%,
+    color-mix(in srgb, var(--accent) 7%, var(--paper)) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line));
+  box-shadow: 0 22px 54px rgba(45, 34, 24, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.82);
+}
+
+html[data-theme="light"] .kernal-hero-grid::before,
+html[data-theme="light"] .kernal-hero-grid::after,
+html[data-theme="reading"] .kernal-hero-grid::before,
+html[data-theme="reading"] .kernal-hero-grid::after {
+  content: '';
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  border-color: color-mix(in srgb, var(--accent) 52%, transparent);
+  border-style: solid;
+}
+
+html[data-theme="light"] .kernal-hero-grid::before,
+html[data-theme="reading"] .kernal-hero-grid::before {
+  top: 12px;
+  right: 12px;
+  border-width: 1.5px 1.5px 0 0;
+  border-top-right-radius: 10px;
+}
+
+html[data-theme="light"] .kernal-hero-grid::after,
+html[data-theme="reading"] .kernal-hero-grid::after {
+  bottom: 12px;
+  left: 12px;
+  border-width: 0 0 1.5px 1.5px;
+  border-bottom-left-radius: 10px;
 }
 
 body.studio .studio-rail,
@@ -2912,9 +2987,15 @@ body.studio .studio-mobile-nav {
     padding: 8px 0 22px;
   }
 
+  html[data-theme="light"] .kernal-hero-grid,
+  html[data-theme="reading"] .kernal-hero-grid {
+    padding: 20px 14px;
+    border-radius: 20px;
+  }
+
   .kernal-eyebrow {
-    font-size: 10.5px;
-    padding: 5px 11px;
+    font-size: 10px;
+    padding: 5px 10px;
     margin-bottom: 14px;
   }
 
