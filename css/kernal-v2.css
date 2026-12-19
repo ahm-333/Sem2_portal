@@ -1677,26 +1677,35 @@ body.studio[data-page="home"] .a1-schedule-shell {
 }
 
 /* ============================================================================
-   7. SUBJECT PAGE — 100% Pure V2 Sticky Sub-Navbar & Clean Panels
-   Matches sticky-tab-1..5.png pixel-for-pixel. Legacy DOM completely hidden.
+   7. SUBJECT PAGE — Single Unified Topbar (Kernal + 5 Tabs + Stylish Back Arrow)
    ============================================================================ */
+body.studio[data-page="subject"].kernal-subject-v2 {
+  padding-top: 0 !important;
+  --portal-nav-height: 62px;
+}
+
+body.studio[data-page="subject"].kernal-subject-v2 > header.studio-topbar,
+body.studio[data-page="subject"].kernal-subject-v2 .studio-mobile-nav {
+  display: none !important;
+}
+
 body.studio[data-page="subject"].kernal-subject-v2 #main-content > :not(#kernal-subject-app):not(#study-save-status) {
   display: none !important;
 }
 
 body.studio[data-page="subject"] main {
-  padding-top: 20px !important;
+  padding-top: 26px !important;
 }
 
-/* Sticky Course Sub-Navbar — Option 1: Pure Full-Width 5-Tab Bar (Zero Clutter) */
+/* Single Unified Sticky Subject Navbar */
 .kernal-subnav {
   position: sticky;
-  top: var(--portal-nav-height, 64px);
-  z-index: 50;
+  top: 0;
+  z-index: 60;
   width: 100%;
   background: var(--glass-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--line);
 }
 
@@ -1704,17 +1713,34 @@ body.studio[data-page="subject"] main {
   max-width: 1180px;
   margin-inline: auto;
   padding: 0 28px;
-  display: flex;
+  min-height: 62px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: center;
+  gap: 20px;
+}
+
+.kernal-subnav-brand {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  text-decoration: none !important;
+  flex-shrink: 0;
+}
+
+.kernal-subnav-brand strong {
+  font-size: 16.5px !important;
+  font-weight: 800 !important;
+  color: var(--ink) !important;
+  letter-spacing: -0.02em;
 }
 
 .kernal-subnav-tabs {
   display: flex;
   align-items: stretch;
   justify-content: center;
-  gap: 8px;
-  width: 100%;
+  gap: 6px;
+  min-width: 0;
 }
 
 .kernal-subnav-tab {
@@ -1723,8 +1749,8 @@ body.studio[data-page="subject"] main {
   align-items: center !important;
   justify-content: center !important;
   gap: 8px !important;
-  min-height: 50px !important;
-  padding: 0 16px !important;
+  min-height: 62px !important;
+  padding: 0 14px !important;
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
@@ -1734,6 +1760,43 @@ body.studio[data-page="subject"] main {
   white-space: nowrap;
   cursor: pointer;
   transition: color 0.18s ease, background 0.18s ease;
+}
+
+/* Sculptural Back Arrow Button (Far Left) */
+.kernal-subnav-back {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+
+.kernal-subnav-back svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kernal-subnav-back:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  background: var(--soft);
+  color: var(--accent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.kernal-subnav-back:hover svg {
+  transform: translateX(-2.5px);
+}
+
+.kernal-subnav-back:active {
+  transform: scale(0.95);
 }
 
 .kernal-subnav-tab::after {
@@ -2740,15 +2803,19 @@ body.studio .studio-mobile-nav {
 }
 
 @media (max-width: 860px) {
-  body.studio[data-page="home"],
-  body.studio[data-page="subject"] {
+  body.studio[data-page="home"] {
     padding: 56px 0 80px 0 !important;
     --portal-nav-height: 56px;
   }
 
+  body.studio[data-page="subject"].kernal-subject-v2 {
+    padding: 0 !important;
+    --portal-nav-height: 58px;
+  }
+
   body.studio[data-page="home"] main,
   body.studio[data-page="subject"] main {
-    padding: 12px 14px 36px !important;
+    padding: 16px 14px 36px !important;
   }
 
   /* Crisp Airy Mobile Topbar */
@@ -2949,25 +3016,45 @@ body.studio .studio-mobile-nav {
     font-size: 18px !important;
   }
 
-  /* Mobile Sticky Subject Sub-Nav — All 5 Tabs Always Visible at Once (Zero Horizontal Scroll!) */
+  /* Mobile Single Unified Subject Bar — 5 Tabs + Stylish Back Arrow on Left (Zero Scroll, Zero Second Bar!) */
   .kernal-subnav-inner {
-    padding: 4px 6px;
+    min-height: 58px;
+    padding: 5px 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .kernal-subnav-brand {
+    display: none !important;
   }
 
   .kernal-subnav-tabs {
+    flex: 1;
+    min-width: 0;
     display: grid !important;
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
     gap: 2px !important;
-    width: 100%;
   }
 
   .kernal-subnav-tab {
     flex-direction: column !important;
     gap: 3px !important;
-    min-height: 48px !important;
-    padding: 6px 2px !important;
+    min-height: 46px !important;
+    padding: 5px 2px !important;
     border-radius: 10px !important;
     font-size: 10.5px !important;
+  }
+
+  .kernal-subnav-back {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+  }
+
+  .kernal-subnav-back svg {
+    width: 17px;
+    height: 17px;
   }
 
   .kernal-subnav-tab::after {

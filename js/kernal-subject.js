@@ -98,13 +98,18 @@
 
     const courseTagHtml = `<span class="kernal-pane-course-tag" lang="en" dir="ltr">${esc(course.code)} · ${esc(display.name)}</span>`;
 
-    // 1. Sticky 5-Tab Sub-Navbar — Pure Full-Width 5 Tabs ONLY (Zero Crowding or Duplication)
+    // 1. Single Unified Sticky Subject Topbar (Kernal Logo Right · 5 Tabs Center · Stylish Back Arrow Far Left)
     const subnav = document.createElement('nav');
     subnav.id = 'kernal-course-subnav';
     subnav.className = 'kernal-subnav';
-    subnav.setAttribute('aria-label', 'أقسام المادة الدراسية');
+    subnav.setAttribute('aria-label', 'شريط تنقل المادة الدراسية');
     subnav.innerHTML = `
       <div class="kernal-subnav-inner">
+        <a href="index.html#courses-section" class="a1-brand kernal-subnav-brand" aria-label="Kernal — العودة للمواد">
+          <span class="a1-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 7.5V24.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M22.5 8L12.8 16L22.5 24" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="19.5" y="13.8" width="4.4" height="4.4" rx="1" transform="rotate(45 21.7 16)" fill="var(--accent)"/></svg></span>
+          <span><strong lang="en">Kernal</strong></span>
+        </a>
+
         <div class="kernal-subnav-tabs" role="tablist" aria-label="تبويبات المادة">
           <button type="button" role="tab" class="kernal-subnav-tab" data-kernal-tab="files" aria-selected="true">
             <i data-lucide="file-text" aria-hidden="true"></i>
@@ -137,9 +142,30 @@
             ${quizzesCount ? `<span class="kernal-subnav-count">${quizzesCount}</span>` : ''}
           </button>
         </div>
+
+        <a href="index.html#courses-section" id="kernal-subject-back-btn" class="kernal-subnav-back" aria-label="رجوع للرئيسية" title="رجوع للرئيسية">
+          <i data-lucide="arrow-left" aria-hidden="true"></i>
+        </a>
       </div>
     `;
     header.after(subnav);
+
+    const backBtn = document.getElementById('kernal-subject-back-btn');
+    if (backBtn) {
+      backBtn.addEventListener('click', (e) => {
+        try {
+          if (document.referrer) {
+            const ref = new URL(document.referrer);
+            if (ref.origin === window.location.origin && ref.href !== window.location.href && window.history.length > 1) {
+              e.preventDefault();
+              window.history.back();
+            }
+          }
+        } catch {
+          // Fallback to default href="index.html#courses-section"
+        }
+      });
+    }
 
     // 2. Pure V2 Subject App Root (Directly Into Active Tab Content — Zero Wasted Header Card)
     const app = document.createElement('div');
