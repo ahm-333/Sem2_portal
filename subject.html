@@ -627,37 +627,76 @@
     <!-- ========================================== -->
   <!-- تذييل الصفحة (Footer) -->
   <!-- ========================================== -->
-  <footer class="studio-footer" aria-label="تذييل المنصة">
+  <footer class="studio-footer kernal-footer" aria-label="تذييل المنصة">
     <div class="studio-footer-container">
-      <div class="studio-footer-main">
-        <div class="studio-footer-brand">
-          <a href="index.html" class="a1-brand">
+      <div class="kernal-footer-grid">
+        <div class="kernal-footer-brand-col">
+          <a href="index.html#top" class="a1-brand">
             <span class="a1-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 7.5V24.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M22.5 8L12.8 16L22.5 24" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="19.5" y="13.8" width="4.4" height="4.4" rx="1" transform="rotate(45 21.7 16)" fill="var(--accent)"/></svg></span>
             <span>
               <strong lang="en">Kernal</strong>
-              <small>كلية الحاسبات والذكاء الاصطناعي – جامعة الزقازيق</small>
+              <small lang="en">The core of every study</small>
             </span>
           </a>
+          <p class="kernal-footer-desc">
+            مساحتك الهادئة لمواد الفرقة التانية؛ محاضرات، شرح تفاعلي، كويزات، وجدولك اليومي في مكان واحد.
+          </p>
+          <div class="kernal-footer-meta-tags">
+            <span class="kernal-footer-faculty">
+              <span class="kernal-footer-dot" aria-hidden="true"></span>
+              كلية الحاسبات والذكاء الاصطناعي — جامعة الزقازيق
+            </span>
+            <span class="studio-footer-motto">من طلاب لطلاب</span>
+          </div>
         </div>
 
-        <div class="studio-footer-creators">
-          <span>تطوير:</span>
-          <span class="creator-badge">أحمد أمير</span>
-          <span>و</span>
-          <span class="creator-badge">إياد أحمد</span>
-        </div>
+        <nav class="kernal-footer-nav-col" aria-label="روابط سريعة في التذييل">
+          <span class="kernal-footer-kicker" lang="en">NAVIGATION</span>
+          <ul class="kernal-footer-links">
+            <li><a href="index.html#top">الرئيسية</a></li>
+            <li><a href="index.html#courses-section">المواد الدراسية</a></li>
+            <li><a href="index.html#schedule-section">الجدول الأسبوعي</a></li>
+          </ul>
+        </nav>
 
-        <div class="studio-footer-motto-wrapper">
-          <span class="studio-footer-motto">من طلاب لطلاب</span>
+        <div class="kernal-footer-creators-col">
+          <div class="kernal-footer-creators-head">
+            <span class="kernal-footer-kicker" lang="en">BUILT BY</span>
+            <span class="kernal-footer-creators-sub">تطوير وبناء المنصة</span>
+          </div>
+          <div class="kernal-creators-grid">
+            <a href="https://github.com/ahm-333" target="_blank" rel="noopener noreferrer" class="kernal-creator-card" aria-label="Ahmed Amir on GitHub">
+              <span class="kernal-creator-avatar" aria-hidden="true" lang="en">AA</span>
+              <span class="kernal-creator-info">
+                <strong lang="en" dir="ltr">Ahmed Amir</strong>
+                <small lang="en" dir="ltr">Co-Creator · Developer</small>
+              </span>
+              <i data-lucide="arrow-up-left" class="kernal-creator-arrow" aria-hidden="true"></i>
+            </a>
+            <a href="https://github.com/Eyad-Ahmed-Kamal" target="_blank" rel="noopener noreferrer" class="kernal-creator-card" aria-label="Eyad Ahmed on GitHub">
+              <span class="kernal-creator-avatar" aria-hidden="true" lang="en">EA</span>
+              <span class="kernal-creator-info">
+                <strong lang="en" dir="ltr">Eyad Ahmed</strong>
+                <small lang="en" dir="ltr">Co-Creator · Developer</small>
+              </span>
+              <i data-lucide="arrow-up-left" class="kernal-creator-arrow" aria-hidden="true"></i>
+            </a>
+          </div>
         </div>
       </div>
 
       <div class="studio-footer-bottom">
-        <span>&copy; 2026 <bdi lang="en">Kernal</bdi> – جميع الحقوق محفوظة</span>
-        <button type="button" class="studio-footer-backup-btn" data-open-backup-modal>
-          <i data-lucide="archive" class="w-3.5 h-3.5" aria-hidden="true"></i>
-          <span>النسخة الاحتياطية للمذاكرة</span>
-        </button>
+        <span class="kernal-footer-copy">&copy; 2026 <bdi lang="en">Kernal</bdi> · جميع الحقوق محفوظة</span>
+        <div class="kernal-footer-actions">
+          <button type="button" class="studio-footer-backup-btn" data-open-backup-modal>
+            <i data-lucide="archive" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            <span>النسخة الاحتياطية للمذاكرة</span>
+          </button>
+          <a href="#main-content" class="kernal-footer-top-btn" aria-label="العودة لأعلى الصفحة" title="العودة لأعلى الصفحة">
+            <i data-lucide="arrow-up" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            <span>للأعلى</span>
+          </a>
+        </div>
       </div>
     </div>
   </footer>
