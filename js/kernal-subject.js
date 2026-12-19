@@ -143,12 +143,41 @@
           </button>
         </div>
 
-        <a href="index.html#courses-section" id="kernal-subject-back-btn" class="kernal-subnav-back" aria-label="رجوع للرئيسية" title="رجوع للرئيسية">
-          <i data-lucide="arrow-left" aria-hidden="true"></i>
-        </a>
+        <div class="kernal-subnav-actions">
+          <button type="button" class="kernal-subnav-icon-btn" id="kernal-subnav-timer-btn" data-open-power-tool="timer" aria-label="مؤقت المذاكرة" title="مؤقت المذاكرة والتركيز">
+            <i data-lucide="alarm-clock" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="kernal-subnav-icon-btn" id="kernal-subnav-theme-btn" aria-label="تبديل وضع العرض" title="تبديل وضع العرض (نهاري / ليلي / قراءة)">
+            <i data-lucide="sun" aria-hidden="true"></i>
+          </button>
+          <a href="index.html#courses-section" id="kernal-subject-back-btn" class="kernal-subnav-back" aria-label="رجوع للرئيسية" title="رجوع للرئيسية">
+            <i data-lucide="arrow-left" aria-hidden="true"></i>
+          </a>
+        </div>
       </div>
     `;
     header.after(subnav);
+
+    const themeBtn = document.getElementById('kernal-subnav-theme-btn');
+    function syncSubnavThemeIcon() {
+      if (!themeBtn) return;
+      const cur = document.documentElement.getAttribute('data-theme') || window.PortalTheme?.getTheme?.() || 'dark';
+      const iconName = cur === 'dark' ? 'moon' : cur === 'reading' ? 'book-open' : 'sun';
+      const label = cur === 'dark' ? 'الوضع الليلي — اضغط للتبديل' : cur === 'reading' ? 'وضع القراءة — اضغط للتبديل' : 'الوضع النهاري — اضغط للتبديل';
+      themeBtn.innerHTML = `<i data-lucide="${iconName}" aria-hidden="true"></i>`;
+      themeBtn.setAttribute('aria-label', label);
+      themeBtn.setAttribute('title', label);
+      window.PortalUI?.icons(themeBtn);
+    }
+    if (themeBtn) {
+      syncSubnavThemeIcon();
+      themeBtn.addEventListener('click', () => {
+        window.PortalTheme?.cycleTheme?.();
+        syncSubnavThemeIcon();
+      });
+      const themeObserver = new MutationObserver(syncSubnavThemeIcon);
+      themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    }
 
     const backBtn = document.getElementById('kernal-subject-back-btn');
     if (backBtn) {
