@@ -113,91 +113,93 @@
       `;
     }).join('');
 
-    // 1. Sticky 5-Tab Sub-Navbar pinned right below main topbar
+    // 1. Sticky 5-Tab Sub-Navbar — Pure Full-Width 5 Tabs ONLY (Zero Crowding or Duplication)
     const subnav = document.createElement('nav');
     subnav.id = 'kernal-course-subnav';
     subnav.className = 'kernal-subnav';
     subnav.setAttribute('aria-label', 'أقسام المادة الدراسية');
     subnav.innerHTML = `
       <div class="kernal-subnav-inner">
-        <div class="kernal-subnav-course">
-          <a href="index.html#courses-section" class="kernal-subnav-back" aria-label="العودة للمواد" title="العودة للمواد">
-            <i data-lucide="arrow-right" aria-hidden="true"></i>
-          </a>
-          <div class="kernal-subnav-title">
-            <strong lang="en" dir="ltr">${esc(display.name)}</strong>
-            <small>${esc(course.code)} · ${esc(course.arabicName)}</small>
-          </div>
-        </div>
-
         <div class="kernal-subnav-tabs" role="tablist" aria-label="تبويبات المادة">
           <button type="button" role="tab" class="kernal-subnav-tab" data-kernal-tab="files" aria-selected="true">
             <i data-lucide="file-text" aria-hidden="true"></i>
-            <span>ملفات الدكتور</span>
+            <span class="kernal-tab-label-full">ملفات الدكتور</span>
+            <span class="kernal-tab-label-short">ملفات</span>
             <span class="kernal-subnav-count">${lectures.length}</span>
           </button>
           <button type="button" role="tab" class="kernal-subnav-tab" data-kernal-tab="interactive" aria-selected="false">
             <i data-lucide="book-open" aria-hidden="true"></i>
-            <span>الشرح التفاعلي</span>
+            <span class="kernal-tab-label-full">الشرح التفاعلي</span>
+            <span class="kernal-tab-label-short">شرح</span>
             ${interactiveItems.length ? `<span class="kernal-subnav-count">${interactiveItems.length}</span>` : ''}
           </button>
           <button type="button" role="tab" class="kernal-subnav-tab" data-kernal-tab="videos" aria-selected="false">
             <i data-lucide="play" aria-hidden="true"></i>
-            <span>الفيديوهات</span>
+            <span class="kernal-tab-label-full">الفيديوهات</span>
+            <span class="kernal-tab-label-short">فيديو</span>
             ${videos.length ? `<span class="kernal-subnav-count">${videos.length}</span>` : ''}
           </button>
           <button type="button" role="tab" class="kernal-subnav-tab" data-kernal-tab="summaries" aria-selected="false">
             <i data-lucide="archive" aria-hidden="true"></i>
-            <span>الملخصات</span>
+            <span class="kernal-tab-label-full">الملخصات</span>
+            <span class="kernal-tab-label-short">ملخص</span>
             ${summaries.length ? `<span class="kernal-subnav-count">${summaries.length}</span>` : ''}
           </button>
           <button type="button" role="tab" class="kernal-subnav-tab" data-kernal-tab="quizzes" aria-selected="false">
             <i data-lucide="check-circle-2" aria-hidden="true"></i>
-            <span>الكويزات</span>
+            <span class="kernal-tab-label-full">الكويزات</span>
+            <span class="kernal-tab-label-short">كويز</span>
             ${quizzesCount ? `<span class="kernal-subnav-count">${quizzesCount}</span>` : ''}
           </button>
-        </div>
-
-        <div class="kernal-subnav-switcher" id="kernal-course-switcher">
-          <button type="button" class="kernal-switcher-trigger" id="kernal-switcher-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="kernal-switcher-menu" aria-label="تبديل المادة">
-            <span class="kernal-switcher-dot" aria-hidden="true"></span>
-            <span class="kernal-switcher-code" lang="en">${esc(course.code)}</span>
-            <span class="kernal-switcher-name" lang="en" dir="ltr">${esc(display.name)}</span>
-            <i data-lucide="chevron-down" class="kernal-switcher-chevron" aria-hidden="true"></i>
-          </button>
-          <div class="kernal-switcher-menu" id="kernal-switcher-menu" role="menu" hidden>
-            ${switcherMenuItemsHtml}
-          </div>
         </div>
       </div>
     `;
     header.after(subnav);
 
-    // 2. Pure V2 Subject App Root (all legacy DOM inside main is hidden cleanly)
+    // 2. Pure V2 Subject App Root (Clean Course Strip houses Back + Course Switcher + Title + Progress)
     const app = document.createElement('div');
     app.id = 'kernal-subject-app';
     app.innerHTML = `
       <section class="kernal-course-strip" aria-label="تعريف المادة">
-        <div class="kernal-course-strip-main">
-          <div class="kernal-course-strip-icon" aria-hidden="true">
-            <i data-lucide="${esc(display.icon)}"></i>
-          </div>
-          <div class="kernal-course-strip-copy">
-            <h1 lang="en" dir="ltr">${esc(display.name)}</h1>
-            <p id="kernal-strip-subtitle">${esc(course.arabicName)}</p>
+        <div class="kernal-course-strip-top">
+          <a href="index.html#courses-section" class="kernal-back-pill">
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+            <span>كل المواد</span>
+          </a>
+          <div class="kernal-subnav-switcher" id="kernal-course-switcher">
+            <button type="button" class="kernal-switcher-trigger" id="kernal-switcher-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="kernal-switcher-menu" aria-label="تبديل المادة">
+              <span class="kernal-switcher-code" lang="en">${esc(course.code)}</span>
+              <span>تبديل المادة</span>
+              <i data-lucide="chevron-down" class="kernal-switcher-chevron" aria-hidden="true"></i>
+            </button>
+            <div class="kernal-switcher-menu" id="kernal-switcher-menu" role="menu" hidden>
+              ${switcherMenuItemsHtml}
+            </div>
           </div>
         </div>
-        <div class="kernal-course-strip-progress" aria-label="إنجازك في المادة">
-          <div>
-            <strong>إنجازك في المادة</strong>
-            <small id="kernal-strip-progress-text">0 من ${lectures.length} محاضرات</small>
+
+        <div class="kernal-course-strip-body">
+          <div class="kernal-course-strip-main">
+            <div class="kernal-course-strip-icon" aria-hidden="true">
+              <i data-lucide="${esc(display.icon)}"></i>
+            </div>
+            <div class="kernal-course-strip-copy">
+              <h1 lang="en" dir="ltr">${esc(display.name)}</h1>
+              <p id="kernal-strip-subtitle">${esc(course.arabicName)}</p>
+            </div>
           </div>
-          <div class="kernal-ring-wrap" id="kernal-subject-ring" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <svg class="kernal-ring-svg" viewBox="0 0 42 42" aria-hidden="true">
-              <circle class="kernal-ring-track" cx="21" cy="21" r="17"></circle>
-              <circle class="kernal-ring-fill" id="kernal-subject-ring-fill" cx="21" cy="21" r="17"></circle>
-            </svg>
-            <span class="kernal-ring-pct" id="kernal-subject-ring-pct">0%</span>
+          <div class="kernal-course-strip-progress" aria-label="إنجازك في المادة">
+            <div>
+              <strong>إنجازك في المادة</strong>
+              <small id="kernal-strip-progress-text">0 من ${lectures.length} محاضرات</small>
+            </div>
+            <div class="kernal-ring-wrap" id="kernal-subject-ring" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <svg class="kernal-ring-svg" viewBox="0 0 42 42" aria-hidden="true">
+                <circle class="kernal-ring-track" cx="21" cy="21" r="17"></circle>
+                <circle class="kernal-ring-fill" id="kernal-subject-ring-fill" cx="21" cy="21" r="17"></circle>
+              </svg>
+              <span class="kernal-ring-pct" id="kernal-subject-ring-pct">0%</span>
+            </div>
           </div>
         </div>
       </section>

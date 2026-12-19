@@ -1688,7 +1688,7 @@ body.studio[data-page="subject"] main {
   padding-top: 20px !important;
 }
 
-/* Sticky Course Sub-Navbar */
+/* Sticky Course Sub-Navbar — Option 1: Pure Full-Width 5-Tab Bar (Zero Clutter) */
 .kernal-subnav {
   position: sticky;
   top: var(--portal-nav-height, 64px);
@@ -1704,143 +1704,140 @@ body.studio[data-page="subject"] main {
   max-width: 1180px;
   margin-inline: auto;
   padding: 0 28px;
-  min-height: 56px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  justify-content: center;
 }
 
-.kernal-subnav-course {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  flex-shrink: 0;
-}
-
-.kernal-subnav-back {
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  color: var(--muted);
-  text-decoration: none;
-  flex-shrink: 0;
-  transition: border-color 0.18s ease, color 0.18s ease;
-}
-
-.kernal-subnav-back:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.kernal-subnav-back svg {
-  width: 15px;
-  height: 15px;
-}
-
-.kernal-subnav-title {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.kernal-subnav-title strong {
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 180px;
-  text-align: right;
-}
-
-.kernal-subnav-title small {
-  font-size: 10px;
-  color: var(--dim);
-  white-space: nowrap;
-}
-
-/* Pill-Rail 5-Tab Bar (Exact Match to sticky-tab-1..5) */
 .kernal-subnav-tabs {
   display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 14px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin-inline: auto;
-}
-
-.kernal-subnav-tabs::-webkit-scrollbar {
-  display: none;
+  align-items: stretch;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
 }
 
 .kernal-subnav-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 6px 13px;
-  border-radius: 10px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
+  position: relative;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: 50px !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--muted) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
   white-space: nowrap;
   cursor: pointer;
-  flex-shrink: 0;
   transition: color 0.18s ease, background 0.18s ease;
 }
 
+.kernal-subnav-tab::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  inset-inline: 12px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .kernal-subnav-tab svg {
-  width: 14px;
-  height: 14px;
+  width: 15px !important;
+  height: 15px !important;
   flex-shrink: 0;
 }
 
 .kernal-subnav-tab:hover {
-  color: var(--ink);
-  background: var(--surface-2);
+  color: var(--ink) !important;
 }
 
 .kernal-subnav-tab[aria-selected="true"] {
-  background: var(--accent);
-  color: var(--accent-ink);
+  color: var(--accent) !important;
+  font-weight: 700 !important;
+}
+
+.kernal-subnav-tab[aria-selected="true"]::after {
+  transform: scaleX(1);
 }
 
 .kernal-subnav-tab[aria-selected="true"] svg {
-  color: var(--accent-ink);
+  color: var(--accent) !important;
+}
+
+.kernal-tab-label-short {
+  display: none;
 }
 
 .kernal-subnav-count {
   font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
-  font-size: 10px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 999px;
-  display: inline-grid;
-  place-items: center;
-  background: var(--surface-2);
+  font-size: 10.5px;
+  font-weight: 600;
   color: var(--dim);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
 }
 
 .kernal-subnav-tab[aria-selected="true"] .kernal-subnav-count {
-  background: color-mix(in srgb, var(--accent-ink) 18%, transparent);
-  color: var(--accent-ink);
+  background: var(--soft);
+  color: var(--accent);
 }
 
-/* Bespoke Architectural Course Switcher (Replaces Ugly Native <select>) */
+/* Course Strip Top Utility Row (Back to Courses + Bespoke Course Switcher) */
+.kernal-course-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  margin-bottom: 26px;
+}
+
+.kernal-course-strip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.kernal-back-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 0.18s ease, color 0.18s ease;
+}
+
+.kernal-back-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.kernal-back-pill svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Bespoke Architectural Course Switcher inside Course Strip */
 .kernal-subnav-switcher {
   position: relative;
   flex-shrink: 0;
@@ -1849,34 +1846,26 @@ body.studio[data-page="subject"] main {
 .kernal-switcher-trigger {
   display: inline-flex !important;
   align-items: center !important;
-  gap: 8px !important;
-  height: 38px !important;
-  min-height: 38px !important;
+  gap: 7px !important;
+  height: 34px !important;
+  min-height: 34px !important;
   padding: 0 12px !important;
-  border-radius: 11px !important;
+  border-radius: 999px !important;
   border: 1px solid var(--line) !important;
-  background: var(--paper) !important;
+  background: var(--bg) !important;
   color: var(--ink) !important;
-  font-size: 12px !important;
+  font-size: 11.5px !important;
   font-weight: 700 !important;
   cursor: pointer;
   white-space: nowrap;
-  max-width: 245px;
-  transition: border-color 0.18s ease, background 0.18s ease;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
 }
 
 .kernal-switcher-trigger:hover,
 .kernal-switcher-trigger[aria-expanded="true"] {
   border-color: var(--accent) !important;
   background: var(--soft) !important;
-}
-
-.kernal-switcher-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  flex-shrink: 0;
+  color: var(--accent) !important;
 }
 
 .kernal-switcher-code {
@@ -1888,15 +1877,6 @@ body.studio[data-page="subject"] main {
   border-radius: 6px;
   background: var(--soft);
   flex-shrink: 0;
-}
-
-.kernal-switcher-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  direction: ltr;
-  text-align: left;
-  min-width: 0;
 }
 
 .kernal-switcher-chevron {
@@ -1916,7 +1896,7 @@ body.studio[data-page="subject"] main {
   position: absolute;
   top: calc(100% + 8px);
   inset-inline-end: 0;
-  width: 296px;
+  width: min(304px, calc(100vw - 32px));
   padding: 6px;
   border-radius: 15px;
   background: var(--paper);
@@ -1991,18 +1971,12 @@ body.studio[data-page="subject"] main {
   color: var(--accent);
 }
 
-/* Compact Course Identity Strip (Matches sticky-tab-1..5) */
-.kernal-course-strip {
+.kernal-course-strip-body {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
   flex-wrap: wrap;
-  padding: 18px 22px;
-  border-radius: 16px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  margin-bottom: 26px;
 }
 
 .kernal-course-strip-main {
@@ -2986,43 +2960,53 @@ body.studio .studio-mobile-nav {
     font-size: 18px !important;
   }
 
-  /* Mobile Sticky Subject Sub-Nav (Matches sticky-tab-1..5 phone view) */
+  /* Mobile Sticky Subject Sub-Nav — All 5 Tabs Always Visible at Once (Zero Horizontal Scroll!) */
   .kernal-subnav-inner {
-    padding: 6px 12px;
-    min-height: 48px;
-    gap: 0;
-  }
-
-  .kernal-subnav-course,
-  .kernal-subnav-switcher {
-    display: none;
+    padding: 4px 6px;
   }
 
   .kernal-subnav-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 2px !important;
     width: 100%;
-    margin-inline: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    gap: 6px;
-    -webkit-overflow-scrolling: touch;
   }
 
   .kernal-subnav-tab {
-    min-height: 36px;
-    padding: 6px 13px;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    background: var(--paper);
+    flex-direction: column !important;
+    gap: 3px !important;
+    min-height: 48px !important;
+    padding: 6px 2px !important;
+    border-radius: 10px !important;
+    font-size: 10.5px !important;
+  }
+
+  .kernal-subnav-tab::after {
+    inset-inline: 18%;
   }
 
   .kernal-subnav-tab[aria-selected="true"] {
-    border-color: var(--accent);
+    background: var(--soft) !important;
+  }
+
+  .kernal-subnav-tab svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  .kernal-tab-label-full,
+  .kernal-subnav-count {
+    display: none !important;
+  }
+
+  .kernal-tab-label-short {
+    display: block !important;
+    line-height: 1.2;
   }
 
   .kernal-course-strip {
-    padding: 16px;
-    gap: 14px;
+    padding: 14px 15px;
+    gap: 12px;
   }
 
   .kernal-course-strip-progress {
