@@ -1361,3 +1361,70 @@
     display: none;
   }
 }
+
+/* Full-Color Exam & Quiz Print Mode */
+@media print {
+  .cg-sum-switcher,
+  .cg-qz-sidebar,
+  .cg-qz-slim-actions,
+  .cg-qz-nav,
+  .cg-qz-kbd-tip,
+  .cg-qz-companion-bar,
+  .cg-qz-reveal-row,
+  .cg-qz-done-actions {
+    display: none !important;
+  }
+
+  .cg-sum-main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .cg-qz-workbench {
+    display: block !important;
+  }
+
+  .cg-qz-slim-head {
+    margin-bottom: 14px !important;
+    border: 1.5px solid #c25e1a !important;
+    background: #fff7ed !important;
+  }
+
+  .cg-qz-card {
+    margin-bottom: 14px !important;
+    border: 1px solid #d8d0c3 !important;
+    background: #ffffff !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .cg-qz-prompt {
+    background: #faf7f2 !important;
+    border: 1px solid #e2d9cb !important;
+    border-inline-start: 4px solid #c25e1a !important;
+  }
+
+  .cg-qz-opt.is-correct {
+    background: #dcfce7 !important;
+    border-color: #16a34a !important;
+    color: #14532d !important;
+  }
+
+  .cg-qz-opt.is-wrong {
+    background: #fee2e2 !important;
+    border-color: #dc2626 !important;
+    color: #7f1d1d !important;
+  }
+
+  .cg-qz-explain-box,
+  .cg-qz-feedback {
+    background: #f0fdf4 !important;
+    border: 1px solid #86efac !important;
+    break-inside: avoid !important;
+  }
+
+  .cg-qz-table-wrap {
+    overflow: visible !important;
+  }
+}

@@ -36,6 +36,9 @@ html[data-study-shell] .study-portal-bar nav a { color:var(--study-accent);font-
 html[data-study-shell] .study-shell-brand { display:inline-flex;align-items:center;gap:9px;direction:ltr;font-size:20px; }
 html[data-study-shell] .study-shell-brand span { width:28px;height:28px;border-radius:4px;display:block;background:url('../favicon.svg') center/contain no-repeat; }
 html[data-study-shell] .study-theme-control { display:flex;align-items:center;gap:8px;font-size:11px; }
+html[data-study-shell] .study-shell-controls { display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap; }
+html[data-study-shell] .study-print-btn { display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--study-accent);background:var(--study-soft);color:var(--study-accent);font:700 12px/1 Alexandria,Tahoma,sans-serif;cursor:pointer;white-space:nowrap; }
+html[data-study-shell] .study-print-btn:hover { background:var(--study-accent);color:var(--study-on-accent); }
 html[data-study-shell] #study-shell-theme { min-height:40px;background:var(--study-soft);border:1px solid var(--study-line);border-radius:8px;padding:5px 10px;opacity:1; }
 html[data-study-shell] .study-shell-skip { position:fixed;inset-inline-start:16px;top:-120px;z-index:1000;background:var(--study-paper);color:var(--study-ink);padding:12px 18px;border:2px solid var(--study-accent); }
 html[data-study-shell] .study-shell-skip:focus { top:12px; }
@@ -61,7 +64,31 @@ html[data-study-shell] #mainReadingHeader > div > div:first-child > div { min-wi
 @media(prefers-reduced-motion:reduce) {
   html[data-study-shell] *,html[data-study-shell] *::before,html[data-study-shell] *::after { animation:none!important;transition:none!important;scroll-behavior:auto!important; }
 }
-@media print { html[data-study-shell] :is(.study-portal-bar,.study-shell-skip) { display:none; } }
+@media print {
+  html[data-study-shell],
+  html[data-study-shell] *,
+  html[data-study-shell] *::before,
+  html[data-study-shell] *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  html[data-study-shell],
+  html[data-study-shell][data-theme="dark"],
+  html[data-study-shell][data-theme="light"],
+  html[data-study-shell][data-theme="reading"] {
+    --study-bg: #ffffff !important;
+    --study-paper: #ffffff !important;
+    --study-ink: #1e2036 !important;
+    --study-muted: #4e5166 !important;
+    --study-accent: #4338ca !important;
+    --study-on-accent: #ffffff !important;
+    --study-soft: #eef2ff !important;
+    --study-line: #d4d8eb !important;
+    color-scheme: light !important;
+  }
+  html[data-study-shell] :is(.study-portal-bar,.study-shell-skip,#sidebar-toc,.study-print-btn) { display:none !important; }
+  html[data-study-shell] :is(.card-surface,.reader-card,.glass-card,.lesson-paper,.sub-box,.balady-box) { break-inside: avoid; page-break-inside: avoid; }
+}
 
 /* Legacy utility tones keep legible foregrounds on the shared dark paper. */
 html[data-study-shell][data-theme="dark"] body :is(.bg-slate-50,.bg-slate-100,.bg-slate-200,.bg-slate-300,[class*="bg-slate-50/"],[class*="bg-slate-100/"],[class*="bg-slate-200/"],[class*="bg-slate-300/"]) { background-color:var(--study-soft)!important; }

@@ -824,6 +824,43 @@
       });
     }
 
+    // Smart Full-Color Print Menu (Current View vs Full Lecture All Slides)
+    const printToggle = document.getElementById('cg-lesson-print-toggle');
+    const printMenu = document.getElementById('cg-lesson-print-menu');
+    const closePrintMenu = () => {
+      if (printMenu) printMenu.hidden = true;
+      if (printToggle) printToggle.setAttribute('aria-expanded', 'false');
+    };
+    if (printToggle && printMenu) {
+      printToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nextOpen = printMenu.hidden;
+        printMenu.hidden = !nextOpen;
+        printToggle.setAttribute('aria-expanded', String(nextOpen));
+      });
+      printMenu.querySelectorAll('[data-cg-print]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const kind = btn.dataset.cgPrint;
+          closePrintMenu();
+          if (kind === 'all' && state.mode !== 'all') {
+            const prevMode = state.mode;
+            setMode('all');
+            document.querySelectorAll('#cg-all-mount img[loading="lazy"]').forEach(img => {
+              img.loading = 'eager';
+            });
+            const restore = () => setMode(prevMode);
+            window.addEventListener('afterprint', restore, { once: true });
+            window.setTimeout(() => window.print(), 260);
+          } else {
+            window.print();
+          }
+        });
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.cg-print-wrap')) closePrintMenu();
+      });
+    }
+
     // Font size controls
     applyFontScale();
     document.getElementById('cg-font-dec')?.addEventListener('click', () => {

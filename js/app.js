@@ -325,6 +325,18 @@ document.addEventListener("DOMContentLoaded", function () {
     renderWeeklySchedule();
   });
 
+  // طباعة الجدول الأسبوعي بالألوان
+  const printScheduleBtn = document.getElementById("kernal-print-schedule-btn");
+  if (printScheduleBtn) {
+    printScheduleBtn.addEventListener("click", function () {
+      document.body.classList.add("kernal-print-schedule-only");
+      const cleanup = () => document.body.classList.remove("kernal-print-schedule-only");
+      window.addEventListener("afterprint", cleanup, { once: true });
+      window.print();
+      window.setTimeout(cleanup, 1200);
+    });
+  }
+
   // الرندر الأولي
   renderCourses();
   renderWeeklySchedule();

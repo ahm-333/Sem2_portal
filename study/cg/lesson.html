@@ -55,6 +55,24 @@
           </button>
         </div>
 
+        <!-- Smart Full-Color Print Menu -->
+        <div class="cg-print-wrap">
+          <button type="button" class="cg-print-btn" id="cg-lesson-print-toggle" aria-expanded="false" aria-controls="cg-lesson-print-menu" title="طباعة الشرح بالألوان أو حفظه PDF">
+            <i data-lucide="printer" aria-hidden="true"></i>
+            <span>طباعة</span>
+          </button>
+          <div class="cg-print-menu" id="cg-lesson-print-menu" role="menu" hidden>
+            <button type="button" class="cg-print-opt" role="menuitem" data-cg-print="current">
+              <i data-lucide="file-text" aria-hidden="true"></i>
+              <span>طباعة العرض الحالي بالألوان<small>الشريحة الحالية أو كشكول الملخص</small></span>
+            </button>
+            <button type="button" class="cg-print-opt" role="menuitem" data-cg-print="all">
+              <i data-lucide="layers" aria-hidden="true"></i>
+              <span>طباعة المحاضرة كاملة بالألوان<small>كل السلايدات مع شرحها وكشكولها</small></span>
+            </button>
+          </div>
+        </div>
+
         <!-- Font Size Controls -->
         <div class="cg-font-group" role="group" aria-label="التحكم في حجم الخط">
           <button type="button" class="cg-icon-btn" id="cg-font-dec" aria-label="تصغير الخط" title="تصغير الخط">A-</button>

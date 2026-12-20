@@ -710,9 +710,18 @@
 
 /* Responsive (Mobile 390px Safe — Zero Overflow) */
 @media (max-width: 780px) {
-  #cg-sum-print-btn,
   .cg-sum-topbar .cg-font-group {
     display: none;
+  }
+
+  #cg-sum-print-btn span {
+    display: none;
+  }
+
+  #cg-sum-print-btn {
+    padding: 0 9px;
+    min-width: 36px;
+    justify-content: center;
   }
 
   .cg-sum-topbar .cg-topbar-inner {
@@ -809,17 +818,36 @@
   .cg-sum-topbar,
   .cg-hw-top-strip,
   .cg-sum-recall-banner,
-  .cg-sum-footer {
+  .cg-sum-footer,
+  .cg-hw-holes {
     display: none !important;
   }
 
   .cg-sum-main {
-    max-width: 100%;
-    padding: 0;
+    max-width: 100% !important;
+    padding: 0 !important;
+    overflow: visible !important;
   }
 
   .cg-hw-sheet {
-    box-shadow: none;
-    border: none;
+    box-shadow: none !important;
+    border-radius: 10px !important;
+    padding: 24px 56px 30px 24px !important;
+    overflow: visible !important;
+  }
+
+  .cg-hw-topic,
+  .cg-hw-table-block,
+  .cg-hw-trap-card,
+  .cg-hw-q-card,
+  .cg-hw-formula-card {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .cg-hw-exam-pill.is-hit {
+    background: rgba(21, 128, 61, 0.14) !important;
+    color: #15803d !important;
+    border-color: rgba(21, 128, 61, 0.42) !important;
   }
 }

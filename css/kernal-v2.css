@@ -5520,3 +5520,174 @@ body.studio .studio-mobile-nav {
     min-height: 36px;
   }
 }
+
+/* ============================================================================
+   FULL-COLOR PRINT BUTTONS & PUBLICATION-GRADE @MEDIA PRINT (ALL PAGES)
+   ============================================================================ */
+.kernal-print-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--line));
+  background: color-mix(in srgb, var(--accent) 12%, var(--paper, var(--surface)));
+  color: var(--accent);
+  font-family: 'Alexandria', Tahoma, sans-serif;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter 0.16s ease, transform 0.16s ease;
+}
+
+.kernal-print-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.kernal-print-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.kernal-schedule-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cg-exp-print-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@page {
+  size: A4;
+  margin: 11mm;
+}
+
+@media print {
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    box-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* Switch dark surfaces to crisp full-color paper palette so colors pop without black ink waste */
+  html,
+  html[data-theme="dark"],
+  html[data-theme="light"],
+  html[data-theme="reading"],
+  body {
+    --bg: #ffffff !important;
+    --paper: #ffffff !important;
+    --surface: #fbf9f5 !important;
+    --surface-2: #f6f2eb !important;
+    --ink: #181614 !important;
+    --muted: #4b463f !important;
+    --line: #ddd6ca !important;
+    --line-strong: #c8bfb0 !important;
+    --accent: #b85d19 !important;
+    --accent-strong: #9a3412 !important;
+    --accent-soft: #ffedd5 !important;
+    --accent-2: #15803d !important;
+    --warning: #b45309 !important;
+    background: #ffffff !important;
+    color: #181614 !important;
+    color-scheme: light !important;
+  }
+
+  /* Hide interactive navigation chrome, modals, mobile bottom docks, and buttons */
+  .kernal-scroll-thread,
+  .a1-skip,
+  body > header.a1-navbar,
+  #kernal-course-subnav,
+  .kernal-mobile-dock,
+  .kernal-hero,
+  .kernal-footer,
+  footer,
+  .kernal-print-btn,
+  .kernal-sg-toggle-btn,
+  .kernal-sg-step-cta,
+  .kernal-sg-important-cta,
+  .kernal-qe-filters,
+  .kernal-qe-subbar,
+  .cg-exp-section-tabs,
+  .cg-exp-filters-bar,
+  .cg-exp-v-toggle,
+  .a1-schedule-change-btn,
+  .kernal-drive-pill,
+  .kernal-file-actions,
+  #student-profile-modal,
+  #backup-modal,
+  #pdf-preview-modal,
+  #lecture-study-modal,
+  #midterm-modal,
+  [data-open-profile-modal],
+  [data-open-backup-modal] {
+    display: none !important;
+  }
+
+  main,
+  #kernal-subject-app,
+  #schedule-section {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* If printing from Home schedule button, print ONLY the schedule cleanly */
+  body.kernal-print-schedule-only #courses-section,
+  body.kernal-print-schedule-only #studio-continue,
+  body.kernal-print-schedule-only #studio-library,
+  body.kernal-print-schedule-only .kernal-welcome {
+    display: none !important;
+  }
+
+  .kernal-study-guide,
+  .kernal-sg-step,
+  .kernal-sg-important,
+  .kernal-file-row,
+  .cg-exp-kpi-card,
+  .cg-exp-v-card,
+  .cg-exp-q-card,
+  .cg-exp-matrix-box,
+  .cg-exp-model-table-wrap,
+  .cg-exp-plot-card,
+  .kernal-sched-card {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .cg-exp-table-scroll,
+  .cg-exp-mat-eq {
+    overflow: visible !important;
+    max-width: 100% !important;
+  }
+
+  .cg-exp-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+
+  .kernal-sg-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .cg-exp-plot-svg {
+    background: #faf8f4 !important;
+    border: 1px solid #d6cfc2 !important;
+  }
+}

@@ -983,6 +983,46 @@
     syncThemeButtons();
     render();
 
+    // Smart Full-Color Print Menu (Full Exam with Answers vs Blank Practice Sheet)
+    const qzPrintToggle = document.getElementById('cg-quiz-print-toggle');
+    const qzPrintMenu = document.getElementById('cg-quiz-print-menu');
+    const closeQzPrintMenu = () => {
+      if (qzPrintMenu) qzPrintMenu.hidden = true;
+      if (qzPrintToggle) qzPrintToggle.setAttribute('aria-expanded', 'false');
+    };
+    if (qzPrintToggle && qzPrintMenu) {
+      qzPrintToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nextOpen = qzPrintMenu.hidden;
+        qzPrintMenu.hidden = !nextOpen;
+        qzPrintToggle.setAttribute('aria-expanded', String(nextOpen));
+      });
+      qzPrintMenu.querySelectorAll('[data-qz-print]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const kind = btn.dataset.qzPrint;
+          closeQzPrintMenu();
+          const prevSheet = state.sheetView;
+          const prevReveal = state.showAllAnswers;
+          const prevFilter = state.filter;
+          state.filter = 'all';
+          state.sheetView = true;
+          state.showAllAnswers = (kind === 'answers');
+          render();
+          const restore = () => {
+            state.sheetView = prevSheet;
+            state.showAllAnswers = prevReveal;
+            state.filter = prevFilter;
+            render();
+          };
+          window.addEventListener('afterprint', restore, { once: true });
+          window.setTimeout(() => window.print(), 120);
+        });
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.cg-print-wrap')) closeQzPrintMenu();
+      });
+    }
+
     document.getElementById('cg-font-dec')?.addEventListener('click', () => {
       state.fontScale -= 0.06;
       applyFontScale();

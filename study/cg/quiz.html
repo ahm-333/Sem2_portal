@@ -35,6 +35,23 @@
       </div>
 
       <div class="cg-topbar-actions">
+        <div class="cg-print-wrap">
+          <button type="button" class="cg-print-btn" id="cg-quiz-print-toggle" aria-expanded="false" aria-controls="cg-quiz-print-menu" title="طباعة الأسئلة أو الامتحان بالألوان">
+            <i data-lucide="printer" aria-hidden="true"></i>
+            <span>طباعة</span>
+          </button>
+          <div class="cg-print-menu" id="cg-quiz-print-menu" role="menu" hidden>
+            <button type="button" class="cg-print-opt" role="menuitem" data-qz-print="answers">
+              <i data-lucide="check-circle-2" aria-hidden="true"></i>
+              <span>طباعة بالإجابات والشرح كامل<small>كل الأسئلة محلولة ومشروحة بالألوان</small></span>
+            </button>
+            <button type="button" class="cg-print-opt" role="menuitem" data-qz-print="blank">
+              <i data-lucide="file-text" aria-hidden="true"></i>
+              <span>طباعة كورقة اختبار فاضية<small>كل الأسئلة بدون إجابات للتدريب</small></span>
+            </button>
+          </div>
+        </div>
+
         <div class="cg-font-group" role="group" aria-label="التحكم في حجم الخط">
           <button type="button" class="cg-icon-btn" id="cg-font-dec" aria-label="تصغير الخط" title="تصغير الخط">A-</button>
           <button type="button" class="cg-icon-btn" id="cg-font-inc" aria-label="تكبير الخط" title="تكبير الخط">A+</button>

@@ -700,6 +700,7 @@
     applyFontScale();
     syncThemeButtons();
 
+    document.getElementById('cg-mastery-print-btn')?.addEventListener('click', () => window.print());
     document.getElementById('cg-font-dec')?.addEventListener('click', () => { state.fontScale -= 0.08; applyFontScale(); });
     document.getElementById('cg-font-inc')?.addEventListener('click', () => { state.fontScale += 0.08; applyFontScale(); });
     document.querySelectorAll('[data-theme-btn]').forEach(btn => {

@@ -173,6 +173,9 @@
           <button type="button" class="kernal-subnav-icon-btn" id="kernal-subnav-timer-btn" data-open-power-tool="timer" aria-label="مؤقت المذاكرة" title="مؤقت المذاكرة والتركيز">
             <i data-lucide="alarm-clock" aria-hidden="true"></i>
           </button>
+          <button type="button" class="kernal-subnav-icon-btn" id="kernal-subnav-print-btn" aria-label="طباعة الصفحة بالألوان" title="طباعة الصفحة بالألوان أو حفظها PDF">
+            <i data-lucide="printer" aria-hidden="true"></i>
+          </button>
           <button type="button" class="kernal-subnav-icon-btn" id="kernal-subnav-theme-btn" aria-label="تبديل وضع العرض" title="تبديل وضع العرض (نهاري / ليلي / قراءة)">
             <i data-lucide="sun" aria-hidden="true"></i>
           </button>
@@ -183,6 +186,11 @@
       </div>
     `;
     header.after(subnav);
+
+    const subnavPrintBtn = document.getElementById('kernal-subnav-print-btn');
+    if (subnavPrintBtn) {
+      subnavPrintBtn.addEventListener('click', () => window.print());
+    }
 
     const themeBtn = document.getElementById('kernal-subnav-theme-btn');
     function syncSubnavThemeIcon() {

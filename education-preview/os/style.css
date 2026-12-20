@@ -15,4 +15,4 @@ html[data-theme="dark"] .validation-message{color:#fda4af}
 html[data-theme="reading"] .role-detail,html[data-theme="reading"] .visual-canvas,html[data-theme="reading"] .skip{background:var(--paper);color:var(--ink)}
 html[data-theme="reading"] .feedback{background:#f9e8ea;color:#7f1d2e;border-color:#912a3b}
 html[data-theme="reading"] .feedback.correct{background:#e3f3ea;color:#14532d;border-color:#216741}
-@media print{.site-header,.lesson-index,.primary,#reset,button{display:none}.lesson-paper{border:0;padding:0}.lesson-layout{display:block}main{padding:0}.intro{padding:0}.question,.role-figure{break-inside:avoid}body{background:white;font-size:12pt}}
+@media print{*{ -webkit-print-color-adjust:exact!important; print-color-adjust:exact!important; }.site-header,.lesson-index,.primary,#reset,button{display:none}.lesson-paper{border:0;padding:0}.lesson-layout{display:block}main{padding:0}.intro{padding:0}.question,.role-figure{break-inside:avoid}body{background:white;color:#181614;font-size:12pt}}

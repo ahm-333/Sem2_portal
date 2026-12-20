@@ -1448,25 +1448,45 @@
             </div>
           </section>
 
-          <nav class="cg-exp-section-tabs" role="tablist" aria-label="أقسام داشبورد الأسئلة المتوقعة">
-            <button type="button" role="tab" class="cg-exp-tab-btn ${state.activeTab === 'problems' ? 'is-active' : ''}" data-exp-tab="problems" aria-selected="${state.activeTab === 'problems'}">
-              <i data-lucide="calculator" aria-hidden="true"></i>
-              <span>مسائل المحاضرات والامتحانات (${PINNED_PROBLEMS.length})</span>
+          <div class="cg-exp-print-row">
+            <nav class="cg-exp-section-tabs" role="tablist" aria-label="أقسام داشبورد الأسئلة المتوقعة">
+              <button type="button" role="tab" class="cg-exp-tab-btn ${state.activeTab === 'problems' ? 'is-active' : ''}" data-exp-tab="problems" aria-selected="${state.activeTab === 'problems'}">
+                <i data-lucide="calculator" aria-hidden="true"></i>
+                <span>مسائل المحاضرات والامتحانات (${PINNED_PROBLEMS.length})</span>
+              </button>
+              <button type="button" role="tab" class="cg-exp-tab-btn ${state.activeTab === 'theory' ? 'is-active' : ''}" data-exp-tab="theory" aria-selected="${state.activeTab === 'theory'}">
+                <i data-lucide="check-circle-2" aria-hidden="true"></i>
+                <span>الاختياري والصح والغلط (${EXPECTED_QUESTIONS.length})</span>
+              </button>
+              <button type="button" role="tab" class="cg-exp-tab-btn ${state.activeTab === 'analytics' ? 'is-active' : ''}" data-exp-tab="analytics" aria-selected="${state.activeTab === 'analytics'}">
+                <i data-lucide="sparkles" aria-hidden="true"></i>
+                <span>خريطة تكرار الموضوعات (10)</span>
+              </button>
+            </nav>
+            <button type="button" class="kernal-print-btn" id="cg-exp-print-btn" title="طباعة الداشبورد بالألوان أو حفظه PDF">
+              <i data-lucide="printer" aria-hidden="true"></i>
+              <span>طباعة بالألوان (PDF)</span>
             </button>
-            <button type="button" role="tab" class="cg-exp-tab-btn ${state.activeTab === 'theory' ? 'is-active' : ''}" data-exp-tab="theory" aria-selected="${state.activeTab === 'theory'}">
-              <i data-lucide="check-circle-2" aria-hidden="true"></i>
-              <span>الاختياري والصح والغلط (${EXPECTED_QUESTIONS.length})</span>
-            </button>
-            <button type="button" role="tab" class="cg-exp-tab-btn ${state.activeTab === 'analytics' ? 'is-active' : ''}" data-exp-tab="analytics" aria-selected="${state.activeTab === 'analytics'}">
-              <i data-lucide="sparkles" aria-hidden="true"></i>
-              <span>خريطة تكرار الموضوعات (10)</span>
-            </button>
-          </nav>
+          </div>
 
           ${bodyHtml}
         </div>
       `;
 
+      mountEl.querySelector('#cg-exp-print-btn')?.addEventListener('click', () => {
+        const prevOpen = new Set(state.openProblemIds);
+        if (state.activeTab === 'problems') {
+          PINNED_PROBLEMS.forEach((p) => state.openProblemIds.add(p.id));
+          render();
+        }
+        const restore = () => {
+          state.openProblemIds.clear();
+          prevOpen.forEach((id) => state.openProblemIds.add(id));
+          render();
+        };
+        window.addEventListener('afterprint', restore, { once: true });
+        window.setTimeout(() => window.print(), 60);
+      });
       mountEl.querySelectorAll('[data-exp-tab]').forEach((b) => {
         b.addEventListener('click', () => { state.activeTab = b.dataset.expTab; render(); });
       });

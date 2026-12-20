@@ -20,8 +20,10 @@
     shell.className = 'study-portal-bar';
     shell.innerHTML = '<a class="study-shell-brand" href="../../index.html" aria-label="Kernal — الصفحة الرئيسية"><span aria-hidden="true"></span><b lang="en">Kernal</b></a>' +
       '<nav aria-label="التنقل في المقرر"><a href="../../subject.html?id=' + course[0] + '&kind=lectures">' + course[1] + '</a><span aria-hidden="true">/</span><span>شرح تفاعلي</span></nav>' +
-      '<label class="study-theme-control" for="study-shell-theme"><span>المظهر</span><select id="study-shell-theme"><option value="light">فاتح</option><option value="dark">داكن</option><option value="reading">قراءة</option></select></label>';
+      '<div class="study-shell-controls"><button type="button" class="study-print-btn" id="study-shell-print-btn" title="طباعة الدرس بالألوان أو حفظه PDF">طباعة بالألوان</button>' +
+      '<label class="study-theme-control" for="study-shell-theme"><span>المظهر</span><select id="study-shell-theme"><option value="light">فاتح</option><option value="dark">داكن</option><option value="reading">قراءة</option></select></label></div>';
     document.body.prepend(shell);
+    shell.querySelector('#study-shell-print-btn')?.addEventListener('click', () => window.print());
     const main = document.querySelector('main');
     if (main) {
       if (!main.id) main.id = 'study-main';
