@@ -8,6 +8,74 @@
   padding: 18px 20px 72px;
 }
 
+/* Chapter & Past Exam Switcher Strip */
+.cg-sum-switcher {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.cg-sum-lec-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 13px 6px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: 'Alexandria', Tahoma, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.cg-sum-lec-pill:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  transform: translateY(-1px);
+}
+
+.cg-sum-lec-pill.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.cg-sum-lec-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 7px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--accent-strong);
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 0.76rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.cg-sum-lec-pill.is-active .cg-sum-lec-num {
+  background: rgba(0, 0, 0, 0.18);
+  border-color: rgba(0, 0, 0, 0.14);
+  color: var(--accent-ink);
+}
+
 /* Slim Header Strip above the 2-Column Workbench */
 .cg-qz-slim-head {
   display: flex;
@@ -1223,7 +1291,8 @@
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
     gap: 6px;
-    padding: 2px 0 6px;
+    padding: 8px;
+    margin-bottom: 12px;
   }
 
   .cg-sum-switcher::-webkit-scrollbar,
