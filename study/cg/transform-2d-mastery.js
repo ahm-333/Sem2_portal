@@ -848,7 +848,88 @@
     applyFontScale();
     syncThemeButtons();
 
-    document.getElementById('cg-mastery-print-btn')?.addEventListener('click', () => window.print());
+    function printCompleteBooklet() {
+      const lawsHtml = LAW_LESSONS.map((lesson, i) => `
+        <article class="cg-calm-sheet cg-print-item">
+          <header class="cg-calm-head">
+            <span class="cg-calm-kicker">${esc(lesson.kicker || `الخطوة ${i + 1}`)}</span>
+            <h3 class="cg-calm-title">${esc(lesson.title)}</h3>
+            ${lesson.lead ? `<p class="cg-calm-lead">${esc(lesson.lead)}</p>` : ''}
+          </header>
+          ${lesson.render()}
+          ${lesson.zaitona ? `<div class="cg-zaitona-box"><span class="cg-zaitona-head">خلاصة الخطوة:</span><p>${esc(lesson.zaitona)}</p></div>` : ''}
+        </article>
+      `).join('');
+
+      const probsHtml = SOLVED_QUESTIONS.map((item, i) => {
+        const givenHtml = (item.given || []).map(g => `<span class="cg-given-chip">معطى: <strong>${esc(g)}</strong></span>`).join('');
+        return `
+          <article class="cg-calm-sheet cg-print-item">
+            <div class="cg-question-banner">
+              <div class="cg-question-banner-top">
+                <span class="cg-question-banner-tag">مسألة ${i + 1} · ${esc(item.tag)}</span>
+                <span class="cg-lab-pill" lang="en">REAL EXAM PROBLEM</span>
+              </div>
+              <p class="cg-exam-prompt-en" lang="en">${esc(item.examEn)}</p>
+              <p class="cg-exam-prompt-ar">${esc(item.examAr)}</p>
+              <div class="cg-given-strip">
+                ${givenHtml}
+                ${item.find ? `<span class="cg-given-chip is-find">المطلوب: <span lang="en" dir="ltr">${esc(item.find)}</span></span>` : ''}
+              </div>
+            </div>
+            ${item.render()}
+          </article>
+        `;
+      }).join('');
+
+      const examHtml = EXAM_BANK.map((q, i) => `
+        <article class="cg-quiz-card cg-print-exam-card">
+          <div class="cg-print-q-num" lang="en">Q${i + 1} / ${EXAM_BANK.length}</div>
+          <p class="cg-quiz-q" lang="en">${esc(q.q)}</p>
+          <div class="cg-quiz-opts">
+            ${q.opts.map((opt, j) => `<div class="cg-quiz-opt ${j === q.ans ? 'is-correct' : ''}">${j === q.ans ? '✓ ' : ''}${esc(opt)}</div>`).join('')}
+          </div>
+          <div class="cg-quiz-feedback is-correct">
+            <strong>الإجابة الصحيحة والشرح:</strong>
+            <div>${esc(q.explain)}</div>
+          </div>
+        </article>
+      `).join('');
+
+      document.getElementById('cg-print-booklet')?.remove();
+      const booklet = document.createElement('div');
+      booklet.id = 'cg-print-booklet';
+      booklet.className = 'cg-print-booklet';
+      booklet.innerHTML = `
+        <header class="cg-print-cover">
+          <div class="cg-print-cover-meta" lang="en">KERNAL · CS222 COMPUTER GRAPHICS · MASTERY GUIDE</div>
+          <h1>الدليل الشامل لحل مسائل التحويلات الهندسية 2D</h1>
+          <p>${LAW_LESSONS.length} خطوات قوانين ومصفوفات · ${SOLVED_QUESTIONS.length} مسائل فاينل محلولة · ${EXAM_BANK.length} سؤال محلول ومشروح بالكامل.</p>
+        </header>
+        <section class="cg-print-section">
+          <h2 class="cg-print-section-title">القسم الأول: جميع القوانين والمصفوفات (${LAW_LESSONS.length})</h2>
+          ${lawsHtml}
+        </section>
+        <section class="cg-print-section is-page-break">
+          <h2 class="cg-print-section-title">القسم الثاني: جميع مسائل الامتحان المحلولة (${SOLVED_QUESTIONS.length})</h2>
+          ${probsHtml}
+        </section>
+        <section class="cg-print-section is-page-break">
+          <h2 class="cg-print-section-title">القسم الثالث: بنك الأسئلة محلول ومشروح بالكامل (${EXAM_BANK.length})</h2>
+          ${examHtml}
+        </section>
+      `;
+      document.body.appendChild(booklet);
+      document.body.classList.add('cg-printing-booklet');
+      const cleanup = () => {
+        document.body.classList.remove('cg-printing-booklet');
+        booklet.remove();
+      };
+      window.addEventListener('afterprint', cleanup, { once: true });
+      window.setTimeout(() => window.print(), 100);
+    }
+
+    document.getElementById('cg-mastery-print-btn')?.addEventListener('click', printCompleteBooklet);
     document.getElementById('cg-font-dec')?.addEventListener('click', () => { state.fontScale -= 0.08; applyFontScale(); });
     document.getElementById('cg-font-inc')?.addEventListener('click', () => { state.fontScale += 0.08; applyFontScale(); });
     document.querySelectorAll('[data-theme-btn]').forEach(btn => {

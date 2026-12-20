@@ -424,18 +424,19 @@
     let quizHtml = '';
     if (slide.quiz) {
       const q = slide.quiz;
+      const revealQuiz = Boolean(isAnswered || opts.revealQuiz);
       const optButtons = q.options.map((opt, idx) => {
         let cls = 'cg-quiz-opt';
-        if (isAnswered) {
+        if (revealQuiz) {
           if (idx === q.correct) cls += ' is-correct';
-          else if (idx === chosenIdx) cls += ' is-wrong';
+          else if (isAnswered && idx === chosenIdx) cls += ' is-wrong';
         }
-        return `<button type="button" class="${cls}" data-quiz-slide="${slide.num}" data-quiz-opt="${idx}" ${isAnswered ? 'disabled' : ''}>${esc(opt)}</button>`;
+        return `<button type="button" class="${cls}" data-quiz-slide="${slide.num}" data-quiz-opt="${idx}" ${revealQuiz ? 'disabled' : ''}>${esc(opt)}</button>`;
       }).join('');
 
-      const feedback = isAnswered
-        ? `<div class="cg-quiz-feedback ${chosenIdx === q.correct ? 'is-correct' : 'is-wrong'}" role="status">
-            <strong>${chosenIdx === q.correct ? 'إجابة صحيحة — ممتاز!' : 'إجابة غير دقيقة — راجع التفسير:'}</strong>
+      const feedback = revealQuiz
+        ? `<div class="cg-quiz-feedback ${(!isAnswered || chosenIdx === q.correct) ? 'is-correct' : 'is-wrong'}" role="status">
+            <strong>${isAnswered ? (chosenIdx === q.correct ? 'إجابة صحيحة — ممتاز!' : 'إجابة غير دقيقة — راجع التفسير:') : 'الإجابة الصحيحة والشرح:'}</strong>
             <div>${formatRichText(q.explanation)}</div>
           </div>`
         : '';
@@ -560,33 +561,42 @@
     storage.setItem(STORAGE_KEY, currentSlide.num);
   }
 
-  function renderSingleMode() {
+  function renderSingleMode(extraOpts) {
     const mount = document.getElementById('cg-single-mount');
     if (!mount) return;
     const slide = lesson.slides[state.index];
-    mount.innerHTML = renderSlideCard(slide, { eager: true, openDepth: false });
+    mount.innerHTML = renderSlideCard(slide, Object.assign({ eager: true, openDepth: false, revealQuiz: false }, extraOpts || {}));
     updateHeaderAndProgress();
     refreshIcons(mount);
   }
 
-  function renderAllMode() {
+  function renderAllMode(extraOpts) {
     const mount = document.getElementById('cg-all-mount');
     const countEl = document.getElementById('cg-all-count');
     if (!mount) return;
-
-    const list = state.examOnly
+    const opts = extraOpts || {};
+    const list = (!opts.ignoreFilter && state.examOnly)
       ? lesson.slides.filter(s => Boolean(s.examSpot))
       : lesson.slides;
 
     if (countEl) {
-      countEl.textContent = state.examOnly
+      countEl.textContent = (!opts.ignoreFilter && state.examOnly)
         ? `${list.length} سلايد بها مواضع امتحان من أصل ${lesson.slides.length}`
         : `عرض جميع السلايدات (${list.length} سلايد)`;
     }
 
-    mount.innerHTML = list.map((s, idx) => renderSlideCard(s, {
-      eager: idx < 2,
-      openDepth: state.expandDepth
+    const headerBanner = opts.printBanner
+      ? `<header class="cg-print-cover">
+          <div class="cg-print-cover-meta" lang="en">KERNAL · COMPUTER GRAPHICS · ${esc(lesson.code || 'CS222')}</div>
+          <h1>${esc(lesson.title)}</h1>
+          <p>${list.length} شريحة مشروحة بالكامل مع ملخص الكشكول المسطّر ومواضع وأسئلة الامتحان المحلولة.</p>
+        </header>`
+      : '';
+
+    mount.innerHTML = headerBanner + list.map((s, idx) => renderSlideCard(s, {
+      eager: opts.eagerAll ? true : idx < 2,
+      openDepth: opts.openDepth !== undefined ? opts.openDepth : state.expandDepth,
+      revealQuiz: Boolean(opts.revealQuiz)
     })).join('');
     updateHeaderAndProgress();
     refreshIcons(mount);
@@ -877,17 +887,32 @@
         btn.addEventListener('click', () => {
           const kind = btn.dataset.cgPrint;
           closePrintMenu();
-          if (kind === 'all' && state.mode !== 'all') {
-            const prevMode = state.mode;
+          const prevMode = state.mode;
+          const prevRecall = state.notebookRecall;
+          const restore = () => {
+            state.notebookRecall = prevRecall;
+            setMode(prevMode);
+          };
+          window.addEventListener('afterprint', restore, { once: true });
+
+          if (kind === 'all') {
             setMode('all');
-            document.querySelectorAll('#cg-all-mount img[loading="lazy"]').forEach(img => {
-              img.loading = 'eager';
-            });
-            const restore = () => setMode(prevMode);
-            window.addEventListener('afterprint', restore, { once: true });
-            window.setTimeout(() => window.print(), 260);
+            renderAllMode({ eagerAll: true, openDepth: true, revealQuiz: true, ignoreFilter: true, printBanner: true });
+            window.setTimeout(() => window.print(), 350);
+          } else if (kind === 'notebook') {
+            state.notebookRecall = false;
+            setMode('notebook');
+            window.setTimeout(() => window.print(), 140);
           } else {
-            window.print();
+            if (state.mode === 'single') {
+              renderSingleMode({ eager: true, openDepth: true, revealQuiz: true });
+            } else if (state.mode === 'all') {
+              renderAllMode({ eagerAll: true, openDepth: true, revealQuiz: true });
+            } else if (state.mode === 'notebook') {
+              state.notebookRecall = false;
+              renderNotebookMode();
+            }
+            window.setTimeout(() => window.print(), 140);
           }
         });
       });

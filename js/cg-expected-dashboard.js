@@ -1474,18 +1474,76 @@
       `;
 
       mountEl.querySelector('#cg-exp-print-btn')?.addEventListener('click', () => {
-        const prevOpen = new Set(state.openProblemIds);
-        if (state.activeTab === 'problems') {
-          PINNED_PROBLEMS.forEach((p) => state.openProblemIds.add(p.id));
-          render();
-        }
-        const restore = () => {
-          state.openProblemIds.clear();
-          prevOpen.forEach((id) => state.openProblemIds.add(id));
-          render();
+        const prevTab = state.activeTab;
+        const prevProbFilter = state.probFilter;
+        const prevCh = state.qChapterFilter;
+        const prevType = state.qTypeFilter;
+        const prevFocus = state.qFocusFilter;
+        const prevTopic = state.topicFilter;
+        const prevOpenProbs = new Set(state.openProblems);
+        const prevOpenQs = new Set(state.openQuestions);
+
+        // Render ALL 3 sections completely (all 8 solved problems expanded + all 32 solved Qs expanded + all 10 topic bars)
+        state.probFilter = 'all';
+        state.qChapterFilter = 'all';
+        state.qTypeFilter = 'all';
+        state.qFocusFilter = 'all';
+        state.topicFilter = 'all';
+        PINNED_PROBLEMS.forEach((p) => state.openProblems.add(p.id));
+        EXPECTED_QUESTIONS.forEach((q) => state.openQuestions.add(q.id));
+
+        const booklet = document.createElement('div');
+        booklet.id = 'cg-exp-print-booklet';
+        booklet.className = 'kernal-print-booklet cg-exp-dash';
+        booklet.innerHTML = `
+          <header class="kernal-print-cover">
+            <div class="kernal-print-cover-meta" lang="en">KERNAL · CS222 COMPUTER GRAPHICS · EXPECTED EXAM GUIDE</div>
+            <h1>الملف الشامل للأسئلة المتوقعة ومسائل المحاضرات المحلولة</h1>
+            <p>تحليل 12 امتحان سابق (2020–2026) · ${PINNED_PROBLEMS.length} مسائل محلولة بالجدول والمصفوفات والرسمة · ${EXPECTED_QUESTIONS.length} سؤال اختياري وصح وغلط وأكمل محلول ومشروح · خريطة تكرار الموضوعات.</p>
+          </header>
+          <section class="cg-exp-kpi-grid">
+            <div class="cg-exp-kpi-card"><span class="cg-exp-kpi-label">الامتحانات المحلّلة</span><strong class="cg-exp-kpi-val" lang="en">12</strong></div>
+            <div class="cg-exp-kpi-card"><span class="cg-exp-kpi-label">أسئلة داخل المنهج</span><strong class="cg-exp-kpi-val" lang="en">533</strong></div>
+            <div class="cg-exp-kpi-card is-accent"><span class="cg-exp-kpi-label">مسائل محلولة</span><strong class="cg-exp-kpi-val" lang="en">${PINNED_PROBLEMS.length}</strong></div>
+            <div class="cg-exp-kpi-card is-sage"><span class="cg-exp-kpi-label">أسئلة متوقعة محلولة</span><strong class="cg-exp-kpi-val" lang="en">${EXPECTED_QUESTIONS.length}</strong></div>
+          </section>
+          <div class="kernal-print-part">
+            <h2 class="kernal-print-part-title">القسم الأول: جميع مسائل المحاضرات والامتحانات بالحل النموذجي (${PINNED_PROBLEMS.length})</h2>
+            ${renderProblemsSection()}
+          </div>
+          <div class="kernal-print-part is-page-break">
+            <h2 class="kernal-print-part-title">القسم الثاني: جميع أسئلة الاختياري والصح والغلط وأكمل محلولة ومشروحة (${EXPECTED_QUESTIONS.length})</h2>
+            ${renderTheorySection()}
+          </div>
+          <div class="kernal-print-part is-page-break">
+            <h2 class="kernal-print-part-title">القسم الثالث: خريطة تكرار الموضوعات في الامتحانات</h2>
+            ${renderAnalyticsSection()}
+          </div>
+        `;
+
+        // Restore in-memory filters immediately, keep booklet mounted only during print
+        state.activeTab = prevTab;
+        state.probFilter = prevProbFilter;
+        state.qChapterFilter = prevCh;
+        state.qTypeFilter = prevType;
+        state.qFocusFilter = prevFocus;
+        state.topicFilter = prevTopic;
+        state.openProblems.clear();
+        prevOpenProbs.forEach((id) => state.openProblems.add(id));
+        state.openQuestions.clear();
+        prevOpenQs.forEach((id) => state.openQuestions.add(id));
+
+        document.getElementById('cg-exp-print-booklet')?.remove();
+        document.body.appendChild(booklet);
+        document.body.classList.add('kernal-printing-booklet');
+        if (window.PortalUI?.icons) window.PortalUI.icons(booklet);
+
+        const cleanup = () => {
+          document.body.classList.remove('kernal-printing-booklet');
+          booklet.remove();
         };
-        window.addEventListener('afterprint', restore, { once: true });
-        window.setTimeout(() => window.print(), 60);
+        window.addEventListener('afterprint', cleanup, { once: true });
+        window.setTimeout(() => window.print(), 100);
       });
       mountEl.querySelectorAll('[data-exp-tab]').forEach((b) => {
         b.addEventListener('click', () => { state.activeTab = b.dataset.expTab; render(); });

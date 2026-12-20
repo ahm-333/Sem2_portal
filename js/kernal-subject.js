@@ -189,7 +189,86 @@
 
     const subnavPrintBtn = document.getElementById('kernal-subnav-print-btn');
     if (subnavPrintBtn) {
-      subnavPrintBtn.addEventListener('click', () => window.print());
+      subnavPrintBtn.addEventListener('click', () => {
+        // If student is inside Expected Questions Dashboard, delegate to its complete 3-section booklet printer
+        const expPrintBtn = document.getElementById('cg-exp-print-btn');
+        if (expPrintBtn && activeTab === 'quizzes' && quizSubView === 'expected') {
+          expPrintBtn.click();
+          return;
+        }
+        // Build a clean organized print booklet header + complete active tab content
+        const tabLabels = {
+          files: 'دليل المذاكرة وملفات المحاضرات',
+          interactive: 'الشرح التفاعلي وأدلة المسائل',
+          videos: 'فيديوهات الشرح',
+          summaries: 'ملخصات الفصول',
+          quizzes: 'الكويزات والامتحانات'
+        };
+        const booklet = document.createElement('div');
+        booklet.id = 'kernal-subject-print-booklet';
+        booklet.className = 'kernal-print-booklet';
+
+        let extraStudyGuideHtml = '';
+        if (activeTab === 'files' && STUDY_PATHS.length) {
+          extraStudyGuideHtml = `
+            <div class="kernal-print-part">
+              <h2 class="kernal-print-part-title">طرق المذاكرة الثلاثة المقترحة في المادة</h2>
+              ${STUDY_PATHS.map((p) => `
+                <section class="kernal-study-guide ${p.tone}">
+                  <div class="kernal-sg-head">
+                    <div class="kernal-sg-head-copy">
+                      <span class="kernal-sg-kicker">${esc(p.badge)}</span>
+                      <h2>${esc(p.title)}</h2>
+                    </div>
+                  </div>
+                  <p class="kernal-sg-intro">${esc(p.intro)}</p>
+                  <ol class="kernal-sg-steps">
+                    ${p.steps.map((st, idx) => `
+                      <li class="kernal-sg-step">
+                        <span class="kernal-sg-step-num" lang="en">${String(idx + 1).padStart(2, '0')}</span>
+                        <div class="kernal-sg-step-body"><strong>${esc(st.title)}</strong><p>${esc(st.desc)}</p></div>
+                      </li>
+                    `).join('')}
+                  </ol>
+                </section>
+              `).join('')}
+              <div class="kernal-sg-important">
+                <div class="kernal-sg-important-copy">
+                  <span class="kernal-sg-important-badge">تركيز مهم جداً</span>
+                  <p><strong>ركّز جداً على الأمثلة المحلولة في المحاضرات</strong> لأنها مهمة جداً جداً وبتيجي في الميدتيرم والفاينل بنفس الأفكار — راجعها كلها كويس قبل الامتحان!</p>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        const activePaneEl = document.getElementById(`kernal-pane-${activeTab}`);
+        const paneClone = activePaneEl ? activePaneEl.cloneNode(true) : null;
+        if (paneClone && extraStudyGuideHtml) {
+          paneClone.querySelector('.kernal-study-guide')?.remove();
+        }
+
+        const coverMeta = ['KERNAL', display.code, display.name].filter(Boolean).join(' · ');
+        booklet.innerHTML = `
+          <header class="kernal-print-cover">
+            <div class="kernal-print-cover-meta" lang="en">${esc(coverMeta)}</div>
+            <h1>${esc(course.arabicName)} — ${esc(tabLabels[activeTab] || 'المحتوى الدراسي')}</h1>
+            <p>نسخة منظمة للطباعة الملونة من منصة كيرنال.</p>
+          </header>
+          ${extraStudyGuideHtml}
+          <div class="kernal-print-part">${paneClone ? paneClone.innerHTML : ''}</div>
+        `;
+
+        document.getElementById('kernal-subject-print-booklet')?.remove();
+        document.body.appendChild(booklet);
+        document.body.classList.add('kernal-printing-booklet');
+        const cleanup = () => {
+          document.body.classList.remove('kernal-printing-booklet');
+          booklet.remove();
+        };
+        window.addEventListener('afterprint', cleanup, { once: true });
+        window.setTimeout(() => window.print(), 80);
+      });
     }
 
     const themeBtn = document.getElementById('kernal-subnav-theme-btn');

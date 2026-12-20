@@ -512,7 +512,23 @@
     });
 
     document.getElementById('cg-sum-print-btn')?.addEventListener('click', () => {
-      window.print();
+      const prevSection = state.section;
+      const prevRecall = state.recall;
+      const changed = state.section !== 'all' || state.recall !== false;
+      if (changed) {
+        state.section = 'all';
+        state.recall = false;
+        render();
+      }
+      const restore = () => {
+        if (changed) {
+          state.section = prevSection;
+          state.recall = prevRecall;
+          render();
+        }
+      };
+      window.addEventListener('afterprint', restore, { once: true });
+      window.setTimeout(() => window.print(), 80);
     });
 
     document.getElementById('cg-summary-mount')?.addEventListener('click', (event) => {

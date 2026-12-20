@@ -1371,7 +1371,11 @@
   .cg-qz-kbd-tip,
   .cg-qz-companion-bar,
   .cg-qz-reveal-row,
-  .cg-qz-done-actions {
+  .cg-qz-essay-pad,
+  .cg-qz-selfgrade,
+  .cg-qz-done-card,
+  .cg-qz-done-actions,
+  .cg-sum-footer {
     display: none !important;
   }
 
@@ -1388,6 +1392,7 @@
   .cg-qz-slim-head {
     margin-bottom: 14px !important;
     border: 1.5px solid #c25e1a !important;
+    border-inline-start: 6px solid #c25e1a !important;
     background: #fff7ed !important;
   }
 
@@ -1409,6 +1414,7 @@
     background: #dcfce7 !important;
     border-color: #16a34a !important;
     color: #14532d !important;
+    font-weight: 800 !important;
   }
 
   .cg-qz-opt.is-wrong {
@@ -1418,10 +1424,17 @@
   }
 
   .cg-qz-explain-box,
-  .cg-qz-feedback {
+  .cg-qz-feedback,
+  .cg-qz-essay-solution {
     background: #f0fdf4 !important;
     border: 1px solid #86efac !important;
     break-inside: avoid !important;
+  }
+
+  .cg-qz-correct-strip {
+    background: #dcfce7 !important;
+    border: 1px solid #16a34a !important;
+    color: #14532d !important;
   }
 
   .cg-qz-table-wrap {
