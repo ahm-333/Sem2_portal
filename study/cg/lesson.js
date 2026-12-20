@@ -42,6 +42,7 @@
     examOnly: false,
     expandDepth: false,
     notebookRecall: false,
+    paperOverride: null,
     fontScale: Number(storage.getItem(FONT_KEY)) || 1,
     answers: {},
     problemsMounted: false
@@ -194,16 +195,42 @@
     storage.setItem(FONT_KEY, state.fontScale);
   }
 
+  function formatEnLeadLine(line) {
+    const str = String(line || '').trim();
+    const colonIdx = str.indexOf(':');
+    if (colonIdx > 0 && colonIdx <= 60) {
+      const lead = str.slice(0, colonIdx + 1);
+      const rest = str.slice(colonIdx + 1);
+      return `<mark class="cg-hw-lead-hl">${esc(lead)}</mark>${esc(rest)}`;
+    }
+    const dashMatch = str.match(/^([^—–-]{2,48}?)(\s+[—–-]\s+)(.+)$/);
+    if (dashMatch) {
+      return `<mark class="cg-hw-lead-hl">${esc(dashMatch[1])}</mark>${esc(dashMatch[2] + dashMatch[3])}`;
+    }
+    const parenMatch = str.match(/^([A-Za-z0-9\s/&-]{2,32}?)(\s+\(.+)$/);
+    if (parenMatch) {
+      return `<mark class="cg-hw-lead-hl">${esc(parenMatch[1])}</mark>${esc(parenMatch[2])}`;
+    }
+    return esc(str);
+  }
+
+  function getNotebookPaperClass() {
+    if (state.paperOverride === 'warm') return 'is-warm-paper';
+    if (state.paperOverride === 'dark') return 'is-dark-paper';
+    const curTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+    return curTheme === 'dark' ? 'is-dark-paper' : 'is-warm-paper';
+  }
+
   function renderNotebookArBody(arValue) {
     if (!arValue) return '';
     const lines = Array.isArray(arValue)
       ? arValue.map(s => String(s ?? '').trim()).filter(Boolean)
       : String(arValue).split(/\n+/).map(s => s.trim()).filter(Boolean);
     if (!lines.length) return '';
-    if (lines.length > 1 && /[:：]\s*$/.test(lines[0])) {
-      return `<p class="cg-nb-ar-text">${formatRichText(lines.slice(1).join(' '))}</p>`;
-    }
-    return `<p class="cg-nb-ar-text">${formatRichText(lines[0])}</p>`;
+    const bodyText = (lines.length > 1 && /[:：]\s*$/.test(lines[0]))
+      ? lines.slice(1).join(' ')
+      : lines[0];
+    return `<p class="cg-nb-ar-text"><span class="cg-hw-arrow">←</span> ${formatRichText(bodyText)}</p>`;
   }
 
   function renderNotebookLines(nbLines) {
@@ -239,7 +266,7 @@
         marker = prefixMatch[1];
         displayEn = prefixMatch[2];
       } else if (inGroup) {
-        marker = '–';
+        marker = '•';
         displayEn = enRaw;
       } else {
         regularIdx += 1;
@@ -253,7 +280,7 @@
           <div class="cg-nb-en-block" lang="en" dir="ltr">
             <div class="cg-nb-en-line">
               <span class="cg-nb-num">${esc(marker)}</span>
-              <span class="cg-nb-en-text">${esc(displayEn)}</span>
+              <span class="cg-nb-en-text">${formatEnLeadLine(displayEn)}</span>
             </div>
           </div>
           ${arHtml ? `<div class="cg-nb-ar-block" dir="rtl">${arHtml}</div>` : ''}
@@ -321,14 +348,20 @@
       ? slide.notebook
       : (slide.notebook && Array.isArray(slide.notebook.lines) ? slide.notebook.lines : []);
 
+    const paperCls = getNotebookPaperClass();
+    const isWarmPaper = paperCls === 'is-warm-paper';
     const notebookHtml = nbLines.length
-      ? `<section class="cg-notebook-card" aria-label="ملخص الكشكول">
+      ? `<section class="cg-notebook-card cg-hw-sheet ${paperCls}" aria-label="ملخص الكشكول">
           <div class="cg-nb-head">
             <div class="cg-nb-head-right">
-              <i data-lucide="notebook-pen" aria-hidden="true"></i>
+              <span class="cg-hw-stamp" lang="en">NOTEBOOK · SLIDE ${pad2(slide.num)}</span>
               <h4 class="cg-nb-head-title">ملخص الكشكول</h4>
             </div>
             <div class="cg-nb-head-actions">
+              <button type="button" class="cg-nb-action-btn" data-toggle-nb-paper title="تبديل لون ورقة الكشكول">
+                <i data-lucide="${isWarmPaper ? 'moon' : 'sun'}" aria-hidden="true"></i>
+                <span>${isWarmPaper ? 'ورقة داكنة' : 'ورقة فاتحة'}</span>
+              </button>
               <button type="button" class="cg-nb-action-btn" data-toggle-card-ar aria-pressed="false" title="إخفاء أو إظهار الشرح العربي للمراجعة السريعة">
                 <span>إخفاء الشرح</span>
               </button>
@@ -590,7 +623,7 @@
                   : [{ ar: s.examSpot.text }])
               : [];
             return `
-            <article class="cg-nb-card">
+            <article class="cg-nb-card cg-hw-sheet ${getNotebookPaperClass()}">
               <div class="cg-nb-card-top">
                 <div class="cg-nb-card-top-right">
                   <button type="button" class="cg-nb-jump" data-jump-slide="${s.num - 1}">
@@ -808,6 +841,23 @@
       if (recallBtn) {
         state.notebookRecall = !state.notebookRecall;
         renderNotebookMode();
+        return;
+      }
+
+      const paperToggle = event.target.closest('[data-toggle-nb-paper]');
+      if (paperToggle) {
+        const curCls = getNotebookPaperClass();
+        state.paperOverride = curCls === 'is-warm-paper' ? 'dark' : 'warm';
+        const nextCls = getNotebookPaperClass();
+        const isWarm = nextCls === 'is-warm-paper';
+        document.querySelectorAll('.cg-hw-sheet').forEach(sheet => {
+          sheet.classList.toggle('is-warm-paper', isWarm);
+          sheet.classList.toggle('is-dark-paper', !isWarm);
+        });
+        document.querySelectorAll('[data-toggle-nb-paper]').forEach(btn => {
+          btn.innerHTML = `<i data-lucide="${isWarm ? 'moon' : 'sun'}" aria-hidden="true"></i><span>${isWarm ? 'ورقة داكنة' : 'ورقة فاتحة'}</span>`;
+          refreshIcons(btn);
+        });
         return;
       }
 

@@ -210,10 +210,14 @@ async function main(){
         const cgLayout=await page.evaluate(()=>({
           plateLeft:document.querySelector('.cg-slide-plate-col').getBoundingClientRect().left,
           explainLeft:document.querySelector('.cg-slide-explain-col').getBoundingClientRect().left,
-          groups:document.querySelectorAll('.cg-nb-group').length
+          groups:document.querySelectorAll('.cg-nb-group').length,
+          ruledSheet:Boolean(document.querySelector('.cg-notebook-card.cg-hw-sheet')),
+          leadHighlights:document.querySelectorAll('.cg-notebook-card .cg-hw-lead-hl').length
         }));
         assert(cgLayout.plateLeft>cgLayout.explainLeft,'desktop CG lesson places slide on the right and explanation on the left');
         assert(cgLayout.groups>=1,'CG lesson renders grouped notebook sub-headings');
+        assert(cgLayout.ruledSheet,'CG slide-by-slide notebook uses ruled 3-ink notebook surface');
+        assert(cgLayout.leadHighlights>=1,'CG slide-by-slide notebook highlights English lead-in terms');
         cases++;
 
         await page.goto(base+prefix+'study/cg/summary.html?lecture=2');
