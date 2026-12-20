@@ -266,6 +266,264 @@
       renderFilesPane();
     }
 
+    // STUDY PATHS ROADMAP (Computer Graphics — 3 guided study tracks right on open)
+    const STUDY_PATHS = !isLecturesOnlyCourse ? [
+      {
+        id: 'interactive',
+        icon: 'book-open',
+        tone: 'is-copper',
+        title: 'طريق الشرح التفاعلي',
+        shortTitle: 'الشرح التفاعلي',
+        badge: 'الأفضل للفهم الكامل',
+        intro: 'نصيحة مني لو عاوز تفهم المادة صح من الأول وتثبّتها في دماغك، امشي بالترتيب ده فصل بفصل:',
+        steps: [
+          {
+            title: 'افتح «شرح سلايد بسلايد» واقرأ الشرح كله بهدوء',
+            desc: 'افهم كل سلايد كويس مع الشرح العامي قبل ما تنقل على اللي بعدها.',
+            cta: 'افتح سلايد بسلايد',
+            action: { tab: 'interactive', mode: 'slides' }
+          },
+          {
+            title: 'هات كشكولك واكتب «ملخص الكشكول» بإيدك',
+            desc: 'تحت كل سلايد هتلاقي جزء ملخص الكشكول جاهز — اكتبه في كشكولك وأنت بتذاكر عشان المعلومة تثبت.'
+          },
+          {
+            title: 'لو الفصل فيه مسائل، هاتها من «جزء المسائل»',
+            desc: 'أول ما توصل لجزء فيه مسائل (الخط، الدائرة، التحويلات 2D و 3D)، ادخل على جزء المسائل وشوف الحل بالجدول والمصفوفات خطوة بخطوة.',
+            cta: 'افتح جزء المسائل',
+            action: { tab: 'interactive', mode: 'problems' }
+          },
+          {
+            title: 'بعد ما تخلص الفصل ← اقرأ «الملخص» سريعاً',
+            desc: 'عدّي على ملخص الفصل في الكشكول المسطر قراءة سريعة تلمّ بيها كل المصطلحات والأفخاخ.',
+            cta: 'افتح الملخصات',
+            action: { tab: 'summaries' }
+          },
+          {
+            title: 'ادخل على «الكويزات» على طول وحلّ على الفصل',
+            desc: 'طبّق فوراً على الفصل اللي ذاكرته، وكرّر نفس الخطوات دي مع كل فصل لحد ما تخلص الفصول كلها.',
+            cta: 'افتح الكويزات',
+            action: { tab: 'quizzes', view: 'quizzes' }
+          },
+          {
+            title: 'لما تخلص الفصول كلها ← حل «الامتحانات الشاملة»',
+            desc: 'ادخل حل امتحانات الميدتيرم والفاينل السابقة كاملة مع مراجعة شرح كل إجابة.',
+            cta: 'افتح الامتحانات',
+            action: { tab: 'quizzes', view: 'exams' }
+          }
+        ]
+      },
+      {
+        id: 'videos',
+        icon: 'play-circle',
+        tone: 'is-blue',
+        title: 'طريق الفيديوهات',
+        shortTitle: 'الفيديوهات',
+        badge: 'لو بتحب تسمع فيديو',
+        intro: 'نصيحة مني لو بتستوعب أسرع بالصوت والفيديو، امشي على نفس النظام ده فصل بفصل:',
+        steps: [
+          {
+            title: 'افتح «فيديوهات الشرح» واسمع الفصل بالكامل',
+            desc: 'بدل القراءة سلايد بسلايد، اسمع فيديوهات الفصل بهدوء وافهم الفكرة الأساسية.',
+            cta: 'افتح الفيديوهات',
+            action: { tab: 'videos' }
+          },
+          {
+            title: 'هات كشكولك واكتب أهم النقط مع الفيديو',
+            desc: 'اكتب القوانين والنقط الأساسية بإيدك في كشكولك (وتقدر تنقل جزء الكشكول الجاهز من الشرح عشان يوفّر وقتك).'
+          },
+          {
+            title: 'لو الفصل فيه مسائل، هاتها من «جزء المسائل»',
+            desc: 'أي فصل فيه مسائل عملية، افتح جزء المسائل وأدلة الحل واتدرّب على الحل النموذجي بالخطوات.',
+            cta: 'افتح جزء المسائل',
+            action: { tab: 'interactive', mode: 'problems' }
+          },
+          {
+            title: 'بعد ما تخلص الفصل ← اقرأ «الملخص» سريعاً',
+            desc: 'عدّي على ملخص الفصل قراءة سريعة عشان ترتّب كل المصطلحات الإنجليزي في دماغك.',
+            cta: 'افتح الملخصات',
+            action: { tab: 'summaries' }
+          },
+          {
+            title: 'ادخل على «الكويزات» على طول وحلّ على الفصل',
+            desc: 'حل كويز الفصل اللي خلّصته فوراً، وكرّر نفس الخطوات لحد ما تخلص كل الفصول.',
+            cta: 'افتح الكويزات',
+            action: { tab: 'quizzes', view: 'quizzes' }
+          },
+          {
+            title: 'لما تخلص الفصول كلها ← حل «الامتحانات الشاملة»',
+            desc: 'اختم بحل امتحانات السنين السابقة كاملة عشان تتعوّد على شكل الامتحان الحقيقي.',
+            cta: 'افتح الامتحانات',
+            action: { tab: 'quizzes', view: 'exams' }
+          }
+        ]
+      },
+      {
+        id: 'fast',
+        icon: 'zap',
+        tone: 'is-sage',
+        title: 'الطريق السريع',
+        shortTitle: 'مراجعة سريعة',
+        badge: 'لو مذاكر وعاوز تلمّ بسرعة',
+        intro: 'لو أنت مذاكر المادة قبل كده أو وقتك ضيّق وعاوز تلمّ وتحل بسرعة، اعمل الخطوات دي:',
+        steps: [
+          {
+            title: 'افتح «الملخصات» واقرأها سريعاً فصل بفصل',
+            desc: 'اقرأ الكشكول المسطر بسرعة وركّز على المصطلحات المظلّلة والنقط اللي جاءت في الامتحانات.',
+            cta: 'افتح الملخصات',
+            action: { tab: 'summaries' }
+          },
+          {
+            title: 'بصّ سريعاً على «جزء المسائل» للفصول العملية',
+            desc: 'راجع خطوات الحل بالجدول والمصفوفات عشان تضمن درجات المسائل المقالية بالكامل.',
+            cta: 'افتح جزء المسائل',
+            action: { tab: 'interactive', mode: 'problems' }
+          },
+          {
+            title: 'روح على «الكويزات» على طول وحلّ على الفصل',
+            desc: 'حل كويز كل فصل فوراً وركّز على أخطائك، وكرّر نفس الكلام لحد ما تخلص كل الفصول.',
+            cta: 'افتح الكويزات',
+            action: { tab: 'quizzes', view: 'quizzes' }
+          },
+          {
+            title: 'بعدها ادخل على «الامتحانات الشاملة» والأسئلة المتوقعة',
+            desc: 'حل امتحانات الميدتيرم والفاينل كاملة وراجع لوحة الأسئلة المتوقعة قبل اللجنة.',
+            cta: 'افتح الامتحانات',
+            action: { tab: 'quizzes', view: 'exams' }
+          }
+        ]
+      }
+    ] : [];
+
+    let selectedStudyPathId = 'interactive';
+    let studyGuideCollapsed = false;
+    try {
+      studyGuideCollapsed = window.sessionStorage?.getItem(`kernal_study_guide_collapsed_${course.id}`) === '1';
+    } catch {
+      studyGuideCollapsed = false;
+    }
+
+    function navigateFromStudyPath(action) {
+      if (!action || !action.tab) return;
+      if (action.tab === 'interactive' && action.mode) {
+        setInteractiveSubView(action.mode, false);
+      } else if (action.tab === 'quizzes' && action.view) {
+        setQuizSubView(action.view, false);
+      }
+      selectTab(action.tab, { scrollTab: true });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderStudyPathsHtml() {
+      if (!STUDY_PATHS.length) return '';
+      const activePath = STUDY_PATHS.find((p) => p.id === selectedStudyPathId) || STUDY_PATHS[0];
+
+      if (studyGuideCollapsed) {
+        return `
+          <section class="kernal-study-guide is-collapsed" aria-label="دليل طرق المذاكرة">
+            <div class="kernal-sg-bar">
+              <div class="kernal-sg-bar-copy">
+                <i data-lucide="compass" aria-hidden="true"></i>
+                <span>مش عارف تبدأ منين؟ اختار طريق مذاكرتك (الشرح التفاعلي · الفيديوهات · المراجعة السريعة)</span>
+              </div>
+              <button type="button" class="kernal-sg-toggle-btn" data-sg-toggle="expand">
+                <span>إظهار طرق المذاكرة</span>
+                <i data-lucide="chevron-down" aria-hidden="true"></i>
+              </button>
+            </div>
+          </section>
+        `;
+      }
+
+      const tabsHtml = STUDY_PATHS.map((p) => {
+        const isActive = p.id === activePath.id;
+        return `
+          <button
+            type="button"
+            role="tab"
+            class="kernal-sg-path-btn ${p.tone} ${isActive ? 'is-active' : ''}"
+            data-sg-path="${p.id}"
+            aria-selected="${isActive}"
+          >
+            <span class="kernal-sg-path-icon" aria-hidden="true"><i data-lucide="${p.icon}"></i></span>
+            <span class="kernal-sg-path-text">
+              <strong class="kernal-sg-title-full">${esc(p.title)}</strong>
+              <strong class="kernal-sg-title-short">${esc(p.shortTitle)}</strong>
+              <small>${esc(p.badge)}</small>
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      const stepsHtml = activePath.steps.map((st, idx) => `
+        <li class="kernal-sg-step">
+          <span class="kernal-sg-step-num" lang="en">${String(idx + 1).padStart(2, '0')}</span>
+          <div class="kernal-sg-step-body">
+            <strong>${esc(st.title)}</strong>
+            <p>${esc(st.desc)}</p>
+          </div>
+          ${st.cta && st.action ? `
+            <button
+              type="button"
+              class="kernal-sg-step-cta"
+              data-sg-go-tab="${esc(st.action.tab)}"
+              data-sg-go-mode="${esc(st.action.mode || '')}"
+              data-sg-go-view="${esc(st.action.view || '')}"
+            >
+              <span>${esc(st.cta)}</span>
+              <i data-lucide="arrow-left" aria-hidden="true"></i>
+            </button>
+          ` : ''}
+        </li>
+      `).join('');
+
+      return `
+        <section class="kernal-study-guide ${activePath.tone}" aria-label="اختار طريق مذاكرتك">
+          <div class="kernal-sg-head">
+            <div class="kernal-sg-head-copy">
+              <span class="kernal-sg-kicker">
+                <i data-lucide="compass" aria-hidden="true"></i>
+                <span>نصيحة مني قبل ما تبدأ</span>
+              </span>
+              <h2>اختار طريق مذاكرتك في المادة</h2>
+            </div>
+            <button type="button" class="kernal-sg-toggle-btn" data-sg-toggle="collapse" aria-label="إخفاء طرق المذاكرة">
+              <span>إخفاء الدليل</span>
+              <i data-lucide="chevron-up" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div class="kernal-sg-paths" role="tablist" aria-label="طرق المذاكرة الثلاثة">
+            ${tabsHtml}
+          </div>
+
+          <div class="kernal-sg-panel" role="tabpanel">
+            <p class="kernal-sg-intro">${esc(activePath.intro)}</p>
+            <ol class="kernal-sg-steps">${stepsHtml}</ol>
+          </div>
+
+          <div class="kernal-sg-important" role="note">
+            <div class="kernal-sg-important-copy">
+              <span class="kernal-sg-important-badge">
+                <i data-lucide="sparkles" aria-hidden="true"></i>
+                <span>تركيز مهم جداً</span>
+              </span>
+              <p><strong>ركّز جداً على الأمثلة المحلولة في المحاضرات</strong> لأنها مهمة جداً جداً وبتيجي في الميدتيرم والفاينل بنفس الأفكار — راجعها كلها كويس قبل الامتحان!</p>
+            </div>
+            <button
+              type="button"
+              class="kernal-sg-important-cta"
+              data-sg-go-tab="quizzes"
+              data-sg-go-view="expected"
+            >
+              <span>مسائل المحاضرات المحلولة</span>
+              <i data-lucide="arrow-left" aria-hidden="true"></i>
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
     // TAB 1: ملفات المحاضرات فقط (Doctor Lecture Files ONLY — zero clutter)
     function renderFilesPane() {
       const pane = document.getElementById('kernal-pane-files');
@@ -359,6 +617,7 @@
         : `<div class="studio-empty"><i data-lucide="file-text" aria-hidden="true"></i><h3>لا توجد ملفات محاضرات حالياً</h3><p>سيتم إضافة سلايدات وملفات المحاضرات فور توفرها.</p></div>`;
 
       pane.innerHTML = `
+        ${renderStudyPathsHtml()}
         <div class="kernal-pane-head">
           <div>
             ${courseTagHtml}
@@ -374,6 +633,35 @@
         </div>
         <div class="kernal-file-list">${rowsHtml}</div>
       `;
+
+      pane.querySelectorAll('[data-sg-path]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedStudyPathId = btn.getAttribute('data-sg-path') || 'interactive';
+          renderFilesPane();
+        });
+      });
+
+      pane.querySelectorAll('[data-sg-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          studyGuideCollapsed = btn.getAttribute('data-sg-toggle') === 'collapse';
+          try {
+            window.sessionStorage?.setItem(`kernal_study_guide_collapsed_${course.id}`, studyGuideCollapsed ? '1' : '0');
+          } catch {
+            // ignore storage errors
+          }
+          renderFilesPane();
+        });
+      });
+
+      pane.querySelectorAll('[data-sg-go-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          navigateFromStudyPath({
+            tab: btn.getAttribute('data-sg-go-tab'),
+            mode: btn.getAttribute('data-sg-go-mode') || '',
+            view: btn.getAttribute('data-sg-go-view') || ''
+          });
+        });
+      });
 
       pane.querySelectorAll('[data-toggle-lecture]').forEach((btn) => {
         btn.addEventListener('click', () => {

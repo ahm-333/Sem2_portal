@@ -132,6 +132,12 @@ async function main(){
           assert.equal(await page.locator('.kernal-file-row').filter({hasText:'السلايدات'}).count(),5,'Arch lectures expose 5 slides buttons');
         }
         if(id==='computer-graphics'){
+          assert.equal(await page.locator('.kernal-study-guide [data-sg-path]').count(),3,'CG opens with 3 guided study paths (interactive, videos, fast)');
+          assert(await page.locator('.kernal-sg-important').isVisible(),'CG study guide displays solved lecture examples callout');
+          await page.locator('[data-sg-path="videos"]').click();
+          assert.equal(await page.locator('[data-sg-path="videos"]').getAttribute('aria-selected'),'true');
+          await page.locator('[data-sg-path="fast"]').click();
+          assert.equal(await page.locator('[data-sg-path="fast"]').getAttribute('aria-selected'),'true');
           await page.locator('[data-kernal-tab="interactive"]').first().click();
           assert.equal(await page.locator('.kernal-qe-choice:visible').count(),2,'CG interactive gate has exactly 2 choices (slides + problems)');
           await page.locator('[data-kernal-tab="summaries"]').first().click();
