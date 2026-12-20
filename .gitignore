@@ -22,3 +22,7 @@ materials/*.ppt
 .vercel
 dist/
 .env*
+
+# Local demo videos and marketing assets
+*.mp4
+linkedin-assets/

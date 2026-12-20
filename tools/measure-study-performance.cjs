@@ -28,8 +28,11 @@ const VALID_ENGINES = new Set(['chromium', 'msedge', 'firefox', 'webkit']);
 const CORE_SURFACES = [
   'index.html',
   'subject.html?id=database-systems',
+  'subject.html?id=computer-graphics',
   'study/db/lesson.html?lecture=2',
-  'study/ds/lecture-2.html'
+  'study/ds/lecture-2.html',
+  'study/cg/lesson.html?lecture=2',
+  'study/cg/summary.html?lecture=2'
 ];
 
 const RUNS_PER_MODE = 3;
@@ -250,18 +253,12 @@ async function measureStudyInteractions(browser, base, baseUrl, externalBlocked)
     await page.goto(new URL('index.html', base).href, { waitUntil: 'load' });
     await page.locator('#courses-grid [data-course-id="database-systems"]').waitFor({ state: 'visible' });
 
-    const libStart = performance.now();
-    await page.locator('.studio-rail nav a[href="#library"]').click();
-    await page.locator('#library-results .studio-library-row').first().waitFor({ state: 'visible' });
-    const libraryOpenMs = round2(performance.now() - libStart);
-
     const searchStart = performance.now();
-    await page.locator('#library-query').fill('IS211');
-    await page.waitForFunction(() => {
-      const first = document.querySelector('#library-results .studio-library-row');
-      return Boolean(first && /Database Systems|نظم قواعد البيانات/i.test(first.textContent || ''));
-    });
-    const librarySearchMs = round2(performance.now() - searchStart);
+    await page.locator('#search-input').fill('Database Systems');
+    await page.waitForFunction(() => document.querySelectorAll('#courses-grid article').length === 1);
+    const homeSearchMs = round2(performance.now() - searchStart);
+    await page.locator('#search-input').fill('');
+    await page.waitForFunction(() => document.querySelectorAll('#courses-grid article').length === 6);
 
     const backupStart = performance.now();
     const footerBackupBtn = page.locator('footer [data-open-backup-modal]');
@@ -272,7 +269,7 @@ async function measureStudyInteractions(browser, base, baseUrl, externalBlocked)
     await page.keyboard.press('Escape');
 
     await page.goto(new URL('subject.html?id=database-systems', base).href, { waitUntil: 'load' });
-    await page.locator('#lectures-list .a1-source-row').first().waitFor({ state: 'visible' });
+    await page.locator('#kernal-subject-app .kernal-file-row').first().waitFor({ state: 'visible' });
     const lazyExplanationsBeforeOpen = await page.evaluate(() => Boolean(window.LECTURE_EXPLANATIONS));
 
     const readerStart = performance.now();
@@ -286,8 +283,7 @@ async function measureStudyInteractions(browser, base, baseUrl, externalBlocked)
     const quizTabOpenMs = round2(performance.now() - quizStart);
 
     return {
-      libraryOpenMs,
-      librarySearchMs,
+      homeSearchMs,
       backupModalOpenMs,
       readerOpenMs,
       quizTabOpenMs,

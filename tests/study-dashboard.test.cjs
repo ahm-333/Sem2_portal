@@ -477,7 +477,7 @@ test('dashboard: readingHistory in fresh state leaves #studio-resume hidden and 
   assert.equal(resume.hidden, true, '#studio-resume must be hidden on fresh state');
   assert.equal(resume.innerHTML, '');
   assert.ok(continueResults.innerHTML.includes('studio-empty'), 'Empty continue state must be displayed');
-  assert.ok(continueResults.innerHTML.includes('#library'), 'Empty continue state must offer link to #library');
+  assert.ok(continueResults.innerHTML.includes('#courses-section'), 'Empty continue state must offer link to #courses-section');
 });
 
 test('dashboard: readingHistory shows continue card when valid lastUsed exists', () => {
@@ -522,7 +522,7 @@ test('dashboard: readingHistory provides explicit recovery when lastUsed item is
   const resume = elementsById.get('studio-resume');
   assert.equal(resume.hidden, false, '#studio-resume must be visible with recovery state');
   assert.ok(resume.innerHTML.includes('studio-resume-recovery') || resume.innerHTML.includes('المصدر السابق لم يعد متاحاً'), 'Must render explicit recovery message');
-  assert.ok(resume.innerHTML.includes('#library'), 'Recovery must provide link to current library resources');
+  assert.ok(resume.innerHTML.includes('#courses-section'), 'Recovery must provide link to current courses');
 
   // Verify orphan record was NOT deleted from state!
   const snapshot = state.getSnapshot();

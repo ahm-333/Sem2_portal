@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الدليل الشامل لحل أي مسألة تحويلات ثنائية الأبعاد (2D) | Computer Graphics — Kernal</title>
+  <meta name="description" content="دليل متكامل وهادئ لحل أي مسألة على التحويلات ثنائية الأبعاد (2D Transformations): الإزاحة، الدوران، التحجيم، التحويلات المركبة، الانعكاس حول y=mx+b، وحاسبة تفاعلية وبنك امتحان.">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2">
+  <link rel="shortcut icon" href="../../favicon.ico?v=2">
+  <script src="../../js/shared/storage.js"></script>
+  <script src="../../js/theme.js"></script>
+  <link rel="preload" href="../../css/fonts/alexandria-0.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../css/fonts/alexandria-3.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/fonts/fonts.css">
+  <link rel="stylesheet" href="lesson.css">
+  <script defer src="../../js/vendor/lucide.min.js"></script>
+</head>
+<body class="cg-lesson-body">
+  <a class="cg-skip-link" href="#cg-t2d-main">تخطّي إلى محتوى دليل مسائل التحويلات 2D</a>
+
+  <header class="cg-topbar" aria-label="شريط التنقل لدليل مسائل التحويلات ثنائية الأبعاد">
+    <div class="cg-topbar-inner">
+      <div class="cg-topbar-right">
+        <a href="../../subject.html?id=computer-graphics&amp;tab=interactive&amp;mode=problems" class="cg-back-btn" aria-label="العودة إلى تاب المسائل">
+          <i data-lucide="arrow-right" aria-hidden="true"></i>
+          <span>العودة للمسائل</span>
+        </a>
+        <a href="lesson.html?lecture=6" class="cg-back-btn" aria-label="فتح شرح سلايدات الفصل الرابع">
+          <i data-lucide="columns-2" aria-hidden="true"></i>
+          <span>شرح السلايدات</span>
+        </a>
+        <div class="cg-topbar-divider" aria-hidden="true"></div>
+        <div class="cg-topbar-meta">
+          <span class="cg-course-pill" lang="en">CS222 · 2D TRANSFORMS LAB</span>
+          <h1 class="cg-topbar-title">الدليل الشامل لحل أي مسألة على التحويلات 2D</h1>
+        </div>
+      </div>
+
+      <div class="cg-topbar-actions">
+        <div class="cg-font-group" role="group" aria-label="التحكم في حجم الخط">
+          <button type="button" class="cg-icon-btn" id="cg-font-dec" aria-label="تصغير الخط" title="تصغير الخط">A-</button>
+          <button type="button" class="cg-icon-btn" id="cg-font-inc" aria-label="تكبير الخط" title="تكبير الخط">A+</button>
+        </div>
+
+        <div class="cg-theme-group" role="group" aria-label="وضع العرض">
+          <button type="button" class="cg-icon-btn" data-theme-btn="dark" aria-label="الوضع الليلي" title="الوضع الليلي">
+            <i data-lucide="moon" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="cg-icon-btn" data-theme-btn="light" aria-label="الوضع النهاري" title="الوضع النهاري">
+            <i data-lucide="sun" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="cg-icon-btn" data-theme-btn="reading" aria-label="وضع القراءة" title="وضع القراءة">
+            <i data-lucide="book-open" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="cg-t2d-main" class="cg-main" tabindex="-1">
+    <div id="cg-t2d-mount" class="cg-problems-stage"></div>
+  </main>
+
+  <script src="transform-2d-lab.js"></script>
+  <script src="transform-2d-mastery.js"></script>
+</body>
+</html>

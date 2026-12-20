@@ -22,19 +22,19 @@
     };
   }
 
-  // قراءة الثيم الحالي أو الافتراضي (Light)
+  // قراءة الثيم الحالي أو الافتراضي (Dark)
   function getSavedTheme() {
     try {
       const saved = getStorage().getItem(THEME_KEY);
-      return THEMES.includes(saved) ? saved : "light";
+      return THEMES.includes(saved) ? saved : "dark";
     } catch (_) {
-      return "light";
+      return "dark";
     }
   }
 
   // تطبيق الثيم على وسم <html>
   function applyTheme(theme, options = {}) {
-    if (!THEMES.includes(theme)) theme = "light";
+    if (!THEMES.includes(theme)) theme = "dark";
     
     const root = typeof document !== "undefined" ? document.documentElement : null;
     if (root) {
@@ -80,7 +80,7 @@
         light: "الوضع النهاري ☀️",
         reading: "وضع القراءة 📖"
       };
-      currentThemeLabel.textContent = labels[theme] || labels.light;
+      currentThemeLabel.textContent = labels[theme] || labels.dark;
     }
   }
 

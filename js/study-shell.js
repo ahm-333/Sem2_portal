@@ -34,7 +34,7 @@
     }
     const selector = shell.querySelector('select');
     function syncTheme() {
-      const theme = root.dataset.theme || 'light';
+      const theme = root.dataset.theme || 'dark';
       document.body.classList.remove('theme-white','theme-light','theme-sepia','theme-dark');
       document.body.classList.add(theme === 'dark' ? 'theme-dark' : theme === 'reading' ? 'theme-sepia' : 'theme-white');
       if (theme === 'light') document.body.classList.add('theme-light');

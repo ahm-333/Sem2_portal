@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الشرح التفاعلي الموحد | Computer Graphics — Kernal</title>
+  <meta name="description" content="شرح تفاعلي موحد سلايد أمام شرحها لمادة الرسم بالحاسوب مع ملخص الكشكول، عمق الشرح، ومواضع أسئلة الامتحان.">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2">
+  <link rel="shortcut icon" href="../../favicon.ico?v=2">
+  <script src="../../js/shared/storage.js"></script>
+  <script src="../../js/theme.js"></script>
+  <link rel="preload" href="../../css/fonts/alexandria-0.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../css/fonts/alexandria-3.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/fonts/fonts.css">
+  <link rel="stylesheet" href="lesson.css">
+  <script defer src="../../js/vendor/lucide.min.js"></script>
+</head>
+<body class="cg-lesson-body">
+  <a class="cg-skip-link" href="#cg-lesson-main">تخطّي إلى محتوى المحاضرة</a>
+
+  <!-- Top Reading & Navigation Header -->
+  <header class="cg-topbar" aria-label="شريط التنقل العلوي للدرس">
+    <div class="cg-topbar-inner">
+      <div class="cg-topbar-right">
+        <a href="../../subject.html?id=computer-graphics&amp;tab=interactive" class="cg-back-btn" aria-label="العودة إلى صفحة مادة الرسم بالحاسوب">
+          <i data-lucide="arrow-right" aria-hidden="true"></i>
+          <span>العودة للمادة</span>
+        </a>
+        <div class="cg-topbar-divider" aria-hidden="true"></div>
+        <div class="cg-topbar-meta">
+          <span class="cg-course-pill" lang="en" id="cg-course-code">CS222 · LEC 01</span>
+          <h1 class="cg-topbar-title" id="cg-topbar-title">جاري تحميل المحاضرة...</h1>
+        </div>
+      </div>
+
+      <div class="cg-topbar-actions">
+        <!-- View Mode Switcher -->
+        <div class="cg-mode-switch" role="tablist" aria-label="أسلوب عرض المحاضرة">
+          <button type="button" role="tab" class="cg-mode-btn is-active" data-view-mode="single" aria-selected="true">
+            <i data-lucide="columns-2" aria-hidden="true"></i>
+            <span>سلايد بسلايد</span>
+          </button>
+          <button type="button" role="tab" class="cg-mode-btn" data-view-mode="all" aria-selected="false">
+            <i data-lucide="rows-3" aria-hidden="true"></i>
+            <span>عرض الكل</span>
+          </button>
+          <button type="button" role="tab" class="cg-mode-btn" data-view-mode="notebook" aria-selected="false">
+            <i data-lucide="notebook-pen" aria-hidden="true"></i>
+            <span>كشكول الملخص</span>
+          </button>
+          <button type="button" role="tab" class="cg-mode-btn" data-view-mode="problems" id="cg-mode-problems-btn" aria-selected="false" hidden>
+            <i data-lucide="calculator" aria-hidden="true"></i>
+            <span>ورشة المسائل</span>
+          </button>
+        </div>
+
+        <!-- Font Size Controls -->
+        <div class="cg-font-group" role="group" aria-label="التحكم في حجم الخط">
+          <button type="button" class="cg-icon-btn" id="cg-font-dec" aria-label="تصغير الخط" title="تصغير الخط">A-</button>
+          <button type="button" class="cg-icon-btn" id="cg-font-inc" aria-label="تكبير الخط" title="تكبير الخط">A+</button>
+        </div>
+
+        <!-- Theme Switcher -->
+        <div class="cg-theme-group" role="group" aria-label="وضع العرض">
+          <button type="button" class="cg-icon-btn" data-theme-btn="dark" aria-label="الوضع الليلي" title="الوضع الليلي">
+            <i data-lucide="moon" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="cg-icon-btn" data-theme-btn="light" aria-label="الوضع النهاري" title="الوضع النهاري">
+            <i data-lucide="sun" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="cg-icon-btn" data-theme-btn="reading" aria-label="وضع القراءة" title="وضع القراءة">
+            <i data-lucide="book-open" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thin Reading Progress Track -->
+    <div class="cg-progress-track" aria-hidden="true">
+      <div class="cg-progress-fill" id="cg-progress-fill" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <main id="cg-lesson-main" class="cg-main" tabindex="-1">
+    <!-- SINGLE SLIDE MODE: Stepper + Split Stage -->
+    <section id="cg-single-stage" class="cg-single-stage" aria-label="عرض سلايد بسلايد">
+      <div class="cg-stepper-bar">
+        <div class="cg-stepper-nav">
+          <button type="button" class="cg-step-btn" id="cg-prev-slide" aria-label="السلايد السابقة">
+            <i data-lucide="chevron-right" aria-hidden="true"></i>
+            <span>السابقة</span>
+          </button>
+
+          <div class="cg-step-indicator" role="status" aria-live="polite">
+            <span class="cg-step-label">السلايد</span>
+            <strong id="cg-slide-counter" lang="en" dir="ltr">01 / 58</strong>
+          </div>
+
+          <button type="button" class="cg-step-btn is-primary" id="cg-next-slide" aria-label="السلايد التالية">
+            <span>التالية</span>
+            <i data-lucide="chevron-left" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="cg-stepper-tools">
+          <a id="cg-mastery-link" class="cg-step-btn" href="#" hidden>
+            <i data-lucide="calculator" aria-hidden="true"></i>
+            <span id="cg-mastery-link-label">دليل حل المسائل</span>
+          </a>
+          <label class="cg-jump-select-wrap" for="cg-slide-select">
+            <span class="sr-only">الانتقال إلى سلايد محددة</span>
+            <select id="cg-slide-select" class="cg-jump-select"></select>
+          </label>
+          <span class="cg-kbd-hint" aria-hidden="true">الأسهم ← → للتنقل</span>
+        </div>
+      </div>
+
+      <!-- Active Slide Split Bench -->
+      <div id="cg-single-mount"></div>
+
+      <!-- Bottom Prev/Next Bar for effortless flow after reading -->
+      <div class="cg-bottom-stepper">
+        <button type="button" class="cg-step-btn" data-step-dir="prev">
+          <i data-lucide="chevron-right" aria-hidden="true"></i>
+          <span>السلايد السابقة</span>
+        </button>
+        <button type="button" class="cg-step-btn is-primary" data-step-dir="next">
+          <span>السلايد التالية</span>
+          <i data-lucide="chevron-left" aria-hidden="true"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ALL SLIDES MODE -->
+    <section id="cg-all-stage" class="cg-all-stage" hidden aria-label="عرض جميع السلايدات">
+      <div class="cg-all-filter-bar">
+        <span class="cg-all-count" id="cg-all-count">58 سلايد</span>
+        <div class="cg-all-toggles">
+          <button type="button" class="cg-chip-toggle" id="cg-filter-exam-only" aria-pressed="false">
+            <i data-lucide="flame" aria-hidden="true"></i>
+            <span>مواضع الامتحان فقط</span>
+          </button>
+          <button type="button" class="cg-chip-toggle" id="cg-expand-all-depth" aria-pressed="false">
+            <i data-lucide="layers" aria-hidden="true"></i>
+            <span>فتح عمق الشرح للكل</span>
+          </button>
+        </div>
+      </div>
+      <div id="cg-all-mount" class="cg-all-feed"></div>
+    </section>
+
+    <!-- NOTEBOOK SUMMARY MODE (كشكول الملخص السريع لليلة الامتحان) -->
+    <section id="cg-notebook-stage" class="cg-notebook-stage" hidden aria-label="كشكول ملخص المحاضرة">
+      <div id="cg-notebook-mount"></div>
+    </section>
+
+    <!-- PROBLEMS & INTERACTIVE SOLVER LAB (ورشة المسائل والحل خطوة بخطوة) -->
+    <section id="cg-problems-stage" class="cg-problems-stage" hidden aria-label="ورشة المسائل والحل التفاعلي">
+      <div id="cg-problems-mount"></div>
+    </section>
+  </main>
+
+  <!-- Slide Image Lightbox Modal -->
+  <div id="cg-lightbox" class="cg-lightbox" role="dialog" aria-modal="true" aria-label="تكبير صورة السلايد" hidden>
+    <div class="cg-lightbox-backdrop" data-close-lightbox></div>
+    <div class="cg-lightbox-frame">
+      <div class="cg-lightbox-head">
+        <span id="cg-lightbox-caption" class="cg-lightbox-caption"></span>
+        <button type="button" class="cg-icon-btn" id="cg-lightbox-close" data-close-lightbox aria-label="إغلاق التكبير">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="cg-lightbox-body">
+        <img id="cg-lightbox-img" src="" alt="">
+      </div>
+    </div>
+  </div>
+
+  <!-- Lecture Dataset Loader, Problems Labs & Unified Engine -->
+  <script src="data/lec-1.js"></script>
+  <script src="data/lec-2.js"></script>
+  <script src="data/lec-3.js"></script>
+  <script src="data/lec-4.js"></script>
+  <script src="data/lec-6.js"></script>
+  <script src="data/lec-7.js"></script>
+  <script src="data/lec-8.js"></script>
+  <script src="data/lec-9.js"></script>
+  <script src="transform-2d-lab.js"></script>
+  <script src="transform-3d-lab.js"></script>
+  <script src="lesson.js"></script>
+</body>
+</html>

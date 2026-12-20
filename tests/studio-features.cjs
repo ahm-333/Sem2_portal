@@ -42,7 +42,7 @@ async function register({scenario}) {
   await scenario('studio-library-search-filter-navigation-and-back', async ({page, go}) => {
     await page.addInitScript(() => {localStorage.setItem('sem2_first_visit_configured', 'true');window.sessionStorage.setItem('sem2-studio-rift-intro-v3','seen');});
     await go('index.html');
-    assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
     assert.equal(await page.locator('.processor-intro,.cursor-study').count(), 0);
     await page.locator('.studio-hero a[href="#courses-section"]').click();
     await page.waitForFunction(() => window.scrollY > 100 && document.getElementById('search-input') === document.activeElement);

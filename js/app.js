@@ -18,13 +18,10 @@ document.addEventListener("DOMContentLoaded", function () {
   let searchQuery = "";
   let selectedDayKey = null;
 
+  const FULL_FEATURE_COURSES = new Set(["computer-graphics"]);
+
   const INTERACTIVE_BADGES = {
-    "data-structure": "شرح تفاعلي وبنك أسئلة",
-    "computer-architecture": "شرح تفاعلي",
-    "computer-graphics": "شرح تفاعلي",
-    "database-systems": "شرح تفاعلي",
-    "operating-system": "منصة تفاعلية (19 وحدة)",
-    "report-writing": "كويزات تدريبية"
+    "computer-graphics": "شرح تفاعلي وامتحانات"
   };
 
   function getCourseProgressPercent(courseId) {
@@ -37,10 +34,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function createCourseCard(course, index) {
     const display = window.PortalPresentation.course(course);
+    const isFullCourse = FULL_FEATURE_COURSES.has(course.id);
     const staff = window.StudentProfile.getCourseStaff(course.id);
-    const assignments = window.StudentProfile.filterItemsForTa(course.assignments || [], "my-ta", staff.ta, true);
+    const assignments = isFullCourse
+      ? window.StudentProfile.filterItemsForTa(course.assignments || [], "my-ta", staff.ta, true)
+      : [];
     const lecturesCount = (course.lectures || []).length;
-    const videosCount = (course.videoExplanations || []).length;
+    const videosCount = isFullCourse ? (course.videoExplanations || []).length : 0;
     const pct = getCourseProgressPercent(course.id);
     const radius = 17;
     const circumference = (2 * Math.PI * radius).toFixed(2);

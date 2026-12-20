@@ -113,10 +113,11 @@ async function main(){
       if(!process.env.PORTAL_RELEASE_URL)assert.equal(await page.evaluate(()=>window.__analyticsScriptLoaded),undefined,'static previews do not request missing platform services');
       const courses=await page.evaluate(()=>window.COURSES_DATA.map(course=>course.id));
       for(const id of courses){
-        await page.goto(base+prefix+'subject.html?id='+id);await page.locator('.course-atlas').waitFor({state:'visible'});
-        assert.equal(await page.locator('.atlas-branches button').count(),5);
+        await page.goto(base+prefix+'subject.html?id='+id);await page.locator('#kernal-subject-app').waitFor({state:'visible'});
+        const expectedTabs=id==='computer-graphics'?5:1;
+        assert.equal(await page.locator('#kernal-course-subnav [data-kernal-tab]').count(),expectedTabs,`expected ${expectedTabs} tabs for ${id}`);
         assert.equal(await page.locator('i[data-lucide]').count(),0,'all icons are present in the small icon bundle');
-        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),`no horizontal overflow on subject ${id} (${width}px)`);
         if(id==='database-systems'){
           assert.equal(await page.evaluate(()=>!!window.LECTURE_EXPLANATIONS),false,'full study data remains lazy');
           await page.evaluate(()=>window.PortalStudyReader.current.open('database-systems',2));
@@ -126,22 +127,20 @@ async function main(){
           assert.equal(await page.locator('#full-quiz-score-val').innerText(),'1 / 20','the packaged quiz grades the authored correct answer after choice presentation');
           await page.keyboard.press('Escape');
         }
-        // Exercise the actual bundled loader and all six course banks, not only source scripts.
-        await page.locator('[data-open-power-tool="midterm"]').click();
-        await page.locator('#start-midterm-btn:enabled').waitFor();
-        await page.locator('#start-midterm-btn').click();
-        await page.locator('.midterm-q-prompt').waitFor();
-        await page.locator('[data-midterm-opt="0"]').click();
-        await page.locator('#midterm-submit-btn').click();
-        await page.locator('#midterm-confirm-submit').click();
-        await page.locator('#midterm-result-banner').waitFor();
-        await page.keyboard.press('Escape');
-        if(id==='report-writing'){
-          assert(await page.locator('.is-upcoming-tool').isDisabled());
-          assert.equal(await page.locator('[data-open-power-tool="interactive"]').count(),0);
+        if(id==='computer-architecture'){
+          assert.equal(await page.locator('.kernal-file-row').filter({hasText:'أجزاء الكتاب'}).count(),7,'Arch lectures expose 7 book excerpts buttons');
+          assert.equal(await page.locator('.kernal-file-row').filter({hasText:'السلايدات'}).count(),5,'Arch lectures expose 5 slides buttons');
         }
         if(id==='computer-graphics'){
-          assert.equal(await page.locator('[data-open-power-tool="interactive"]').count(),1);
+          await page.locator('[data-kernal-tab="interactive"]').first().click();
+          assert.equal(await page.locator('.kernal-qe-choice:visible').count(),2,'CG interactive gate has exactly 2 choices (slides + problems)');
+          await page.locator('[data-kernal-tab="summaries"]').first().click();
+          assert.equal(await page.locator('.kernal-file-row:visible').count(),8,'CG unified summaries list renders all 8 lectures');
+          await page.locator('[data-kernal-tab="quizzes"]').first().click();
+          assert.equal(await page.locator('.kernal-qe-choice:visible').count(),3,'CG quizzes gate has 3 choices (quizzes + exams + expected)');
+          await page.locator('[data-qe-view="expected"]:visible').first().click();
+          await page.locator('.cg-exp-dash').waitFor({state:'visible'});
+          assert.equal(await page.locator('.cg-exp-dash').evaluate(el=>/ellipse|القطع الناقص/i.test(el.textContent||'')),false,'Expected dashboard has zero removed Ellipse content');
         }
         cases++;
       }
@@ -198,6 +197,30 @@ async function main(){
         await page.locator('#screenCoordSvg .coord-pixel-cell[data-col="4"][data-scan="3"]').click();
         assert.equal(await page.locator('#coordReadout').innerText(),'Pixel: (Col X = 4, Scan Line Y = 3)');
         cases++;
+
+        // Verify new CG Slide-Right lesson, Ruled Notebook summary, and 2026 Final exam bench in dist/.
+        await page.goto(base+prefix+'study/cg/lesson.html?lecture=2&slide=16');
+        await page.locator('.cg-slide-plate-col').waitFor({state:'visible'});
+        const cgLayout=await page.evaluate(()=>({
+          plateLeft:document.querySelector('.cg-slide-plate-col').getBoundingClientRect().left,
+          explainLeft:document.querySelector('.cg-slide-explain-col').getBoundingClientRect().left,
+          groups:document.querySelectorAll('.cg-nb-group').length
+        }));
+        assert(cgLayout.plateLeft>cgLayout.explainLeft,'desktop CG lesson places slide on the right and explanation on the left');
+        assert(cgLayout.groups>=1,'CG lesson renders grouped notebook sub-headings');
+        cases++;
+
+        await page.goto(base+prefix+'study/cg/summary.html?lecture=2');
+        await page.locator('.cg-hw-sheet').waitFor({state:'visible'});
+        assert(await page.locator('.cg-hw-lead-hl').count()>=1,'Ruled notebook summary highlights English lead-in terms');
+        assert(await page.locator('.cg-hw-exam-pill').count()>=1,'Ruled notebook summary displays exam status pills');
+        cases++;
+
+        await page.goto(base+prefix+'study/cg/quiz.html?exam=final-2026');
+        await page.locator('.cg-qz-card').first().waitFor({state:'visible'});
+        await page.locator('.cg-qz-opt').first().click();
+        assert(await page.locator('.cg-qz-feedback, .cg-qz-explain-box').count()>=1,'CG exam bench reveals explanation on answer');
+        cases++;
       }
       assert.deepEqual(errors,[]);
       assert.deepEqual(consoleErrors,[]);
@@ -218,6 +241,11 @@ async function main(){
         'study/ds/index.html',
         'study/cg/index.html',
         'study/ds/question-bank.html',
+        'study/cg/lesson.html?lecture=2&slide=16',
+        'study/cg/summary.html?lecture=2',
+        'study/cg/quiz.html?exam=final-2026',
+        'study/cg/transform-2d-mastery.html',
+        'study/cg/transform-3d-mastery.html',
         'index.html',
         'subject.html?id=database-systems',
         'subject.html?id=data-structure',
@@ -272,7 +300,12 @@ async function main(){
           'study/arch/chapter-7.html',
           'study/db/chapter-1.html?raw=1',
           'study/ds/lecture-2.html',
-          'study/cg/chapter-2.html'
+          'study/cg/chapter-2.html',
+          'study/cg/lesson.html?lecture=2&slide=16',
+          'study/cg/summary.html?lecture=2',
+          'study/cg/quiz.html?exam=final-2026',
+          'study/cg/transform-2d-mastery.html',
+          'study/cg/transform-3d-mastery.html'
         ]){
           const res=await page.goto(cspBase+route,{waitUntil:'load'});
           assert.equal(res.status(),200,`dist CSP ${route} status`);

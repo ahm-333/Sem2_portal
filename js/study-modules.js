@@ -12,9 +12,14 @@
   add('data-structure', 'lecture', 3, 'Data Structures · Lecture 3', 'study/ds/lecture-3.html');
   add('data-structure', 'lecture', 4, 'Data Structures · Lecture 4: Stacks', 'study/ds/lecture-4.html');
   add('data-structure', 'lecture', 7, 'Data Structures · Lecture 7: Trees', 'study/ds/lecture-7.html');
-  add('computer-graphics', 'lecture', 1, 'Computer Graphics · Chapter 1: Introduction & Systems', 'study/cg/chapter-1.html');
-  add('computer-graphics', 'lecture', 2, 'Computer Graphics · Chapter 2: Graphics Programming, Primitives & Color', 'study/cg/chapter-2.html');
-  add('computer-graphics', 'lecture', 3, 'Computer Graphics · Chapter 3: Output Primitives & Bresenham Algorithm', 'study/cg/chapter-3.html');
+  add('computer-graphics', 'lecture', 1, 'Computer Graphics · Lecture 1: Introduction & Imaging Systems', 'study/cg/lesson.html?lecture=1', ['study/cg/chapter-1.html']);
+  add('computer-graphics', 'lecture', 2, 'Computer Graphics · Lecture 2: Basic Concepts, Primitives & Color', 'study/cg/lesson.html?lecture=2', ['study/cg/chapter-2.html']);
+  add('computer-graphics', 'lecture', 3, 'Computer Graphics · Lecture 3: Output Primitives & Bresenham Line', 'study/cg/lesson.html?lecture=3', ['study/cg/chapter-3.html']);
+  add('computer-graphics', 'lecture', 4, 'Computer Graphics · Lecture 4: Midpoint Circle Algorithm', 'study/cg/lesson.html?lecture=4');
+  add('computer-graphics', 'lecture', 6, 'Computer Graphics · Lecture 6: 2D Transformations #1 (Translation & Rotation)', 'study/cg/lesson.html?lecture=6');
+  add('computer-graphics', 'lecture', 7, 'Computer Graphics · Lecture 7: 2D Transformations #2 (Scaling, Composite & Reflection)', 'study/cg/lesson.html?lecture=7');
+  add('computer-graphics', 'lecture', 8, 'Computer Graphics · Lecture 8: 2D Transformations Numerical Examples', 'study/cg/lesson.html?lecture=8');
+  add('computer-graphics', 'lecture', 9, 'Computer Graphics · Lecture 9: 3D Transformations #1 (4x4 Matrices)', 'study/cg/lesson.html?lecture=9');
   add('database-systems', 'lecture', 2, 'Database · Chapter 1', 'study/db/lesson.html?lecture=2', ['study/db/chapter-1.html']);
   add('database-systems', 'lecture', 3, 'Database · Chapter 2', 'study/db/lesson.html?lecture=3', ['study/db/chapter-2.html']);
   add('computer-architecture', 'lecture', 5, 'Input / Output & DMA', 'study/arch/chapter-7.html');

@@ -907,7 +907,7 @@
   }
 
   function syncThemeControls() {
-    var activeTheme = document.documentElement.getAttribute('data-theme') || 'light';
+    var activeTheme = document.documentElement.getAttribute('data-theme') || 'dark';
     document.body.classList.remove('theme-light', 'theme-dark', 'theme-reading', 'theme-sepia');
     document.body.classList.add('theme-' + activeTheme);
 

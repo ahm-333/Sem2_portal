@@ -1,0 +1,825 @@
+/* ============================================================================
+   Kernal Unified Ruled 3-Ink Student Notebook Summary (Computer Graphics)
+   - Authentic ruled notebook paper (Dark & Warm Cream options)
+   - Larger, super-comfortable handwritten typography
+   - Highlighted English lead-in terms before ":" + 1-to-1 Arabic line underneath
+   - Zero clutter, zero noisy top switcher
+   ============================================================================ */
+
+.cg-summary-body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.cg-sum-main {
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 22px 20px 84px;
+}
+
+.cg-sum-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.cg-sum-tool-btn:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.cg-sum-tool-btn.is-active {
+  background: var(--sage-soft);
+  color: var(--sage);
+  border-color: var(--sage-border);
+}
+
+.cg-sum-tool-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* Compact Single-Row Filter & Paper Tone Strip (Zero Clutter!) */
+.cg-hw-top-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.cg-sum-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.cg-sum-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.cg-sum-filter-btn:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.cg-sum-filter-btn.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+
+.cg-sum-filter-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.cg-hw-paper-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+.cg-hw-paper-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.cg-hw-paper-toggle svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Recall Active Banner */
+.cg-sum-recall-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  border: 1px solid var(--sage-border);
+  background: var(--sage-soft);
+  color: var(--sage);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cg-sum-recall-banner span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cg-sum-recall-banner svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ============================================================================
+   AUTHENTIC RULED 3-INK STUDENT NOTEBOOK SURFACE
+   ============================================================================ */
+.cg-hw-sheet.is-warm-paper {
+  --hw-paper: #fcf8ee;
+  --hw-rule: rgba(70, 130, 200, 0.24);
+  --hw-margin: rgba(212, 68, 68, 0.48);
+  --hw-red: #c22727;
+  --hw-blue: #1450a3;
+  --hw-black: #1b1e24;
+  --hw-muted: #5a6475;
+  --hw-hl: rgba(255, 232, 108, 0.56);
+  --hw-lead-bg: rgba(255, 224, 92, 0.62);
+  --hw-lead-ink: #16181d;
+  --hw-trap-bg: rgba(194, 39, 39, 0.055);
+  --hw-box-bg: rgba(20, 80, 163, 0.045);
+  --hw-hole: #e5decb;
+  --hw-shadow: 0 18px 46px rgba(0, 0, 0, 0.26);
+}
+
+.cg-hw-sheet.is-dark-paper {
+  --hw-paper: #171614;
+  --hw-rule: rgba(128, 174, 230, 0.13);
+  --hw-margin: rgba(236, 114, 114, 0.34);
+  --hw-red: #f28482;
+  --hw-blue: #89c2ff;
+  --hw-black: #f4efe6;
+  --hw-muted: #a6a095;
+  --hw-hl: rgba(229, 183, 105, 0.24);
+  --hw-lead-bg: rgba(229, 183, 105, 0.26);
+  --hw-lead-ink: #ffdf9a;
+  --hw-trap-bg: rgba(242, 132, 130, 0.08);
+  --hw-box-bg: rgba(137, 194, 255, 0.07);
+  --hw-hole: #0d0c0b;
+  --hw-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.cg-hw-sheet {
+  position: relative;
+  border-radius: 18px;
+  background-color: var(--hw-paper);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 39px,
+    var(--hw-rule) 39px,
+    var(--hw-rule) 40px
+  );
+  background-position: 0 28px;
+  border: 1px solid var(--hw-rule);
+  box-shadow: var(--hw-shadow);
+  padding: 38px 78px 52px 36px;
+  font-family: 'Playpen Sans Arabic', 'Alexandria', 'Segoe Print', cursive;
+  color: var(--hw-blue);
+  overflow: hidden;
+}
+
+/* Double Crimson Vertical Margin Line (RTL Right Spine) */
+.cg-hw-sheet::before,
+.cg-hw-sheet::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--hw-margin);
+  pointer-events: none;
+}
+
+.cg-hw-sheet::before { inset-inline-start: 52px; }
+.cg-hw-sheet::after { inset-inline-start: 57px; }
+
+/* Binder Ring Punch Holes on Spine */
+.cg-hw-holes {
+  position: absolute;
+  top: 44px;
+  bottom: 44px;
+  inset-inline-start: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.cg-hw-holes span {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--hw-hole);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* Notebook Page Header */
+.cg-hw-header {
+  margin-bottom: 36px;
+}
+
+.cg-hw-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.cg-hw-date-stamp {
+  font-family: 'Patrick Hand', 'JetBrains Mono', cursive;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--hw-red);
+  padding: 2px 11px;
+  border: 1.5px dashed var(--hw-red);
+  border-radius: 8px;
+}
+
+.cg-hw-slides-stamp {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--hw-muted);
+}
+
+.cg-hw-main-title {
+  margin: 0;
+  font-size: clamp(1.48rem, 2.7vw, 1.92rem);
+  font-weight: 700;
+  line-height: 1.75;
+  color: var(--hw-red);
+  text-decoration: underline wavy var(--hw-red);
+  text-underline-offset: 8px;
+  text-decoration-thickness: 1.8px;
+}
+
+/* Sections & Topics */
+.cg-hw-body {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.cg-hw-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.cg-hw-sec-title {
+  margin: 0;
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 1.34rem;
+  font-weight: 700;
+  line-height: 40px;
+  color: var(--hw-red);
+  padding: 0 10px;
+  border-bottom: 2px solid var(--hw-red);
+}
+
+.cg-hw-topic {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cg-hw-topic-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cg-hw-topic-title-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.cg-hw-topic-num {
+  font-family: 'Patrick Hand', cursive;
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: var(--hw-red);
+}
+
+.cg-hw-topic-title {
+  margin: 0;
+  font-family: 'Patrick Hand', 'Segoe Print', cursive;
+  font-size: 1.34rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--hw-red);
+}
+
+.cg-hw-sub-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.75;
+  color: var(--hw-red);
+}
+
+.cg-hw-margin-note {
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 2px 11px;
+  border-radius: 999px;
+  background: var(--hw-hl);
+  color: var(--hw-black);
+}
+
+.cg-hw-margin-note.is-red {
+  background: var(--hw-trap-bg);
+  color: var(--hw-red);
+  border: 1px dashed var(--hw-red);
+}
+
+.cg-hw-topic-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cg-hw-exam-pill {
+  font-family: 'Alexandria', Tahoma, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 11px;
+  border-radius: 999px;
+  line-height: 1.45;
+}
+
+.cg-hw-exam-pill.is-hit {
+  background: rgba(47, 133, 90, 0.16);
+  color: #2f855a;
+  border: 1px solid rgba(47, 133, 90, 0.38);
+}
+
+.cg-hw-sheet.is-dark-paper .cg-hw-exam-pill.is-hit {
+  background: rgba(134, 179, 161, 0.16);
+  color: #8fd3b8;
+  border-color: rgba(134, 179, 161, 0.4);
+}
+
+.cg-hw-exam-pill.is-base {
+  background: var(--hw-box-bg);
+  color: var(--hw-muted);
+  border: 1px dashed var(--hw-rule);
+}
+
+.cg-hw-topic-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-inline-start: 6px;
+}
+
+/* 1-to-1 Paired English + Arabic Explanation Block */
+.cg-hw-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Larger, Super-Readable 3-Ink Lines */
+.cg-hw-ink-black {
+  margin: 0;
+  font-family: 'Patrick Hand', 'Segoe Print', sans-serif;
+  font-size: 1.24rem;
+  font-weight: 500;
+  line-height: 1.72;
+  color: var(--hw-black);
+  text-align: left;
+  letter-spacing: 0.01em;
+}
+
+.cg-hw-ink-black.is-q {
+  font-size: 1.26rem;
+  font-weight: 700;
+}
+
+.cg-hw-bullet {
+  color: var(--hw-red);
+  font-weight: 800;
+  margin-right: 4px;
+}
+
+/* Left-Side Lead-In Highlighter (e.g., "Stroke Text (Vector / PostScript):") */
+.cg-hw-lead-hl {
+  background: var(--hw-lead-bg);
+  color: var(--hw-lead-ink);
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 6px;
+  margin-right: 4px;
+}
+
+.cg-hw-ink-blue {
+  margin: 0;
+  padding-inline-start: 14px;
+  font-family: 'Playpen Sans Arabic', 'Alexandria', cursive;
+  font-size: 1.08rem;
+  font-weight: 500;
+  line-height: 2.0;
+  color: var(--hw-blue);
+}
+
+.cg-hw-arrow {
+  color: var(--hw-red);
+  font-weight: 700;
+  margin-inline-end: 4px;
+}
+
+.cg-hw-ink-red-bold {
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--hw-red);
+  line-height: 1.8;
+}
+
+/* Inline Highlights & Tokens Inside Arabic Notes */
+.cg-hw-sheet .cg-sum-hl {
+  background: var(--hw-hl);
+  color: var(--hw-black);
+  font-weight: 700;
+  padding: 0 6px;
+  border-radius: 5px;
+}
+
+.cg-hw-sheet .cg-sum-en-tok {
+  font-family: 'Patrick Hand', 'Segoe Print', sans-serif;
+  font-size: 1.1em;
+  font-weight: 700;
+  color: var(--hw-black);
+}
+
+.cg-hw-sheet .cg-sum-math-tok {
+  font-family: 'Patrick Hand', 'JetBrains Mono', monospace;
+  font-size: 1.06em;
+  font-weight: 700;
+  color: var(--hw-lead-ink);
+  background: var(--hw-lead-bg);
+  padding: 0 6px;
+  border-radius: 5px;
+}
+
+/* Hand-Drawn Formula Box */
+.cg-hw-formula-box {
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: var(--hw-box-bg);
+  border: 1.5px dashed var(--hw-blue);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.cg-hw-formula-line {
+  font-family: 'Patrick Hand', 'JetBrains Mono', monospace;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--hw-black);
+  white-space: pre-wrap;
+  line-height: 1.65;
+}
+
+/* Hand-Drawn Comparison & Trace Tables */
+.cg-hw-table-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cg-hw-table-wrap {
+  overflow-x: auto;
+}
+
+.cg-hw-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+  border: 1.5px solid var(--hw-blue);
+  background: var(--hw-box-bg);
+}
+
+.cg-hw-table th {
+  padding: 10px 13px;
+  text-align: right;
+  color: var(--hw-red);
+  font-weight: 700;
+  border-bottom: 2px solid var(--hw-red);
+  border-inline-end: 1px solid var(--hw-rule);
+}
+
+.cg-hw-table td {
+  padding: 10px 13px;
+  color: var(--hw-blue);
+  line-height: 1.85;
+  border-bottom: 1px solid var(--hw-rule);
+  border-inline-end: 1px solid var(--hw-rule);
+  vertical-align: top;
+}
+
+.cg-hw-table.is-mono {
+  direction: ltr;
+  font-family: 'Patrick Hand', 'JetBrains Mono', monospace;
+  font-size: 1.06rem;
+}
+
+.cg-hw-table.is-mono th,
+.cg-hw-table.is-mono td {
+  text-align: center;
+  white-space: nowrap;
+  color: var(--hw-black);
+}
+
+.cg-sum-cell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Red-Pen Exam Trap Box */
+.cg-hw-trap-note {
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--hw-trap-bg);
+  border: 1.5px dashed var(--hw-red);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cg-hw-trap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Handwritten Exam Q&A */
+.cg-hw-qa {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-inline-start: 6px;
+}
+
+.cg-hw-qa-meta {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--hw-red);
+}
+
+.cg-hw-qa-ans {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cg-hw-ans-line {
+  margin: 0;
+  text-align: left;
+}
+
+.cg-hw-ans-hl {
+  display: inline-block;
+  font-family: 'Patrick Hand', cursive;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--hw-lead-ink);
+  background: var(--hw-lead-bg);
+  padding: 2px 12px;
+  border-radius: 7px;
+}
+
+/* Recall Blur Mode */
+.is-recall-mode [data-recall-target] {
+  filter: blur(7px);
+  opacity: 0.55;
+  cursor: pointer;
+  user-select: none;
+  transition: filter 0.2s ease, opacity 0.2s ease;
+}
+
+.is-recall-mode [data-recall-target]:hover {
+  opacity: 0.8;
+}
+
+.is-recall-mode [data-recall-target].is-revealed {
+  filter: none;
+  opacity: 1;
+  user-select: text;
+}
+
+/* Footer Navigation */
+.cg-sum-footer {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cg-sum-companions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cg-sum-comp-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.cg-sum-comp-link.is-sage {
+  border-color: var(--sage-border);
+  background: var(--sage-soft);
+  color: var(--sage);
+}
+
+.cg-sum-comp-link:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.cg-sum-comp-link svg {
+  width: 16px;
+  height: 16px;
+}
+
+.cg-sum-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Responsive (Mobile 390px Safe — Zero Overflow) */
+@media (max-width: 780px) {
+  #cg-sum-print-btn,
+  .cg-sum-topbar .cg-font-group {
+    display: none;
+  }
+
+  .cg-sum-topbar .cg-topbar-inner {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .cg-sum-topbar .cg-sum-tool-btn {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .cg-sum-main {
+    padding: 12px 10px 56px;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .cg-hw-top-strip {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .cg-sum-filter-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+
+  .cg-sum-filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cg-sum-filter-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 34px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+
+  .cg-hw-paper-toggle {
+    align-self: flex-start;
+    min-height: 34px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .cg-hw-sheet {
+    padding: 20px 26px 28px 14px;
+    border-radius: 14px;
+    overflow-x: clip;
+  }
+
+  .cg-hw-sheet::before { inset-inline-start: 14px; }
+  .cg-hw-sheet::after { inset-inline-start: 18px; }
+  .cg-hw-holes { display: none; }
+
+  .cg-hw-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cg-hw-table {
+    width: 100%;
+    min-width: 0;
+    font-size: 0.86rem;
+  }
+
+  .cg-hw-table th,
+  .cg-hw-table td {
+    padding: 7px 8px;
+    word-break: break-word;
+  }
+
+  .cg-hw-ink-black { font-size: 1.06rem; }
+  .cg-hw-ink-blue { font-size: 0.96rem; padding-inline-start: 6px; }
+}
+
+@media print {
+  .cg-sum-topbar,
+  .cg-hw-top-strip,
+  .cg-sum-recall-banner,
+  .cg-sum-footer {
+    display: none !important;
+  }
+
+  .cg-sum-main {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .cg-hw-sheet {
+    box-shadow: none;
+    border: none;
+  }
+}

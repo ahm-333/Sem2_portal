@@ -1,8 +1,5 @@
 /* Atlas revision: permanent energy, a branching source map and an open learning lane. */
 .studio-energy{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;border-radius:inherit;opacity:.8}
-body.studio.a1-intro-active{padding:0!important}
-body.studio.a1-intro-active>.studio-rail,body.studio.a1-intro-active>.studio-mobile-nav{display:none!important}
-body.studio .processor-intro{width:100%;flex-shrink:0}
 .studio-hero-copy,.studio-book-stack{position:relative;z-index:2}
 .studio-hero-orbit{display:none}
 body.studio .studio-hero{isolation:isolate}

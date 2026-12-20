@@ -128,19 +128,19 @@ test('study-progress: count canonical published lecture/section keys once; exclu
   const { context } = setup();
   const progress = context.PortalStudyProgress;
 
-  // OS course has 3 lectures, 3 sections (for B1/1 TA), and 19 theory-resource units in study-modules
+  // OS course has 5 published lectures, 3 sections (for B1/1 TA), and 19 theory-resource units in study-modules
   const osSummary = progress.getCourseSummary('operating-system', { group: 'B1', section: 1 });
   assert.equal(osSummary.courseId, 'operating-system');
-  assert.equal(osSummary.lectures.total, 3, 'OS must count exactly 3 published lectures, not theory resources');
+  assert.equal(osSummary.lectures.total, 5, 'OS must count exactly 5 published lectures, not theory resources');
   assert.equal(osSummary.sections.total, 3, 'OS must count exactly 3 published sections for B1/1');
-  assert.equal(osSummary.total.total, 6, 'Total must be exactly lectures + sections');
+  assert.equal(osSummary.total.total, 8, 'Total must be exactly lectures + sections');
   assert.ok(osSummary.scope.includes('المحتوى المنشور'), 'Summary must declare scope in Arabic');
 
-  // Report Writing has 5 lectures and 0 sections
+  // Report Writing has 7 lectures and 0 sections
   const rwSummary = progress.getCourseSummary('report-writing', { group: 'B1', section: 1 });
-  assert.equal(rwSummary.lectures.total, 5);
+  assert.equal(rwSummary.lectures.total, 7);
   assert.equal(rwSummary.sections.total, 0);
-  assert.equal(rwSummary.total.total, 5);
+  assert.equal(rwSummary.total.total, 7);
   assert.equal(rwSummary.sections.completed, 0);
   assert.equal(rwSummary.sections.remaining, 0);
 });
@@ -157,21 +157,21 @@ test('study-progress: handles ID 0, duplicate links, and ignores orphan records 
   state.updateItem('["database-systems","assignment","1"]', { manualComplete: true });
 
   const summary = progress.getCourseSummary('database-systems', { group: 'B1', section: 1 });
-  // Database systems has 4 published lectures in courses-data: [2, 3, 4, 5]
-  assert.equal(summary.lectures.total, 4);
+  // Database systems has 9 published lectures in courses-data
+  assert.equal(summary.lectures.total, 9);
   assert.equal(summary.lectures.completed, 0, 'Orphan records must not inflate completed counts');
-  assert.equal(summary.lectures.remaining, 4);
+  assert.equal(summary.lectures.remaining, 9);
   assert.equal(summary.percent, 0);
 
   // Complete one real lecture without full quiz (Lecture 4)
   progress.setManualComplete('["database-systems","lecture","4"]', true);
   const updated = progress.getCourseSummary('database-systems', { group: 'B1', section: 1 });
   assert.equal(updated.lectures.completed, 1);
-  assert.equal(updated.lectures.remaining, 3);
+  assert.equal(updated.lectures.remaining, 8);
 
   // Data structure has Lecture 0: ID 0 must be counted and handled correctly
   const dsInitial = progress.getCourseSummary('data-structure', { group: 'B1', section: 1 });
-  assert.equal(dsInitial.lectures.total, 7);
+  assert.equal(dsInitial.lectures.total, 11);
   assert.equal(dsInitial.lectures.completed, 0);
 
   const ds0Key = '["data-structure","lecture","0"]';
@@ -196,7 +196,7 @@ test('study-progress: explicit profile TA filtering does not save or mutate stud
   for (let s = 1; s <= 12; s++) {
     const group = s <= 4 ? 'B1' : s <= 8 ? 'B2' : 'B3';
     const sum = progress.getCourseSummary('computer-architecture', { group, section: s });
-    assert.equal(sum.lectures.total, 5);
+    assert.equal(sum.lectures.total, 7);
     // Depending on TA assignment: Amal (3), Toqa (4), Shahida (3)
     assert.ok(sum.sections.total === 3 || sum.sections.total === 4);
   }

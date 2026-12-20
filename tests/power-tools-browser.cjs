@@ -545,19 +545,12 @@ exports.register = async ({scenario: runScenario}) => {
       assert.ok((await page.locator('#' + id).getAttribute('aria-label') || '').trim().length > 0, id + ' must have aria-label');
     }
   });
-  await runScenario('power-processor-ready-toggles-aria-hidden-with-visibility', async ({page, go}) => {
+  await runScenario('power-home-does-not-load-processor-intro-and-defaults-dark', async ({page, go}) => {
     await page.addInitScript(() => localStorage.setItem('sem2_first_visit_configured', 'true'));
     await go('index.html?intro=processor');
-    await page.locator('.processor-intro').waitFor();
-    assert.equal(await page.locator('.processor-ready').getAttribute('aria-hidden'), 'true');
-    assert.equal(await page.locator('.processor-enter-btn').getAttribute('tabindex'), '-1');
-    await page.evaluate(() => {
-      const t = window.ScrollTrigger.getById('sem2-processor-intro');
-      window.scrollTo(0, t.end);
-      window.ScrollTrigger.update();
-    });
-    await page.waitForFunction(() => document.querySelector('.processor-ready')?.getAttribute('aria-hidden') === 'false');
-    assert.equal(await page.locator('.processor-enter-btn').getAttribute('tabindex'), '0');
+    assert.equal(await page.locator('link[href*="processor.css"]').count(), 0, 'index.html must not load dead processor.css');
+    assert.equal(await page.locator('.processor-intro').count(), 0, 'index.html must not mount processor-intro');
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark', 'default theme must be dark');
   });
   await scenario('power-new-exam-does-not-resurrect-when-storage-setitem-fails', async ({page, go}) => {
     await settled(page);

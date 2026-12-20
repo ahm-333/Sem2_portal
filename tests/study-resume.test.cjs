@@ -108,8 +108,13 @@ test('content-navigation: resolveAction safely validates action and URL', () => 
   assert.equal(resolved.action.id, 'internal-study');
   assert.equal(resolved.action.type, 'internal');
 
-  // External action
-  const driveKey = catalog.key('data-structure', 'lecture', '1');
+  // Local PDF lecture action + external Google Drive section action
+  const localLecKey = catalog.key('data-structure', 'lecture', '1');
+  const resolvedLocal = PortalContentNavigation.resolveAction(localLecKey, 'driveViewUrl', { catalog });
+  assert.equal(resolvedLocal.valid, true);
+  assert.ok(resolvedLocal.url.startsWith('materials/ds/'));
+
+  const driveKey = catalog.key('data-structure', 'section', '1');
   const resolvedDrive = PortalContentNavigation.resolveAction(driveKey, 'driveViewUrl', { catalog });
   assert.equal(resolvedDrive.valid, true);
   assert.ok(resolvedDrive.url.startsWith('https://drive.google.com/'));

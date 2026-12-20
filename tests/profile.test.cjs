@@ -27,9 +27,18 @@ test('write denial cannot resurrect a stale stored profile',()=>{
   context.StudentProfile.set('B2',6);
   assert.equal(context.StudentProfile.get().section,6);
 });
-test('theme is usable without persistent storage',()=>{
+test('theme defaults to dark when unset or invalid and stays usable without persistent storage',()=>{
+  const fresh=portal();
+  assert.doesNotThrow(()=>fresh.load('js/theme.js'));
+  assert.equal(fresh.context.PortalTheme.getTheme(),'dark');
+  assert.equal(fresh.attributes['data-theme'],'dark');
+  const invalid=portal({saved:{sem2_portal_theme:'unknown'}});
+  invalid.load('js/theme.js');
+  assert.equal(invalid.context.PortalTheme.getTheme(),'dark');
+  assert.equal(invalid.attributes['data-theme'],'dark');
   const env=portal({denyRead:true,denyWrite:true});
   assert.doesNotThrow(()=>env.load('js/theme.js'));
+  assert.equal(env.context.PortalTheme.getTheme(),'dark');
   env.context.PortalTheme.setTheme('reading');
   assert.equal(env.context.PortalTheme.getTheme(),'reading');
   assert.equal(env.attributes['data-theme'],'reading');

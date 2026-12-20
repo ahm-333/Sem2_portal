@@ -69,32 +69,56 @@
     });
 
     const display = window.PortalPresentation ? window.PortalPresentation.course(course) : { name: course.name, icon: 'book-open' };
-    const powerData = window.COURSE_POWER_DATA?.[course.id] || null;
+    // Only courses whose interactive content, videos, summaries, and quizzes are finalized expose all 5 tabs.
+    // All other courses intentionally show Doctor Lectures ONLY until their content is added.
+    const FULL_FEATURE_COURSES = new Set(['computer-graphics']);
+    const isLecturesOnlyCourse = !FULL_FEATURE_COURSES.has(course.id);
+    if (isLecturesOnlyCourse) document.body.classList.add('is-lectures-only');
+
+    const powerData = isLecturesOnlyCourse ? null : (window.COURSE_POWER_DATA?.[course.id] || null);
     const hub = powerData?.interactiveHub || null;
     const hasInteractiveHub = Boolean(hub && hub.status !== 'coming-soon' && (hub.items?.length || hub.mainUrl));
 
     const lectures = Array.isArray(course.lectures) ? course.lectures : [];
-    const videos = Array.isArray(course.videoExplanations) ? course.videoExplanations : [];
-    const summaries = [
-      ...(Array.isArray(course.resources) ? course.resources : []),
-      ...(Array.isArray(course.practicalResources) ? course.practicalResources : [])
-    ];
+    const videos = isLecturesOnlyCourse ? [] : (Array.isArray(course.videoExplanations) ? course.videoExplanations : []);
+    const summaries = isLecturesOnlyCourse
+      ? []
+      : [
+          ...(Array.isArray(course.resources) ? course.resources : []),
+          ...(Array.isArray(course.practicalResources) ? course.practicalResources : [])
+        ];
     const interactiveItems = hasInteractiveHub ? (Array.isArray(hub.items) ? hub.items : []) : [];
+    const problemGuideItems = interactiveItems.filter((it) => Boolean(it.isCompanion));
+    const slideOnlyItems = problemGuideItems.length
+      ? interactiveItems.filter((it) => !it.isCompanion)
+      : interactiveItems;
+    const storyItems = hasInteractiveHub && Array.isArray(hub.storyItems) ? hub.storyItems : [];
+    const hasProblemsTab = problemGuideItems.length > 0;
+    const validInteractiveModes = hasProblemsTab ? ['slides', 'story', 'problems'] : ['slides', 'story'];
+    const initialInteractiveModeParam = params.get('mode');
+    let interactiveSubView = (storyItems.length || hasProblemsTab)
+      ? (validInteractiveModes.includes(initialInteractiveModeParam) ? initialInteractiveModeParam : 'choose')
+      : 'slides';
+    let interactiveProblemsTopic = params.get('topic') || 'all';
     const midtermQuestions = Array.isArray(powerData?.midtermQuestions) ? powerData.midtermQuestions : [];
     const practiceBank = hub?.practiceBank || null;
-    const smartStudyCourse = window.STUDY_CATALOG?.[course.id] || null;
+    const smartStudyCourse = isLecturesOnlyCourse ? null : (window.STUDY_CATALOG?.[course.id] || null);
 
-    // Count quizzes sets cleanly
+    const chapterQuizzes = Array.isArray(powerData?.chapterQuizzes) ? powerData.chapterQuizzes : [];
+    const pastExams = Array.isArray(powerData?.pastExams) ? powerData.pastExams : [];
+
+    // Count quizzes & exams sets cleanly
     const quizTopicGroups = new Map();
     for (const q of midtermQuestions) {
       const label = q.lectureLabel || 'أسئلة تدريبية';
       if (!quizTopicGroups.has(label)) quizTopicGroups.set(label, []);
       quizTopicGroups.get(label).push(q);
     }
-    const quizzesCount =
-      (practiceBank ? 1 : 0) +
-      (smartStudyCourse ? Object.keys(smartStudyCourse).length : 0) +
-      quizTopicGroups.size;
+    const quizzesCount = (chapterQuizzes.length || pastExams.length)
+      ? (chapterQuizzes.length + pastExams.length)
+      : (practiceBank ? 1 : 0) +
+        (smartStudyCourse ? Object.keys(smartStudyCourse).length : 0) +
+        quizTopicGroups.size;
 
     const courseTagHtml = `<span class="kernal-pane-course-tag" lang="en" dir="ltr">${esc(course.code)} · ${esc(display.name)}</span>`;
 
@@ -117,30 +141,32 @@
             <span class="kernal-tab-label-short">ملفات</span>
             <span class="kernal-subnav-count">${lectures.length}</span>
           </button>
-          <button type="button" role="tab" class="kernal-subnav-tab" data-kernal-tab="interactive" aria-selected="false">
-            <i data-lucide="book-open" aria-hidden="true"></i>
-            <span class="kernal-tab-label-full">الشرح التفاعلي</span>
-            <span class="kernal-tab-label-short">شرح</span>
-            ${interactiveItems.length ? `<span class="kernal-subnav-count">${interactiveItems.length}</span>` : ''}
-          </button>
-          <button type="button" role="tab" class="kernal-subnav-tab" data-kernal-tab="videos" aria-selected="false">
-            <i data-lucide="play" aria-hidden="true"></i>
-            <span class="kernal-tab-label-full">الفيديوهات</span>
-            <span class="kernal-tab-label-short">فيديو</span>
-            ${videos.length ? `<span class="kernal-subnav-count">${videos.length}</span>` : ''}
-          </button>
-          <button type="button" role="tab" class="kernal-subnav-tab" data-kernal-tab="summaries" aria-selected="false">
-            <i data-lucide="archive" aria-hidden="true"></i>
-            <span class="kernal-tab-label-full">الملخصات</span>
-            <span class="kernal-tab-label-short">ملخص</span>
-            ${summaries.length ? `<span class="kernal-subnav-count">${summaries.length}</span>` : ''}
-          </button>
-          <button type="button" role="tab" class="kernal-subnav-tab" data-kernal-tab="quizzes" aria-selected="false">
-            <i data-lucide="check-circle-2" aria-hidden="true"></i>
-            <span class="kernal-tab-label-full">الكويزات</span>
-            <span class="kernal-tab-label-short">كويز</span>
-            ${quizzesCount ? `<span class="kernal-subnav-count">${quizzesCount}</span>` : ''}
-          </button>
+          ${isLecturesOnlyCourse ? '' : `
+            <button type="button" role="tab" class="kernal-subnav-tab" data-kernal-tab="interactive" aria-selected="false">
+              <i data-lucide="book-open" aria-hidden="true"></i>
+              <span class="kernal-tab-label-full">الشرح التفاعلي</span>
+              <span class="kernal-tab-label-short">شرح</span>
+              ${interactiveItems.length ? `<span class="kernal-subnav-count">${interactiveItems.length}</span>` : ''}
+            </button>
+            <button type="button" role="tab" class="kernal-subnav-tab" data-kernal-tab="videos" aria-selected="false">
+              <i data-lucide="play" aria-hidden="true"></i>
+              <span class="kernal-tab-label-full">الفيديوهات</span>
+              <span class="kernal-tab-label-short">فيديو</span>
+              ${videos.length ? `<span class="kernal-subnav-count">${videos.length}</span>` : ''}
+            </button>
+            <button type="button" role="tab" class="kernal-subnav-tab" data-kernal-tab="summaries" aria-selected="false">
+              <i data-lucide="archive" aria-hidden="true"></i>
+              <span class="kernal-tab-label-full">الملخصات</span>
+              <span class="kernal-tab-label-short">ملخص</span>
+              ${summaries.length ? `<span class="kernal-subnav-count">${summaries.length}</span>` : ''}
+            </button>
+            <button type="button" role="tab" class="kernal-subnav-tab" data-kernal-tab="quizzes" aria-selected="false">
+              <i data-lucide="check-circle-2" aria-hidden="true"></i>
+              <span class="kernal-tab-label-full">كويزات وامتحانات</span>
+              <span class="kernal-tab-label-short">كويزات</span>
+              ${quizzesCount ? `<span class="kernal-subnav-count">${quizzesCount}</span>` : ''}
+            </button>
+          `}
         </div>
 
         <div class="kernal-subnav-actions">
@@ -246,14 +272,18 @@
       if (!pane) return;
       const driveUrl = safeHref(course.driveFolderUrl || window.PORTAL_CONFIG?.driveMasterFolder || '');
 
+      const isArchCourse = course.id === 'computer-architecture';
+
       const rowsHtml = lectures.length
         ? lectures.map((lec, idx) => {
             const num = String(idx + 1).padStart(2, '0');
             const done = isLectureDone(lec);
-            const previewUrl = safeHref(lec.drivePreviewUrl || lec.pdfUrl || lec.slidesUrl);
-            const viewUrl = safeHref(lec.driveViewUrl || lec.pdfUrl || lec.slidesUrl);
-            const downloadUrl = safeHref(lec.driveDownloadUrl || lec.pdfUrl);
+            const previewUrl = safeHref(lec.drivePreviewUrl || lec.pdfUrl || lec.localFile);
+            const viewUrl = safeHref(lec.driveViewUrl || lec.pdfUrl || lec.localFile);
+            const downloadUrl = safeHref(lec.driveDownloadUrl || lec.localFile || lec.pdfUrl);
+            const slidesUrl = isArchCourse ? safeHref(lec.slidesUrl || '') : '';
             const filename = `${course.name}_Lecture_${lec.id}.${lec.fileType || 'pdf'}`;
+            const slidesFilename = `${course.name}_Lecture_${lec.id}_Slides.pdf`;
             const typeLabel = (lec.fileType || 'PDF').toUpperCase();
             const metaExtra = [typeLabel, lec.pages ? `${lec.pages} صفحة` : ''].filter(Boolean).join(' · ');
 
@@ -292,8 +322,23 @@
                     ${previewUrl ? '' : 'disabled aria-disabled="true"'}
                   >
                     <i data-lucide="eye" aria-hidden="true"></i>
-                    <span>معاينة الملف</span>
+                    <span>${isArchCourse ? 'أجزاء الكتاب' : 'معاينة الملف'}</span>
                   </button>
+                  ${slidesUrl ? `
+                    <button
+                      type="button"
+                      class="kernal-btn-soft kernal-btn-slides btn-preview-pdf"
+                      data-preview-file="${esc(slidesUrl)}"
+                      data-preview-title="${esc(lec.title)} — السلايدات"
+                      data-preview-subtitle="سلايدات William Stallings الرسمية"
+                      data-preview-filename="${esc(slidesFilename)}"
+                      data-preview-download="${esc(slidesUrl)}"
+                      data-preview-view="${esc(slidesUrl)}"
+                    >
+                      <i data-lucide="presentation" aria-hidden="true"></i>
+                      <span>السلايدات</span>
+                    </button>
+                  ` : ''}
                   ${downloadUrl ? `
                     <a
                       href="${esc(downloadUrl)}"
@@ -357,6 +402,29 @@
       return rawUrl;
     }
 
+    function setInteractiveSubView(nextMode, updateUrl = true, nextTopic = null) {
+      interactiveSubView = (storyItems.length || hasProblemsTab)
+        ? (validInteractiveModes.includes(nextMode) ? nextMode : 'choose')
+        : 'slides';
+      if (nextTopic) interactiveProblemsTopic = nextTopic;
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('tab', 'interactive');
+        if (validInteractiveModes.includes(interactiveSubView)) {
+          url.searchParams.set('mode', interactiveSubView);
+        } else {
+          url.searchParams.delete('mode');
+        }
+        if (interactiveSubView === 'problems' && interactiveProblemsTopic && interactiveProblemsTopic !== 'all') {
+          url.searchParams.set('topic', interactiveProblemsTopic);
+        } else {
+          url.searchParams.delete('topic');
+        }
+        window.history.replaceState(null, '', url);
+      }
+      renderInteractivePane();
+    }
+
     function renderInteractivePane() {
       const pane = document.getElementById('kernal-pane-interactive');
       if (!pane) return;
@@ -380,39 +448,231 @@
         return;
       }
 
-      const cardsHtml = interactiveItems.map((item, idx) => {
+      // Three-Choice Gate when the course offers Slide-by-Slide + Fast Chapter Guides + Dedicated Problems Tab
+      if ((storyItems.length || hasProblemsTab) && interactiveSubView === 'choose') {
+        pane.innerHTML = `
+          <div class="kernal-pane-head">
+            <div>
+              ${courseTagHtml}
+              <h2>الشرح التفاعلي للمادة</h2>
+              <p>اختار أسلوب المذاكرة المناسب ليك.</p>
+            </div>
+          </div>
+
+          <div class="kernal-qe-gate ${hasProblemsTab && storyItems.length ? 'is-three' : ''}" role="group" aria-label="اختر أسلوب الشرح التفاعلي">
+            <button type="button" class="kernal-qe-choice is-slides" data-interactive-mode="slides">
+              <div class="kernal-qe-choice-top">
+                <span class="kernal-qe-icon is-slides" aria-hidden="true"><i data-lucide="columns-2"></i></span>
+                <span class="kernal-qe-count">${slideOnlyItems.length} محاضرات</span>
+              </div>
+              <h3>شرح سلايد بسلايد</h3>
+              <span class="kernal-qe-cta">
+                <span>دخول لشرح السلايدات</span>
+                <i data-lucide="arrow-left" aria-hidden="true"></i>
+              </span>
+            </button>
+
+            ${storyItems.length ? `
+              <button type="button" class="kernal-qe-choice is-exams" data-interactive-mode="story">
+                <div class="kernal-qe-choice-top">
+                  <span class="kernal-qe-icon is-exams" aria-hidden="true"><i data-lucide="zap"></i></span>
+                  <span class="kernal-qe-count">${storyItems.length} فصول</span>
+                </div>
+                <h3>شرح الشابتر كامل (منجز)</h3>
+                <span class="kernal-qe-cta">
+                  <span>دخول للشرح المنجز</span>
+                  <i data-lucide="arrow-left" aria-hidden="true"></i>
+                </span>
+              </button>
+            ` : ''}
+
+            ${hasProblemsTab ? `
+              <button type="button" class="kernal-qe-choice is-expected" data-interactive-mode="problems">
+                <div class="kernal-qe-choice-top">
+                  <span class="kernal-qe-icon is-expected" aria-hidden="true"><i data-lucide="calculator"></i></span>
+                  <span class="kernal-qe-count">${problemGuideItems.length} أدلة مسائل</span>
+                </div>
+                <h3>المسائل وأدلة الحل</h3>
+                <span class="kernal-qe-cta">
+                  <span>روح شوف هتحل المسائل إزاي</span>
+                  <i data-lucide="arrow-left" aria-hidden="true"></i>
+                </span>
+              </button>
+            ` : ''}
+          </div>
+        `;
+
+        pane.querySelectorAll('[data-interactive-mode]').forEach((btn) => {
+          btn.addEventListener('click', () => setInteractiveSubView(btn.dataset.interactiveMode, true, 'all'));
+        });
+        window.PortalUI?.icons(pane);
+        return;
+      }
+
+      const isStoryView = Boolean(storyItems.length && interactiveSubView === 'story');
+      const isProblemsView = Boolean(hasProblemsTab && interactiveSubView === 'problems');
+
+      const modeSwitchHtml = (storyItems.length || hasProblemsTab) ? `
+        <div class="kernal-qe-subbar">
+          <button type="button" class="kernal-qe-back" data-interactive-mode="choose">
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+            <span>رجوع للاختيار</span>
+          </button>
+          <div class="kernal-qe-switch" role="tablist" aria-label="اختر طريقة الشرح التفاعلي">
+            <button type="button" role="tab" class="kernal-qe-switch-btn ${!isStoryView && !isProblemsView ? 'is-active' : ''}" data-interactive-mode="slides" aria-selected="${!isStoryView && !isProblemsView}">
+              <i data-lucide="columns-2" aria-hidden="true"></i>
+              <span>سلايد بسلايد (${slideOnlyItems.length})</span>
+            </button>
+            ${storyItems.length ? `
+              <button type="button" role="tab" class="kernal-qe-switch-btn ${isStoryView ? 'is-active' : ''}" data-interactive-mode="story" aria-selected="${isStoryView}">
+                <i data-lucide="zap" aria-hidden="true"></i>
+                <span>شرح الشابتر (${storyItems.length})</span>
+              </button>
+            ` : ''}
+            ${hasProblemsTab ? `
+              <button type="button" role="tab" class="kernal-qe-switch-btn ${isProblemsView ? 'is-active' : ''}" data-interactive-mode="problems" aria-selected="${isProblemsView}">
+                <i data-lucide="calculator" aria-hidden="true"></i>
+                <span>المسائل (${problemGuideItems.length})</span>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      ` : '';
+
+      // Dedicated Problems Tab View — houses our 4 original full Mastery Guides cleanly!
+      if (isProblemsView) {
+        const topicMatchUrl = {
+          line: 'line-mastery.html',
+          circle: 'circle-mastery.html',
+          '2d': 'transform-2d-mastery.html',
+          '3d': 'transform-3d-mastery.html'
+        };
+        const highlightKey = topicMatchUrl[interactiveProblemsTopic] || '';
+        const problemCardsHtml = problemGuideItems.map((item, idx) => {
+          const num = String(idx + 1).padStart(2, '0');
+          const url = resolveInteractiveUrl(item);
+          const isHighlighted = Boolean(highlightKey && String(item.url || '').includes(highlightKey));
+          const codeLabel = item.code || `PROBLEMS ${num}`;
+          const tagLabel = item.tag || 'ورشة المسائل';
+          const iconName = item.icon || 'calculator';
+          const ctaLabel = item.ctaLabel || 'افتح دليل المسائل';
+          return `
+            <article class="kernal-lesson-card is-companion${isHighlighted ? ' is-topic-focus' : ''}">
+              <div class="kernal-lesson-row-main">
+                <div class="kernal-lesson-num-badge" aria-hidden="true">
+                  <span lang="en">${num}</span>
+                  <i data-lucide="${esc(iconName)}"></i>
+                </div>
+                <div class="kernal-lesson-copy">
+                  <div class="kernal-lesson-top">
+                    <span class="kernal-lesson-code" lang="en">${esc(codeLabel)}</span>
+                    <span class="kernal-lesson-tag">${esc(tagLabel)}</span>
+                    ${isHighlighted ? '<span class="cg-exp-prob-tag">المطلوب دلوقتي</span>' : ''}
+                  </div>
+                  <h3 dir="auto">${esc(item.title)}</h3>
+                  <p dir="auto">${esc(item.sub || '')}</p>
+                </div>
+              </div>
+              <div class="kernal-lesson-actions">
+                <a ${linkAttrs(url)} class="kernal-btn-soft">
+                  <i data-lucide="${esc(iconName)}" aria-hidden="true"></i>
+                  <span>${esc(ctaLabel)}</span>
+                </a>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        pane.innerHTML = `
+          ${modeSwitchHtml}
+          <div class="kernal-pane-head">
+            <div>
+              ${courseTagHtml}
+              <h2>مسائل المادة وأدلة الحل الشاملة</h2>
+              <p>كل أدلة حل المسائل الأساسية (الخط، الدائرة، التحويلات 2D و 3D) في مكان واحد بالقوانين والمصفوفات المرسومة والجداول والحاسبات التفاعلية.</p>
+            </div>
+          </div>
+          <div class="kernal-lessons-grid">${problemCardsHtml}</div>
+        `;
+        pane.querySelectorAll('[data-interactive-mode]').forEach((btn) => {
+          btn.addEventListener('click', () => setInteractiveSubView(btn.dataset.interactiveMode, true, 'all'));
+        });
+        window.PortalUI?.icons(pane);
+        return;
+      }
+
+      const activeList = isStoryView ? storyItems : slideOnlyItems;
+      const bridgeAfterCode = hasProblemsTab && !isStoryView
+        ? {
+            'LEC 03': { topic: 'line', title: 'خلصت شرح سلايدات رسم الخط؟', sub: 'روح لتاب المسائل وافتح دليل حل مسائل الخط (Bresenham) بالجدول والحاسبة.' },
+            'LEC 04': { topic: 'circle', title: 'خلصت شرح سلايدات رسم الدائرة؟', sub: 'روح لتاب المسائل وافتح دليل حل مسائل الدائرة (Midpoint Circle) بالجدول والـ 8 نقاط.' },
+            'LEC 08': { topic: '2d', title: 'خلصت محاضرات التحويلات 2D (6 و 7 و 8)؟', sub: 'روح لتاب المسائل وافتح دليل مسائل التحويلات 2D بالمصفوفات والساندوتش ومسألة y = x + 1.' },
+            'LEC 09': { topic: '3d', title: 'خلصت شرح التحويلات ثلاثية الأبعاد 3D؟', sub: 'روح لتاب المسائل وافتح دليل مسائل التحويلات 3D بمصفوفات 4×4 وحاسبة 3D.' }
+          }
+        : {};
+
+      const cardsHtml = activeList.map((item, idx) => {
         const num = String(idx + 1).padStart(2, '0');
         const url = resolveInteractiveUrl(item);
-        return `
-          <article class="kernal-lesson-card">
-            <div>
-              <div class="kernal-lesson-top mb-3">
-                <span class="kernal-lesson-code" lang="en">LESSON ${num}</span>
-                <span class="kernal-lesson-tag">قراءة + شرائح</span>
-              </div>
-              <h3 dir="auto">${esc(item.title)}</h3>
-              <p dir="auto">${esc(item.sub || '')}</p>
+        const isCompanion = Boolean(item.isCompanion);
+        const codeLabel = item.code || (isCompanion ? 'PROBLEMS GUIDE' : `LESSON ${num}`);
+        const tagLabel = item.tag || (isCompanion ? 'ملف حل المسائل الشامل' : 'قراءة + شرائح');
+        const iconName = item.icon || (isCompanion ? 'calculator' : 'book-open');
+        const ctaLabel = item.ctaLabel || (isCompanion ? 'افتح دليل المسائل' : 'افتح الشرح');
+        const bridge = bridgeAfterCode[codeLabel];
+        const bridgeHtml = bridge ? `
+          <div class="cg-pr-bridge">
+            <div class="cg-pr-bridge-copy">
+              <strong>${esc(bridge.title)}</strong>
+              <span>${esc(bridge.sub)}</span>
             </div>
-            <div>
-              <div class="kernal-lesson-bar mb-3" aria-hidden="true"><span style="width:100%"></span></div>
-              <div class="kernal-lesson-foot">
-                <a ${linkAttrs(url)} class="kernal-btn-soft">
-                  <i data-lucide="book-open" aria-hidden="true"></i>
-                  <span>افتح الشرح</span>
-                </a>
-                <span class="kernal-lesson-status">متاح الآن</span>
+            <button type="button" class="cg-pr-bridge-btn" data-jump-problems="${esc(bridge.topic)}">
+              <span>روح شوف هتحل المسألة إزاي</span>
+              <i data-lucide="arrow-left" aria-hidden="true"></i>
+            </button>
+          </div>
+        ` : '';
+        return `
+          <article class="kernal-lesson-card${isCompanion ? ' is-companion' : ''}">
+            <div class="kernal-lesson-row-main">
+              <div class="kernal-lesson-num-badge" aria-hidden="true">
+                <span lang="en">${num}</span>
+                <i data-lucide="${esc(iconName)}"></i>
               </div>
+              <div class="kernal-lesson-copy">
+                <div class="kernal-lesson-top">
+                  <span class="kernal-lesson-code" lang="en">${esc(codeLabel)}</span>
+                  <span class="kernal-lesson-tag">${esc(tagLabel)}</span>
+                </div>
+                <h3 dir="auto">${esc(item.title)}</h3>
+                <p dir="auto">${esc(item.sub || '')}</p>
+              </div>
+            </div>
+            <div class="kernal-lesson-actions">
+              <a ${linkAttrs(url)} class="kernal-btn-soft">
+                <i data-lucide="${esc(iconName)}" aria-hidden="true"></i>
+                <span>${esc(ctaLabel)}</span>
+              </a>
             </div>
           </article>
+          ${bridgeHtml}
         `;
       }).join('');
 
+      const headingTitle = isStoryView
+        ? 'شرح الشابتر كامل (منجز)'
+        : 'الشرح التفاعلي سلايد بسلايد';
+      const headingDesc = isStoryView
+        ? 'شرح مباشر ومتسلسل لكل فصل بالعامية مع الجملة الإنجليزية الأصلية والصور الرسمية.'
+        : 'دروس تفاعلية مريحة للعين سلايد أمام شرحها مع ملخص الكشكول وروابط مباشرة لتاب المسائل.';
+
       pane.innerHTML = `
+        ${modeSwitchHtml}
         <div class="kernal-pane-head">
           <div>
             ${courseTagHtml}
-            <h2>الشرح التفاعلي للمادة</h2>
-            <p>دروس تفاعلية مريحة للعين بوضع القراءة والشرائح مع حفظ تلقائي لآخر نقطة.</p>
+            <h2>${headingTitle}</h2>
+            <p>${headingDesc}</p>
           </div>
           ${hub.mainUrl ? `
             <a ${linkAttrs(hub.mainUrl)} class="kernal-drive-pill">
@@ -423,35 +683,48 @@
         </div>
         <div class="kernal-lessons-grid">${cardsHtml}</div>
       `;
+
+      pane.querySelectorAll('[data-interactive-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => setInteractiveSubView(btn.dataset.interactiveMode, true, 'all'));
+      });
+      pane.querySelectorAll('[data-jump-problems]').forEach((btn) => {
+        btn.addEventListener('click', () => setInteractiveSubView('problems', true, btn.dataset.jumpProblems));
+      });
       window.PortalUI?.icons(pane);
     }
 
-    // TAB 3: الفيديوهات
+    // TAB 3: الفيديوهات (قائمة رأسية مرتبة بوضوح تحت بعضها)
     function renderVideosPane() {
       const pane = document.getElementById('kernal-pane-videos');
       if (!pane) return;
 
       const cardsHtml = videos.length
-        ? videos.map((vid) => {
+        ? videos.map((vid, idx) => {
             const url = safeHref(vid.url);
+            const num = String(idx + 1).padStart(2, '0');
             return `
-              <article class="kernal-video-card">
-                <div>
+              <article class="kernal-video-card kernal-video-row">
+                <div class="kernal-video-row-main">
                   <button
                     type="button"
-                    class="kernal-video-thumb btn-play-video mb-3"
+                    class="kernal-video-play-badge btn-play-video"
                     data-play-url="${esc(url)}"
                     data-play-title="${esc(vid.title)}"
                     data-play-subtitle="${esc(vid.subtitle || '')}"
                     ${url ? '' : 'disabled'}
                     aria-label="تشغيل ${esc(vid.title)}"
                   >
-                    <span class="kernal-video-play-circle"><i data-lucide="play" aria-hidden="true"></i></span>
-                    <span class="kernal-video-badge">${esc(vid.language || 'عربي')}</span>
+                    <span class="kernal-video-num" lang="en">${num}</span>
+                    <i data-lucide="play" aria-hidden="true"></i>
                   </button>
-                  <span class="kernal-video-kicker">${esc(vid.typeArabic || 'قائمة تشغيل')}</span>
-                  <h3 dir="auto">${esc(vid.title)}</h3>
-                  <p dir="auto">${esc(vid.subtitle || vid.author || '')}</p>
+                  <div class="kernal-video-row-copy">
+                    <div class="kernal-file-meta">
+                      <span class="kernal-video-kicker">${esc(vid.typeArabic || 'فيديو شرح')}</span>
+                      ${vid.language ? `<span class="kernal-file-meta-muted">${esc(vid.language)}</span>` : ''}
+                    </div>
+                    <h3 dir="auto">${esc(vid.title)}</h3>
+                    <p dir="auto">${esc(vid.subtitle || vid.author || '')}</p>
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -461,7 +734,7 @@
                   data-play-subtitle="${esc(vid.subtitle || '')}"
                   ${url ? '' : 'disabled'}
                 >
-                  <i data-lucide="external-link" aria-hidden="true"></i>
+                  <i data-lucide="play" aria-hidden="true"></i>
                   <span>شاهد الآن</span>
                 </button>
               </article>
@@ -474,7 +747,7 @@
           <div>
             ${courseTagHtml}
             <h2>الفيديوهات وقوائم التشغيل</h2>
-            <p>أفضل شروحات الفيديو الموصى بها للمادة مرتّبة وجاهزة.</p>
+            <p>فيديوهات الشرح مرتّبة بالترتيب الصحيح فصل ورا فصل.</p>
           </div>
         </div>
         ${videos.length ? `<div class="kernal-videos-grid">${cardsHtml}</div>` : cardsHtml}
@@ -482,23 +755,27 @@
       window.PortalUI?.icons(pane);
     }
 
-    // TAB 4: الملخصات
+    // TAB 4: الملخصات (كشكول مسطّر منظم لكل فصل)
     function renderSummariesPane() {
       const pane = document.getElementById('kernal-pane-summaries');
       if (!pane) return;
 
       const rowsHtml = summaries.length
-        ? summaries.map((res) => {
+        ? summaries.map((res, idx) => {
             const url = safeHref(res.fileUrl || res.url);
+            const num = String(idx + 1).padStart(2, '0');
+            const iconName = res.icon || 'notebook-pen';
+            const ctaLabel = res.ctaLabel || 'افتح الملخص';
             return `
               <article class="kernal-file-row">
                 <div class="kernal-file-row-main">
-                  <div class="kernal-file-icon-box" aria-hidden="true">
-                    <i data-lucide="file-text"></i>
+                  <div class="kernal-lesson-num-badge" aria-hidden="true">
+                    <span lang="en">${num}</span>
+                    <i data-lucide="${esc(iconName)}"></i>
                   </div>
                   <div class="kernal-file-copy">
                     <div class="kernal-file-meta">
-                      <span>${esc(res.type || 'ملخص')} · PDF</span>
+                      <span>ملخص الكشكول</span>
                       ${res.year ? `<span class="kernal-file-meta-muted">${esc(res.year)}</span>` : ''}
                     </div>
                     <h3 dir="auto">${esc(res.title)}</h3>
@@ -508,20 +785,20 @@
                 <div class="kernal-file-actions">
                   <a ${linkAttrs(url)} class="kernal-btn-soft">
                     <i data-lucide="eye" aria-hidden="true"></i>
-                    <span>فتح الملخص</span>
+                    <span>${esc(ctaLabel)}</span>
                   </a>
                 </div>
               </article>
             `;
           }).join('')
-        : `<div class="studio-empty"><i data-lucide="archive" aria-hidden="true"></i><h3>لا توجد ملخصات مضافة حالياً</h3><p>سيتم رفع مذكرات المراجعة وامتحانات السنين السابقة فور توفرها.</p></div>`;
+        : `<div class="studio-empty"><i data-lucide="archive" aria-hidden="true"></i><h3>لا توجد ملخصات مضافة حالياً</h3><p>سيتم رفع الملخصات فور توفرها.</p></div>`;
 
       pane.innerHTML = `
         <div class="kernal-pane-head">
           <div>
             ${courseTagHtml}
-            <h2>الملخصات وامتحانات السنين السابقة</h2>
-            <p>مذكرات المراجعة النهائية وورق القوانين والامتحانات المحلولة.</p>
+            <h2>الملخصات</h2>
+            <p>ملخصات كشكول مسطّرة ومرتّبة سطر تحت سطر لكل فصل.</p>
           </div>
         </div>
         <div class="kernal-file-list">${rowsHtml}</div>
@@ -529,79 +806,353 @@
       window.PortalUI?.icons(pane);
     }
 
-    // TAB 5: الكويزات
+    // TAB 5: كويزات وامتحانات + داشبورد الأسئلة المتوقعة
+    const hasExpectedDashboard = Boolean(course.id === 'computer-graphics' && window.CGExpectedDashboard);
+    const initialQuizViewParam = params.get('view');
+    const validQuizViews = hasExpectedDashboard ? ['exams', 'quizzes', 'expected'] : ['exams', 'quizzes'];
+    let quizSubView = pastExams.length
+      ? (validQuizViews.includes(initialQuizViewParam) ? initialQuizViewParam : 'choose')
+      : 'quizzes';
+    let examKindFilter = 'all';
+
+    function setQuizSubView(nextView, updateUrl = true) {
+      quizSubView = nextView;
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('tab', 'quizzes');
+        if (validQuizViews.includes(nextView)) url.searchParams.set('view', nextView);
+        else url.searchParams.delete('view');
+        window.history.replaceState(null, '', url);
+      }
+      renderQuizzesPane();
+    }
+
+    function renderExamCardsList(items) {
+      return items.map((ex, i) => {
+        const num = String(i + 1).padStart(2, '0');
+        const url = safeHref(ex.url);
+        const isFinal = ex.kind === 'final';
+        return `
+          <article class="kernal-quiz-card kernal-exam-card ${isFinal ? 'is-final' : 'is-midterm'}">
+            <div class="kernal-quiz-row-main">
+              <div class="kernal-lesson-num-badge ${isFinal ? 'is-exam-final' : 'is-exam-mid'}" aria-hidden="true">
+                <span lang="en">${num}</span>
+                <i data-lucide="${isFinal ? 'award' : 'file-check-2'}"></i>
+              </div>
+              <div class="kernal-lesson-copy">
+                <div class="kernal-lesson-top">
+                  <span class="kernal-lesson-code" lang="en">${esc(ex.code || (isFinal ? 'FINAL' : 'MIDTERM'))}</span>
+                  ${ex.tag ? `<span class="kernal-lesson-tag">${esc(ex.tag)}</span>` : ''}
+                  ${ex.hasEssay ? '<span class="kernal-lesson-tag is-essay-tag">يشمل المقالي</span>' : ''}
+                </div>
+                <h3 dir="auto">${esc(ex.title)}</h3>
+                <p dir="auto">${esc(ex.sub || '')}</p>
+              </div>
+            </div>
+            <div class="kernal-lesson-actions">
+              <a ${linkAttrs(url)} class="kernal-video-cta">
+                <i data-lucide="play" aria-hidden="true"></i>
+                <span>${esc(ex.ctaLabel || 'ابدأ الامتحان')}</span>
+              </a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
     function renderQuizzesPane() {
       const pane = document.getElementById('kernal-pane-quizzes');
       if (!pane) return;
 
-      const cards = [];
-
-      if (practiceBank) {
-        cards.push(`
-          <article class="kernal-quiz-card">
+      // Choice Gate when the course has full Past Exams alongside Chapter Quizzes (& Expected Dashboard)
+      if (pastExams.length && quizSubView === 'choose') {
+        const expectedStats = window.CGExpectedDashboard?.stats || { pinnedProblemsCount: 8, examsCount: 12 };
+        pane.innerHTML = `
+          <div class="kernal-pane-head">
             <div>
-              <div class="kernal-lesson-top mb-3">
-                <span class="kernal-lesson-code" lang="en">QUESTION BANK</span>
-                <span class="kernal-lesson-tag">بنك شامل</span>
-              </div>
-              <h3 dir="auto">${esc(practiceBank.title)}</h3>
-              <p dir="auto">${esc(practiceBank.sub || '')}</p>
+              ${courseTagHtml}
+              <h2>كويزات وامتحانات</h2>
+              <p>اختار بين الكويزات، الامتحانات السابقة، أو الأسئلة المتوقعة.</p>
             </div>
-            <a ${linkAttrs(practiceBank.url)} class="kernal-video-cta">
-              <i data-lucide="check-circle-2" aria-hidden="true"></i>
-              <span>${esc(practiceBank.label || 'افتح بنك الأسئلة')}</span>
-            </a>
-          </article>
-        `);
+          </div>
+
+          <div class="kernal-qe-gate ${hasExpectedDashboard ? 'is-three' : ''}" role="group" aria-label="اختر بين الكويزات والامتحانات والأسئلة المتوقعة">
+            <button type="button" class="kernal-qe-choice is-slides" data-qe-view="quizzes">
+              <div class="kernal-qe-choice-top">
+                <span class="kernal-qe-icon is-slides" aria-hidden="true"><i data-lucide="check-circle-2"></i></span>
+                <span class="kernal-qe-count">${chapterQuizzes.length} فصول</span>
+              </div>
+              <h3>الكويزات</h3>
+              <span class="kernal-qe-cta">
+                <span>دخول للكويزات</span>
+                <i data-lucide="arrow-left" aria-hidden="true"></i>
+              </span>
+            </button>
+
+            <button type="button" class="kernal-qe-choice is-exams" data-qe-view="exams">
+              <div class="kernal-qe-choice-top">
+                <span class="kernal-qe-icon is-exams" aria-hidden="true"><i data-lucide="award"></i></span>
+                <span class="kernal-qe-count">${pastExams.length} امتحان</span>
+              </div>
+              <h3>الامتحانات</h3>
+              <span class="kernal-qe-cta">
+                <span>دخول للامتحانات</span>
+                <i data-lucide="arrow-left" aria-hidden="true"></i>
+              </span>
+            </button>
+
+            ${hasExpectedDashboard ? `
+              <button type="button" class="kernal-qe-choice is-expected" data-qe-view="expected">
+                <div class="kernal-qe-choice-top">
+                  <span class="kernal-qe-icon is-expected" aria-hidden="true"><i data-lucide="sparkles"></i></span>
+                  <span class="kernal-qe-count">${expectedStats.examsCount} امتحان · ${expectedStats.pinnedProblemsCount} مسائل</span>
+                </div>
+                <h3>الأسئلة المتوقعة</h3>
+                <span class="kernal-qe-cta">
+                  <span>افتح الداشبورد</span>
+                  <i data-lucide="arrow-left" aria-hidden="true"></i>
+                </span>
+              </button>
+            ` : ''}
+          </div>
+        `;
+
+        pane.querySelectorAll('[data-qe-view]').forEach((btn) => {
+          btn.addEventListener('click', () => setQuizSubView(btn.dataset.qeView));
+        });
+        window.PortalUI?.icons(pane);
+        return;
       }
 
-      if (smartStudyCourse) {
-        for (const [lecId, meta] of Object.entries(smartStudyCourse)) {
+      const subbarHtml = pastExams.length ? `
+        <div class="kernal-qe-subbar">
+          <button type="button" class="kernal-qe-back" data-qe-view="choose">
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+            <span>رجوع للاختيار</span>
+          </button>
+          <div class="kernal-qe-switch" role="tablist" aria-label="التبديل بين الكويزات والامتحانات والأسئلة المتوقعة">
+            <button type="button" role="tab" class="kernal-qe-switch-btn ${quizSubView === 'quizzes' ? 'is-active' : ''}" data-qe-view="quizzes" aria-selected="${quizSubView === 'quizzes'}">
+              <i data-lucide="check-circle-2" aria-hidden="true"></i>
+              <span>الكويزات (${chapterQuizzes.length})</span>
+            </button>
+            <button type="button" role="tab" class="kernal-qe-switch-btn ${quizSubView === 'exams' ? 'is-active' : ''}" data-qe-view="exams" aria-selected="${quizSubView === 'exams'}">
+              <i data-lucide="award" aria-hidden="true"></i>
+              <span>الامتحانات (${pastExams.length})</span>
+            </button>
+            ${hasExpectedDashboard ? `
+              <button type="button" role="tab" class="kernal-qe-switch-btn ${quizSubView === 'expected' ? 'is-active' : ''}" data-qe-view="expected" aria-selected="${quizSubView === 'expected'}">
+                <i data-lucide="sparkles" aria-hidden="true"></i>
+                <span>الأسئلة المتوقعة</span>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      ` : '';
+
+      // Expected Exam Questions & Pinned Lecture Problems Dashboard view
+      if (hasExpectedDashboard && quizSubView === 'expected') {
+        pane.innerHTML = `
+          ${subbarHtml}
+          <div class="kernal-pane-head">
+            <div>
+              ${courseTagHtml}
+              <h2>داشبورد الأسئلة المتوقعة ومسائل المحاضرات</h2>
+              <p>تحليل مبني على 12 امتحاناً رسمياً (2020–2026) مع تثبيت مسائل المحاضرات المقررة بالخطوات والحل المباشر.</p>
+            </div>
+          </div>
+          <div id="cg-expected-dashboard-mount"></div>
+        `;
+        pane.querySelectorAll('[data-qe-view]').forEach((btn) => {
+          btn.addEventListener('click', () => setQuizSubView(btn.dataset.qeView));
+        });
+        window.PortalUI?.icons(pane);
+        window.CGExpectedDashboard.render(document.getElementById('cg-expected-dashboard-mount'));
+        return;
+      }
+
+      // Full Past Exams view
+      if (pastExams.length && quizSubView === 'exams') {
+        const midterms = pastExams.filter((e) => e.kind === 'midterm');
+        const finals = pastExams.filter((e) => e.kind === 'final');
+        const showMidterms = examKindFilter === 'all' || examKindFilter === 'midterm';
+        const showFinals = examKindFilter === 'all' || examKindFilter === 'final';
+
+        pane.innerHTML = `
+          ${subbarHtml}
+          <div class="kernal-pane-head">
+            <div>
+              ${courseTagHtml}
+              <h2>الامتحانات السابقة الكاملة</h2>
+              <p>كل امتحان مفتوح ككويز تفاعلي كامل بالاختياري والصح والغلط والمقالي، مع إمكانية عرض الإجابات وشرح كل إجابة جات منين بالتفصيل.</p>
+            </div>
+            <div class="kernal-qe-filters" role="group" aria-label="تصفية الامتحانات">
+              <button type="button" class="kernal-qe-filter-btn ${examKindFilter === 'all' ? 'is-active' : ''}" data-exam-filter="all">الكل (${pastExams.length})</button>
+              <button type="button" class="kernal-qe-filter-btn ${examKindFilter === 'midterm' ? 'is-active' : ''}" data-exam-filter="midterm">الميدتيرم (${midterms.length})</button>
+              <button type="button" class="kernal-qe-filter-btn ${examKindFilter === 'final' ? 'is-active' : ''}" data-exam-filter="final">الفاينل (${finals.length})</button>
+            </div>
+          </div>
+
+          ${showMidterms && midterms.length ? `
+            <div class="kernal-qe-group">
+              <h3 class="kernal-qe-group-title">
+                <i data-lucide="file-check-2" aria-hidden="true"></i>
+                <span>امتحانات الميدتيرم (${midterms.length})</span>
+              </h3>
+              <div class="kernal-quizzes-grid">${renderExamCardsList(midterms)}</div>
+            </div>
+          ` : ''}
+
+          ${showFinals && finals.length ? `
+            <div class="kernal-qe-group">
+              <h3 class="kernal-qe-group-title">
+                <i data-lucide="award" aria-hidden="true"></i>
+                <span>امتحانات الفاينل (${finals.length})</span>
+              </h3>
+              <div class="kernal-quizzes-grid">${renderExamCardsList(finals)}</div>
+            </div>
+          ` : ''}
+        `;
+
+        pane.querySelectorAll('[data-qe-view]').forEach((btn) => {
+          btn.addEventListener('click', () => setQuizSubView(btn.dataset.qeView));
+        });
+        pane.querySelectorAll('[data-exam-filter]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            examKindFilter = btn.dataset.examFilter;
+            renderQuizzesPane();
+          });
+        });
+        window.PortalUI?.icons(pane);
+        return;
+      }
+
+      const cards = [];
+
+      if (chapterQuizzes.length) {
+        chapterQuizzes.forEach((qz, i) => {
+          const num = String(i + 1).padStart(2, '0');
+          const url = safeHref(qz.url);
           cards.push(`
             <article class="kernal-quiz-card">
-              <div>
-                <div class="kernal-lesson-top mb-3">
-                  <span class="kernal-lesson-code" lang="en">QUIZ · LEC ${esc(lecId)}</span>
-                  <span class="kernal-lesson-tag">تصحيح فوري</span>
+              <div class="kernal-quiz-row-main">
+                <div class="kernal-lesson-num-badge" aria-hidden="true">
+                  <span lang="en">${num}</span>
+                  <i data-lucide="check-circle-2"></i>
                 </div>
-                <h3>كويز المحاضرة ${esc(lecId)} الشامل</h3>
-                <p>اختبار اختيار من متعدد مع تفسير كل إجابة (${esc(meta.totalSlides || '')} شريحة).</p>
+                <div class="kernal-lesson-copy">
+                  <div class="kernal-lesson-top">
+                    <span class="kernal-lesson-code" lang="en">${esc(qz.code || `QUIZ ${num}`)}</span>
+                    ${qz.tag ? `<span class="kernal-lesson-tag">${esc(qz.tag)}</span>` : ''}
+                  </div>
+                  <h3 dir="auto">${esc(qz.title)}</h3>
+                  <p dir="auto">${esc(qz.sub || '')}</p>
+                </div>
               </div>
-              <button type="button" class="kernal-video-cta" data-open-db-quiz="${esc(lecId)}">
-                <i data-lucide="check-circle-2" aria-hidden="true"></i>
-                <span>ابدأ الكويز</span>
-              </button>
+              <div class="kernal-lesson-actions">
+                <a ${linkAttrs(url)} class="kernal-video-cta">
+                  <i data-lucide="play" aria-hidden="true"></i>
+                  <span>${esc(qz.ctaLabel || 'ابدأ الكويز')}</span>
+                </a>
+              </div>
+            </article>
+          `);
+        });
+      } else {
+        let rowNum = 1;
+        if (practiceBank) {
+          const num = String(rowNum++).padStart(2, '0');
+          cards.push(`
+            <article class="kernal-quiz-card">
+              <div class="kernal-quiz-row-main">
+                <div class="kernal-lesson-num-badge" aria-hidden="true">
+                  <span lang="en">${num}</span>
+                  <i data-lucide="check-circle-2"></i>
+                </div>
+                <div class="kernal-lesson-copy">
+                  <div class="kernal-lesson-top">
+                    <span class="kernal-lesson-code" lang="en">QUESTION BANK</span>
+                    <span class="kernal-lesson-tag">بنك شامل</span>
+                  </div>
+                  <h3 dir="auto">${esc(practiceBank.title)}</h3>
+                  <p dir="auto">${esc(practiceBank.sub || '')}</p>
+                </div>
+              </div>
+              <div class="kernal-lesson-actions">
+                <a ${linkAttrs(practiceBank.url)} class="kernal-video-cta">
+                  <i data-lucide="check-circle-2" aria-hidden="true"></i>
+                  <span>${esc(practiceBank.label || 'افتح بنك الأسئلة')}</span>
+                </a>
+              </div>
+            </article>
+          `);
+        }
+
+        if (smartStudyCourse) {
+          for (const [lecId, meta] of Object.entries(smartStudyCourse)) {
+            const num = String(rowNum++).padStart(2, '0');
+            cards.push(`
+              <article class="kernal-quiz-card">
+                <div class="kernal-quiz-row-main">
+                  <div class="kernal-lesson-num-badge" aria-hidden="true">
+                    <span lang="en">${num}</span>
+                    <i data-lucide="check-circle-2"></i>
+                  </div>
+                  <div class="kernal-lesson-copy">
+                    <div class="kernal-lesson-top">
+                      <span class="kernal-lesson-code" lang="en">QUIZ · LEC ${esc(lecId)}</span>
+                      <span class="kernal-lesson-tag">تصحيح فوري</span>
+                    </div>
+                    <h3>كويز المحاضرة ${esc(lecId)} الشامل</h3>
+                    <p>اختبار اختيار من متعدد مع تفسير كل إجابة (${esc(meta.totalSlides || '')} شريحة).</p>
+                  </div>
+                </div>
+                <div class="kernal-lesson-actions">
+                  <button type="button" class="kernal-video-cta" data-open-db-quiz="${esc(lecId)}">
+                    <i data-lucide="check-circle-2" aria-hidden="true"></i>
+                    <span>ابدأ الكويز</span>
+                  </button>
+                </div>
+              </article>
+            `);
+          }
+        }
+
+        for (const [label, list] of quizTopicGroups.entries()) {
+          const num = String(rowNum++).padStart(2, '0');
+          cards.push(`
+            <article class="kernal-quiz-card">
+              <div class="kernal-quiz-row-main">
+                <div class="kernal-lesson-num-badge" aria-hidden="true">
+                  <span lang="en">${num}</span>
+                  <i data-lucide="check-circle-2"></i>
+                </div>
+                <div class="kernal-lesson-copy">
+                  <div class="kernal-lesson-top">
+                    <span class="kernal-lesson-code" lang="en">QUIZ ${num}</span>
+                    <span class="kernal-lesson-tag">${list.length} أسئلة</span>
+                  </div>
+                  <h3 dir="auto">${esc(label)}</h3>
+                  <p>أسئلة تدريبية مختارة بمستوى الامتحان مع تصحيح فوري وشرح الإجابة.</p>
+                </div>
+              </div>
+              <div class="kernal-lesson-actions">
+                <button type="button" class="kernal-video-cta" data-open-power-tool="midterm">
+                  <i data-lucide="check-circle-2" aria-hidden="true"></i>
+                  <span>ابدأ الكويز</span>
+                </button>
+              </div>
             </article>
           `);
         }
       }
 
-      let idx = 1;
-      for (const [label, list] of quizTopicGroups.entries()) {
-        cards.push(`
-          <article class="kernal-quiz-card">
-            <div>
-              <div class="kernal-lesson-top mb-3">
-                <span class="kernal-lesson-code" lang="en">QUIZ 0${idx++}</span>
-                <span class="kernal-lesson-tag">${list.length} أسئلة</span>
-              </div>
-              <h3 dir="auto">${esc(label)}</h3>
-              <p>أسئلة تدريبية مختارة بمستوى الامتحان مع تصحيح فوري وشرح الإجابة.</p>
-            </div>
-            <button type="button" class="kernal-video-cta" data-open-power-tool="midterm">
-              <i data-lucide="check-circle-2" aria-hidden="true"></i>
-              <span>ابدأ الكويز</span>
-            </button>
-          </article>
-        `);
-      }
-
       pane.innerHTML = `
+        ${subbarHtml}
         <div class="kernal-pane-head">
           <div>
             ${courseTagHtml}
-            <h2>الكويزات وبنك الأسئلة</h2>
-            <p>اختبر فهمك بأسئلة مصنّفة أو جهّز امتحان ميدتيرم بوقت حقيقي وتصحيح فوري.</p>
+            <h2>${pastExams.length ? 'كويزات المحاضرات والفصول' : 'كويزات وامتحانات'}</h2>
+            <p>اختبر فهمك بأسئلة مصنّفة على كل فصل أو جهّز امتحان ميدتيرم بوقت حقيقي وتصحيح فوري.</p>
           </div>
         </div>
         <div class="kernal-midterm-banner">
@@ -616,6 +1167,10 @@
         </div>
         ${cards.length ? `<div class="kernal-quizzes-grid">${cards.join('')}</div>` : ''}
       `;
+
+      pane.querySelectorAll('[data-qe-view]').forEach((btn) => {
+        btn.addEventListener('click', () => setQuizSubView(btn.dataset.qeView));
+      });
 
       pane.querySelectorAll('[data-open-db-quiz]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -634,7 +1189,7 @@
     let activeTab = 'files';
 
     function selectTab(nextTab, options = {}) {
-      const valid = ['files', 'interactive', 'videos', 'summaries', 'quizzes'];
+      const valid = isLecturesOnlyCourse ? ['files'] : ['files', 'interactive', 'videos', 'summaries', 'quizzes'];
       activeTab = valid.includes(nextTab) ? nextTab : 'files';
       document.body.dataset.kernalTab = activeTab;
 
@@ -658,7 +1213,14 @@
     }
 
     subnav.querySelectorAll('[data-kernal-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => selectTab(btn.dataset.kernalTab, { scrollTab: true }));
+      btn.addEventListener('click', () => {
+        const nextTab = btn.dataset.kernalTab;
+        if (nextTab === 'quizzes' && pastExams.length) {
+          quizSubView = 'choose';
+          renderQuizzesPane();
+        }
+        selectTab(nextTab, { scrollTab: true });
+      });
     });
 
     window.addEventListener('portal:progress-changed', () => {
@@ -667,14 +1229,17 @@
 
     // Initial Render
     renderFilesPane();
-    renderInteractivePane();
-    renderVideosPane();
-    renderSummariesPane();
-    renderQuizzesPane();
+    if (!isLecturesOnlyCourse) {
+      renderInteractivePane();
+      renderVideosPane();
+      renderSummariesPane();
+      renderQuizzesPane();
+    }
 
     const requestedTab = params.get('tab');
     const requestedKind = params.get('kind');
-    if (requestedTab) selectTab(requestedTab, { updateUrl: false });
+    if (isLecturesOnlyCourse) selectTab('files', { updateUrl: false });
+    else if (requestedTab) selectTab(requestedTab, { updateUrl: false });
     else if (requestedKind === 'videos') selectTab('videos', { updateUrl: false });
     else if (requestedKind === 'resources') selectTab('summaries', { updateUrl: false });
     else selectTab('files', { updateUrl: false });

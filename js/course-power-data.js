@@ -378,15 +378,280 @@
 
     'computer-graphics': {
       interactiveHub: {
-        mainUrl: 'study/cg/index.html',
-        mainLabel: 'فتح بوابة الشرح التفاعلي للرسم بالحاسوب',
-        desc: 'شروحات تفاعلية شاملة لمفاهيم الرسم بالحاسوب، معمارية الأنظمة، أوليات الإخراج، وخوارزميات Bresenham مع كويزات فورية.',
+        mainUrl: '',
+        mainLabel: '',
+        desc: 'شرح سلايد بسلايد مع ملخص الكشكول وأدلة حل المسائل.',
         items: [
-          { title: 'الفصل الأول: مقدمة ونظم الرسوميات', sub: 'شرح تفاعلي + نموذج الكاميرا والنظام البصري + 59 سؤال كويز', url: 'study/cg/chapter-1.html' },
-          { title: 'الفصل الثاني: برمجة الرسوميات والكيانات والألوان', sub: 'معمارية الـ APIs والـ Triangulation ونماذج الألوان + 48 سؤال كويز', url: 'study/cg/chapter-2.html' },
-          { title: 'الفصل الثالث: أوليات الإخراج وخوارزمية بريزنهام', sub: 'اشتقاق Decision Parameters ومحاكي Bresenham التفاعلي + 34 سؤال كويز', url: 'study/cg/chapter-3.html' }
+          {
+            title: 'المحاضرة 1: مقدمة في الرسم بالحاسوب',
+            sub: '58 سلايد · التطبيقات، الـ Frame Buffer، والشاشات',
+            code: 'LEC 01',
+            tag: 'شرح تفاعلي',
+            url: 'study/cg/lesson.html?lecture=1'
+          },
+          {
+            title: 'المحاضرة 2: الدوال السبعة والألوان',
+            sub: '42 سلايد · البدائيات، النصوص، و RGB/CMY',
+            code: 'LEC 02',
+            tag: 'شرح تفاعلي',
+            url: 'study/cg/lesson.html?lecture=2'
+          },
+          {
+            title: 'المحاضرة 3: رسم الخط (Bresenham)',
+            sub: '30 سلايد · معادلة الخط وتتبع الخوارزمية',
+            code: 'LEC 03',
+            tag: 'شرح تفاعلي',
+            url: 'study/cg/lesson.html?lecture=3'
+          },
+          {
+            title: 'دليل مسائل رسم الخط (Bresenham)',
+            sub: 'قوانين + 6 مسائل محلولة + حاسبة بكسلات',
+            code: 'LEC 03 · LAB',
+            tag: 'ورشة المسائل',
+            ctaLabel: 'افتح مسائل الخط',
+            icon: 'calculator',
+            isCompanion: true,
+            url: 'study/cg/line-mastery.html'
+          },
+          {
+            title: 'المحاضرة 4: رسم الدائرة (Midpoint Circle)',
+            sub: '27 سلايد · التماثل الثماني وتتبع r = 10',
+            code: 'LEC 04',
+            tag: 'شرح تفاعلي',
+            url: 'study/cg/lesson.html?lecture=4'
+          },
+          {
+            title: 'دليل مسائل الدائرة (Midpoint Circle)',
+            sub: 'قوانين + 6 مسائل محلولة + حاسبة دائرة',
+            code: 'LEC 04 · LAB',
+            tag: 'ورشة المسائل',
+            ctaLabel: 'افتح مسائل الدائرة',
+            icon: 'calculator',
+            isCompanion: true,
+            url: 'study/cg/circle-mastery.html'
+          },
+          {
+            title: 'المحاضرة 6: التحويلات 2D (الإزاحة والدوران)',
+            sub: '19 سلايد · الإحداثيات المتجانسة 3×3',
+            code: 'LEC 06',
+            tag: 'شرح تفاعلي',
+            url: 'study/cg/lesson.html?lecture=6'
+          },
+          {
+            title: 'المحاضرة 7: التحويلات 2D (التحجيم والتركيب)',
+            sub: '21 سلايد · Pivot و Fixed Point والانعكاس',
+            code: 'LEC 07',
+            tag: 'شرح تفاعلي',
+            url: 'study/cg/lesson.html?lecture=7'
+          },
+          {
+            title: 'المحاضرة 8: أمثلة رقمية والانعكاس المائل',
+            sub: '28 سلايد · الانعكاس حول y = x و y = ax + b',
+            code: 'LEC 08',
+            tag: 'شرح تفاعلي',
+            url: 'study/cg/lesson.html?lecture=8'
+          },
+          {
+            title: 'دليل مسائل التحويلات 2D',
+            sub: 'قوانين + 6 مسائل فاينل + حاسبة ومخطط 2D',
+            code: 'CH 04 · LAB',
+            tag: 'ورشة المسائل',
+            ctaLabel: 'افتح مسائل 2D',
+            icon: 'calculator',
+            isCompanion: true,
+            url: 'study/cg/transform-2d-mastery.html'
+          },
+          {
+            title: 'المحاضرة 9: التحويلات ثلاثية الأبعاد (3D)',
+            sub: '24 سلايد · مصفوفات 4×4 ودوران X و Y و Z',
+            code: 'LEC 09',
+            tag: 'شرح تفاعلي',
+            url: 'study/cg/lesson.html?lecture=9'
+          },
+          {
+            title: 'دليل مسائل التحويلات 3D',
+            sub: 'قوانين 4×4 + 5 مسائل محلولة + حاسبة 3D',
+            code: 'CH 05 · LAB',
+            tag: 'ورشة المسائل',
+            ctaLabel: 'افتح مسائل 3D',
+            icon: 'calculator',
+            isCompanion: true,
+            url: 'study/cg/transform-3d-mastery.html'
+          }
         ]
       },
+      chapterQuizzes: [
+        {
+          id: '1',
+          code: 'CH 01',
+          tag: '27 سؤال',
+          title: 'كويز الفصل 1: المقدمة ونظم التصوير',
+          sub: 'أسئلة ميدتيرم وفاينل 2021–2026',
+          url: 'study/cg/quiz.html?chapter=1'
+        },
+        {
+          id: '2',
+          code: 'CH 02',
+          tag: '30 سؤال',
+          title: 'كويز الفصل 2: الدوال والمضلعات والألوان',
+          sub: 'أسئلة ميدتيرم وفاينل 2021–2026',
+          url: 'study/cg/quiz.html?chapter=2'
+        },
+        {
+          id: '3',
+          code: 'CH 03 · 1',
+          tag: '23 سؤال',
+          title: 'كويز الفصل 3 (1): رسم الخط (Bresenham)',
+          sub: 'أسئلة ميدتيرم وفاينل + مسألة مقالية',
+          url: 'study/cg/quiz.html?chapter=3'
+        },
+        {
+          id: '4',
+          code: 'CH 03 · 2',
+          tag: '25 سؤال',
+          title: 'كويز الفصل 3 (2): رسم الدائرة (Circle)',
+          sub: 'تتبع r = 10 + التماثل الثماني',
+          url: 'study/cg/quiz.html?chapter=4'
+        },
+        {
+          id: '6',
+          code: 'CH 04',
+          tag: '24 سؤال',
+          title: 'كويز الفصل 4: التحويلات 2D',
+          sub: 'أسئلة فاينل 2020–2026 + 3 مسائل مقالية',
+          url: 'study/cg/quiz.html?chapter=6'
+        },
+        {
+          id: '7',
+          code: 'CH 05',
+          tag: '18 سؤال',
+          title: 'كويز الفصل 5: التحويلات 3D',
+          sub: 'مصفوفات 4×4 + مسألتان محلولتان',
+          url: 'study/cg/quiz.html?chapter=7'
+        }
+      ],
+      pastExams: [
+        {
+          id: 'mid-2025-general',
+          kind: 'midterm',
+          code: 'MID 2025 · عام',
+          tag: '21 سؤال · بالمقالي',
+          hasEssay: true,
+          title: 'ميدتيرم 2025 — عام',
+          sub: 'اختياري + صح/غلط + مسألة الدائرة r = 5',
+          url: 'study/cg/quiz.html?exam=mid-2025-general'
+        },
+        {
+          id: 'mid-2025-ai',
+          kind: 'midterm',
+          code: 'MID 2025 · AI',
+          tag: '21 سؤال · بالمقالي',
+          hasEssay: true,
+          title: 'ميدتيرم 2025 — ذكاء اصطناعي',
+          sub: '20 اختياري + مسألة الدائرة r = 10',
+          url: 'study/cg/quiz.html?exam=mid-2025-ai'
+        },
+        {
+          id: 'mid-2024',
+          kind: 'midterm',
+          code: 'MID 2024',
+          tag: '21 سؤال · بالمقالي',
+          hasEssay: true,
+          title: 'ميدتيرم 2024',
+          sub: 'اختياري + صح/غلط + مسألة الدائرة r = 8',
+          url: 'study/cg/quiz.html?exam=mid-2024'
+        },
+        {
+          id: 'mid-2022-a',
+          kind: 'midterm',
+          code: 'MID 2022 · A',
+          tag: '20 سؤال',
+          hasEssay: false,
+          title: 'ميدتيرم 2022 — نموذج A',
+          sub: 'نظري + تتبع الدائرة r = 10',
+          url: 'study/cg/quiz.html?exam=mid-2022-a'
+        },
+        {
+          id: 'mid-2022-b',
+          kind: 'midterm',
+          code: 'MID 2022 · B',
+          tag: '21 سؤال · بالمقالي',
+          hasEssay: true,
+          title: 'ميدتيرم 2022 — نموذج B',
+          sub: 'اختياري + صح/غلط + مسألة خط Bresenham',
+          url: 'study/cg/quiz.html?exam=mid-2022-b'
+        },
+        {
+          id: 'mid-2021-ai',
+          kind: 'midterm',
+          code: 'MID 2021 · AI',
+          tag: '15 سؤال',
+          hasEssay: false,
+          title: 'ميدتيرم نوفمبر 2021 — AI',
+          sub: '13 اختياري + 2 صح/غلط',
+          url: 'study/cg/quiz.html?exam=mid-2021-ai'
+        },
+        {
+          id: 'final-2026',
+          kind: 'final',
+          code: 'FINAL 2026 · NEW',
+          tag: '35 سؤال · بالمقالي',
+          hasEssay: true,
+          title: 'فاينل يونيو 2026 (د. ياسمين خضر)',
+          sub: '20 اختياري + 10 أكمل + 5 مسائل مقالية',
+          url: 'study/cg/quiz.html?exam=final-2026'
+        },
+        {
+          id: 'final-2024',
+          kind: 'final',
+          code: 'FINAL 2024',
+          tag: '90 سؤال',
+          hasEssay: false,
+          title: 'فاينل 2024',
+          sub: '88 اختياري + 2 صح/غلط بالشرح',
+          url: 'study/cg/quiz.html?exam=final-2024'
+        },
+        {
+          id: 'final-2023',
+          kind: 'final',
+          code: 'FINAL 2023',
+          tag: '75 سؤال',
+          hasEssay: false,
+          title: 'فاينل يونيو 2023',
+          sub: '65 اختياري + 10 صح/غلط بالشرح',
+          url: 'study/cg/quiz.html?exam=final-2023'
+        },
+        {
+          id: 'final-2021-june',
+          kind: 'final',
+          code: 'FINAL JUN 2021',
+          tag: '80 سؤال',
+          hasEssay: false,
+          title: 'فاينل يونيو 2021 — نموذج 2',
+          sub: 'اختياري شامل بالمسائل والخطوات',
+          url: 'study/cg/quiz.html?exam=final-2021-june'
+        },
+        {
+          id: 'final-2021-march',
+          kind: 'final',
+          code: 'FINAL MAR 2021',
+          tag: '90 سؤال',
+          hasEssay: false,
+          title: 'فاينل مارس 2021 — نموذج 1',
+          sub: 'اختياري شامل بالمسائل والخطوات',
+          url: 'study/cg/quiz.html?exam=final-2021-march'
+        },
+        {
+          id: 'final-2020',
+          kind: 'final',
+          code: 'FINAL JAN 2020',
+          tag: '90 سؤال',
+          hasEssay: false,
+          title: 'فاينل يناير 2020 — نموذج 4',
+          sub: 'اختياري شامل + الكاميرا و Bézier',
+          url: 'study/cg/quiz.html?exam=final-2020'
+        }
+      ],
       midtermQuestions: [
         {
           id: 'cg-q1',
@@ -492,21 +757,6 @@
           ],
           correct: 0,
           explanation: 'P0 = 1 - r = 1 - 10 = -9.'
-        },
-        {
-          id: 'cg-q8',
-          lectureId: '5',
-          lectureLabel: 'المحاضرة 5: Midpoint Ellipse',
-          topic: 'Midpoint Ellipse Region Transition',
-          question: 'In the Midpoint Ellipse Algorithm, what condition triggers the transition from Region 1 to Region 2 in the first quadrant?',
-          options: [
-            'x == y',
-            '2 * ry^2 * x >= 2 * rx^2 * y (where the tangent slope becomes <= -1)',
-            'P1 < 0',
-            'y == ry'
-          ],
-          correct: 1,
-          explanation: 'ننتقل من المنطقة الأولى (Region 1) إلى المنطقة الثانية (Region 2) عندما يصبح ميل المماس مساوياً أو أشد انحداراً من -1، أي عندما يتحقق الشرط: 2 * ry^2 * x >= 2 * rx^2 * y.'
         }
       ]
     },
