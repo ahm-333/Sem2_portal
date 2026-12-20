@@ -175,6 +175,75 @@
     `;
   }
 
+  function renderEasyGuide(guide) {
+    if (!guide) return '';
+    const steps = Array.isArray(guide.steps) ? guide.steps.filter(Boolean) : [];
+    return `
+      <section class="cg-easy-box" aria-label="تبسيط الفكرة بالأرقام">
+        <div class="cg-easy-head">
+          <i data-lucide="lightbulb" aria-hidden="true"></i>
+          <span>${esc(guide.title || 'ببساطة شديدة — افهمها من غير تعقيد')}</span>
+        </div>
+        ${guide.analogy ? `<p class="cg-easy-analogy">${formatRichText(guide.analogy)}</p>` : ''}
+        ${steps.length ? `
+          <ol class="cg-easy-steps">
+            ${steps.map((st, idx) => `
+              <li>
+                <span class="cg-easy-num" lang="en">${idx + 1}</span>
+                <span class="cg-easy-txt">${formatRichText(st)}</span>
+              </li>
+            `).join('')}
+          </ol>
+        ` : ''}
+        ${guide.shortcut ? `
+          <div class="cg-easy-shortcut">
+            <strong>الخلاصة في 3 ثواني:</strong>
+            <span>${formatRichText(guide.shortcut)}</span>
+          </div>
+        ` : ''}
+      </section>
+    `;
+  }
+
+  function renderSlideMatrices(matrices) {
+    const blocks = Array.isArray(matrices) ? matrices : (matrices ? [matrices] : []);
+    if (!blocks.length) return '';
+    const hlMap = { copper: ' is-hl', hl: ' is-hl', sage: ' is-sage', amber: ' is-amber', danger: ' is-danger' };
+    return blocks.map((blk) => {
+      const partsHtml = (blk.parts || []).map((part) => {
+        if (part.type === 'op') {
+          return `<span class="cg-mat-op" lang="en">${esc(part.text)}</span>`;
+        }
+        const cols = Number(part.cols) || 3;
+        const cellsHtml = (part.cells || []).map((cell) => {
+          const isObj = cell && typeof cell === 'object';
+          const text = isObj ? cell.t : cell;
+          const hl = isObj && cell.hl ? (hlMap[cell.hl] || ' is-hl') : '';
+          return `<span class="cg-mat-cell${hl}" lang="en">${esc(text)}</span>`;
+        }).join('');
+        return `
+          <div class="cg-mat-block">
+            ${part.caption ? `<div class="cg-mat-caption" lang="en">${esc(part.caption)}</div>` : ''}
+            <div class="cg-mat-bracket" style="--mat-cols:${cols}" dir="ltr">${cellsHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <section class="cg-slide-mat-card" aria-label="عرض المصفوفات بشكل منظم">
+          ${blk.label ? `
+            <div class="cg-slide-mat-head">
+              <i data-lucide="grid-3x3" aria-hidden="true"></i>
+              <span>${esc(blk.label)}</span>
+            </div>
+          ` : ''}
+          <div class="cg-mat-eq" dir="ltr">${partsHtml}</div>
+          ${blk.note ? `<p class="cg-slide-mat-note">${formatRichText(blk.note)}</p>` : ''}
+        </section>
+      `;
+    }).join('');
+  }
+
   function pad2(n) {
     return String(n).padStart(2, '0');
   }
@@ -346,6 +415,8 @@
       : '';
 
     const visualHtml = renderVisualBox(slide.visual);
+    const easyGuideHtml = renderEasyGuide(slide.easyGuide);
+    const matricesHtml = renderSlideMatrices(slide.matrices);
 
     const nbTitle = slide.notebook && !Array.isArray(slide.notebook) ? slide.notebook.title : '';
     const nbLines = Array.isArray(slide.notebook)
@@ -437,7 +508,7 @@
       const feedback = revealQuiz
         ? `<div class="cg-quiz-feedback ${(!isAnswered || chosenIdx === q.correct) ? 'is-correct' : 'is-wrong'}" role="status">
             <strong>${isAnswered ? (chosenIdx === q.correct ? 'إجابة صحيحة — ممتاز!' : 'إجابة غير دقيقة — راجع التفسير:') : 'الإجابة الصحيحة والشرح:'}</strong>
-            <div>${formatRichText(q.explanation)}</div>
+            <div>${formatRichText(q.explanation || q.why || '')}</div>
           </div>`
         : '';
 
@@ -528,6 +599,8 @@
             </div>
             ${renderExplanationParagraphs(slide.explanation)}
           </div>
+          ${easyGuideHtml}
+          ${matricesHtml}
           ${visualHtml}
           ${pointsHtml}
           ${notebookHtml}
