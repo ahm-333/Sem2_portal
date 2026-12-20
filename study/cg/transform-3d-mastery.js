@@ -743,7 +743,7 @@
           </div>
           <div class="cg-quiz-feedback is-correct">
             <strong>الإجابة الصحيحة والشرح:</strong>
-            <div>${esc(q.explain)}</div>
+            <div>${esc(q.exp || q.explain || '')}</div>
           </div>
         </article>
       `).join('');
@@ -762,13 +762,13 @@
           <h2 class="cg-print-section-title">القسم الأول: جميع القوانين والمصفوفات (${LAW_LESSONS.length})</h2>
           ${lawsHtml}
         </section>
-        <section class="cg-print-section is-page-break">
+        <section class="cg-print-section">
           <h2 class="cg-print-section-title">القسم الثاني: جميع مسائل الامتحان المحلولة (${SOLVED_QUESTIONS.length})</h2>
           ${probsHtml}
         </section>
-        <section class="cg-print-section is-page-break">
+        <section class="cg-print-section">
           <h2 class="cg-print-section-title">القسم الثالث: بنك الأسئلة محلول ومشروح بالكامل (${EXAM_BANK.length})</h2>
-          ${examHtml}
+          <div class="cg-print-exam-grid">${examHtml}</div>
         </section>
       `;
       document.body.appendChild(booklet);

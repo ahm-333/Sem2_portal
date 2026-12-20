@@ -831,18 +831,69 @@
 
   .cg-hw-sheet {
     box-shadow: none !important;
-    border-radius: 10px !important;
-    padding: 24px 56px 30px 24px !important;
+    border-radius: 8px !important;
+    padding: 12px 34px 16px 14px !important;
     overflow: visible !important;
+    background-size: 100% 24px !important;
   }
 
-  .cg-hw-topic,
+  .cg-hw-sheet::before { inset-inline-start: 20px !important; }
+  .cg-hw-sheet::after { inset-inline-start: 24px !important; }
+
+  .cg-hw-header {
+    padding-bottom: 8px !important;
+    margin-bottom: 10px !important;
+  }
+
+  .cg-hw-title {
+    font-size: 16px !important;
+  }
+
+  .cg-hw-topic {
+    margin-bottom: 10px !important;
+    break-inside: auto !important;
+  }
+
+  .cg-hw-topic-head {
+    margin-bottom: 5px !important;
+    padding: 3px 8px !important;
+    break-after: avoid !important;
+  }
+
+  .cg-hw-list {
+    gap: 5px !important;
+  }
+
+  .cg-hw-ink-black {
+    font-size: 11px !important;
+    line-height: 1.45 !important;
+  }
+
+  .cg-hw-ink-blue {
+    font-size: 10.2px !important;
+    line-height: 1.42 !important;
+  }
+
+  .cg-hw-q-list,
+  .cg-hw-formula-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+
   .cg-hw-table-block,
   .cg-hw-trap-card,
   .cg-hw-q-card,
   .cg-hw-formula-card {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
+    padding: 7px 9px !important;
+  }
+
+  .cg-hw-table th,
+  .cg-hw-table td {
+    padding: 4px 6px !important;
+    font-size: 10px !important;
   }
 
   .cg-hw-exam-pill.is-hit {

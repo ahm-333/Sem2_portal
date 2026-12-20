@@ -1362,7 +1362,7 @@
   }
 }
 
-/* Full-Color Exam & Quiz Print Mode */
+/* Full-Color Dense Exam & Quiz Print Mode (3-4 solved questions per A4 page) */
 @media print {
   .cg-sum-switcher,
   .cg-qz-sidebar,
@@ -1390,24 +1390,93 @@
   }
 
   .cg-qz-slim-head {
-    margin-bottom: 14px !important;
+    padding: 8px 12px !important;
+    margin-bottom: 8px !important;
+    border-radius: 10px !important;
     border: 1.5px solid #c25e1a !important;
-    border-inline-start: 6px solid #c25e1a !important;
+    border-inline-start: 5px solid #c25e1a !important;
     background: #fff7ed !important;
   }
 
+  .cg-qz-dash-kicker {
+    font-size: 9.5px !important;
+  }
+
+  .cg-qz-slim-head h2 {
+    font-size: 14.5px !important;
+    line-height: 1.35 !important;
+  }
+
+  /* Pack MCQ/TF cards into a crisp 2-column grid (4-6 solved questions per A4 page); essays span full width */
+  .cg-qz-sheet-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    align-items: start !important;
+  }
+
   .cg-qz-card {
-    margin-bottom: 14px !important;
+    padding: 7px 9px !important;
+    margin-bottom: 0 !important;
+    gap: 5px !important;
+    border-radius: 9px !important;
     border: 1px solid #d8d0c3 !important;
     background: #ffffff !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
 
+  /* Essay solutions with tables/matrices span full A4 width and flow cleanly */
+  .cg-qz-card:has(.cg-qz-essay-solution) {
+    grid-column: 1 / -1 !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .cg-qz-card-meta {
+    margin-bottom: 2px !important;
+    gap: 4px !important;
+  }
+
+  .cg-qz-qnum,
+  .cg-qz-src-badge {
+    font-size: 8.8px !important;
+    padding: 1.5px 6px !important;
+  }
+
   .cg-qz-prompt {
+    padding: 6px 8px !important;
+    font-size: 10px !important;
+    line-height: 1.42 !important;
+    border-radius: 7px !important;
     background: #faf7f2 !important;
     border: 1px solid #e2d9cb !important;
-    border-inline-start: 4px solid #c25e1a !important;
+    border-inline-start: 3px solid #c25e1a !important;
+  }
+
+  .cg-qz-opts {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+
+  .cg-qz-opt {
+    padding: 4px 6px !important;
+    font-size: 9.2px !important;
+    line-height: 1.32 !important;
+    border-radius: 6px !important;
+    min-height: 0 !important;
+  }
+
+  .cg-qz-opt-key {
+    width: 17px !important;
+    height: 17px !important;
+    font-size: 8.8px !important;
+  }
+
+  .cg-qz-opt-status {
+    font-size: 8.4px !important;
+    padding: 1px 4px !important;
   }
 
   .cg-qz-opt.is-correct {
@@ -1426,18 +1495,58 @@
   .cg-qz-explain-box,
   .cg-qz-feedback,
   .cg-qz-essay-solution {
+    padding: 5px 8px !important;
+    gap: 4px !important;
+    border-radius: 7px !important;
     background: #f0fdf4 !important;
     border: 1px solid #86efac !important;
-    break-inside: avoid !important;
+    font-size: 9.3px !important;
+    line-height: 1.4 !important;
+  }
+
+  .cg-qz-feedback-head {
+    font-size: 9.6px !important;
   }
 
   .cg-qz-correct-strip {
+    padding: 3px 7px !important;
+    font-size: 9.4px !important;
+    border-radius: 5px !important;
     background: #dcfce7 !important;
     border: 1px solid #16a34a !important;
     color: #14532d !important;
   }
 
+  .cg-qz-origin,
+  .cg-qz-why-box {
+    padding: 4px 7px !important;
+    font-size: 9.2px !important;
+    line-height: 1.38 !important;
+  }
+
+  .cg-qz-why-list {
+    gap: 3px !important;
+  }
+
+  .cg-qz-why-list li {
+    padding: 3px 6px !important;
+    font-size: 9.1px !important;
+    line-height: 1.38 !important;
+  }
+
+  .cg-qz-model-lines {
+    font-size: 10px !important;
+    line-height: 1.42 !important;
+    gap: 3px !important;
+  }
+
   .cg-qz-table-wrap {
     overflow: visible !important;
+  }
+
+  .cg-qz-table th,
+  .cg-qz-table td {
+    padding: 3px 5px !important;
+    font-size: 9.6px !important;
   }
 }

@@ -1511,11 +1511,11 @@
             <h2 class="kernal-print-part-title">القسم الأول: جميع مسائل المحاضرات والامتحانات بالحل النموذجي (${PINNED_PROBLEMS.length})</h2>
             ${renderProblemsSection()}
           </div>
-          <div class="kernal-print-part is-page-break">
+          <div class="kernal-print-part is-two-col">
             <h2 class="kernal-print-part-title">القسم الثاني: جميع أسئلة الاختياري والصح والغلط وأكمل محلولة ومشروحة (${EXPECTED_QUESTIONS.length})</h2>
             ${renderTheorySection()}
           </div>
-          <div class="kernal-print-part is-page-break">
+          <div class="kernal-print-part">
             <h2 class="kernal-print-part-title">القسم الثالث: خريطة تكرار الموضوعات في الامتحانات</h2>
             ${renderAnalyticsSection()}
           </div>

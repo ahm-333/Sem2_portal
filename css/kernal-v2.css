@@ -5575,7 +5575,7 @@ body.studio .studio-mobile-nav {
 
 @page {
   size: A4;
-  margin: 11mm;
+  margin: 6.5mm 7mm;
 }
 
 @media print {
@@ -5589,7 +5589,7 @@ body.studio .studio-mobile-nav {
     transition: none !important;
   }
 
-  /* Switch dark surfaces to crisp full-color paper palette so colors pop without black ink waste */
+  /* Switch dark surfaces to crisp full-color paper palette with compact publication density */
   html,
   html[data-theme="dark"],
   html[data-theme="light"],
@@ -5613,6 +5613,8 @@ body.studio .studio-mobile-nav {
     background: #ffffff !important;
     color: #181614 !important;
     color-scheme: light !important;
+    font-size: 10.8px !important;
+    line-height: 1.46 !important;
   }
 
   /* When printing a dedicated organized booklet, print ONLY the booklet cleanly */
@@ -5623,7 +5625,7 @@ body.studio .studio-mobile-nav {
   .kernal-print-booklet {
     display: flex !important;
     flex-direction: column !important;
-    gap: 16px !important;
+    gap: 9px !important;
     width: 100% !important;
     max-width: 100% !important;
     margin: 0 !important;
@@ -5631,57 +5633,59 @@ body.studio .studio-mobile-nav {
   }
 
   .kernal-print-cover {
-    padding: 18px 22px !important;
-    border-radius: 14px !important;
+    padding: 10px 14px !important;
+    border-radius: 10px !important;
     background: #fff7ed !important;
     border: 1.5px solid #c25e1a !important;
-    border-inline-start: 6px solid #c25e1a !important;
+    border-inline-start: 5px solid #c25e1a !important;
     break-inside: avoid !important;
   }
 
   .kernal-print-cover-meta {
     font-family: ui-monospace, 'Cascadia Code', Consolas, monospace !important;
-    font-size: 10.5px !important;
+    font-size: 9.5px !important;
     font-weight: 800 !important;
-    letter-spacing: 0.08em !important;
+    letter-spacing: 0.07em !important;
     color: #9a3412 !important;
-    margin-bottom: 6px !important;
+    margin-bottom: 3px !important;
   }
 
   .kernal-print-cover h1 {
-    margin: 0 0 6px !important;
-    font-size: 20px !important;
+    margin: 0 0 3px !important;
+    font-size: 15.5px !important;
     font-weight: 800 !important;
     color: #181614 !important;
-    line-height: 1.4 !important;
+    line-height: 1.3 !important;
   }
 
   .kernal-print-cover p {
     margin: 0 !important;
-    font-size: 12.5px !important;
+    font-size: 10.4px !important;
     color: #4b463f !important;
-    line-height: 1.75 !important;
+    line-height: 1.5 !important;
   }
 
   .kernal-print-part {
     display: flex !important;
     flex-direction: column !important;
-    gap: 14px !important;
+    gap: 8px !important;
   }
 
+  /* Never leave blank half-pages between sections */
   .kernal-print-part.is-page-break {
-    break-before: page !important;
-    page-break-before: always !important;
+    break-before: auto !important;
+    page-break-before: auto !important;
+    margin-top: 6px !important;
   }
 
   .kernal-print-part-title {
-    margin: 0 !important;
-    padding: 9px 14px !important;
-    border-radius: 10px !important;
+    margin: 2px 0 0 !important;
+    padding: 6px 11px !important;
+    border-radius: 8px !important;
     background: #f6f2eb !important;
     border: 1px solid #d6ccbc !important;
-    border-inline-start: 5px solid #15803d !important;
-    font-size: 15px !important;
+    border-inline-start: 4px solid #15803d !important;
+    font-size: 12.8px !important;
     font-weight: 800 !important;
     color: #14532d !important;
     break-after: avoid !important;
@@ -5709,6 +5713,7 @@ body.studio .studio-mobile-nav {
   .cg-exp-prob-actions,
   .cg-exp-topic-links,
   .cg-exp-v-toggle,
+  .cg-exp-sec-head,
   .a1-schedule-change-btn,
   .kernal-drive-pill,
   .kernal-file-actions,
@@ -5740,28 +5745,187 @@ body.studio .studio-mobile-nav {
     display: none !important;
   }
 
-  .kernal-study-guide,
-  .kernal-sg-step,
-  .kernal-sg-important,
-  .kernal-file-row,
-  .cg-exp-kpi-card,
-  .cg-exp-v-card,
-  .cg-exp-q-card,
-  .cg-exp-topic-row,
-  .cg-exp-sol-block,
-  .cg-exp-matrix-box,
-  .cg-exp-model-table-wrap,
-  .cg-exp-plot-card,
-  .kernal-sched-card {
+  /* Compact density for Study Guides, Expected Dashboard, & File Lists */
+  .kernal-study-guide {
+    padding: 9px 11px !important;
+    gap: 6px !important;
+    border-radius: 10px !important;
+    break-inside: avoid !important;
+  }
+
+  .kernal-sg-head h2 {
+    font-size: 13px !important;
+  }
+
+  .kernal-sg-intro {
+    font-size: 10px !important;
+    line-height: 1.45 !important;
+  }
+
+  .kernal-sg-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  .kernal-sg-step {
+    padding: 6px 8px !important;
+    gap: 6px !important;
+  }
+
+  .kernal-sg-step-body strong {
+    font-size: 10.6px !important;
+  }
+
+  .kernal-sg-step-body p {
+    font-size: 9.8px !important;
+    line-height: 1.4 !important;
+  }
+
+  .kernal-sg-important {
+    padding: 8px 11px !important;
+    border-radius: 9px !important;
+  }
+
+  .kernal-file-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  .kernal-file-row {
+    padding: 7px 9px !important;
+    border-radius: 8px !important;
+    break-inside: avoid !important;
+  }
+
+  .cg-exp-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  .cg-exp-kpi-card {
+    padding: 6px 9px !important;
+    border-radius: 8px !important;
+  }
+
+  .cg-exp-kpi-val {
+    font-size: 15px !important;
+  }
+
+  .cg-exp-v-list {
+    gap: 8px !important;
+  }
+
+  /* Pack Part 2 (32 Expected MCQ/TF/Complete Questions) into a crisp 2-column grid (4 solved Qs per page) */
+  .kernal-print-part.is-two-col .cg-exp-v-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    align-items: start !important;
+  }
+
+  .kernal-print-part.is-two-col .cg-exp-v-card {
+    padding: 7px 9px !important;
+    gap: 5px !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
 
+  .kernal-print-part.is-two-col .cg-exp-verbatim {
+    padding: 5px 8px !important;
+  }
+
+  .kernal-print-part.is-two-col .cg-exp-verbatim p {
+    font-size: 9.8px !important;
+    line-height: 1.4 !important;
+  }
+
+  .kernal-print-part.is-two-col .cg-exp-why-expected,
+  .kernal-print-part.is-two-col .cg-exp-sol-block p,
+  .kernal-print-part.is-two-col .cg-exp-step-txt {
+    font-size: 9.3px !important;
+    line-height: 1.4 !important;
+  }
+
+  .kernal-print-part.is-two-col .cg-exp-sol-block {
+    padding: 5px 8px !important;
+  }
+
+  /* Allow large solved-problem cards to flow seamlessly so no half-pages stay blank */
   .cg-exp-v-card {
-    padding: 15px 17px !important;
-    border-radius: 14px !important;
+    padding: 9px 11px !important;
+    gap: 6px !important;
+    border-radius: 10px !important;
     border: 1px solid #d8d0c3 !important;
     background: #ffffff !important;
+    break-inside: auto !important;
+  }
+
+  .cg-exp-v-title {
+    font-size: 12.5px !important;
+    line-height: 1.35 !important;
+  }
+
+  .cg-exp-verbatim {
+    padding: 7px 10px !important;
+    border-radius: 8px !important;
+  }
+
+  .cg-exp-verbatim p {
+    font-size: 10.6px !important;
+    line-height: 1.45 !important;
+  }
+
+  .cg-exp-inline-opts {
+    gap: 4px !important;
+    margin-top: 5px !important;
+  }
+
+  .cg-exp-inline-opts span {
+    padding: 3px 7px !important;
+    font-size: 9.8px !important;
+  }
+
+  .cg-exp-why-expected {
+    padding: 6px 9px !important;
+    font-size: 10px !important;
+    line-height: 1.45 !important;
+    border-radius: 8px !important;
+  }
+
+  .cg-exp-sol-stack {
+    gap: 6px !important;
+    padding-top: 6px !important;
+  }
+
+  .cg-exp-sol-block {
+    padding: 7px 10px !important;
+    gap: 4px !important;
+    border-radius: 8px !important;
+  }
+
+  .cg-exp-sol-block p {
+    font-size: 10.2px !important;
+    line-height: 1.45 !important;
+  }
+
+  .cg-exp-sol-math {
+    padding: 4px 8px !important;
+    font-size: 10px !important;
+  }
+
+  .cg-exp-step-cards {
+    gap: 4px !important;
+  }
+
+  .cg-exp-step-cards li {
+    padding: 5px 8px !important;
+    gap: 7px !important;
+  }
+
+  .cg-exp-step-txt {
+    font-size: 10px !important;
+    line-height: 1.45 !important;
   }
 
   .cg-exp-sol-block.is-final {
@@ -5776,8 +5940,61 @@ body.studio .studio-mobile-nav {
     border-inline-start-color: #d97706 !important;
   }
 
+  /* Keep Table/Matrices SIDE BY SIDE with SVG Plot to save vertical pages */
   .cg-exp-model-split {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr) !important;
+    gap: 8px !important;
+  }
+
+  .cg-exp-model-table-wrap,
+  .cg-exp-matrix-box,
+  .cg-exp-plot-card {
+    padding: 7px 9px !important;
+    gap: 5px !important;
+    border-radius: 8px !important;
+  }
+
+  .cg-exp-model-table th,
+  .cg-exp-model-table td {
+    padding: 3px 5px !important;
+    font-size: 9.6px !important;
+  }
+
+  /* Pack all 10 Topic Recurrence rows into a compact 2-column grid */
+  .cg-exp-topic-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+
+  .cg-exp-topic-row {
+    padding: 7px 9px !important;
+    gap: 4px !important;
+    border-radius: 8px !important;
+  }
+
+  .cg-exp-topic-row h4 {
+    font-size: 10.6px !important;
+  }
+
+  .cg-exp-topic-foot p {
+    font-size: 9.6px !important;
+    line-height: 1.4 !important;
+  }
+
+  /* Keep ONLY compact atomic cards intact so there are zero giant white gaps */
+  .kernal-sg-step,
+  .kernal-sg-important,
+  .cg-exp-kpi-card,
+  .cg-exp-q-card,
+  .cg-exp-topic-row,
+  .cg-exp-sol-block,
+  .cg-exp-matrix-box,
+  .cg-exp-model-table-wrap,
+  .cg-exp-plot-card,
+  .kernal-sched-card {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
   .cg-exp-table-scroll,
@@ -5786,18 +6003,10 @@ body.studio .studio-mobile-nav {
     max-width: 100% !important;
   }
 
-  .cg-exp-kpi-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  }
-
-  .kernal-sg-steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
-
   .cg-exp-plot-svg {
     background: #faf8f4 !important;
     border: 1px solid #d6cfc2 !important;
-    max-width: 420px !important;
-    margin-inline: auto !important;
+    max-width: 100% !important;
+    max-height: 220px !important;
   }
 }
