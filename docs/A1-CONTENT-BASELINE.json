@@ -1,7 +1,7 @@
 {
   "head": "729f29150f95f580f4f12678223fdbfc62a338a6",
   "files": {
-    "js/courses-data.js": "728869d6957c89d293f5eb72ffc41f81b3be83c5b02e0501b676f360f284a5db",
+    "js/courses-data.js": "5eee9b976f061aa51fe1e5e130fb1d53f4ad7c9ff3a36d9c0d586c18e554a031",
     "js/schedule-data.js": "47448803fa0f545c33e927f29bcdadf46f84f80da8d408db772b079ec847a619",
     "js/lecture-explanations-data.js": "34faac751e92214171ab5529633922a43b7c90feb2918daa98625a740aec5bb8",
     "tools/pending-schedule.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
@@ -2771,5 +2771,5 @@
       "resources": []
     }
   ],
-  "coursesDataSha256": "728869d6957c89d293f5eb72ffc41f81b3be83c5b02e0501b676f360f284a5db"
+  "coursesDataSha256": "5eee9b976f061aa51fe1e5e130fb1d53f4ad7c9ff3a36d9c0d586c18e554a031"
 }
