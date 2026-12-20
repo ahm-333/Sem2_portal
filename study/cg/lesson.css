@@ -690,56 +690,85 @@ input {
   text-align: right;
 }
 
-/* Main Clear Explanation — Intro Box ("السلايد دي بتتكلم عن إيه؟") */
+/* Main Clear Explanation — Warm Editorial Reading Surface */
 .cg-overview-box {
-  padding: 18px 22px;
-  border-radius: 16px;
+  padding: 20px 24px;
+  border-radius: 18px;
   border: 1px solid var(--line);
-  background: var(--nb-sheet-bg);
+  border-inline-start: 3.5px solid var(--accent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, var(--paper)), var(--paper));
 }
 
 .cg-overview-label {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 800;
   color: var(--accent-strong);
-  margin-bottom: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  margin-bottom: 14px;
 }
 
 .cg-overview-label svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
 }
 
 .cg-exp-paragraphs {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 13px;
 }
 
 .cg-exp-main {
-  font-size: 1.01em;
-  line-height: 2.05;
-  color: var(--ink);
+  font-size: 1.03rem;
+  font-weight: 400;
+  line-height: 2.12;
+  color: color-mix(in srgb, var(--ink) 92%, var(--muted));
   margin: 0;
+  padding-bottom: 11px;
+  border-bottom: 1px dashed color-mix(in srgb, var(--line) 75%, transparent);
 }
 
-/* Inline Isolated Math & English Terms — Quiet Typographic Styling (Zero Box Noise) */
+.cg-exp-main:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.cg-exp-main.is-lead {
+  font-size: 1.06rem;
+  color: var(--ink);
+}
+
+.cg-exp-main strong,
+.cg-point-desc strong,
+.cg-point-steps strong {
+  color: var(--ink);
+  font-weight: 800;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  padding: 1px 7px;
+  border-radius: 6px;
+}
+
+/* Inline Isolated Math & English Terms — Soft Tinted Pills (Distinct & Scannable) */
 .cg-math-pill {
   font-family: 'JetBrains Mono', Consolas, monospace;
   direction: ltr;
   unicode-bidi: isolate;
   display: inline;
-  padding: 1px 6px;
+  padding: 2px 7px;
   margin: 0 2px;
-  border-radius: 5px;
-  font-size: 0.89em;
-  font-weight: 600;
-  line-height: 1.55;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
+  border-radius: 6px;
+  font-size: 0.88em;
+  font-weight: 700;
+  line-height: 1.5;
+  background: var(--sage-soft);
+  border: 1px solid var(--sage-border);
+  color: var(--sage);
   overflow-wrap: anywhere;
 }
 
@@ -748,9 +777,13 @@ input {
   direction: ltr;
   unicode-bidi: isolate;
   display: inline;
-  padding: 0 2px;
-  font-size: 0.94em;
-  font-weight: 600;
+  padding: 1px 7px;
+  margin: 0 2px;
+  border-radius: 6px;
+  font-size: 0.91em;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
   color: var(--accent-strong);
   overflow-wrap: anywhere;
 }
@@ -814,7 +847,7 @@ input {
   color: var(--muted);
 }
 
-/* Line-by-Line Detailed Breakdown — Airy, Multi-Step, Zero Cramming */
+/* Line-by-Line Detailed Breakdown — Editorial Cards, Zero Nested Border-Soup */
 .cg-lines-section {
   display: flex;
   flex-direction: column;
@@ -825,15 +858,15 @@ input {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--ink);
-  padding-top: 4px;
+  padding-top: 6px;
 }
 
 .cg-lines-head svg {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   color: var(--accent-strong);
 }
 
@@ -843,59 +876,77 @@ input {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  background: var(--nb-sheet-bg);
-  overflow: hidden;
+  gap: 12px;
 }
 
 .cg-point-item {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--nb-rule);
-}
-
-.cg-point-item:last-child {
-  border-bottom: 0;
+  gap: 0;
+  padding: 0;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  overflow: hidden;
 }
 
 .cg-point-en-row {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 16px;
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface-2));
+  border-bottom: 1px solid var(--line);
+  direction: ltr;
+}
+
+.cg-point-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+  direction: ltr;
 }
 
 .cg-point-term {
   display: block;
   font-family: 'Alexandria', 'Segoe UI', system-ui, sans-serif;
-  font-size: 0.94em;
+  font-size: 0.99rem;
   font-weight: 700;
-  color: var(--accent-strong);
+  color: var(--ink);
   direction: ltr;
   text-align: left;
-  line-height: 1.65;
+  line-height: 1.62;
   flex: 1;
   overflow-wrap: anywhere;
 }
 
-.cg-point-index {
-  font-family: 'JetBrains Mono', Consolas, monospace;
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--dim);
-  flex-shrink: 0;
-  direction: ltr;
+.cg-point-term .cg-hw-lead-hl {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent-strong);
+  padding: 1px 7px;
+  border-radius: 6px;
+}
+
+.cg-point-body {
+  padding: 14px 18px 16px;
 }
 
 .cg-point-desc {
   margin: 0;
-  font-size: 0.97em;
-  line-height: 2.02;
-  color: var(--nb-ar-ink);
+  font-size: 1.01rem;
+  font-weight: 400;
+  line-height: 2.1;
+  color: color-mix(in srgb, var(--ink) 92%, var(--muted));
 }
 
 .cg-point-steps {
@@ -904,26 +955,163 @@ input {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
 }
 
 .cg-point-steps > li {
   position: relative;
-  padding-right: 16px;
-  font-size: 0.96em;
-  line-height: 2.0;
-  color: var(--nb-ar-ink);
+  padding-inline-start: 18px;
+  font-size: 1.01rem;
+  font-weight: 400;
+  line-height: 2.08;
+  color: color-mix(in srgb, var(--ink) 92%, var(--muted));
 }
 
 .cg-point-steps > li::before {
   content: '';
   position: absolute;
-  right: 2px;
-  top: 0.85em;
-  width: 5px;
-  height: 5px;
+  inset-inline-start: 3px;
+  top: 0.82em;
+  width: 6px;
+  height: 6px;
   border-radius: 999px;
   background: var(--accent);
+}
+
+.cg-point-steps > li.is-lead-q {
+  padding-inline-start: 0;
+  font-weight: 800;
+  color: var(--accent-strong);
+  padding-bottom: 4px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.cg-point-steps > li.is-lead-q::before {
+  display: none;
+}
+
+/* Night Glare Dimmer & Sticky Slide Dock Under Right Slide Plate */
+.cg-plate-head-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+html[data-theme="dark"] .cg-slide-plate.is-dimmed .cg-slide-img-wrap img {
+  filter: brightness(0.86) contrast(1.04) sepia(0.06);
+  transition: filter 0.2s ease;
+}
+
+.cg-plate-dock {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cg-plate-dock-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cg-dock-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: 'Alexandria', Tahoma, sans-serif;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.15s ease, filter 0.15s ease;
+}
+
+.cg-dock-step:hover:not(:disabled) {
+  border-color: var(--accent-border);
+  color: var(--accent-strong);
+}
+
+.cg-dock-step.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.cg-dock-step.is-primary:hover:not(:disabled) {
+  color: var(--accent-ink);
+  filter: brightness(1.07);
+}
+
+.cg-dock-step:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cg-dock-step svg {
+  width: 15px;
+  height: 15px;
+}
+
+.cg-dock-pos {
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--muted);
+  direction: ltr;
+}
+
+.cg-plate-dock-jumps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.cg-dock-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 11.8px;
+  font-weight: 700;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.cg-dock-pill:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.cg-dock-pill.is-nb {
+  color: var(--sage);
+  border-color: var(--sage-border);
+  background: var(--sage-soft);
+}
+
+.cg-dock-pill.is-exam {
+  color: var(--amber);
+  border-color: var(--amber-border);
+  background: var(--amber-soft);
 }
 
 /* ============================================================================
@@ -3312,7 +3500,23 @@ input {
   }
 
   .cg-point-item {
-    padding: 14px 16px;
+    padding: 0;
+  }
+
+  .cg-point-en-row {
+    padding: 10px 12px;
+  }
+
+  .cg-point-body {
+    padding: 12px 13px 14px;
+  }
+
+  .cg-overview-box {
+    padding: 15px 14px;
+  }
+
+  .cg-plate-dock {
+    display: none;
   }
 
   .cg-nb-head-actions {
@@ -3336,7 +3540,7 @@ input {
   line-height: 2.02;
 }
 
-.cg-point-steps {
+.cg-calm-block .cg-point-steps {
   display: flex;
   flex-direction: column;
   gap: 9px;
@@ -3345,13 +3549,17 @@ input {
   list-style: none;
 }
 
-.cg-point-steps li {
+.cg-calm-block .cg-point-steps li {
   padding: 10px 14px;
   border-radius: 11px;
   background: var(--paper);
   border: 1px solid var(--line);
   border-inline-start: 3px solid var(--accent);
   line-height: 1.95;
+}
+
+.cg-calm-block .cg-point-steps li::before {
+  display: none;
 }
 
 .cg-calm-block.is-sage .cg-point-steps li {
@@ -3658,6 +3866,7 @@ input {
   .cg-mastery-subbar,
   .cg-mastery-progress,
   .cg-calm-footer,
+  .cg-plate-dock,
   .cg-print-wrap,
   .cg-print-menu,
   .cg-kbd-hint,

@@ -43,6 +43,7 @@
     expandDepth: false,
     notebookRecall: false,
     paperOverride: null,
+    dimSlide: storage.getItem('sem2_cg_dim_slide') !== '0',
     fontScale: Number(storage.getItem(FONT_KEY)) || 1,
     answers: {},
     problemsMounted: false
@@ -140,7 +141,10 @@
       : String(desc ?? '').split(/\n+/).map(s => s.trim()).filter(Boolean);
 
     if (lines.length > 1) {
-      return `<ul class="cg-point-steps">${lines.map(line => `<li>${formatRichText(line)}</li>`).join('')}</ul>`;
+      return `<ul class="cg-point-steps">${lines.map((line, idx) => {
+        const isLeadQuestion = idx === 0 && /[؟?:]\s*$/.test(line) && line.length <= 110;
+        return `<li class="${isLeadQuestion ? 'is-lead-q' : ''}">${formatRichText(line)}</li>`;
+      }).join('')}</ul>`;
     }
     return `<p class="cg-point-desc">${formatRichText(lines[0] || '')}</p>`;
   }
@@ -149,7 +153,7 @@
     const paras = Array.isArray(explanation)
       ? explanation.filter(Boolean)
       : String(explanation ?? '').split(/\n+/).map(s => s.trim()).filter(Boolean);
-    return `<div class="cg-exp-paragraphs">${paras.map(p => `<p class="cg-exp-main">${formatRichText(p)}</p>`).join('')}</div>`;
+    return `<div class="cg-exp-paragraphs">${paras.map((p, idx) => `<p class="cg-exp-main${idx === 0 ? ' is-lead' : ''}">${formatRichText(p)}</p>`).join('')}</div>`;
   }
 
   function renderVisualBox(visualKey) {
@@ -322,20 +326,20 @@
     const chosenIdx = state.answers[slide.num];
 
     const pointsHtml = Array.isArray(slide.points) && slide.points.length
-      ? `<section class="cg-lines-section" aria-label="تفصيل سطور السلايد">
+      ? `<section class="cg-lines-section" id="cg-sec-lines-${slide.num}" aria-label="تفصيل سطور السلايد">
           <div class="cg-lines-head">
             <i data-lucide="list" aria-hidden="true"></i>
-            <span>شرح سطور سلايد رقم ${slide.num} بالتفصيل</span>
+            <span>تفصيل سطور سلايد ${slide.num} خطوة بخطوة</span>
           </div>
           <ul class="cg-points-list">${slide.points.map((pt, idx) => `
             <li class="cg-point-item">
               ${pt.term ? `
                 <div class="cg-point-en-row">
-                  <span class="cg-point-index" lang="en">Line ${idx + 1}</span>
-                  <span class="cg-point-term" lang="en">${esc(pt.term)}</span>
+                  <span class="cg-point-index" lang="en">${pad2(idx + 1)}</span>
+                  <span class="cg-point-term" lang="en" dir="ltr">${formatEnLeadLine(pt.term)}</span>
                 </div>
               ` : ''}
-              ${renderPointBody(pt.desc)}
+              <div class="cg-point-body">${renderPointBody(pt.desc)}</div>
             </li>
           `).join('')}</ul>
         </section>`
@@ -351,7 +355,7 @@
     const paperCls = getNotebookPaperClass();
     const isWarmPaper = paperCls === 'is-warm-paper';
     const notebookHtml = nbLines.length
-      ? `<section class="cg-notebook-card cg-hw-sheet ${paperCls}" aria-label="ملخص الكشكول">
+      ? `<section class="cg-notebook-card cg-hw-sheet ${paperCls}" id="cg-sec-nb-${slide.num}" aria-label="ملخص الكشكول">
           <div class="cg-nb-head">
             <div class="cg-nb-head-right">
               <span class="cg-hw-stamp" lang="en">NOTEBOOK · SLIDE ${pad2(slide.num)}</span>
@@ -400,7 +404,7 @@
       const rawItems = Array.isArray(slide.examSpot.items) && slide.examSpot.items.length
         ? slide.examSpot.items
         : [{ ar: slide.examSpot.text }];
-      examHtml = `<section class="cg-exam-card" aria-label="موضع سؤال في الامتحان">
+      examHtml = `<section class="cg-exam-card" id="cg-sec-exam-${slide.num}" aria-label="موضع سؤال في الامتحان">
           <div class="cg-drawer-head">
             <i data-lucide="flame" aria-hidden="true"></i>
             <span>موضع سؤال في الامتحان — سلايد ${slide.num}</span>
@@ -437,7 +441,7 @@
         : '';
 
       quizHtml = `
-        <section class="cg-quiz-card" aria-label="سؤال سريع على السلايد">
+        <section class="cg-quiz-card" id="cg-sec-quiz-${slide.num}" aria-label="سؤال سريع على السلايد">
           <div class="cg-drawer-head">
             <span style="display:inline-flex;align-items:center;gap:7px">
               <i data-lucide="help-circle" aria-hidden="true"></i>
@@ -452,17 +456,48 @@
       `;
     }
 
+    const dimCls = state.dimSlide ? ' is-dimmed' : '';
+    const dockJumpPills = [
+      pointsHtml ? `<a class="cg-dock-pill" href="#cg-sec-lines-${slide.num}">السطور</a>` : '',
+      notebookHtml ? `<a class="cg-dock-pill is-nb" href="#cg-sec-nb-${slide.num}">الكشكول</a>` : '',
+      examHtml ? `<a class="cg-dock-pill is-exam" href="#cg-sec-exam-${slide.num}">الامتحان</a>` : '',
+      quizHtml ? `<a class="cg-dock-pill is-quiz" href="#cg-sec-quiz-${slide.num}">اختبر فهمك</a>` : ''
+    ].filter(Boolean).join('');
+
+    const plateDockHtml = state.mode === 'single'
+      ? `<div class="cg-plate-dock" aria-label="التنقل السريع داخل الشريحة">
+          <div class="cg-plate-dock-nav">
+            <button type="button" class="cg-dock-step" data-step-dir="prev" ${state.index <= 0 ? 'disabled' : ''}>
+              <i data-lucide="chevron-right" aria-hidden="true"></i>
+              <span>السابقة</span>
+            </button>
+            <span class="cg-dock-pos" lang="en">${pad2(slide.num)} / ${pad2(total)}</span>
+            <button type="button" class="cg-dock-step is-primary" data-step-dir="next" ${state.index >= total - 1 ? 'disabled' : ''}>
+              <span>التالية</span>
+              <i data-lucide="chevron-left" aria-hidden="true"></i>
+            </button>
+          </div>
+          ${dockJumpPills ? `<div class="cg-plate-dock-jumps">${dockJumpPills}</div>` : ''}
+        </div>`
+      : '';
+
     return `
       <article class="cg-slide-bench" id="slide-bench-${slide.num}" data-slide-num="${slide.num}">
         <div class="cg-slide-plate-col">
-          <div class="cg-slide-plate">
+          <div class="cg-slide-plate${dimCls}">
             <div class="cg-slide-plate-head">
               <span class="cg-plate-code" lang="en">SLIDE ${pad2(slide.num)} / ${pad2(total)}</span>
               ${sec ? `<span class="cg-plate-section">${esc(sec.title)}</span>` : ''}
-              <button type="button" class="cg-zoom-btn" data-zoom-src="${esc(imgSrc)}" data-zoom-caption="سلايد ${slide.num} — ${esc(slide.title)}">
-                <i data-lucide="maximize-2" aria-hidden="true"></i>
-                <span>تكبير</span>
-              </button>
+              <div class="cg-plate-head-btns">
+                <button type="button" class="cg-zoom-btn" data-toggle-dim-slide aria-pressed="${String(state.dimSlide)}" title="تهدئة سطوع السلايد لراحة العين ليلاً">
+                  <i data-lucide="${state.dimSlide ? 'sun' : 'moon'}" aria-hidden="true"></i>
+                  <span>${state.dimSlide ? 'سطوع عادي' : 'تهدئة'}</span>
+                </button>
+                <button type="button" class="cg-zoom-btn" data-zoom-src="${esc(imgSrc)}" data-zoom-caption="سلايد ${slide.num} — ${esc(slide.title)}">
+                  <i data-lucide="maximize-2" aria-hidden="true"></i>
+                  <span>تكبير</span>
+                </button>
+              </div>
             </div>
             <button type="button" class="cg-slide-img-wrap" data-zoom-src="${esc(imgSrc)}" data-zoom-caption="سلايد ${slide.num} — ${esc(slide.title)}" aria-label="تكبير صورة سلايد ${slide.num}">
               <img src="${esc(imgSrc)}" alt="الشريحة رقم ${slide.num}: ${esc(slide.title)}" loading="${opts.eager ? 'eager' : 'lazy'}" decoding="async">
@@ -472,13 +507,13 @@
               <span lang="en" dir="ltr">${esc(lesson.sourceFile)} · p.${slide.num}</span>
             </div>
           </div>
+          ${plateDockHtml}
         </div>
 
         <div class="cg-slide-explain-col">
           <header class="cg-exp-head">
             <div class="cg-exp-badges">
-              <span class="cg-badge-num">شرح سلايد ${slide.num}</span>
-              ${sec ? `<span class="cg-badge-sec">${esc(sec.title)}</span>` : ''}
+              <span class="cg-badge-num">سلايد ${slide.num}</span>
               ${slide.examSpot ? `<span class="cg-badge-exam">موضع امتحان</span>` : ''}
             </div>
             <h3 class="cg-exp-title">${esc(slide.title)}</h3>
@@ -488,7 +523,7 @@
           <div class="cg-overview-box">
             <div class="cg-overview-label">
               <i data-lucide="book-open" aria-hidden="true"></i>
-              <span>سلايد ${slide.num} بتتكلم عن إيه؟</span>
+              <span>الفكرة الأساسية — سلايد ${slide.num}</span>
             </div>
             ${renderExplanationParagraphs(slide.explanation)}
           </div>
@@ -878,6 +913,28 @@
       if (recallBtn) {
         state.notebookRecall = !state.notebookRecall;
         renderNotebookMode();
+        return;
+      }
+
+      const dimToggle = event.target.closest('[data-toggle-dim-slide]');
+      if (dimToggle) {
+        state.dimSlide = !state.dimSlide;
+        storage.setItem('sem2_cg_dim_slide', state.dimSlide ? '1' : '0');
+        document.querySelectorAll('.cg-slide-plate').forEach(plate => {
+          plate.classList.toggle('is-dimmed', state.dimSlide);
+        });
+        document.querySelectorAll('[data-toggle-dim-slide]').forEach(btn => {
+          btn.setAttribute('aria-pressed', String(state.dimSlide));
+          btn.innerHTML = `<i data-lucide="${state.dimSlide ? 'sun' : 'moon'}" aria-hidden="true"></i><span>${state.dimSlide ? 'سطوع عادي' : 'تهدئة'}</span>`;
+          refreshIcons(btn);
+        });
+        return;
+      }
+
+      const dockStep = event.target.closest('.cg-plate-dock [data-step-dir]');
+      if (dockStep) {
+        const delta = dockStep.dataset.stepDir === 'next' ? 1 : -1;
+        goToSlide(state.index + delta, true);
         return;
       }
 
