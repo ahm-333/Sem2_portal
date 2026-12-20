@@ -698,6 +698,28 @@ const COURSES_DATA = [
         "language": "عربي",
         "author": "YouTube",
         "badge": "Chapter 4 · Part 2"
+      },
+      {
+        "id": 9,
+        "title": "Chapter 5 (Part 1): 3D Transformations — التحويلات ثلاثية الأبعاد (الجزء الأول)",
+        "subtitle": "شرح د. ياسمين خضر: التحجيم والدوران ثلاثي الأبعاد ومعكوسهما ومقدمة القص (3D Scaling, Rotation & Shear Intro)",
+        "url": "https://drive.google.com/file/d/1-wUjznZS73x5KpPaFLInyYZeqhRMnYqw/view",
+        "type": "video",
+        "typeArabic": "الفصل 5 · الجزء 1 · Google Drive",
+        "language": "عربي",
+        "author": "Google Drive",
+        "badge": "Chapter 5 · Part 1"
+      },
+      {
+        "id": 10,
+        "title": "Chapter 5 (Part 2): 3D Shear & Composite Transformations — القص والتركيب والدوران حول نقطة عامة",
+        "subtitle": "استكمال شرح د. ياسمين خضر: القص ثلاثي الأبعاد ودمج التحويلات والتحجيم والدوران حول نقطة عامة",
+        "url": "https://drive.google.com/file/d/1pmW5UTFsAvedC2cmq_k-zwtw1byFW9f8/view",
+        "type": "video",
+        "typeArabic": "الفصل 5 · الجزء 2 · Google Drive",
+        "language": "عربي",
+        "author": "Google Drive",
+        "badge": "Chapter 5 · Part 2"
       }
     ],
     "lectures": [
