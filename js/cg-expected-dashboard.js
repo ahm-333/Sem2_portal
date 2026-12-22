@@ -211,6 +211,38 @@
         <text x="270" y="98" text-anchor="middle" fill="var(--muted)" font-size="9">ارجع لـ p_f</text>
         <text x="165" y="156" text-anchor="middle" fill="var(--ink)" font-size="10" font-weight="700">الضرب من اليمين لليسار: q = C · B · A · p</text>
       </svg>
+    `,
+    'lp-12': `
+      <svg class="cg-exp-plot-svg" viewBox="0 0 330 220" role="img" aria-label="مد مربع الوحدة على قطر 45 درجة بالتحجيم الاتجاهي">
+        <text x="165" y="16" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="700">Directional Scaling: R(−45°)·S(1,2)·R(45°) on Unit Square</text>
+        <line x1="56" y1="192" x2="296" y2="192" stroke="var(--line-strong)"/>
+        <line x1="76" y1="28" x2="76" y2="206" stroke="var(--line-strong)"/>
+        <line x1="76" y1="192" x2="246" y2="36" stroke="#e5b769" stroke-width="1.6" stroke-dasharray="5 4"/>
+        <text x="250" y="42" fill="#e5b769" font-size="9.5" font-weight="800">θ = 45° axis</text>
+        <!-- Unit square (0,0)-(1,0)-(1,1)-(0,1): scale 72px per unit -->
+        <polygon points="76,192 148,192 148,120 76,120" fill="rgba(196,149,116,0.18)" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="150" y="116" fill="var(--accent)" font-size="9.5" font-weight="800">(1,1)</text>
+        <!-- Stretched diamond (0,0)-(1.5,0.5)-(2,2)-(0.5,1.5) -->
+        <polygon points="76,192 184,156 220,48 112,84" fill="rgba(134,179,161,0.22)" stroke="var(--accent-2, #86b3a1)" stroke-width="2.2"/>
+        <text x="188" y="160" fill="var(--accent-2, #86b3a1)" font-size="9.5" font-weight="800">(1.5,0.5)</text>
+        <text x="224" y="54" fill="var(--accent-2, #86b3a1)" font-size="10" font-weight="800">(2,2)</text>
+        <text x="78" y="79" fill="var(--accent-2, #86b3a1)" font-size="9.5" font-weight="800">(0.5,1.5)</text>
+      </svg>
+    `,
+    'lp-13': `
+      <svg class="cg-exp-plot-svg" viewBox="0 0 330 220" role="img" aria-label="انعكاس المضلع حول النقطة العامة (3, 2)">
+        <text x="165" y="16" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="700">Point Reflection about (3, 2): (x', y') = (6 − x, 4 − y)</text>
+        <line x1="36" y1="176" x2="306" y2="176" stroke="var(--line-strong)"/>
+        <line x1="94" y1="28" x2="94" y2="204" stroke="var(--line-strong)"/>
+        <!-- Map x -> 94 + 26x, y -> 176 - 28y; Center (3,2) -> (172, 120) -->
+        <polygon points="224,148 276,120 276,92 250,92 224,64" fill="rgba(196,149,116,0.20)" stroke="var(--accent)" stroke-width="2"/>
+        <text x="228" y="59" fill="var(--accent)" font-size="9.5" font-weight="800">Original V1..V5</text>
+        <polygon points="120,92 68,120 68,148 94,148 120,176" fill="rgba(134,179,161,0.22)" stroke="var(--accent-2, #86b3a1)" stroke-width="2"/>
+        <text x="42" y="88" fill="var(--accent-2, #86b3a1)" font-size="9.5" font-weight="800">Reflected V1'..V5'</text>
+        <line x1="224" y1="148" x2="120" y2="92" stroke="#e5b769" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <circle cx="172" cy="120" r="5" fill="#e5b769"/>
+        <text x="179" y="116" fill="#e5b769" font-size="10" font-weight="800">Center (3,2)</text>
+      </svg>
     `
   };
 
@@ -444,6 +476,107 @@
       plotKey: 'lp-7',
       finalAnswer: 'المثلث المعكوس: A\'(0, 2), B\'(0, 4), C\'(3, 3) · وكل منتصفات الأضلاع تقع على y = x + 1 ✓.',
       trap: 'تحذير سلايدات 24–27 من CG_08: أول إزاحة على اليمين لازم T(0, −1) بالسالب مش +1!',
+      labUrl: 'study/cg/transform-2d-mastery.html',
+      labLabel: 'افتح ورشة التحويلات 2D'
+    },
+    {
+      id: 'lp-12',
+      category: '2d',
+      chapterLabel: 'الفصل 4 · محاضرة 12 (#4)',
+      sourceBadge: 'مثال المحاضرة (Ch4 #4 · ص 22–28) + Final 2024',
+      statusBadge: 'فكرة مميزة · متوقعة جداً',
+      title: 'التحجيم الاتجاهي (General Scaling Directions): مدّ مربع الوحدة على القطر 45° بـ s1=1, s2=2',
+      verbatim: 'Find the composite transformation matrix for General Scaling Directions with s1 = 1, s2 = 2 along axes rotated by θ = 45°, and apply it to the unit square (0,0), (1,0), (1,1), (0,1).',
+      whyExpected: 'المثال الرئيسي المحلول في محاضرة الفصل الرابع (#4 · ص 22–28) وجاءت فكرته في فاينل 2024 ومارس 2021 — مصفوفة متماثلة [[3/2, 1/2], [1/2, 3/2]] تحوّل المربع إلى معين!',
+      given: 's₁ = 1,  s₂ = 2,  θ = 45°  ⇒  cos45° = sin45° = 1/√2,  cos²45° = sin²45° = 1/2',
+      formula: 'M = R(−θ) · S(s₁, s₂) · R(θ)  =  [[s₁c²+s₂s², (s₂−s₁)cs, 0], [(s₂−s₁)cs, s₁s²+s₂c², 0], [0, 0, 1]]',
+      modelMatrices: [
+        {
+          title: 'ضرب R(−45°) · S(1, 2) · R(45°) وتطبيقه على رؤوس مربع الوحدة',
+          stepsStrip: ['1) R(+45°)', '2) S(1, 2)', '3) R(−45°)'],
+          eq: [
+            { label: 'M', rows: [['3/2', '1/2', '0'], ['1/2', '3/2', '0'], ['0', '0', '1']], hl: ['0,0', '0,1', '1,0', '1,1'] },
+            { op: '×' },
+            { label: 'Unit Sq', rows: [['0', '1', '1', '0'], ['0', '0', '1', '1'], ['1', '1', '1', '1']] },
+            { op: '=' },
+            { label: 'Stretched', rows: [['0', '1.5', '2', '0.5'], ['0', '0.5', '2', '1.5'], ['1', '1', '1', '1']], hl: ['0,1', '0,2', '1,2', '1,3'] }
+          ]
+        }
+      ],
+      plotKey: 'lp-12',
+      finalAnswer: 'المربع (0,0),(1,0),(1,1),(0,1) يتحول إلى معين ممدود على القطر: (0,0), (1.5, 0.5), (2, 2), (0.5, 1.5) ✓.',
+      trap: 'تصحيح سلايد 24 في Ch4 #4: العنصر (2,2) الصحيح هو s₁ sin²θ + s₂ cos²θ (السلايد عكست sin و cos فطلع نفس الناتج عند 45° فقط، لكن انتبه لباقي الزوايا!).',
+      labUrl: 'study/cg/transform-2d-mastery.html',
+      labLabel: 'افتح ورشة التحويلات 2D'
+    },
+    {
+      id: 'lp-13',
+      category: '2d',
+      chapterLabel: 'الفصل 4 · محاضرة 13 (#5)',
+      sourceBadge: 'اشتقاق المحاضرة (Ch4 #5 · ص 2–10)',
+      statusBadge: 'اشتقاق مهم · تصحيح سلايدات 5/7/9',
+      title: 'التركيب الثلاثي حول مركز الثقل: Scale(xc,yc) ← Rotate(xc,yc) ← Translate(tx,ty)',
+      verbatim: 'Derive the composite 3×3 matrix M to (1) scale an object by (sx, sy) about centroid (xc, yc), (2) rotate it by θ about (xc, yc), and (3) translate it by (tx, ty).',
+      whyExpected: 'المثال الكامل في أول 10 سلايدات من محاضرة الفصل 4 (#5) لاختبار ترتيب ضرب 3 مصفوفات مركّبة — ومعاه تصحيح 3 أخطاء مطبعية في سلايدات 5 و 7 و 9!',
+      given: 'Order (Right → Left): M = T(tx, ty) · R(xc, yc, θ) · S(xc, yc, sx, sy)',
+      formula: 'M = [[sx·c, −sy·s, xc(1−sx)c − yc(1−sy)s + xc(1−c) + yc·s + tx], [sx·s, sy·c, xc(1−sx)s + yc(1−sy)c + yc(1−c) − xc·s + ty], [0, 0, 1]]',
+      modelMatrices: [
+        {
+          title: 'سلسلة المصفوفات الثلاث المصحّحة (نتيجة الضرب مطابقة لسلايد 10)',
+          stepsStrip: ['1) S(xc,yc,sx,sy)', '2) R(xc,yc,θ)', '3) T(tx,ty)'],
+          eq: [
+            { label: 'T', rows: [['1', '0', 'tx'], ['0', '1', 'ty'], ['0', '0', '1']], hl: ['0,2', '1,2'] },
+            { op: '×' },
+            { label: 'R(xc,yc)', rows: [['c', '−s', 'xc(1−c)+yc·s'], ['s', 'c', 'yc(1−c)−xc·s'], ['0', '0', '1']], hl: ['0,2', '1,2'] },
+            { op: '×' },
+            { label: 'S(xc,yc)', rows: [['sx', '0', 'xc(1−sx)'], ['0', 'sy', 'yc(1−sy)'], ['0', '0', '1']], hl: ['0,2', '1,2'] }
+          ]
+        }
+      ],
+      plotKey: 'lp-10',
+      finalAnswer: 'النقطة المرجعية (xc, yc) تبقى ثابتة أثناء التكبير والدوران ثم تُزاح أخيراً إلى (xc + tx, yc + ty) ✓.',
+      trap: 'أخطاء سلايدات Ch4 #5: سلايد 5 كتبت xc(1−sy) بدل xc(1−sx)، وسلايد 7 و 9 كتبت +xc sinθ و −yc sinθ بدل الصحيح +yc sinθ و −xc sinθ (المؤكّد في سلايد 10)!',
+      labUrl: 'study/cg/transform-2d-mastery.html',
+      labLabel: 'افتح ورشة التحويلات 2D'
+    },
+    {
+      id: 'lp-14',
+      category: '2d',
+      chapterLabel: 'الفصل 4 · محاضرة 13 (#5 · ص 25)',
+      sourceBadge: 'تمرين المحاضرة (Ch4 #5 · سلايد 25)',
+      statusBadge: 'تمرين محاضرة · فكرة جديدة',
+      title: 'الانعكاس حول الأصل Ref(0,0) وحل تمرين الانعكاس حول نقطة عامة (3, 2)',
+      verbatim: 'Exercise (Slide 25): Find the composite 3×3 matrix to reflect the 5-vertex polygon V1(5,1), V2(7,2), V3(7,3), V4(6,3), V5(5,4) about the arbitrary point (3, 2) and calculate the reflected vertices.',
+      whyExpected: 'تمرين صريح في آخر سلايد من محاضرة الفصل 4 (#5) يختبر دمج ساندوتش النقطة مع الانعكاس حول الأصل (المكافئ لدوران 180° حول (3, 2))!',
+      given: 'Center (xp, yp) = (3, 2)  |  Ref(0,0) = Ref(x)·Ref(y) = Ref(y)·Ref(x) = diag(−1, −1, 1)',
+      formula: 'M = T(3, 2) · Ref(0, 0) · T(−3, −2) = [[−1, 0, 6], [0, −1, 4], [0, 0, 1]]  ⇒  (x\', y\') = (6 − x, 4 − y)',
+      modelMatrices: [
+        {
+          title: 'ساندوتش الانعكاس حول النقطة (3, 2) وتطبيقه على الرؤوس الخمسة',
+          stepsStrip: ['1) T(−3, −2)', '2) Ref(0, 0)', '3) T(+3, +2)'],
+          eq: [
+            { label: 'M', rows: [['−1', '0', '6'], ['0', '−1', '4'], ['0', '0', '1']], hl: ['0,0', '0,2', '1,1', '1,2'] },
+            { op: '×' },
+            { label: 'V1..V5', rows: [['5', '7', '7', '6', '5'], ['1', '2', '3', '3', '4'], ['1', '1', '1', '1', '1']] },
+            { op: '=' },
+            { label: 'V1\'..V5\'', rows: [['1', '−1', '−1', '0', '1'], ['3', '2', '1', '1', '0'], ['1', '1', '1', '1', '1']], hl: ['0,0', '0,4', '1,0', '1,4'] }
+          ]
+        }
+      ],
+      modelTable: {
+        title: 'جدول الرؤوس الخمسة والتحقق بالمنتصف (Midpoint = (3, 2))',
+        headers: ['Vertex', 'Original (x, y)', 'Reflected (6−x, 4−y)', 'Midpoint Check'],
+        rows: [
+          ['V1', '(5, 1)', '(1, 3)', '((5+1)/2, (1+3)/2) = (3, 2) ✓'],
+          ['V2', '(7, 2)', '(−1, 2)', '((7−1)/2, (2+2)/2) = (3, 2) ✓'],
+          ['V3', '(7, 3)', '(−1, 1)', '((7−1)/2, (3+1)/2) = (3, 2) ✓'],
+          ['V4', '(6, 3)', '(0, 1)', '((6+0)/2, (3+1)/2) = (3, 2) ✓'],
+          ['V5', '(5, 4)', '(1, 0)', '((5+1)/2, (4+0)/2) = (3, 2) ✓']
+        ]
+      },
+      plotKey: 'lp-13',
+      finalAnswer: 'المصفوفة [[−1, 0, 6], [0, −1, 4], [0, 0, 1]] والصور: V1\'(1,3), V2\'(−1,2), V3\'(−1,1), V4\'(0,1), V5\'(1,0) ✓.',
+      trap: 'العمود الثالث هو [2xp, 2yp, 1]ᵀ = [6, 4, 1]ᵀ وليس [3, 2, 1]ᵀ (لأن −(−3)+3 = 6 و −(−2)+2 = 4)!',
       labUrl: 'study/cg/transform-2d-mastery.html',
       labLabel: 'افتح ورشة التحويلات 2D'
     },
@@ -1487,6 +1620,78 @@
         'في دوران محور Y يكون إحداثي y ثابتاً ← الصف الثاني [0, 1, 0, 0].',
         'ولأن الصف الأول في R3_y هو [cosθ, 0, +sinθ]، فبضربه في [−xg, −yg, −zg, 1]ᵀ وإضافة xg ينتج −xg cosθ − zg sinθ + xg.'
       ]
+    },
+    {
+      id: 'eq-46',
+      chapter: 'ch4',
+      chapterLabel: 'الفصل 4',
+      qType: 'mcq',
+      qTypeLabel: 'اختياري (MCQ)',
+      prob: 94,
+      recent: true,
+      recencyTag: 'محاضرة Ch4 #4 بالنص',
+      sources: 'Ch4 #4 Slides 22–28 · Final 2024',
+      whyExpected: 'المثال الرسمي للـ General Scaling Directions في محاضرة الفصل 4 (#4) وتكرر في فاينل 2024!',
+      verbatim: 'Applying directional scaling M = R(−45°) · S(1, 2) · R(45°) to the unit square produces composite matrix ______ and stretches corner (1, 1) to ______.',
+      options: [
+        'A) [[1, 0, 0], [0, 2, 0], [0, 0, 1]] ; (1, 2)',
+        'B) [[3/2, 1/2, 0], [1/2, 3/2, 0], [0, 0, 1]] ; (2, 2)',
+        'C) [[3/2, −1/2, 0], [−1/2, 3/2, 0], [0, 0, 1]] ; (1, 1)',
+        'D) [[2, 1, 0], [1, 2, 0], [0, 0, 1]] ; (3, 3)'
+      ],
+      answer: 'B) [[3/2, 1/2, 0], [1/2, 3/2, 0], [0, 0, 1]] ; (2, 2)',
+      steps: [
+        'مصفوفة التحجيم الاتجاهي المتماثلة تعطي 1·cos²45° + 2·sin²45° = 3/2 على القطر الرئيسي و (2−1)cos45°sin45° = 1/2 في القطر الفرعي.',
+        'بضربها في (1, 1): x\' = 1.5 + 0.5 = 2 و y\' = 0.5 + 1.5 = 2 ← (2, 2).'
+      ]
+    },
+    {
+      id: 'eq-47',
+      chapter: 'ch4',
+      chapterLabel: 'الفصل 4',
+      qType: 'mcq',
+      qTypeLabel: 'اختياري (MCQ)',
+      prob: 93,
+      recent: true,
+      recencyTag: 'محاضرة Ch4 #5 · تمرين ص 25',
+      sources: 'Ch4 #5 Slides 14–25',
+      whyExpected: 'فكرة جديدة ومميزة في تمرين آخر سلايد من محاضرة الفصل 4 (#5): الانعكاس حول نقطة عامة (xp, yp) بعمود ثالث [2xp, 2yp, 1]ᵀ!',
+      verbatim: 'What is the composite 3×3 matrix for reflecting an object about the arbitrary point (3, 2), and where does point (5, 1) map?',
+      options: [
+        'A) [[−1, 0, 3], [0, −1, 2], [0, 0, 1]] ; (−2, 1)',
+        'B) [[−1, 0, 6], [0, −1, 4], [0, 0, 1]] ; (1, 3)',
+        'C) [[1, 0, −6], [0, 1, −4], [0, 0, 1]] ; (−1, −3)',
+        'D) [[−1, 0, −6], [0, −1, −4], [0, 0, 1]] ; (−11, −5)'
+      ],
+      answer: 'B) [[−1, 0, 6], [0, −1, 4], [0, 0, 1]] ; (1, 3)',
+      steps: [
+        'نطبّق الساندوتش: T(3,2) · Ref(0,0) · T(−3,−2) = [[−1, 0, 2(3)], [0, −1, 2(2)], [0, 0, 1]] = [[−1, 0, 6], [0, −1, 4], [0, 0, 1]].',
+        'نعوّض بـ (5, 1): x\' = 6 − 5 = 1 و y\' = 4 − 1 = 3 ← (1, 3)، ومنتصفهما (3, 2) ✓.'
+      ]
+    },
+    {
+      id: 'eq-48',
+      chapter: 'ch4',
+      chapterLabel: 'الفصل 4',
+      qType: 'mcq',
+      qTypeLabel: 'اختياري (MCQ)',
+      prob: 92,
+      recent: true,
+      recencyTag: 'محاضرة Ch4 #5 بالنص',
+      sources: 'Ch4 #5 Slides 2–10 & 14–16',
+      whyExpected: 'يجمع بين ترتيب التركيب الثلاثي T·R·S وإبدالية الانعكاس حول الأصل من محاضرة الفصل 4 (#5).',
+      verbatim: 'To scale about centroid (xc, yc), then rotate about (xc, yc), then translate by (tx, ty) in column-vector form, the composite matrix is ______, and origin reflection satisfies ______.',
+      options: [
+        'A) S · R · T  ;  Ref(x)·Ref(y) ≠ Ref(y)·Ref(x)',
+        'B) T · R · S  ;  Ref(x)·Ref(y) = Ref(y)·Ref(x) = R(180°)',
+        'C) R · T · S  ;  Ref(0, 0) = R(90°)',
+        'D) T · S · R  ;  Ref(0, 0) = Ref(y = x)'
+      ],
+      answer: 'B) T · R · S  ;  Ref(x)·Ref(y) = Ref(y)·Ref(x) = R(180°)',
+      steps: [
+        'في متجهات الأعمدة يبدأ التنفيذ من اليمين لليسار: S (يمين) ثم R (وسط) ثم T (يسار) ← M = T · R · S.',
+        'الانعكاسان حول X و Y إبداليان وحاصل ضربهما diag(−1, −1, 1) = R(180°).'
+      ]
     }
   ];
 
@@ -1635,10 +1840,10 @@
             </div>
             <div class="kernal-qe-filters" role="group" aria-label="تصفية المسائل حسب الفصل">
               <button type="button" class="kernal-qe-filter-btn ${state.probFilter === 'all' ? 'is-active' : ''}" data-prob-filter="all">الكل (${PINNED_PROBLEMS.length})</button>
-              <button type="button" class="kernal-qe-filter-btn ${state.probFilter === 'line' ? 'is-active' : ''}" data-prob-filter="line">الخط (2)</button>
-              <button type="button" class="kernal-qe-filter-btn ${state.probFilter === 'circle' ? 'is-active' : ''}" data-prob-filter="circle">الدائرة (2)</button>
-              <button type="button" class="kernal-qe-filter-btn ${state.probFilter === '2d' ? 'is-active' : ''}" data-prob-filter="2d">التحويلات 2D (3)</button>
-              <button type="button" class="kernal-qe-filter-btn ${state.probFilter === '3d' ? 'is-active' : ''}" data-prob-filter="3d">التحويلات 3D (1)</button>
+              <button type="button" class="kernal-qe-filter-btn ${state.probFilter === 'line' ? 'is-active' : ''}" data-prob-filter="line">الخط (${PINNED_PROBLEMS.filter((p) => p.category === 'line').length})</button>
+              <button type="button" class="kernal-qe-filter-btn ${state.probFilter === 'circle' ? 'is-active' : ''}" data-prob-filter="circle">الدائرة (${PINNED_PROBLEMS.filter((p) => p.category === 'circle').length})</button>
+              <button type="button" class="kernal-qe-filter-btn ${state.probFilter === '2d' ? 'is-active' : ''}" data-prob-filter="2d">التحويلات 2D (${PINNED_PROBLEMS.filter((p) => p.category === '2d').length})</button>
+              <button type="button" class="kernal-qe-filter-btn ${state.probFilter === '3d' ? 'is-active' : ''}" data-prob-filter="3d">التحويلات 3D (${PINNED_PROBLEMS.filter((p) => p.category === '3d').length})</button>
             </div>
           </div>
           <div class="cg-exp-v-list">${cardsHtml}</div>

@@ -890,6 +890,84 @@ const COURSES_DATA = [
         "notes": "CG_07_2D_Transformations_2021#2.pdf — مرفوع محلياً للمعاينة والتحميل المباشر"
       },
       {
+        "id": 11,
+        "chapter": "Lecture 7B",
+        "title": "Chapter 4: 2D Transformations #3 (Numerical Examples & Exercises)",
+        "arabicTitle": "التحويلات الهندسية ثنائية الأبعاد — الجزء الثالث (أمثلة رقمية: الإزاحة، التحجيم، ودوران البيت 45° CW + تمارين)",
+        "doctor": "سلايدات موحدة للدفعة",
+        "doctorNote": "B1 • B2 • B3",
+        "week": 7,
+        "date": "الفصل 4 · جزء 3",
+        "fileType": "pdf",
+        "pages": 24,
+        "size": "352 KB",
+        "pdfUrl": "materials/cg/CG_07b_2D_Transformations_3.pdf",
+        "localFile": "materials/cg/CG_07b_2D_Transformations_3.pdf",
+        "studyManualUrl": "study/cg/lesson.html?lecture=11",
+        "drivePreviewUrl": "materials/cg/CG_07b_2D_Transformations_3.pdf",
+        "driveViewUrl": "materials/cg/CG_07b_2D_Transformations_3.pdf",
+        "driveDownloadUrl": "materials/cg/CG_07b_2D_Transformations_3.pdf",
+        "topics": [
+          "Example 1: 2D Triangle Translation T(4, 3)",
+          "Example 2: Non-Uniform Scaling S(2, 1.5) about Origin",
+          "Example 3: 5-Vertex House 45° Clockwise Rotation R(-45°)",
+          "Slide 24 Diamond Exercises: T(7,2), S(3,2), R(+30° CCW)"
+        ],
+        "notes": "CG_08_2D_Transformations_2021#3_Numerical_Examples.pdf — مرفوع محلياً للمعاينة والتحميل المباشر"
+      },
+      {
+        "id": 12,
+        "chapter": "Lecture 7C",
+        "title": "Chapter 4: 2D Transformations #4 (Pivot Rotation, Fixed & Directional Scaling)",
+        "arabicTitle": "التحويلات الهندسية ثنائية الأبعاد — الجزء الرابع (الدوران المحوري، النقطة الثابتة، و General Scaling Directions)",
+        "doctor": "سلايدات موحدة للدفعة",
+        "doctorNote": "B1 • B2 • B3",
+        "week": 7,
+        "date": "الفصل 4 · جزء 4",
+        "fileType": "pdf",
+        "pages": 28,
+        "size": "435 KB",
+        "pdfUrl": "materials/cg/CG_07c_2D_Transformations_4.pdf",
+        "localFile": "materials/cg/CG_07c_2D_Transformations_4.pdf",
+        "studyManualUrl": "study/cg/lesson.html?lecture=12",
+        "drivePreviewUrl": "materials/cg/CG_07c_2D_Transformations_4.pdf",
+        "driveViewUrl": "materials/cg/CG_07c_2D_Transformations_4.pdf",
+        "driveDownloadUrl": "materials/cg/CG_07c_2D_Transformations_4.pdf",
+        "topics": [
+          "General Pivot-Point Rotation & Diamond Exercise about (5, 3)",
+          "General Fixed-Point Scaling Derivation",
+          "General Scaling Directions: R(-θ) · S(s1, s2) · R(θ)",
+          "Stretching the Unit Square along 45° Diagonal (s1=1, s2=2)"
+        ],
+        "notes": "CG_09_2D_Transformations_2021#4.pdf — مرفوع محلياً للمعاينة والتحميل المباشر"
+      },
+      {
+        "id": 13,
+        "chapter": "Lecture 7D",
+        "title": "Chapter 4: 2D Transformations #5 (Combined T·R·S & Origin/Point Reflection)",
+        "arabicTitle": "التحويلات الهندسية ثنائية الأبعاد — الجزء الخامس (التركيب الثلاثي T·R·S والانعكاس حول الأصل والنقطة 3,2)",
+        "doctor": "سلايدات موحدة للدفعة",
+        "doctorNote": "B1 • B2 • B3",
+        "week": 8,
+        "date": "الفصل 4 · جزء 5",
+        "fileType": "pdf",
+        "pages": 25,
+        "size": "448 KB",
+        "pdfUrl": "materials/cg/CG_07d_2D_Transformations_5.pdf",
+        "localFile": "materials/cg/CG_07d_2D_Transformations_5.pdf",
+        "studyManualUrl": "study/cg/lesson.html?lecture=13",
+        "drivePreviewUrl": "materials/cg/CG_07d_2D_Transformations_5.pdf",
+        "driveViewUrl": "materials/cg/CG_07d_2D_Transformations_5.pdf",
+        "driveDownloadUrl": "materials/cg/CG_07d_2D_Transformations_5.pdf",
+        "topics": [
+          "Combined Centroid Scaling, Rotation & Translation: T·R(c)·S(c)",
+          "Slide 5, 7 & 9 Typo Fixes Verified by Slide 10 Matrix",
+          "Reflection Case 1: Origin Reflection Ref(x)·Ref(y) = R(180°)",
+          "Slide 25 Exercise: Reflection about Arbitrary Point (3, 2)"
+        ],
+        "notes": "CG_08_2D_Transformations_2026#5_Numerical_Examples.pdf — مرفوع محلياً للمعاينة والتحميل المباشر"
+      },
+      {
         "id": 8,
         "chapter": "Lecture 8",
         "title": "Chapter 4: 2D Transformations — Numerical Examples & Reflections",
@@ -1307,11 +1385,41 @@ const COURSES_DATA = [
         "fileUrl": "study/cg/summary.html?lecture=7"
       },
       {
+        "id": 11,
+        "title": "ملخص الفصل 4 (#3): أمثلة رقمية وتمارين التحويلات 2D",
+        "type": "24 سلايد",
+        "format": "تفاعلي + طباعة",
+        "year": "الفصل 4 · 3",
+        "icon": "book-marked",
+        "notes": "إزاحة وتحجيم المثلث، دوران البيت 45° CW، وتمارين المعين.",
+        "fileUrl": "study/cg/summary.html?lecture=11"
+      },
+      {
+        "id": 12,
+        "title": "ملخص الفصل 4 (#4): الدوران المحوري و Directional Scaling",
+        "type": "28 سلايد",
+        "format": "تفاعلي + طباعة",
+        "year": "الفصل 4 · 4",
+        "icon": "book-marked",
+        "notes": "تمرين المعين حول (5,3)، النقطة الثابتة، ومدّ مربع الوحدة على 45°.",
+        "fileUrl": "study/cg/summary.html?lecture=12"
+      },
+      {
+        "id": 13,
+        "title": "ملخص الفصل 4 (#5): التركيب T·R·S والانعكاس حول (3,2)",
+        "type": "25 سلايد",
+        "format": "تفاعلي + طباعة",
+        "year": "الفصل 4 · 5",
+        "icon": "book-marked",
+        "notes": "التركيب الثلاثي وتصحيح سلايد 5/7/9، انعكاس الأصل، وتمرين (3,2).",
+        "fileUrl": "study/cg/summary.html?lecture=13"
+      },
+      {
         "id": 8,
         "title": "ملخص المحاضرة 8: الانعكاس حول y=x و y=ax+b",
         "type": "28 سلايد",
         "format": "تفاعلي + طباعة",
-        "year": "الفصل 4 · 3",
+        "year": "الفصل 4 · 6",
         "icon": "book-marked",
         "notes": "الخطوات الخمس وتصحيح السلايدات وحل فاينل 2026.",
         "fileUrl": "study/cg/summary.html?lecture=8"

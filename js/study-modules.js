@@ -18,6 +18,9 @@
   add('computer-graphics', 'lecture', 4, 'Computer Graphics · Lecture 4: Midpoint Circle Algorithm', 'study/cg/lesson.html?lecture=4');
   add('computer-graphics', 'lecture', 6, 'Computer Graphics · Lecture 6: 2D Transformations #1 (Translation & Rotation)', 'study/cg/lesson.html?lecture=6');
   add('computer-graphics', 'lecture', 7, 'Computer Graphics · Lecture 7: 2D Transformations #2 (Scaling, Composite & Reflection)', 'study/cg/lesson.html?lecture=7');
+  add('computer-graphics', 'lecture', 11, 'Computer Graphics · Lecture 11 (Ch4 #3): 2D Numerical Examples & Exercises', 'study/cg/lesson.html?lecture=11');
+  add('computer-graphics', 'lecture', 12, 'Computer Graphics · Lecture 12 (Ch4 #4): Pivot Rotation, Fixed & Directional Scaling', 'study/cg/lesson.html?lecture=12');
+  add('computer-graphics', 'lecture', 13, 'Computer Graphics · Lecture 13 (Ch4 #5): Combined T·R·S & Origin/Point Reflection', 'study/cg/lesson.html?lecture=13');
   add('computer-graphics', 'lecture', 8, 'Computer Graphics · Lecture 8: 2D Transformations Numerical Examples', 'study/cg/lesson.html?lecture=8');
   add('computer-graphics', 'lecture', 9, 'Computer Graphics · Lecture 9: 3D Transformations #1 (4x4 Matrices)', 'study/cg/lesson.html?lecture=9');
   add('computer-graphics', 'lecture', 10, 'Computer Graphics · Lecture 10: 3D Transformations #2 (Y/Z Rotation, Shear & Composite)', 'study/cg/lesson.html?lecture=10');

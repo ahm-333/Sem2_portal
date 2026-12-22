@@ -85,7 +85,7 @@
     {
       id: 'homogeneous',
       short: 'الإحداثيات المتجانسة',
-      kicker: 'الخطوة 1 من 6 — أساس الفصل الرابع كله',
+      kicker: 'الخطوة 1 من 7 — أساس الفصل الرابع كله',
       title: 'ليه بنستخدم الإحداثيات المتجانسة (Homogeneous Coordinates 3×3)؟',
       lead: 'قبل ما تحفظ أي مصفوفة، افهم الفكرة العبقرية اللي بتجمع الإزاحة والدوران والتحجيم والانعكاس في عملية واحدة بس.',
       zaitona: 'الزيتونة في جملة واحدة: بنضيف 1 تحت النقطة فتبقى [x, y, 1]^T عشان نحوّل كل التحويلات (بما فيها الإزاحة!) لضرب مصفوفات 3×3!',
@@ -116,7 +116,7 @@
     {
       id: 'basic-matrices',
       short: 'المصفوفات الـ 3 الأساسية',
-      kicker: 'الخطوة 2 من 6 — العمود الفقري لكل المسائل',
+      kicker: 'الخطوة 2 من 7 — العمود الفقري لكل المسائل',
       title: 'مصفوفات الإزاحة والدوران والتحجيم (T, R, S) + معكوس كل واحدة',
       lead: 'لو حفظت الـ 3 مصفوفات دول كويس هتقدر تبني أي مسألة في الفصل الرابع من غير ما تتلخبط في إشارة واحدة!',
       zaitona: 'الزيتونة: T تحط (tx, ty) في العمود الثالث، R السالب فوق يمين للـ CCW وتحت شمال للـ CW، و S تحط (sx, sy) على القطر الرئيسي!',
@@ -158,7 +158,7 @@
     {
       id: 'composite',
       short: 'التركيب والترتيب',
-      kicker: 'الخطوة 3 من 6 — أخطر قاعدة في الامتحان',
+      kicker: 'الخطوة 3 من 7 — أخطر قاعدة في الامتحان',
       title: 'التحويلات المركّبة (Composite): الترتيب من اليمين لليسار + التجميع والضرب',
       lead: 'السؤال ده بيتكرر كل سنة في الفاينل (زي فاينل 2026 Q1.7 و Q2.2 و Q4.1)!',
       zaitona: 'الزيتونة: في Column Vectors بنقرأ التحويلات من اليمين لليسار! يعني T · R · P معناها: دوّر الأول (R) وبعدين أزِح (T)!',
@@ -186,7 +186,7 @@
     {
       id: 'pivot-fixed',
       short: 'نقطة محورية وثابتة',
-      kicker: 'الخطوة 4 من 6 — قاعدة الساندوتش (3 خطوات)',
+      kicker: 'الخطوة 4 من 7 — قاعدة الساندوتش (3 خطوات)',
       title: 'الدوران حول نقطة محورية (Pivot Point) والتحجيم حول نقطة ثابتة (Fixed Point)',
       lead: 'مصفوفات R(θ) و S(sx, sy) الأساسية شغّالة حول الأصل (0, 0) بس — طب لو السؤال طلب ندور أو نكبّر حول نقطة (xf, yf)؟',
       zaitona: 'الزيتونة (ساندوتش الـ 3 خطوات): انقل النقطة للأصل T(-xr,-yr) ← نفّذ التحويل R أو S ← رجّعها مكانها T(xr,yr)!',
@@ -219,7 +219,7 @@
     {
       id: 'reflection',
       short: 'الانعكاس والخط المائل',
-      kicker: 'الخطوة 5 من 6 — ملك مسائل الفاينل المقالية',
+      kicker: 'الخطوة 5 من 7 — ملك مسائل الفاينل المقالية',
       title: 'كل حالات الانعكاس (X, Y, Origin, y=x, y=-x) والخط العام y = mx + b',
       lead: 'احفظ الحالات الخمس السريعة + قاعدة الـ 5 خطوات للخط المائل y = mx + b، وخد بالك من غلطة سلايدات 24–27!',
       zaitona: 'الزيتونة للخط العام y = mx + b: M = T(0, b) · R(θ) · Ref_x · R(-θ) · T(0, -b) — ولحالة y = x + b (θ = 45°): x\' = y - b و y\' = x + b!',
@@ -255,7 +255,7 @@
     {
       id: 'directional-traps',
       short: 'Directional Scaling والأفخاخ',
-      kicker: 'الخطوة 6 من 6 — أسرار تقفيل الفاينل',
+      kicker: 'الخطوة 6 من 7 — التحجيم الاتجاهي على قطر مائل',
       title: 'التحجيم الاتجاهي (Directional Scaling) + أخطر أفخاخ الفاينل',
       lead: 'آخر قانون مهم (جه في فاينل 2024 و 2021 و 2020) ومعاه أشهر 4 أفخاخ تقفل بيهم الشابتر 100%.',
       zaitona: 'الزيتونة: في Directional Scaling بندوّر المحور المائل +θ (أو -θ حسب اتجاه المحور) عشان ينطبق على المحاور، نحجّم S(s1,s2)، ونرجّع الدوران العكسي!',
@@ -278,6 +278,39 @@
               <li><strong>ترتيب T·R:</strong> دائماً المصفوفة الأقرب للنقطة (على اليمين) تتنفذ أولاً!</li>
               <li><strong>التحقق من الانعكاس:</strong> منتصف <span class="cg-math-pill" lang="en">V</span> و <span class="cg-math-pill" lang="en">V'</span> لازم يحقق معادلة الخط <span class="cg-math-pill" lang="en">y = mx + b</span>!</li>
               <li><strong>نسيان -b في y = mx + b:</strong> دائماً <span class="cg-math-pill" lang="en">T(0, -b)</span> على اليمين و <span class="cg-math-pill" lang="en">T(0, +b)</span> على اليسار.</li>
+            </ul>
+          </div>
+        `;
+      }
+    },
+    {
+      id: 'centroid-point-ref',
+      short: 'التركيب T·R·S وانعكاس نقطة',
+      kicker: 'الخطوة 7 من 7 — أفكار المحاضرات #4 و #5 الجديدة',
+      title: 'التركيب الثلاثي T·R(c)·S(c) + الانعكاس حول نقطة عامة (xp, yp) + تصحيح أخطاء السلايدات',
+      lead: 'أهم فكرتين مميزتين من محاضرة 5 (التركيب الثلاثي حول مركز الثقل + تمرين الانعكاس حول النقطة (3, 2)) مع كشف الأخطاء المطبعية في السلايدات.',
+      zaitona: 'الزيتونة: التركيب الثلاثي يُضرب T · R(xc,yc,θ) · S(xc,yc,sx,sy) — والانعكاس حول أي نقطة عامة (xp, yp) هو M = T(xp,yp)·Ref(0,0)·T(-xp,-yp) = (2xp - x, 2yp - y)!',
+      render: function () {
+        const mRefPt = renderCssMatrix([['-1', '0', '2xp'], ['0', '-1', '2yp'], ['0', '0', '1']], 'Ref about (xp, yp)', { '0,0': 'is-hl', '1,1': 'is-hl', '0,2': 'is-sage', '1,2': 'is-sage' });
+        const mRef32 = renderCssMatrix([['-1', '0', '6'], ['0', '-1', '4'], ['0', '0', '1']], 'Slide 25: Point (3, 2)', { '0,2': 'is-amber', '1,2': 'is-amber' });
+        return `
+          <div class="cg-calm-block is-copper">
+            <h3>1) التركيب الثلاثي حول مركز الثقل: Scale ← Rotate ← Translate</h3>
+            <div class="cg-formula-box" lang="en">M = T(tx, ty) · R(xc, yc, θ) · S(xc, yc, sx, sy)   (Right → Left!)</div>
+            <ul class="cg-point-steps">
+              <li>أول تحويل يُطبّق (أقصى اليمين): التحجيم حول المركز <span class="cg-math-pill" lang="en">S(xc, yc, sx, sy)</span>.</li>
+              <li>ثاني تحويل (في المنتصف): الدوران حول المركز <span class="cg-math-pill" lang="en">R(xc, yc, θ)</span>.</li>
+              <li>آخر تحويل (أقصى اليسار): الإزاحة النهائية <span class="cg-math-pill" lang="en">T(tx, ty)</span> فتنتقل نقطة المركز <span class="cg-math-pill" lang="en">(xc, yc) → (xc+tx, yc+ty)</span>!</li>
+              <li><strong>إنقاذ الامتحان (تصحيح سلايدات 5 و 7 و 9 في Ch4 #5):</strong> في سلايد 5 الصحيح <span class="cg-math-pill" lang="en">xc(1 - sx)</span> وليس sy. وفي سلايد 7 و 9 الصحيح <span class="cg-math-pill" lang="en">+yc sinθ</span> في صف 1 و <span class="cg-math-pill" lang="en">-xc sinθ</span> في صف 2 (وهو ما أكّده الناتج الصحيح في سلايد 10!).</li>
+            </ul>
+          </div>
+          <div class="cg-calm-block is-sage">
+            <h3>2) الانعكاس حول الأصل وإبدالية Ref(x)·Ref(y) + الانعكاس حول نقطة عامة (xp, yp)</h3>
+            <div class="cg-mat-eq">${mRefPt}<span class="cg-mat-op">⇒</span>${mRef32}</div>
+            <ul class="cg-point-steps">
+              <li>حول الأصل: <span class="cg-math-pill" lang="en">Ref(0,0) = Ref(x)·Ref(y) = Ref(y)·Ref(x) = R(180°) = diag(-1, -1, 1)</span> (الضرب هنا إبدالي!).</li>
+              <li>حول نقطة عامة <span class="cg-math-pill" lang="en">(xp, yp)</span> (تمرين سلايد 25): <span class="cg-math-pill" lang="en">M = T(xp, yp) · Ref(0,0) · T(-xp, -yp)</span> ← المعادلة المباشرة <span class="cg-math-pill" lang="en">x' = 2xp - x</span> و <span class="cg-math-pill" lang="en">y' = 2yp - y</span>!</li>
+              <li>للتحقق دائماً: منتصف أي رأس وصورته يجب أن يساوي <span class="cg-math-pill" lang="en">(xp, yp)</span> بالضبط!</li>
             </ul>
           </div>
         `;
@@ -378,20 +411,26 @@
     },
     {
       id: 'q5',
-      short: 'Directional Scaling فاينل 2024',
-      tag: 'سؤال 5 — فاينل 2024 وفاينل 2021 (Directional Scaling)',
-      examEn: 'Q5: Determine the composite matrix for directional scaling with factors s1 = 1 and s2 = 2 along axes rotated by θ = 45°, and transform the unit square vertices.',
-      examAr: 'مسألة الـ Directional Scaling الشهيرة من فاينل 2024 ومارس 2021: تطبيق R(-45°) · S(1, 2) · R(45°).',
-      given: ['s1 = 1, s2 = 2', 'θ = 45°'],
-      find: 'M = R(-45°)·S(1,2)·R(45°)',
+      short: 'Directional Scaling (45°)',
+      tag: 'سؤال 5 — مثال المحاضرة #4 (ص 22–28) وفاينل 2024 و 2021 (General Scaling Directions)',
+      examEn: 'Q5: Determine the composite matrix for general directional scaling with factors s1 = 1 and s2 = 2 along axes rotated by θ = 45°, and apply it to the unit square (0,0), (1,0), (1,1), (0,1).',
+      examAr: 'مسألة الـ General Scaling Directions الرسمية من محاضرة الفصل 4 (#4 · ص 22–28) وفاينل 2024: تطبيق R(-45°) · S(1, 2) · R(45°) ينتج المصفوفة المتماثلة [[3/2, 1/2], [1/2, 3/2]] ويمد مربع الوحدة إلى معين على القطر!',
+      given: ['s1 = 1, s2 = 2', 'θ = 45°', 'Unit Square (0,0)..(0,1)'],
+      find: 'M = [[1.5, 0.5, 0], [0.5, 1.5, 0], [0, 0, 1]] → (0,0), (1.5,0.5), (2,2), (0.5,1.5)',
       render: function () {
         const sol = engine.solveOperation('directionalScale', { s1: 1, s2: 2, deg: 45 }, [
           { label: 'A', x: 0, y: 0 },
-          { label: 'B', x: 2, y: 0 },
-          { label: 'C', x: 2, y: 2 },
-          { label: 'D', x: 0, y: 2 }
+          { label: 'B', x: 1, y: 0 },
+          { label: 'C', x: 1, y: 1 },
+          { label: 'D', x: 0, y: 1 }
         ]);
-        return engine.renderSolutionOutput(sol);
+        return `
+          <div class="cg-calm-block is-amber">
+            <h3>تنبيه تصحيح سلايد 24 في محاضرة #4:</h3>
+            <p>العنصر (2,2) الصحيح هو <span class="cg-math-pill" lang="en">s1·sin²θ + s2·cos²θ = 1·sin²45° + 2·cos²45° = 3/2</span> (السلايد بدّلت sin و cos عند 45° فطلع نفس الرقم، لكن التزم بالصيغة الصحيحة لأي زاوية أخرى!).</p>
+          </div>
+          ${engine.renderSolutionOutput(sol)}
+        `;
       }
     },
     {
@@ -404,6 +443,96 @@
       find: "V1'(-3.4, 5.2) .. V5'(-1, 7)",
       render: function () {
         const sol = engine.solveOperation('reflectLine', { m: 2, b: 1.5 }, [
+          { label: 'V1', x: 5, y: 1 },
+          { label: 'V2', x: 7, y: 2 },
+          { label: 'V3', x: 7, y: 3 },
+          { label: 'V4', x: 6, y: 3 },
+          { label: 'V5', x: 5, y: 4 }
+        ]);
+        return engine.renderSolutionOutput(sol);
+      }
+    },
+    {
+      id: 'q7',
+      short: 'البيت CW 45° والمعين حول (5,3)',
+      tag: 'سؤال 7 — أمثلة المحاضرة #3 (ص 14–23) وتمرين المحاضرة #4 (ص 9)',
+      examEn: 'Ch4 #3 Ex3 & #4 Ex(p.9): (a) Rotate the 5-vertex house V1(5,1), V2(7,2), V3(7,3), V4(6,3), V5(5,4) by 45° clockwise about the origin. (b) Rotate the diamond (5,1), (7,2), (5,3), (3,2) by 45° CCW about pivot point (5, 3).',
+      examAr: 'مثال دوران البيت من 5 رؤوس بزاوية -45° (CW) من المحاضرة #3، وتمرين دوران المعين حول رأسه V3(5,3) بزاوية +45° (CCW) من المحاضرة #4.',
+      given: ['House V1..V5, θ = -45°', 'Diamond, Pivot (5,3), θ = +45°'],
+      find: "V1'(4.24,-2.83)..V5'(6.36,-0.71)  &  V3'(5,3) ثابتة",
+      render: function () {
+        const solHouse = engine.solveOperation('rotate', { deg: -45 }, [
+          { label: 'V1', x: 5, y: 1 },
+          { label: 'V2', x: 7, y: 2 },
+          { label: 'V3', x: 7, y: 3 },
+          { label: 'V4', x: 6, y: 3 },
+          { label: 'V5', x: 5, y: 4 }
+        ]);
+        const solDiamond = engine.solveOperation('pivotRotate', { xr: 5, yr: 3, deg: 45 }, [
+          { label: 'V1', x: 5, y: 1 },
+          { label: 'V2', x: 7, y: 2 },
+          { label: 'V3', x: 5, y: 3 },
+          { label: 'V4', x: 3, y: 2 }
+        ]);
+        return `
+          <div class="cg-calm-block is-copper">
+            <h3>الجزء (أ) — دوران البيت 5 رؤوس بزاوية 45° مع عقارب الساعة (θ = −45°):</h3>
+          </div>
+          ${engine.renderSolutionOutput(solHouse)}
+          <div class="cg-calm-block is-sage">
+            <h3>الجزء (ب) — حل تمرين سلايد 9 (محاضرة #4): دوران المعين 45° CCW حول (5, 3)</h3>
+            <p>لاحظ أن الرأس <span class="cg-math-pill" lang="en">V3(5, 3)</span> هو نفسه النقطة المحورية فيبقى ثابتاً 100%!</p>
+          </div>
+          ${engine.renderSolutionOutput(solDiamond)}
+        `;
+      }
+    },
+    {
+      id: 'q8',
+      short: 'التركيب الثلاثي T·R·S (#5)',
+      tag: 'سؤال 8 — اشتقاق المحاضرة #5 (ص 2–10): التركيب المتسلسل حول مركز الثقل',
+      examEn: 'Ch4 #5 (Slides 2–10): Derive the single composite 3×3 matrix M to (1) scale an object by (sx, sy) about centroid (xc, yc), (2) rotate it by θ CCW about (xc, yc), and (3) translate it by (tx, ty).',
+      examAr: 'اشتقاق مصفوفة التركيب الثلاثي من المحاضرة #5 مع تصحيح الأخطاء المطبعية في سلايدات 5 و 7 و 9 (والتي تأكد تصحيحها في ناتج سلايد 10).',
+      given: ['Centroid (xc, yc)', 'S(xc,yc,sx,sy) → R(xc,yc,θ) → T(tx,ty)'],
+      find: 'M = T(tx,ty) · R(xc,yc,θ) · S(xc,yc,sx,sy)',
+      render: function () {
+        const mS = renderCssMatrix([['sx', '0', 'xc(1-sx)'], ['0', 'sy', 'yc(1-sy)'], ['0', '0', '1']], '① S(xc,yc,sx,sy)', { '0,2': 'is-hl', '1,2': 'is-hl' });
+        const mR = renderCssMatrix([['c', '-s', 'xc(1-c)+yc·s'], ['s', 'c', 'yc(1-c)-xc·s'], ['0', '0', '1']], '② R(xc,yc,θ)', { '0,2': 'is-sage', '1,2': 'is-sage' });
+        const mT = renderCssMatrix([['1', '0', 'tx'], ['0', '1', 'ty'], ['0', '0', '1']], '③ T(tx,ty)', { '0,2': 'is-amber', '1,2': 'is-amber' });
+        return `
+          <div class="cg-calm-block is-copper">
+            <h3>1) كتابة المصفوفات الثلاث بالترتيب الصحيح (من اليمين لليسار):</h3>
+            <div class="cg-mat-eq">${mT}<span class="cg-mat-op">×</span>${mR}<span class="cg-mat-op">×</span>${mS}</div>
+          </div>
+          <div class="cg-calm-block is-sage">
+            <h3>2) ناتج الضرب النهائي المصحّح (مطابق تماماً لسلايد 10):</h3>
+            <ul class="cg-micro-list">
+              <li><span class="cg-micro-tag">Row 1</span><div class="cg-micro-body"><span class="cg-math-pill" lang="en">[ sx·cosθ ,  -sy·sinθ ,  xc(1-sx)cosθ - yc(1-sy)sinθ + xc(1-cosθ) + yc·sinθ + tx ]</span></div></li>
+              <li><span class="cg-micro-tag">Row 2</span><div class="cg-micro-body"><span class="cg-math-pill" lang="en">[ sx·sinθ ,  sy·cosθ ,  xc(1-sx)sinθ + yc(1-sy)cosθ + yc(1-cosθ) - xc·sinθ + ty ]</span></div></li>
+              <li><span class="cg-micro-tag">Row 3</span><div class="cg-micro-body"><span class="cg-math-pill" lang="en">[ 0 ,  0 ,  1 ]</span></div></li>
+            </ul>
+          </div>
+          <div class="cg-calm-block is-amber">
+            <h3>3) كشف وتصحيح أخطاء السلايدات (5 و 7 و 9):</h3>
+            <ul class="cg-point-steps">
+              <li>في سلايد 5: كُتب <span class="cg-math-pill" lang="en">xc(1 - sy)</span> بالغلط والصحيح <span class="cg-math-pill" lang="en">xc(1 - sx)</span>.</li>
+              <li>في سلايد 7 و 9: كُتب <span class="cg-math-pill" lang="en">+xc sinθ</span> و <span class="cg-math-pill" lang="en">-yc sinθ</span> بالغلط والصحيح <span class="cg-math-pill" lang="en">+yc sinθ</span> و <span class="cg-math-pill" lang="en">-xc sinθ</span>!</li>
+              <li>اختبار سريع: عوّض بمركز الثقل <span class="cg-math-pill" lang="en">(xc, yc)</span> في المصفوفة النهائية ← يختصر كل شيء ويخرج لك <span class="cg-math-pill" lang="en">(xc + tx, yc + ty)</span> ✓!</li>
+            </ul>
+          </div>
+        `;
+      }
+    },
+    {
+      id: 'q9',
+      short: 'انعكاس حول نقطة (3, 2) (#5)',
+      tag: 'سؤال 9 — تمرين سلايد 25 في المحاضرة #5 (Reflection about Arbitrary Point)',
+      examEn: 'Ch4 #5 Exercise (Slide 25): Find the composite transformation matrix to reflect the 5-vertex polygon V1(5,1), V2(7,2), V3(7,3), V4(6,3), V5(5,4) about the arbitrary point (3, 2) and find the new vertices.',
+      examAr: 'فكرة جديدة ومميزة في آخر سلايد من المحاضرة #5! الانعكاس حول نقطة عامة (3, 2) بساندوتش T(3,2) · Ref(0,0) · T(-3,-2) يكافئ دوران 180° حول (3, 2) ويعطي (6 - x, 4 - y)!',
+      given: ['Center (xp, yp) = (3, 2)', 'Polygon V1(5,1)..V5(5,4)'],
+      find: "M = [[-1,0,6],[0,-1,4],[0,0,1]] → V1'(1,3)..V5'(1,0)",
+      render: function () {
+        const sol = engine.solveOperation('reflectPoint', { xp: 3, yp: 2 }, [
           { label: 'V1', x: 5, y: 1 },
           { label: 'V2', x: 7, y: 2 },
           { label: 'V3', x: 7, y: 3 },
@@ -508,6 +637,36 @@
       opts: ['Additive', 'Multiplicative', 'Subtractive', 'Always Identity'],
       ans: 1,
       exp: 'التحجيمات المتتالية ضربية (Multiplicative): S(sx1·sx2, sy1·sy2)، بعكس الإزاحة والدوران (Additive).'
+    },
+    {
+      q: 'Applying General Scaling Directions R(-45°) · S(1, 2) · R(45°) to the unit square maps (1, 1) to: (Ch4 #4)',
+      opts: ['(1, 2)', '(1.5, 0.5)', '(2, 2)', '(0.5, 1.5)'],
+      ans: 2,
+      exp: 'المصفوفة المركبة هي [[1.5, 0.5, 0], [0.5, 1.5, 0], [0, 0, 1]] فتتضاعف النقطة (1, 1) على القطر إلى (2, 2)!'
+    },
+    {
+      q: 'To scale about centroid (xc, yc), then rotate about (xc, yc), then translate by (tx, ty), the composite matrix is: (Ch4 #5)',
+      opts: ['S · R · T', 'T · R · S', 'R · T · S', 'T + R + S'],
+      ans: 1,
+      exp: 'نقرأ التحويلات في Column Vectors من اليمين لليسار: S أولاً، ثم R، ثم T أخيراً ← M = T · R · S.'
+    },
+    {
+      q: 'Which identity holds for 2D Reflection about the origin Ref(0, 0)? (Ch4 #5)',
+      opts: ['Ref(x)·Ref(y) = Ref(y)·Ref(x) = R(180°)', 'Ref(x)·Ref(y) ≠ Ref(y)·Ref(x)', 'Ref(0, 0) = R(90°)', 'Ref(0, 0) = Ref(y = x)'],
+      ans: 0,
+      exp: 'الانعكاس حول X ثم Y (أو العكس) إبدالي ويعطي diag(-1, -1, 1) = R(180°).'
+    },
+    {
+      q: 'Reflecting point V1(5, 1) about the arbitrary point (3, 2) yields: (Ch4 #5 Slide 25)',
+      opts: ['(-5, -1)', '(1, 3)', '(-2, 1)', '(2, 3)'],
+      ans: 1,
+      exp: 'من المصفوفة T(3,2)·Ref(0,0)·T(-3,-2) = [[-1,0,6],[0,-1,4],[0,0,1]]: x\' = 6 - 5 = 1 و y\' = 4 - 1 = 3 ← (1, 3)!'
+    },
+    {
+      q: 'Rotating vertex V1(5, 1) by 45° clockwise (θ = -45°) about the origin gives approximately: (Ch4 #3)',
+      opts: ['(2.83, 4.24)', '(4.24, -2.83)', '(-4.24, 2.83)', '(5, -1)'],
+      ans: 1,
+      exp: 'بالتعويض بـ θ = -45°: x\' = 0.7071(5+1) = 4.24 و y\' = 0.7071(-5+1) = -2.83.'
     }
   ];
 
@@ -520,7 +679,7 @@
     examAnswers: {},
     solver: {
       op: 'reflectLine',
-      params: { tx: 3, ty: -2, deg: -45, sx: 2, sy: 3, xr: 1, yr: 1, xf: 1, yf: 1, m: 1, b: 1, s1: 1, s2: 2 },
+      params: { tx: 3, ty: -2, deg: -45, sx: 2, sy: 3, xr: 1, yr: 1, xf: 1, yf: 1, xp: 3, yp: 2, m: 1, b: 1, s1: 1, s2: 2 },
       ptsText: '1,1; 3,1; 2,4'
     },
     fontScale: Number(storage.getItem(FONT_KEY)) || 1
@@ -572,7 +731,7 @@
 
     return `
       <div class="cg-mastery-subbar">
-        <span class="cg-mastery-subbar-label">امشي بالترتيب من خطوة 1 لحد 6 (كل قانون لوحده بهدوء):</span>
+        <span class="cg-mastery-subbar-label">امشي بالترتيب من خطوة 1 لحد ${LAW_LESSONS.length} (كل قانون لوحده بهدوء):</span>
         <div class="cg-mastery-subtabs">${subtabs}</div>
       </div>
       <article class="cg-calm-sheet">
@@ -671,6 +830,12 @@
         <div class="cg-field"><label for="cg-m2-sy">sy</label><input id="cg-m2-sy" name="sy" type="number" step="any" value="${esc(p.sy)}"></div>
       `;
     }
+    if (op === 'reflectPoint') {
+      return `
+        <div class="cg-field"><label for="cg-m2-xp">مركز الانعكاس xp</label><input id="cg-m2-xp" name="xp" type="number" step="any" value="${esc(p.xp !== undefined ? p.xp : 3)}"></div>
+        <div class="cg-field"><label for="cg-m2-yp">مركز الانعكاس yp</label><input id="cg-m2-yp" name="yp" type="number" step="any" value="${esc(p.yp !== undefined ? p.yp : 2)}"></div>
+      `;
+    }
     if (op === 'reflectLine') {
       return `
         <div class="cg-field"><label for="cg-m2-m">الميل m</label><input id="cg-m2-m" name="m" type="number" step="any" value="${esc(p.m)}"></div>
@@ -701,6 +866,7 @@
       ['reflectX', 'انعكاس حول محور X'],
       ['reflectY', 'انعكاس حول محور Y'],
       ['reflectOrigin', 'انعكاس حول نقطة الأصل'],
+      ['reflectPoint', 'انعكاس حول نقطة عامة (xp, yp)'],
       ['reflectYX', 'انعكاس حول y = x'],
       ['reflectYNegX', 'انعكاس حول y = -x'],
       ['reflectLine', 'انعكاس حول خط عام y = mx + b'],
@@ -719,8 +885,9 @@
           <button type="button" class="cg-preset-btn" data-m2-preset="final2026-tri">فاينل 2026: مثلث حول y=x+1</button>
           <button type="button" class="cg-preset-btn" data-m2-preset="final2026-cw">فاينل 2026: (2,3) CW 45°</button>
           <button type="button" class="cg-preset-btn" data-m2-preset="final2023-piv">فاينل 2023: Pivot (1,1) 45°</button>
-          <button type="button" class="cg-preset-btn" data-m2-preset="final2024-dir">فاينل 2024: Directional (1,2)</button>
-          <button type="button" class="cg-preset-btn" data-m2-preset="lec8-ex">تمرين محاضرة 8: y=2x+1.5</button>
+          <button type="button" class="cg-preset-btn" data-m2-preset="final2024-dir">محاضرة #4: Directional (1,2) 45°</button>
+          <button type="button" class="cg-preset-btn" data-m2-preset="lec13-pt">تمرين #5: انعكاس حول (3,2)</button>
+          <button type="button" class="cg-preset-btn" data-m2-preset="lec8-ex">تمرين #6: y=2x+1.5</button>
         </div>
 
         <form id="cg-m2-solver-form" class="cg-solver-inputs">
@@ -808,10 +975,10 @@
     const mount = document.getElementById('cg-t2d-mount');
     if (!mount || !engine) return;
     const mainTabs = [
-      ['laws', 'book-open', '1. افهم القوانين والمصفوفات'],
-      ['questions', 'list', '2. مسائل فاينل محلولة (6 مسائل)'],
+      ['laws', 'book-open', `1. افهم القوانين والمصفوفات (${LAW_LESSONS.length})`],
+      ['questions', 'list', `2. مسائل فاينل ومحاضرات (${SOLVED_QUESTIONS.length} مسائل)`],
       ['solver', 'calculator', '3. حاسبة ومخطط 2D'],
-      ['exam', 'help-circle', '4. اختبر نفسك (15 سؤالاً)']
+      ['exam', 'help-circle', `4. اختبر نفسك (${EXAM_BANK.length} سؤالاً)`]
     ];
 
     let body = '';
@@ -951,7 +1118,7 @@
         event.preventDefault();
         const fd = new window.FormData(event.target);
         state.solver.op = String(fd.get('op') || state.solver.op);
-        ['tx', 'ty', 'deg', 'sx', 'sy', 'xr', 'yr', 'xf', 'yf', 'm', 'b', 's1', 's2'].forEach(k => {
+        ['tx', 'ty', 'deg', 'sx', 'sy', 'xr', 'yr', 'xf', 'yf', 'xp', 'yp', 'm', 'b', 's1', 's2'].forEach(k => {
           if (fd.has(k)) {
             const v = Number(fd.get(k));
             if (Number.isFinite(v)) state.solver.params[k] = v;
@@ -984,7 +1151,9 @@
         } else if (id === 'final2023-piv') {
           state.solver.op = 'pivotRotate'; state.solver.params.xr = 1; state.solver.params.yr = 1; state.solver.params.deg = 45; state.solver.ptsText = '2,2; 3,1';
         } else if (id === 'final2024-dir') {
-          state.solver.op = 'directionalScale'; state.solver.params.s1 = 1; state.solver.params.s2 = 2; state.solver.params.deg = 45; state.solver.ptsText = '0,0; 2,0; 2,2; 0,2';
+          state.solver.op = 'directionalScale'; state.solver.params.s1 = 1; state.solver.params.s2 = 2; state.solver.params.deg = 45; state.solver.ptsText = '0,0; 1,0; 1,1; 0,1';
+        } else if (id === 'lec13-pt') {
+          state.solver.op = 'reflectPoint'; state.solver.params.xp = 3; state.solver.params.yp = 2; state.solver.ptsText = '5,1; 7,2; 7,3; 6,3; 5,4';
         } else if (id === 'lec8-ex') {
           state.solver.op = 'reflectLine'; state.solver.params.m = 2; state.solver.params.b = 1.5; state.solver.ptsText = '5,1; 7,2; 7,3; 6,3; 5,4';
         }

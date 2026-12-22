@@ -132,6 +132,10 @@
     ];
   }
 
+  function reflectPoint(xp, yp) {
+    return matMulChain([T(xp, yp), reflectOrigin(), T(-xp, -yp)]);
+  }
+
   function reflectYX() {
     return [
       [0, 1, 0],
@@ -550,9 +554,36 @@
     } else if (op === 'reflectOrigin') {
       composite = reflectOrigin();
       title = 'الانعكاس حول نقطة الأصل (Reflection about Origin)';
-      formula = 'M = Ref_origin = R(180°) = [[-1, 0, 0], [0, -1, 0], [0, 0, 1]]';
-      steps = [{ label: 'Ref_origin', matrix: composite, desc: 'تُعكس إشارة x و y معاً — وهي تكافئ تماماً دوراناً بزاوية 180°!' }];
+      formula = 'M = Ref_origin = Ref(x) · Ref(y) = R(180°) = [[-1, 0, 0], [0, -1, 0], [0, 0, 1]]';
+      steps = [{ label: 'Ref_origin', matrix: composite, desc: 'تُعكس إشارة x و y معاً — وتكافئ Ref(x)·Ref(y) = Ref(y)·Ref(x) = R(180°)!' }];
       plotOptions = { pivot: { x: 0, y: 0, label: 'Origin (0, 0)' } };
+    } else if (op === 'reflectPoint') {
+      const xp = Number(p.xp !== undefined ? p.xp : p.xr) || 0;
+      const yp = Number(p.yp !== undefined ? p.yp : p.yr) || 0;
+      const m1 = T(-xp, -yp);
+      const m2 = reflectOrigin();
+      const m3 = T(xp, yp);
+      title = `الانعكاس حول نقطة عامة (${fmtNum(xp)}, ${fmtNum(yp)}) — Reflection about Arbitrary Point`;
+      formula = `M = T(${fmtNum(xp)}, ${fmtNum(yp)}) · Ref(0,0) · T(${fmtNum(-xp)}, ${fmtNum(-yp)}) = [[-1, 0, ${fmtNum(2 * xp)}], [0, -1, ${fmtNum(2 * yp)}], [0, 0, 1]]`;
+      steps = [
+        {
+          label: `1) T(${fmtNum(-xp)}, ${fmtNum(-yp)})`,
+          matrix: m1,
+          desc: `الخطوة الأولى (أقصى اليمين): ننقل مركز الانعكاس (${fmtNum(xp)}, ${fmtNum(yp)}) إلى نقطة الأصل (0, 0).`
+        },
+        {
+          label: '2) Ref(0, 0)',
+          matrix: m2,
+          desc: 'الخطوة الثانية: نطبّق الانعكاس القياسي حول نقطة الأصل diag(-1, -1, 1).'
+        },
+        {
+          label: `3) T(${fmtNum(xp)}, ${fmtNum(yp)})`,
+          matrix: m3,
+          desc: `الخطوة الثالثة (أقصى اليسار): نعيد النقطة إلى موقعها (${fmtNum(xp)}, ${fmtNum(yp)}) فتصبح المعادلة x' = ${fmtNum(2 * xp)} - x و y' = ${fmtNum(2 * yp)} - y.`
+        }
+      ];
+      composite = reflectPoint(xp, yp);
+      plotOptions = { pivot: { x: xp, y: yp, label: `Center (${fmtNum(xp)}, ${fmtNum(yp)})` } };
     } else if (op === 'reflectYX') {
       composite = reflectYX();
       title = 'الانعكاس حول المستقيم y = x';
@@ -758,6 +789,7 @@
     reflectX,
     reflectY,
     reflectOrigin,
+    reflectPoint,
     reflectYX,
     reflectYNegX,
     reflectLine,
@@ -804,6 +836,74 @@
           ['تجميع التحويلات المتتالية', 'الإزاحة والدوران جمعيّان: T(tx2,ty2)·T(tx1,ty1) = T(tx1+tx2, ty1+ty2) و R(θ2)·R(θ1) = R(θ1+θ2). أما التحجيم فضربي: S(sx2,sy2)·S(sx1,sy1) = S(sx1·sx2, sy1·sy2).'],
           ['الدوران حول Pivot Point (xr, yr)', 'M = T(xr, yr) · R(θ) · T(-xr, -yr) — انقل للأصل، دوّر، ثم أعد النقطة لمكانها.'],
           ['التحجيم الاتجاهي Directional Scaling', 'M = R(-θ) · S(s1, s2) · R(θ) — حاذِ المحاور، حجّم بـ s1 و s2، ثم أرجع الدوران.']
+        ]
+      };
+    }
+    if (lectureNum === '11') {
+      return {
+        pill: 'CH4 · LEC 11 LAB',
+        title: 'ورشة مسائل الفصل 4 (#3) — أمثلة رقمية وتمارين الإزاحة والتحجيم ودوران -45°',
+        sub: 'طبّق أمثلة المحاضرة الثلاثة (إزاحة المثلث، تحجيم المثلث، دوران البيت 45° CW) وتمارين المعين الثلاثة لحظياً مع كل مصفوفة ورسم بياني.',
+        defaultOp: 'rotate',
+        defaultParams: { deg: -45, tx: 4, ty: 3, sx: 2, sy: 1.5, xr: 5, yr: 3, xf: 2, yf: 2, xp: 3, yp: 2, m: 1, b: 1, s1: 1, s2: 2 },
+        defaultPoints: [
+          { label: 'V1', x: 5, y: 1 },
+          { label: 'V2', x: 7, y: 2 },
+          { label: 'V3', x: 7, y: 3 },
+          { label: 'V4', x: 6, y: 3 },
+          { label: 'V5', x: 5, y: 4 }
+        ],
+        cheatTitle: 'خلاصة مسائل الفصل 4 (#3 — Numerical Examples)',
+        cheatRules: [
+          ['مثال 1 — إزاحة مثلث T(4, 3)', 'نجمع tx=4 و ty=3 على كل رأس: (2,1)→(6,4)، (6,2)→(10,5)، (4,5)→(8,8).'],
+          ['مثال 2 — تحجيم غير منتظم S(2, 1.5)', 'نضرب x في 2 و y في 1.5: (2,2)→(4,3)، (4,2)→(8,3)، (3,4)→(6,6) (يكبر ويبتعد عن الأصل).'],
+          ['مثال 3 — دوران البيت 45° مع عقارب الساعة', 'CW يعني θ = -45° ← cos(-45°)=0.707 و sin(-45°)=-0.707 ← x\' = 0.707(x+y) و y\' = 0.707(-x+y).'],
+          ['تمارين المعين الثلاثة (Slide 24)', 'المعين (5,1),(7,2),(5,3),(3,2): (1) إزاحة T(7,2) | (2) تحجيم S(3,2) | (3) دوران CCW بزاوية +30°!']
+        ]
+      };
+    }
+    if (lectureNum === '12') {
+      return {
+        pill: 'CH4 · LEC 12 LAB',
+        title: 'ورشة مسائل الفصل 4 (#4) — Pivot Rotation و Fixed Scaling و General Scaling Directions',
+        sub: 'جرّب دوران المعين حول (5,3) بزاوية 45°، التحجيم حول نقطة ثابتة، ومثال مدّ مربع الوحدة على القطر المائل بزاوية 45° (R(-θ)·S·R(θ)).',
+        defaultOp: 'directionalScale',
+        defaultParams: { deg: 45, tx: 2, ty: 3, sx: 1, sy: 2, xr: 5, yr: 3, xf: 2, yf: 2, xp: 3, yp: 2, m: 1, b: 1, s1: 1, s2: 2 },
+        defaultPoints: [
+          { label: 'A', x: 0, y: 0 },
+          { label: 'B', x: 1, y: 0 },
+          { label: 'C', x: 1, y: 1 },
+          { label: 'D', x: 0, y: 1 }
+        ],
+        cheatTitle: 'خلاصة قوانين الفصل 4 (#4 — General Pivot, Fixed & Directional Scaling)',
+        cheatRules: [
+          ['الدوران حول Pivot Point (xr, yr)', 'M = T(xr, yr)·R(θ)·T(-xr, -yr) — العمود 3: [xr(1-cosθ)+yr sinθ, yr(1-cosθ)-xr sinθ, 1]^T.'],
+          ['التحجيم حول Fixed Point (xf, yf)', 'M = T(xf, yf)·S(sx, sy)·T(-xf, -yf) — العمود 3: [xf(1-sx), yf(1-sy), 1]^T.'],
+          ['التحجيم الاتجاهي General Scaling Directions', 'M = R(-θ)·S(s1, s2)·R(θ) — في مثال المحاضرة (s1=1, s2=2, θ=45°) تنتج المصفوفة [[3/2, 1/2, 0], [1/2, 3/2, 0], [0, 0, 1]].'],
+          ['تحويل مربع الوحدة على قطر 45°', '(0,0)→(0,0) | (1,0)→(1.5,0.5) | (1,1)→(2,2) | (0,1)→(0.5,1.5) (معين ممدود على القطر!).']
+        ]
+      };
+    }
+    if (lectureNum === '13') {
+      return {
+        pill: 'CH4 · LEC 13 LAB',
+        title: 'ورشة مسائل الفصل 4 (#5) — التركيب المتسلسل T·R·S والانعكاس حول الأصل والنقطة (3, 2)',
+        sub: 'طبّق الانعكاس حول الأصل (-x, -y) وتمرين سلايد 25 للانعكاس حول النقطة العامة (3, 2) مع تصحيح أخطاء سلايدات 5 و 7 و 9 في التركيب المركّب!',
+        defaultOp: 'reflectPoint',
+        defaultParams: { deg: 45, tx: 2, ty: 3, sx: 2, sy: 2, xr: 3, yr: 2, xf: 3, yf: 2, xp: 3, yp: 2, m: 1, b: 1, s1: 1, s2: 2 },
+        defaultPoints: [
+          { label: 'V1', x: 5, y: 1 },
+          { label: 'V2', x: 7, y: 2 },
+          { label: 'V3', x: 7, y: 3 },
+          { label: 'V4', x: 6, y: 3 },
+          { label: 'V5', x: 5, y: 4 }
+        ],
+        cheatTitle: 'خلاصة قوانين الفصل 4 (#5 — Combined T·R·S & Point Reflection)',
+        cheatRules: [
+          ['التركيب الثلاثي حول مركز الثقل (xc, yc)', 'M = T(tx, ty) · R(xc, yc, θ) · S(xc, yc, sx, sy) — التكبير أولاً (يمين) ← الدوران ← الإزاحة أخيراً (يسار).'],
+          ['تصحيح أخطاء سلايدات 5 و 7 و 9 (مؤكّد بسلايد 10)', 'في سلايد 5: العمود 3 صف 1 هو xc(1-sx) وليس sy. وفي سلايد 7 و 9: صف 1 فيها +yc sinθ وصف 2 فيها -xc sinθ!'],
+          ['الانعكاس حول الأصل (Case 1)', 'Ref(0,0) = Ref(x)·Ref(y) = Ref(y)·Ref(x) = R(180°) = diag(-1, -1, 1) — إبدالي ويعكس إشارتي x و y!'],
+          ['تمرين سلايد 25 — الانعكاس حول نقطة عامة (xp, yp)', 'M = T(xp, yp)·Ref(0,0)·T(-xp, -yp) = [[-1, 0, 2xp], [0, -1, 2yp], [0, 0, 1]] — لنقطة (3, 2): x\'=6-x و y\'=4-y!']
         ]
       };
     }
@@ -873,6 +973,12 @@
               <div class="cg-field"><label for="cg-ql-sy">sy</label><input id="cg-ql-sy" name="sy" type="number" step="any" value="${p.sy}"></div>
             `;
           }
+          if (state.op === 'reflectPoint') {
+            return `
+              <div class="cg-field"><label for="cg-ql-xp">مركز الانعكاس xp</label><input id="cg-ql-xp" name="xp" type="number" step="any" value="${p.xp !== undefined ? p.xp : 3}"></div>
+              <div class="cg-field"><label for="cg-ql-yp">مركز الانعكاس yp</label><input id="cg-ql-yp" name="yp" type="number" step="any" value="${p.yp !== undefined ? p.yp : 2}"></div>
+            `;
+          }
           if (state.op === 'reflectLine') {
             return `
               <div class="cg-field"><label for="cg-ql-m">الميل m</label><input id="cg-ql-m" name="m" type="number" step="any" value="${p.m}"></div>
@@ -930,7 +1036,7 @@
                   <span class="cg-lab-pill" lang="en">${esc(cfg.pill)}</span>
                   <a href="transform-2d-mastery.html" class="cg-step-btn is-primary">
                     <i data-lucide="compass" aria-hidden="true"></i>
-                    <span>افتح الدليل الشامل للتحويلات 2D (6 مسائل + 15 سؤال فاينل)</span>
+                    <span>افتح الدليل الشامل للتحويلات 2D (9 مسائل + 20 سؤال فاينل)</span>
                   </a>
                 </div>
               </div>
@@ -965,6 +1071,7 @@
                         <option value="reflectX" ${state.op === 'reflectX' ? 'selected' : ''}>Reflect X-Axis — انعكاس حول X</option>
                         <option value="reflectY" ${state.op === 'reflectY' ? 'selected' : ''}>Reflect Y-Axis — انعكاس حول Y</option>
                         <option value="reflectOrigin" ${state.op === 'reflectOrigin' ? 'selected' : ''}>Reflect Origin — انعكاس حول الأصل</option>
+                        <option value="reflectPoint" ${state.op === 'reflectPoint' ? 'selected' : ''}>Reflect Arbitrary Point (xp, yp) — انعكاس حول نقطة</option>
                         <option value="reflectYX" ${state.op === 'reflectYX' ? 'selected' : ''}>Reflect y = x — انعكاس حول y=x</option>
                         <option value="reflectYNegX" ${state.op === 'reflectYNegX' ? 'selected' : ''}>Reflect y = -x — انعكاس حول y=-x</option>
                         <option value="directionalScale" ${state.op === 'directionalScale' ? 'selected' : ''}>Directional Scaling — تحجيم اتجاهي</option>
@@ -1060,7 +1167,7 @@
               const form = event.target;
               const fd = new window.FormData(form);
               state.op = String(fd.get('op') || state.op);
-              ['tx', 'ty', 'deg', 'sx', 'sy', 'xr', 'yr', 'xf', 'yf', 'm', 'b', 's1', 's2'].forEach(k => {
+              ['tx', 'ty', 'deg', 'sx', 'sy', 'xr', 'yr', 'xf', 'yf', 'xp', 'yp', 'm', 'b', 's1', 's2'].forEach(k => {
                 if (fd.has(k)) {
                   const val = Number(fd.get(k));
                   if (Number.isFinite(val)) state.params[k] = val;
@@ -1080,4 +1187,7 @@
   root.CG_PROBLEM_LABS['6'] = mountTransformLessonLab('6');
   root.CG_PROBLEM_LABS['7'] = mountTransformLessonLab('7');
   root.CG_PROBLEM_LABS['8'] = mountTransformLessonLab('8');
+  root.CG_PROBLEM_LABS['11'] = mountTransformLessonLab('11');
+  root.CG_PROBLEM_LABS['12'] = mountTransformLessonLab('12');
+  root.CG_PROBLEM_LABS['13'] = mountTransformLessonLab('13');
 })(typeof window !== 'undefined' ? window : globalThis);

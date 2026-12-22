@@ -1379,7 +1379,7 @@
       shortTitle: 'كويز الفصل الرابع — التحويلات ثنائية الأبعاد (2D Transformations)',
       kicker: 'كويز الفصل الرابع (Chapter 4) — فاينل 2020–2026 + المسائل المقالية',
       title: 'التحويلات الهندسية 2D: الإزاحة، الدوران، التحجيم، التركيب، والانعكاس',
-      sourcesLabel: 'Finals 2020–2026 + Lectures 6–8',
+      sourcesLabel: 'Finals 2020–2026 + All 6 Chapter 4 Lectures',
       summaryUrl: 'summary.html?lecture=6',
       lessonUrl: 'lesson.html?lecture=6',
       masteryUrl: 'transform-2d-mastery.html',
@@ -1708,6 +1708,150 @@
           origin: 'الفصل 4 (محاضرة 8 · سلايدات 21–27) + فاينل يونيو 2026 (Q4.3 · 7 درجات)',
           whyPoints: [
             'كل نقطة تحقق شرط المنتصف على الخط `y = x + 1` تماماً!'
+          ]
+        },
+        {
+          examKind: 'practice',
+          source: 'Ch4 Lecture #3 (Slides 14–23 · House CW 45°)',
+          q: 'Rotating the house vertex V1(5, 1) by 45° clockwise (θ = -45°) about the origin gives approximately:',
+          options: ['(2.83, 4.24)', '(4.24, -2.83)', '(-4.24, 2.83)', '(3.54, 0.71)'],
+          correct: 1,
+          origin: 'الفصل 4 (محاضرة 11 / #3 · سلايد 18) — مثال دوران البيت 45° مع عقارب الساعة',
+          whyPoints: [
+            'مع عقارب الساعة تعني `θ = -45°`: `x\' = 0.7071(5 + 1) = 4.24` و `y\' = 0.7071(-5 + 1) = -2.83`.'
+          ]
+        },
+        {
+          examKind: 'practice',
+          source: 'Ch4 Lecture #3 (Slides 8–13 · Non-Uniform Scaling)',
+          q: 'When scaling triangle V1(2,2), V2(4,2), V3(3,4) by S(2, 1.5) about the origin, what are the new vertices and what side effect occurs?',
+          options: [
+            '(4,3), (8,3), (6,6) — the triangle both enlarges and moves farther from the origin',
+            '(4,3), (8,3), (6,6) — the triangle stays centered at the same position',
+            '(4,3.5), (6,3.5), (5,5.5) — pure translation occurs',
+            '(1,1.33), (2,1.33), (1.5,2.67) — the triangle shrinks'
+          ],
+          correct: 0,
+          origin: 'الفصل 4 (محاضرة 11 / #3 · سلايد 12) — مثال التحجيم غير المنتظم',
+          whyPoints: [
+            'نضرب كل `x` في `2` وكل `y` في `1.5` ← `(4,3), (8,3), (6,6)`، وبسبب التحجيم حول الأصل يبتعد الشكل عن `(0,0)`.'
+          ]
+        },
+        {
+          examKind: 'practice',
+          source: 'Ch4 Lecture #4 (Slide 9 Exercise · Pivot (5,3))',
+          q: 'If the diamond V1(5,1), V2(7,2), V3(5,3), V4(3,2) is rotated by 45° CCW about the pivot point (5, 3), which vertex remains unchanged?',
+          options: ['V1(5, 1)', 'V2(7, 2)', 'V3(5, 3)', 'V4(3, 2)'],
+          correct: 2,
+          origin: 'الفصل 4 (محاضرة 12 / #4 · تمرين سلايد 9) — الدوران حول نقطة محورية',
+          whyPoints: [
+            'النقطة المحورية `(5, 3)` هي نفسها الرأس `V3`، لذا تظل ثابتة تماماً (`V3\' = (5, 3)`) بينما تدور باقي الرؤوس حولها.'
+          ]
+        },
+        {
+          examKind: 'practice',
+          source: 'Ch4 Lecture #4 (Slides 22–28 · General Scaling Directions)',
+          q: 'Applying General Scaling Directions M = R(-45°) · S(1, 2) · R(45°) to the unit square (0,0), (1,0), (1,1), (0,1) produces composite matrix _________ and maps (1, 1) to _________.',
+          options: [
+            '[[1, 0, 0], [0, 2, 0], [0, 0, 1]]  ;  (1, 2)',
+            '[[3/2, 1/2, 0], [1/2, 3/2, 0], [0, 0, 1]]  ;  (2, 2)',
+            '[[3/2, -1/2, 0], [-1/2, 3/2, 0], [0, 0, 1]]  ;  (1, 1)',
+            '[[2, 1, 0], [1, 2, 0], [0, 0, 1]]  ;  (3, 3)'
+          ],
+          correct: 1,
+          origin: 'الفصل 4 (محاضرة 12 / #4 · سلايدات 22–28) — التحجيم الاتجاهي على قطر 45°',
+          whyPoints: [
+            'بضرب `R(-45°)·S(1,2)·R(45°)` تنتج المصفوفة المتماثلة `[[1.5, 0.5, 0], [0.5, 1.5, 0], [0, 0, 1]]` فتتمدد `(1, 1)` إلى `(2, 2)` و `(1, 0)` إلى `(1.5, 0.5)`!'
+          ]
+        },
+        {
+          examKind: 'practice',
+          source: 'Ch4 Lecture #5 (Slides 2–10 · Combined T·R·S)',
+          q: 'To scale an object about its centroid (xc, yc), then rotate it about (xc, yc), and finally translate it by (tx, ty), the composite column-vector matrix is:',
+          options: [
+            'S(xc, yc, sx, sy) · R(xc, yc, θ) · T(tx, ty)',
+            'T(tx, ty) · R(xc, yc, θ) · S(xc, yc, sx, sy)',
+            'R(xc, yc, θ) · T(tx, ty) · S(xc, yc, sx, sy)',
+            'T(tx, ty) + R(xc, yc, θ) + S(xc, yc, sx, sy)'
+          ],
+          correct: 1,
+          origin: 'الفصل 4 (محاضرة 13 / #5 · سلايد 2 و 8) — التركيب الثلاثي المتسلسل',
+          whyPoints: [
+            'في نظام الأعمدة يُكتب أول تحويل على اليمين (`S`)، يليه الثاني (`R`)، ثم الأخير على اليسار (`T`): `M = T · R · S`.'
+          ]
+        },
+        {
+          examKind: 'practice',
+          source: 'Ch4 Lecture #5 (Slides 11–18 · Origin Reflection)',
+          q: 'Which statement about 2D Reflection about the origin Ref(0, 0) is TRUE?',
+          options: [
+            'Ref(x) · Ref(y) ≠ Ref(y) · Ref(x)',
+            'Ref(0, 0) = Ref(x) · Ref(y) = Ref(y) · Ref(x) = R(180°)',
+            'Ref(0, 0) equals R(90°)',
+            'Ref(0, 0) maps (x, y) to (y, x)'
+          ],
+          correct: 1,
+          origin: 'الفصل 4 (محاضرة 13 / #5 · سلايد 14–16) — إبدالية الانعكاس حول الأصل',
+          whyPoints: [
+            'ضرب `Ref(x)` و `Ref(y)` بأي ترتيب يعطي `diag(-1, -1, 1)` التي تكافئ تماماً دوراناً `R(180°)` حول الأصل!'
+          ]
+        },
+        {
+          examKind: 'practice',
+          source: 'Ch4 Lecture #5 (Slide 25 Exercise · Point Reflection)',
+          q: 'What is the composite 3×3 matrix for reflecting an object about an arbitrary point (3, 2), and where does V1(5, 1) map?',
+          options: [
+            '[[-1, 0, 3], [0, -1, 2], [0, 0, 1]]  ;  V1\'(-2, 1)',
+            '[[-1, 0, 6], [0, -1, 4], [0, 0, 1]]  ;  V1\'(1, 3)',
+            '[[1, 0, -6], [0, 1, -4], [0, 0, 1]]  ;  V1\'(-1, -3)',
+            '[[-1, 0, -6], [0, -1, -4], [0, 0, 1]]  ;  V1\'(-11, -5)'
+          ],
+          correct: 1,
+          origin: 'الفصل 4 (محاضرة 13 / #5 · تمرين سلايد 25) — الانعكاس حول نقطة عامة (3, 2)',
+          whyPoints: [
+            '`T(3,2)·Ref(0,0)·T(-3,-2) = [[-1, 0, 6], [0, -1, 4], [0, 0, 1]]` ← `(x\', y\') = (6 - x, 4 - y)` ← `V1(5, 1)` تصبح `(1, 3)` (والمنتصف `(3, 2)`!).'
+          ]
+        },
+        {
+          examKind: 'practice',
+          source: 'Ch4 Lecture #5 (Slides 5, 7, 9 Slide-Typo Alert)',
+          q: 'In the pivot-point rotation matrix R(xc, yc, θ) = T(xc, yc)·R(θ)·T(-xc, -yc), what are the CORRECT Row 1 Col 3 and Row 2 Col 3 entries?',
+          options: [
+            'Row 1: xc(1 - cosθ) + xc sinθ  ;  Row 2: yc(1 - cosθ) - yc sinθ',
+            'Row 1: xc(1 - cosθ) + yc sinθ  ;  Row 2: yc(1 - cosθ) - xc sinθ',
+            'Row 1: xc(1 - cosθ) - yc sinθ  ;  Row 2: yc(1 - cosθ) + xc sinθ',
+            'Row 1: xc cosθ + yc sinθ  ;  Row 2: yc cosθ - xc sinθ'
+          ],
+          correct: 1,
+          origin: 'الفصل 4 (محاضرة 13 / #5 · تصحيح سلايد 7 و 9، مؤكّد بسلايد 10)',
+          whyPoints: [
+            'سلايد 7 و 9 فيها خطأ مطبعي كتب `+xc sinθ` و `-yc sinθ`! الصحيح رياضياً (والمؤكّد في سلايد 10): **`+yc sinθ`** في صف 1 و **`-xc sinθ`** في صف 2.'
+          ]
+        },
+        {
+          examKind: 'practice',
+          source: 'Ch4 Lecture #5 (Slide 25 · مسألة مقالية)',
+          type: 'essay',
+          q: 'Find the composite matrix to reflect the polygon V1(5,1), V2(7,2), V3(7,3), V4(6,3), V5(5,4) about the arbitrary point (3, 2) and calculate all 5 reflected vertices.',
+          promptAr: 'اكتب خطوات الساندوتش الـ 3 ثم احسب المصفوفة المركبة للانعكاس حول النقطة (3, 2) وأوجد صور الرؤوس الخمسة مع التحقق بالمنتصف.',
+          modelAnswerEn: [
+            'Steps: (1) Translate center (3, 2) to origin: T(-3, -2). (2) Reflect about origin: Ref(0, 0) = diag(-1, -1, 1). (3) Translate back: T(3, 2).',
+            'Composite Matrix: M = T(3, 2) · Ref(0, 0) · T(-3, -2) = [[-1, 0, 6], [0, -1, 4], [0, 0, 1]].',
+            'General rule for arbitrary point (xp, yp): x\' = 2xp - x = 6 - x,  y\' = 2yp - y = 4 - y.'
+          ],
+          modelAnswerTable: {
+            headers: ['Vertex', 'Original (x, y)', "x' = 6 - x", "y' = 4 - y", 'Midpoint Check'],
+            rows: [
+              ['V1', '(5, 1)', '1', '3', 'Mid = (3, 2) ✓'],
+              ['V2', '(7, 2)', '-1', '2', 'Mid = (3, 2) ✓'],
+              ['V3', '(7, 3)', '-1', '1', 'Mid = (3, 2) ✓'],
+              ['V4', '(6, 3)', '0', '1', 'Mid = (3, 2) ✓'],
+              ['V5', '(5, 4)', '1', '0', 'Mid = (3, 2) ✓']
+            ]
+          },
+          origin: 'الفصل 4 (محاضرة 13 / #5 · تمرين سلايد 25)',
+          whyPoints: [
+            'نفس فكرة الساندوتش (`T·Ref(0,0)·T⁻¹`) ومكافئة تماماً لدوران `180°` حول النقطة `(3, 2)`!'
           ]
         }
       ]
