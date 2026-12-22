@@ -80,13 +80,13 @@
   }
 
   /* ==========================================================================
-     1. 5 Calm, One-At-A-Time Law Lessons for 3D Transformations
+     1. 7 Calm, One-At-A-Time Law Lessons for 3D Transformations (Lectures 9 & 10)
      ========================================================================== */
   const LAW_LESSONS = [
     {
       id: 'rhs-4x4',
       short: 'اليد اليمنى و 4×4',
-      kicker: 'الخطوة 1 من 5 — أساس الفضاء ثلاثي الأبعاد',
+      kicker: 'الخطوة 1 من 7 — أساس الفضاء ثلاثي الأبعاد (محاضرة 9)',
       title: 'قاعدة اليد اليمنى (Right-Hand System) والإحداثيات المتجانسة 4×4',
       lead: 'نفس فكرة 2D بس زودنا محور العمق Z، فالنقطة بقت 4 عناصر والمصفوفة بقت 4×4!',
       zaitona: 'الزيتونة: في Right-Hand System الإبهام على +Z الموجب (لبرّه ناحية المشاهد)، والنقطة [x, y, z, 1]^T تتضرب في مصفوفة 4×4!',
@@ -116,7 +116,7 @@
     {
       id: 't3d',
       short: 'الإزاحة 3D ومعكوسها',
-      kicker: 'الخطوة 2 من 5 — أبسط مصفوفة 4×4',
+      kicker: 'الخطوة 2 من 7 — أبسط مصفوفة 4×4 (محاضرة 9)',
       title: 'الإزاحة ثلاثية الأبعاد (3D Translation) ومصفوفتها العكسية',
       lead: 'زي 2D بالظبط بس بنضيف عنصر تالت tz في العمود الرابع!',
       zaitona: 'الزيتونة: مصفوفة الوحدة 4×4 وحط (tx, ty, tz) في العمود الرابع؛ ومعكوسها T(-tx, -ty, -tz)!',
@@ -138,7 +138,7 @@
     {
       id: 's3d',
       short: 'التحجيم 3D والنقطة الثابتة',
-      kicker: 'الخطوة 3 من 5 — التكبير والتصغير في الفضاء',
+      kicker: 'الخطوة 3 من 7 — التكبير والتصغير في الفضاء (محاضرتا 9 و 10)',
       title: 'التحجيم ثلاثي الأبعاد (3D Scaling): حول الأصل وحول نقطة ثابتة (xf, yf, zf)',
       lead: 'نحط معاملات التحجيم (sx, sy, sz) على القطر الرئيسي — والمقلوب للمعكوس!',
       zaitona: 'الزيتونة: لو s > 1 تكبير (Magnification)، ولو 0 < s < 1 تصغير (Reduction)، ومعكوس S(sx,sy,sz) هو S(1/sx, 1/sy, 1/sz)!',
@@ -165,7 +165,7 @@
     {
       id: 'r3d',
       short: 'الدوران حول X و Y و Z',
-      kicker: 'الخطوة 4 من 5 — سر الـ Cyclic Order وفخ محور Y!',
+      kicker: 'الخطوة 4 من 7 — سر الـ Cyclic Order وفخ محور Y! (محاضرتا 9 و 10)',
       title: 'الدوران ثلاثي الأبعاد: Rx (Pitch) و Ry (Yaw) و Rz (Roll)',
       lead: 'أهم نقطة في المحاضرة التاسعة كلها: لما تدور حول محور، إحداثي المحور ده بيفضل ثابت (1 في القطر وأصفار في صفه وعموده)، والاتنين التانيين بيدوروا حسب الترتيب الدوري!',
       zaitona: 'الزيتونة الذهبية: احفظ الدائرة X → Y → Z → X! في Rz و Rx السالب (-sin) فوق يمين، لكن في Ry (لأن Z قبل X) الموجب (+sin) فوق يمين والسالب (-sin) تحت شمال!',
@@ -195,28 +195,92 @@
       }
     },
     {
+      id: 'shear-3d',
+      short: 'القص 3D Shear',
+      kicker: 'الخطوة 5 من 7 — القص ثلاثي الأبعاد ومعكوسه (محاضرة 10 · سلايدات 10–15)',
+      title: 'القص ثلاثي الأبعاد (3D x-Shear): مصفوفة H_x(θ) بـ cot θ ومعكوسها H_x(-θ)',
+      lead: 'لما نسحب قمة المكعب يميناً وقاعدته يساراً، ولا y ولا z بيتغيروا — فقط x بتتزحلق بقدر y · cot θ!',
+      zaitona: 'الزيتونة: H_x(θ) هي مصفوفة الوحدة 4×4 وحط cot θ في (صف 1، عمود 2)؛ ومعكوسها H_x(-θ) لأن cot(-θ) = -cot θ!',
+      render: function () {
+        const mHx = renderCssMatrix([['1', 'cotθ', '0', '0'], ['0', '1', '0', '0'], ['0', '0', '1', '0'], ['0', '0', '0', '1']], 'H_x(θ) — 3D x-Shear', { '0,1': 'is-amber', '0,0': 'is-sage', '1,1': 'is-sage', '2,2': 'is-sage', '3,3': 'is-sage' });
+        const mHxInv = renderCssMatrix([['1', '-cotθ', '0', '0'], ['0', '1', '0', '0'], ['0', '0', '1', '0'], ['0', '0', '0', '1']], 'H_x⁻¹(θ) = H_x(-θ)', { '0,1': 'is-hl', '0,0': 'is-sage', '1,1': 'is-sage', '2,2': 'is-sage', '3,3': 'is-sage' });
+        return `
+          <div class="cg-calm-block is-amber">
+            <h3>1) معادلات ومصفوفة القص في اتجاه X (3D x-Shear)</h3>
+            <div class="cg-mat-eq">${mHx}<span class="cg-mat-op">↔</span>${mHxInv}</div>
+            <div class="cg-formula-box" lang="en">x' = x + y cot θ  ,   y' = y  ,   z' = z   |   H_x⁻¹(θ) = H_x(-θ)</div>
+            <ul class="cg-point-steps">
+              <li>الزاوية <span class="cg-math-pill" lang="en">θ</span> مقاسة مع محور <span class="cg-math-pill" lang="en">+x</span> الأفقي، لذلك <span class="cg-math-pill" lang="en">tan θ = y / (x' - x)</span> ← ومنها <span class="cg-math-pill" lang="en">x' = x + y cot θ</span>.</li>
+              <li>عند <span class="cg-math-pill" lang="en">θ = 90°</span> يكون <span class="cg-math-pill" lang="en">cot 90° = 0</span> (لا يوجد قص)، وعند <span class="cg-math-pill" lang="en">θ = 45°</span> يكون <span class="cg-math-pill" lang="en">cot 45° = 1</span>.</li>
+              <li>القص في اتجاه <span class="cg-math-pill" lang="en">x</span> متبوعاً بقص في اتجاه <span class="cg-math-pill" lang="en">z</span> يترك <span class="cg-math-pill" lang="en">y</span> ثابتاً ويُسمّى <strong>قصاً في مستوى x-z</strong> (<span class="cg-math-pill" lang="en">x-z plane shear</span>).</li>
+            </ul>
+          </div>
+        `;
+      }
+    },
+    {
+      id: 'concat-fixed-rot',
+      short: 'التركيب والنقطة الثابتة',
+      kicker: 'الخطوة 6 من 7 — تركيب التحويلات والدوران حول نقطة عامة (محاضرة 10 · سلايدات 16–29)',
+      title: 'تركيب التحويلات (q = C·B·A·p) واشتقاق الدوران حول نقطة عامة + تصحيح سلايد 24 و 28 و 29',
+      lead: 'لعمل أي دوران أو تحجيم حول نقطة عامة غير الأصل p_f، بنستخدم قاعدة الساندوتش من اليمين لليسار: T(p_f) · Transform · T(-p_f)!',
+      zaitona: 'الزيتونة الذهبية: تطبيق A ثم B ثم C يُكتب q = C·B·A·p (الأقرب لـ p يشتغل الأول)، وتنبيه الفاينل: في سلايد 28 اشتقاق محور X وفي سلايد 29 اشتقاق محور Y (العنوانان مبدّلان)!',
+      render: function () {
+        const mRotZ = renderCssMatrix([['cosθ', '-sinθ', '0', '-tx·c+ty·s+tx'], ['sinθ', 'cosθ', '0', '-tx·s-ty·c+ty'], ['0', '0', '1', '0'], ['0', '0', '0', '1']], 'Fixed Z-Rotation (Slide 27)', { '2,2': 'is-sage', '2,3': 'is-sage', '0,3': 'is-hl', '1,3': 'is-hl' });
+        const mRotX = renderCssMatrix([['1', '0', '0', '0'], ['0', 'cosθ', '-sinθ', '-ty·c+tz·s+ty'], ['0', 'sinθ', 'cosθ', '-ty·s-tz·c+tz'], ['0', '0', '0', '1']], 'Fixed X-Rotation (Slide 28!)', { '0,0': 'is-sage', '0,3': 'is-sage', '1,3': 'is-amber', '2,3': 'is-amber' });
+        const mRotY = renderCssMatrix([['cosθ', '0', '+sinθ', '-xg·c-zg·s+xg'], ['0', '1', '0', '0'], ['-sinθ', '0', 'cosθ', '+xg·s-zg·c+zg'], ['0', '0', '0', '1']], 'Fixed Y-Rotation (Slide 29!)', { '1,1': 'is-sage', '1,3': 'is-sage', '0,3': 'is-amber', '2,3': 'is-amber' });
+        return `
+          <div class="cg-calm-block is-copper">
+            <h3>1) قاعدة التركيب من اليمين لليسار (Concatenation &amp; Associativity)</h3>
+            <div class="cg-formula-box" lang="en">p → [A] → [B] → [C] → q   ⇒   q = C · B · A · p = (C(B(Ap)))</div>
+            <div class="cg-formula-box" lang="en">Fixed-Point Sandwich:  M = T(+p_f) · R3(θ) · T(-p_f)   (Result is 4×4)</div>
+            <ul class="cg-point-steps">
+              <li>الحيلة السريعة للاشتقاق في الامتحان: اضرب <span class="cg-math-pill" lang="en">T(p_f) · R</span> أولاً (بيحط <span class="cg-math-pill" lang="en">tx, ty, tz</span> في العمود الرابع)، ثم اضرب في <span class="cg-math-pill" lang="en">T(-p_f)</span>!</li>
+              <li>الصف بتاع المحور الثابت دايماً عموده الرابع بيطلع <span class="cg-math-pill" lang="en">0</span> (<span class="cg-math-pill" lang="en">-t + t = 0</span>)!</li>
+            </ul>
+          </div>
+          <div class="cg-calm-block is-sage">
+            <h3>2) المصفوفات المركّبة الثلاثة الصحيحة 100% (بعد تصحيح أخطاء السلايدات!)</h3>
+            <div class="cg-mat-eq">${mRotZ}</div>
+            <div class="cg-mat-eq">${mRotX}</div>
+            <div class="cg-mat-eq">${mRotY}</div>
+          </div>
+          <div class="cg-calm-block is-amber">
+            <h3>تنبيهات إنقاذ الدرجة على سلايدات محاضرة 10:</h3>
+            <ul class="cg-point-steps">
+              <li><strong>سلايد 24:</strong> فيها خطآن مطبعيان صُحّحا في سلايد 27 — الصف 2 يبدأ بـ <span class="cg-math-pill" lang="en">+y_f</span> (مش <span class="cg-math-pill" lang="en">x_f</span>) والصف 3 هو <span class="cg-math-pill" lang="en">[0, 0, 1, 0]</span>.</li>
+              <li><strong>سلايد 28 ↔ 29:</strong> العنوانان مبدّلان بالخطأ! سلايد 28 هي <strong>دوران محور X</strong> (<span class="cg-math-pill" lang="en">Row 1 = [1,0,0,0]</span>) وسلايد 29 هي <strong>دوران محور Y</strong> (<span class="cg-math-pill" lang="en">Row 2 = [0,1,0,0]</span>)!</li>
+            </ul>
+          </div>
+        `;
+      }
+    },
+    {
       id: 'inverses-traps',
       short: 'المعكوسات وأفخاخ الامتحان',
-      kicker: 'الخطوة 5 من 5 — المراجعة النهائية لشابتر 5',
-      title: 'المصفوفات العكسية (Orthogonal Transpose) وأهم أفخاخ 3D في الفاينل',
-      lead: 'كل مصفوفة دوران 3D هي مصفوفة متعامدة (Orthogonal) — يعني معكوسها هو نفسه مدوّرها (Transpose) بدون أي حسابات!',
-      zaitona: 'الزيتونة: R⁻¹(θ) = R(-θ) = Rᵀ(θ)، وفي التركيب معكوس (A·B·C)⁻¹ = C⁻¹·B⁻¹·A⁻¹ (نعكس الترتيب!).',
+      kicker: 'الخطوة 7 من 7 — المراجعة النهائية الكاملة لشابتر 5 (محاضرتا 9 و 10)',
+      title: 'المصفوفات العكسية الأربع (T, S, R, H) وأخطر أفخاخ 3D في الفاينل',
+      lead: 'احفظ جدول المعكوسات الأربع في سطر واحد، وراجع الأفخاخ الخمسة اللي بتفرّق بين الطالب العادي والمقفّل للامتحان!',
+      zaitona: 'الزيتونة: T(-t) · S(1/s) · R(-θ)=Rᵀ · H(-θ)، وفي التركيب (C·B·A)⁻¹ = A⁻¹·B⁻¹·C⁻¹ (نعكس الترتيب!).',
       render: function () {
         return `
           <div class="cg-calm-block is-copper">
-            <h3>ملخص جدول المعكوسات 4×4 (سؤال امتحان مضمون)</h3>
+            <h3>ملخص جدول المعكوسات 4×4 الكامل (محاضرتا 9 و 10)</h3>
             <ul class="cg-point-steps">
               <li><strong>الإزاحة:</strong> <span class="cg-math-pill" lang="en">T⁻¹(tx, ty, tz) = T(-tx, -ty, -tz)</span> (نعكس الإشارات).</li>
               <li><strong>التحجيم:</strong> <span class="cg-math-pill" lang="en">S⁻¹(sx, sy, sz) = S(1/sx, 1/sy, 1/sz)</span> (نقلب المعاملات).</li>
               <li><strong>الدوران:</strong> <span class="cg-math-pill" lang="en">R⁻¹(θ) = R(-θ) = Rᵀ(θ)</span> (نبدّل الصفوف والأعمدة أو نعكس الزاوية).</li>
+              <li><strong>القص (3D Shear):</strong> <span class="cg-math-pill" lang="en">H_x⁻¹(θ) = H_x(-θ)</span> (لأن <span class="cg-math-pill" lang="en">cot(-θ) = -cot θ</span>).</li>
             </ul>
           </div>
           <div class="cg-calm-block is-amber">
-            <h3>أشهر 3 أفخاخ في أسئلة 3D:</h3>
+            <h3>أشهر 5 أفخاخ في أسئلة 3D (محاضرتا 9 و 10):</h3>
             <ul class="cg-point-steps">
               <li>نسيان إن مصفوفات 3D مقاسها <strong>4×4</strong> (مش 3×3 زي 2D!).</li>
               <li>كتابة <span class="cg-math-pill" lang="en">-sin θ</span> في الصف الأول لـ <span class="cg-math-pill" lang="en">Ry</span> — الصح <span class="cg-math-pill" lang="en">+sin θ</span> فوق و <span class="cg-math-pill" lang="en">-sin θ</span> تحت!</li>
-              <li>تغيير إحداثي المحور الذي ندور حوله — لازم يفضل <strong>ثابت 100%</strong>!</li>
+              <li>الخلط بين <span class="cg-math-pill" lang="en">cot θ</span> و <span class="cg-math-pill" lang="en">tan θ</span> في <span class="cg-math-pill" lang="en">3D x-shear</span> — المعتمد في سلايد 14 هو <span class="cg-math-pill" lang="en">x' = x + y cot θ</span> في <span class="cg-math-pill" lang="en">(Row 1, Col 2)</span>!</li>
+              <li>عكس ترتيب الساندوتش — الصح دايماً <span class="cg-math-pill" lang="en">T(+p_f) · Transform · T(-p_f)</span> (السالب على اليمين!).</li>
+              <li>النقل الأعمى من سلايد 28/29 — تذكر دائماً: الصف اللي فيه <span class="cg-math-pill" lang="en">1</span> وحواليه أصفار هو المحور الثابت (<span class="cg-math-pill" lang="en">Row 1 ⇒ X</span> و <span class="cg-math-pill" lang="en">Row 2 ⇒ Y</span>)!</li>
             </ul>
           </div>
         `;
@@ -298,6 +362,69 @@
         const res = engine.solveOperation('composite', { tx: 1, ty: 2, tz: 0, deg: 90, sx: 2, sy: 2, sz: 1 }, [1, 0, 2]);
         return engine.renderSolverResultHtml(res, true);
       }
+    },
+    {
+      id: 'q6',
+      short: 'القص 3D Shear ومعكوسه',
+      tag: 'سؤال 6 (محاضرة 10 · سلايدات 10–15) — 3D x-Shear H_x(45°) + المعكوس H_x(-45°)',
+      examEn: 'Q6: Apply a 3D x-shear with shear angle θ = 45° (cot 45° = 1) to point P(2, 3, 5) using the 4×4 matrix H_x(θ), and verify the inverse H_x(-45°).',
+      examAr: 'تطبيق مباشر لمعادلة ومصفوفة القص 3D في اتجاه X: لاحظ بقاء y = 3 و z = 5 ثابتين وتغيّر x فقط بمقدار y·cot(45°)!',
+      given: ['P(2, 3, 5)', 'H_x(45°), cot 45° = 1'],
+      find: "P'(5, 3, 5) & Verify H_x(-45°)",
+      render: function () {
+        const res = engine.solveOperation('shearX', { deg: 45 }, [2, 3, 5]);
+        return engine.renderSolverResultHtml(res, true);
+      }
+    },
+    {
+      id: 'q7',
+      short: 'دوران Z حول نقطة عامة',
+      tag: 'سؤال 7 (محاضرة 10 · سلايدات 20–27) — 3D Rotation about Z-Axis through Fixed Point (1, 1, 2)',
+      examEn: 'Q7: Derive the composite 4×4 matrix M = T(1,1,2) · R3_z(90°) · T(-1,-1,-2) to rotate point P(3, 1, 5) by 90° CCW about the z-axis through fixed point p_f(1, 1, 2), and verify with M⁻¹.',
+      examAr: 'التطبيق العملي الأهم في محاضرة 10 (سلايد 27): نُزيح للأصل بـ T(-1,-1,-2)، ندور 90° حول Z، ثم نعيد لـ (1,1,2) فتظل z = 5 ثابتة!',
+      given: ['P(3, 1, 5)', 'Fixed Point (1, 1, 2)', 'R3_z(90°)'],
+      find: "P'(1, 3, 5) & Verify M⁻¹",
+      render: function () {
+        const res = engine.solveOperation('fixedRotZ', { xf: 1, yf: 1, zf: 2, deg: 90 }, [3, 1, 5]);
+        return engine.renderSolverResultHtml(res, true);
+      }
+    },
+    {
+      id: 'q8',
+      short: 'تمرين سلايد 25 (دوران X و Y حول نقطة)',
+      tag: 'سؤال 8 (محاضرة 10 · تمرين سلايد 25 + تصحيح 28/29) — Fixed-Point Rotation about X & Y Axes',
+      examEn: 'Q8 (Slide 25 Exercise): Derive the composite 4×4 matrices for 3D rotation about the X-axis and Y-axis about general point (a, b, c), then apply both at (a,b,c) = (1, 2, 1) with θ = 90° to P(3, 4, 2).',
+      examAr: 'حل تمرين سلايد 25 بالكامل بالرموز والأرقام مع كشف تبديل العنوان بين سلايد 28 (محور X) وسلايد 29 (محور Y)!',
+      given: ['General Point (a, b, c) = (1, 2, 1)', 'P(3, 4, 2)', 'θ = 90° CCW'],
+      find: 'M_x → (3, 1, 3) | M_y → (2, 4, -1)',
+      render: function () {
+        const resX = engine.solveOperation('fixedRotX', { xf: 1, yf: 2, zf: 1, deg: 90 }, [3, 4, 2]);
+        const resY = engine.solveOperation('fixedRotY', { xf: 1, yf: 2, zf: 1, deg: 90 }, [3, 4, 2]);
+        const symX = renderCssMatrix([
+          ['1', '0', '0', '0'],
+          ['0', 'cosθ', '-sinθ', '-b·cosθ + c·sinθ + b'],
+          ['0', 'sinθ', 'cosθ', '-b·sinθ - c·cosθ + c'],
+          ['0', '0', '0', '1']
+        ], 'M_x = T(a,b,c)·R3_x(θ)·T(-a,-b,-c) [Slide 28]', { '0,0': 'is-sage', '0,3': 'is-sage', '1,3': 'is-amber', '2,3': 'is-amber' });
+        const symY = renderCssMatrix([
+          ['cosθ', '0', '+sinθ', '-a·cosθ - c·sinθ + a'],
+          ['0', '1', '0', '0'],
+          ['-sinθ', '0', 'cosθ', '+a·sinθ - c·cosθ + c'],
+          ['0', '0', '0', '1']
+        ], 'M_y = T(a,b,c)·R3_y(θ)·T(-a,-b,-c) [Slide 29]', { '1,1': 'is-sage', '1,3': 'is-sage', '0,3': 'is-amber', '2,3': 'is-amber' });
+        return `
+          <div class="cg-calm-block is-copper">
+            <h3>أولاً: الاشتقاق الرمزي الكامل لتمرين سلايد 25 حول (a, b, c)</h3>
+            <div class="cg-mat-eq">${symX}</div>
+            <div class="cg-mat-eq">${symY}</div>
+            <p><strong>تنبيه الامتحان:</strong> في سلايد 28 اشتقاق <strong>محور X</strong> (<span class="cg-math-pill" lang="en">Row 1 = [1,0,0,0]</span>)، وفي سلايد 29 اشتقاق <strong>محور Y</strong> (<span class="cg-math-pill" lang="en">Row 2 = [0,1,0,0]</span>) رغم تبدّل العنوانين في الـ PDF!</p>
+          </div>
+          <div class="cg-calm-block is-sage"><h3>ثانياً: تطبيق رقمي حي — دوران حول X عند (1, 2, 1) بزاوية 90° (x = 3 تظل ثابتة)</h3></div>
+          ${engine.renderSolverResultHtml(resX, false)}
+          <div class="cg-calm-block is-amber"><h3>ثالثاً: تطبيق رقمي حي — دوران حول Y عند (1, 2, 1) بزاوية 90° (y = 4 تظل ثابتة)</h3></div>
+          ${engine.renderSolverResultHtml(resY, false)}
+        `;
+      }
     }
   ];
 
@@ -376,6 +503,59 @@
       opts: ['S(sx,sy,sz)·T(xf,yf,zf)', 'T(-xf,-yf,-zf)·S(sx,sy,sz)·T(xf,yf,zf)', 'T(xf,yf,zf)·S(sx,sy,sz)·T(-xf,-yf,-zf)', 'T(xf,yf,zf)·S(1/sx,1/sy,1/sz)'],
       ans: 2,
       exp: 'دائماً من اليمين لليسار: نُزيح للأصل T(-xf,-yf,-zf)، نحجّم S(sx,sy,sz)، ثم نرجّع للموضع T(xf,yf,zf).'
+    },
+    {
+      q: 'In 3D x-shear H_x(θ) (Lecture 10), which coordinates remain unchanged and what is x\'?',
+      opts: ['x and y unchanged ; z\' = z + y cot θ', 'y and z unchanged ; x\' = x + y cot θ', 'y and z unchanged ; x\' = x + y tan θ', 'x and z unchanged ; y\' = y + x cot θ'],
+      ans: 1,
+      exp: 'في القص 3D في اتجاه X لا يتغير y ولا z، وتتغير x فقط بالمعادلة x\' = x + y cot θ (سلايد 14).'
+    },
+    {
+      q: 'Where is cot θ placed inside the 4×4 3D x-shear matrix H_x(θ)?',
+      opts: ['Row 1, Column 2', 'Row 2, Column 1', 'Row 1, Column 4', 'Row 3, Column 2'],
+      ans: 0,
+      exp: 'مصفوفة H_x(θ) هي مصفوفة الوحدة 4×4 مع وضع cot θ في الصف الأول العمود الثاني ليُضرب في y ويُضاف لـ x.'
+    },
+    {
+      q: 'Applying 3D x-shear H_x(45°) (cot 45° = 1) to point P(2, 3, 5) yields:',
+      opts: ['(2, 5, 5)', '(5, 3, 5)', '(2, 3, 8)', '(7, 3, 5)'],
+      ans: 1,
+      exp: 'x\' = 2 + 3(1) = 5، وتظل y\' = 3 و z\' = 5 ثابتتين ← النقطة (5, 3, 5).'
+    },
+    {
+      q: 'What is the inverse of the 3D x-shear matrix H_x(θ)?',
+      opts: ['H_x(1/θ)', 'H_x(-θ)', '-H_x(θ)', 'H_xᵀ(θ)'],
+      ans: 1,
+      exp: 'معكوس القص هو القص في الاتجاه المعاكس H_x⁻¹(θ) = H_x(-θ) لأن cot(-θ) = -cot θ (سلايد 15).'
+    },
+    {
+      q: 'Shearing in the x-direction followed by shearing in the z-direction leaves y unchanged and is called:',
+      opts: ['Rigid-body rotation', 'Shear in the x-z plane', 'Uniform scaling', 'Reflection about y = 0'],
+      ans: 1,
+      exp: 'القص في x متبوعاً بقص في z يبقي إحداثي y ثابتاً ويُعتبر قصاً في مستوى x-z (سلايد 15).'
+    },
+    {
+      q: 'If three successive 3D transformations A, then B, then C are applied to column-vector point p, the result q is:',
+      opts: ['q = A B C p', 'q = C B A p', 'q = B A C p', 'q = (A + B + C) p'],
+      ans: 1,
+      exp: 'التطبيق في متجهات الأعمدة يكون من اليمين لليسار بحيث يلامس أول تحويل A النقطة p: q = C(B(Ap)) = C B A p (سلايد 18).'
+    },
+    {
+      q: 'What is the composite 4×4 matrix to rotate a 3D object about the z-axis through an arbitrary fixed point p_f?',
+      opts: ['M = T(-p_f) · R3_z(θ) · T(p_f)', 'M = T(p_f) · R3_z(θ) · T(-p_f)', 'M = R3_z(θ) · T(p_f) · T(-p_f)', 'M = T(p_f) · T(-p_f) · R3_z(θ)'],
+      ans: 1,
+      exp: 'قاعدة الساندوتش من اليمين لليسار: أولاً T(-p_f) للأصل، ثم R3_z(θ)، ثم T(p_f) للعودة (سلايد 20).'
+    },
+    {
+      q: 'In the composite rotation matrix about the Y-axis through general point (xg, yg, zg) (Slide 29), which row is [0, 1, 0, 0] and what is Row 1 Col 4?',
+      opts: [
+        'Row 1 = [0, 1, 0, 0] ; Row 1 Col 4 = 0',
+        'Row 2 = [0, 1, 0, 0] ; Row 1 Col 4 = -xg cos θ - zg sin θ + xg',
+        'Row 2 = [0, 1, 0, 0] ; Row 1 Col 4 = -xg cos θ + zg sin θ + xg',
+        'Row 3 = [0, 1, 0, 0] ; Row 1 Col 4 = -tx cos θ + ty sin θ + tx'
+      ],
+      ans: 1,
+      exp: 'في دوران Y يكون الصف الثاني [0, 1, 0, 0] (ثبات y)، والصف الأول عمود 4 هو -xg cos θ - zg sin θ + xg (تنبيه سلايد 29!).'
     }
   ];
 
@@ -436,7 +616,7 @@
 
     return `
       <div class="cg-mastery-subbar">
-        <span class="cg-mastery-subbar-label">امشي بالترتيب من خطوة 1 لحد 5 (كل مصفوفة 4×4 لوحدها):</span>
+        <span class="cg-mastery-subbar-label">امشي بالترتيب من خطوة 1 لحد ${LAW_LESSONS.length} (كل قوانين ومصفوفات محاضرتي 9 و 10):</span>
         <div class="cg-mastery-subtabs">${subtabs}</div>
       </div>
       <article class="cg-calm-sheet">
@@ -528,8 +708,15 @@
         <div class="cg-field"><label for="cg-m3-sy">sy</label><input id="cg-m3-sy" name="sy" type="number" step="any" value="${esc(s.sy)}"></div>
         <div class="cg-field"><label for="cg-m3-sz">sz</label><input id="cg-m3-sz" name="sz" type="number" step="any" value="${esc(s.sz)}"></div>
       `;
-    } else if (op === 'rx' || op === 'ry' || op === 'rz') {
-      extra = `<div class="cg-field"><label for="cg-m3-deg">زاوية θ°</label><input id="cg-m3-deg" name="deg" type="number" step="any" value="${esc(s.deg)}"></div>`;
+    } else if (op === 'rx' || op === 'ry' || op === 'rz' || op === 'shearX') {
+      extra = `<div class="cg-field"><label for="cg-m3-deg">${op === 'shearX' ? 'زاوية القص θ° (مثل 45°)' : 'زاوية θ°'}</label><input id="cg-m3-deg" name="deg" type="number" step="any" value="${esc(s.deg)}"></div>`;
+    } else if (op === 'fixedRotZ' || op === 'fixedRotX' || op === 'fixedRotY') {
+      extra = `
+        <div class="cg-field"><label for="cg-m3-xf">xf / tx</label><input id="cg-m3-xf" name="xf" type="number" step="any" value="${esc(s.xf)}"></div>
+        <div class="cg-field"><label for="cg-m3-yf">yf / ty</label><input id="cg-m3-yf" name="yf" type="number" step="any" value="${esc(s.yf)}"></div>
+        <div class="cg-field"><label for="cg-m3-zf">zf / tz</label><input id="cg-m3-zf" name="zf" type="number" step="any" value="${esc(s.zf)}"></div>
+        <div class="cg-field"><label for="cg-m3-deg">زاوية θ°</label><input id="cg-m3-deg" name="deg" type="number" step="any" value="${esc(s.deg)}"></div>
+      `;
     } else if (op === 'composite') {
       extra = `
         <div class="cg-field"><label for="cg-m3-tx">tx</label><input id="cg-m3-tx" name="tx" type="number" step="any" value="${esc(s.tx)}"></div>
@@ -554,13 +741,17 @@
       ['rz', 'دوران حول Z (Roll)'],
       ['rx', 'دوران حول X (Pitch)'],
       ['ry', 'دوران حول Y (Yaw)'],
+      ['shearX', 'قص 3D في اتجاه X — H_x(θ)'],
+      ['fixedRotZ', 'دوران Z حول نقطة ثابتة'],
+      ['fixedRotX', 'دوران X حول نقطة ثابتة'],
+      ['fixedRotY', 'دوران Y حول نقطة ثابتة'],
       ['composite', 'تركيب 3D: T → Rz → S']
     ];
 
     return `
       <article class="cg-calm-sheet">
         <header class="cg-calm-head">
-          <span class="cg-calm-kicker">حاسبة مصفوفات 4×4 والمحاور ثلاثية الأبعاد</span>
+          <span class="cg-calm-kicker">حاسبة مصفوفات 4×4 والمحاور ثلاثية الأبعاد (محاضرتا 9 و 10)</span>
           <h2 class="cg-calm-title">أدخل أي نقطة (x, y, z) وشوف ضرب الصفوف في الأعمدة + المصفوفة العكسية + الرسم 3D</h2>
         </header>
 
@@ -568,8 +759,10 @@
           <span class="cg-preset-label">أمثلة جاهزة:</span>
           <button type="button" class="cg-preset-btn" data-m3-preset="ry90">Ry(90°) على (1,2,3)</button>
           <button type="button" class="cg-preset-btn" data-m3-preset="rx90">Rx(90°) على (2,3,4)</button>
-          <button type="button" class="cg-preset-btn" data-m3-preset="tr">T(5,-2,3) على (2,3,4)</button>
+          <button type="button" class="cg-preset-btn" data-m3-preset="shear45">Hx(45°) قص (2,3,5)</button>
+          <button type="button" class="cg-preset-btn" data-m3-preset="frotZ">Fixed Rz @ (1,1,2)</button>
           <button type="button" class="cg-preset-btn" data-m3-preset="fscale">Fixed Scale @ (1,1,1)</button>
+          <button type="button" class="cg-preset-btn" data-m3-preset="tr">T(5,-2,3) على (2,3,4)</button>
           <button type="button" class="cg-chip-toggle" id="cg-m3-toggle-inv" aria-pressed="${s.showInverse ? 'true' : 'false'}" style="margin-right:auto">
             <i data-lucide="rotate-ccw" aria-hidden="true"></i>
             <span>${s.showInverse ? 'إخفاء المصفوفة العكسية M⁻¹' : 'إظهار التحقق بـ M⁻¹'}</span>
@@ -660,10 +853,10 @@
     const mount = document.getElementById('cg-t3d-mount');
     if (!mount || !engine) return;
     const mainTabs = [
-      ['laws', 'book-open', '1. افهم قوانين ومصفوفات 4×4'],
-      ['questions', 'list', '2. مسائل محلولة (5 مسائل)'],
+      ['laws', 'book-open', `1. افهم قوانين 4×4 (${LAW_LESSONS.length} خطوات)`],
+      ['questions', 'list', `2. مسائل محلولة (${SOLVED_QUESTIONS.length} مسائل)`],
       ['solver', 'calculator', '3. حاسبة ومخطط 3D'],
-      ['exam', 'help-circle', '4. اختبر نفسك (12 سؤالاً)']
+      ['exam', 'help-circle', `4. اختبر نفسك (${EXAM_BANK.length} سؤالاً)`]
     ];
 
     let body = '';
@@ -836,6 +1029,8 @@
         const id = preset.dataset.m3Preset;
         if (id === 'ry90') { state.solver.op = 'ry'; state.solver.px = 1; state.solver.py = 2; state.solver.pz = 3; state.solver.deg = 90; }
         else if (id === 'rx90') { state.solver.op = 'rx'; state.solver.px = 2; state.solver.py = 3; state.solver.pz = 4; state.solver.deg = 90; }
+        else if (id === 'shear45') { state.solver.op = 'shearX'; state.solver.px = 2; state.solver.py = 3; state.solver.pz = 5; state.solver.deg = 45; }
+        else if (id === 'frotZ') { state.solver.op = 'fixedRotZ'; state.solver.px = 3; state.solver.py = 1; state.solver.pz = 5; state.solver.xf = 1; state.solver.yf = 1; state.solver.zf = 2; state.solver.deg = 90; }
         else if (id === 'tr') { state.solver.op = 'translate'; state.solver.px = 2; state.solver.py = 3; state.solver.pz = 4; state.solver.tx = 5; state.solver.ty = -2; state.solver.tz = 3; }
         else if (id === 'fscale') { state.solver.op = 'fixedScale'; state.solver.px = 3; state.solver.py = 2; state.solver.pz = 4; state.solver.xf = 1; state.solver.yf = 1; state.solver.zf = 1; state.solver.sx = 2; state.solver.sy = 3; state.solver.sz = 2; }
         render();

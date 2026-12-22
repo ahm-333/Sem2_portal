@@ -1111,11 +1111,11 @@
             <div class="cg-lab-header-top">
               <div>
                 <h2 class="cg-lab-title">ورشة مسائل التحويلات ثلاثية الأبعاد — 3D Transformations Lab</h2>
-                <p class="cg-lab-sub">حاسبة مصفوفات 4×4 التفاعلية بالرسم الأيزومتري ثلاثي الأبعاد + ورقة ملخص كل قوانين المحاضرة التاسعة ومصفوفاتها العكسية.</p>
+                <p class="cg-lab-sub">حاسبة مصفوفات 4×4 التفاعلية بالرسم الأيزومتري ثلاثي الأبعاد (شاملة دوران X/Y/Z، القص 3D Shear، والدوران والتحجيم حول نقطة ثابتة) + ملخص قوانين المحاضرتين 9 و 10.</p>
               </div>
               <a href="transform-3d-mastery.html" class="cg-step-btn is-primary">
                 <i data-lucide="book-open" aria-hidden="true"></i>
-                <span>افتح دليل الإتقان الكامل (5 مسائل + 12 سؤالاً)</span>
+                <span>افتح دليل الإتقان الكامل (8 مسائل + 20 سؤالاً)</span>
               </a>
             </div>
             <div class="cg-lab-subtabs" role="tablist" aria-label="أقسام ورشة مسائل 3D">
