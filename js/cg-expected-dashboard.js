@@ -181,6 +181,36 @@
           <text x="-118" y="54" fill="#e5b769" font-size="10.5" font-weight="800">+Z (Roll)</text>
         </g>
       </svg>
+    `,
+    'lp-9': `
+      <svg class="cg-exp-plot-svg" viewBox="0 0 330 195" role="img" aria-label="القص ثلاثي الأبعاد في اتجاه X مع زاوية القص ثيتا">
+        <text x="165" y="16" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="700">3D x-Shear H_x(θ): x' = x + y·cot θ (y, z Fixed)</text>
+        <rect x="44" y="58" width="76" height="84" fill="none" stroke="var(--line-strong)" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <text x="82" y="160" text-anchor="middle" fill="var(--dim)" font-size="9.5">Original Cube</text>
+        <path d="M134 100 L172 100" stroke="var(--accent)" stroke-width="2" marker-end="none"/>
+        <polygon points="168,95 178,100 168,105" fill="var(--accent)"/>
+        <polygon points="222,58 298,58 266,142 190,142" fill="rgba(217,119,6,0.14)" stroke="var(--accent)" stroke-width="2.2"/>
+        <line x1="190" y1="142" x2="310" y2="142" stroke="var(--muted)" stroke-width="1.4"/>
+        <text x="234" y="136" fill="var(--accent)" font-size="10" font-weight="800">θ (cot θ)</text>
+        <text x="245" y="160" text-anchor="middle" fill="var(--accent)" font-size="9.5" font-weight="700">Sheared Cube (+x top)</text>
+      </svg>
+    `,
+    'lp-10': `
+      <svg class="cg-exp-plot-svg" viewBox="0 0 330 195" role="img" aria-label="الخطوات الثلاث للدوران حول نقطة ثابتة">
+        <text x="165" y="16" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="700">Fixed-Point Sandwich: M = T(+p_f) · R3(θ) · T(−p_f)</text>
+        <rect x="18" y="54" width="84" height="66" rx="10" fill="var(--paper)" stroke="var(--accent)" stroke-width="1.8"/>
+        <text x="60" y="79" text-anchor="middle" fill="var(--accent)" font-size="10" font-weight="800">1) T(−p_f)</text>
+        <text x="60" y="98" text-anchor="middle" fill="var(--muted)" font-size="9">انقل للأصل</text>
+        <line x1="104" y1="87" x2="122" y2="87" stroke="var(--muted)" stroke-width="1.8"/>
+        <rect x="123" y="54" width="84" height="66" rx="10" fill="var(--paper)" stroke="#e5b769" stroke-width="1.8"/>
+        <text x="165" y="79" text-anchor="middle" fill="#e5b769" font-size="10" font-weight="800">2) R3(θ) / S</text>
+        <text x="165" y="98" text-anchor="middle" fill="var(--muted)" font-size="9">نفّذ التحويل</text>
+        <line x1="209" y1="87" x2="227" y2="87" stroke="var(--muted)" stroke-width="1.8"/>
+        <rect x="228" y="54" width="84" height="66" rx="10" fill="var(--paper)" stroke="var(--accent-2, #86b3a1)" stroke-width="1.8"/>
+        <text x="270" y="79" text-anchor="middle" fill="var(--accent-2, #86b3a1)" font-size="10" font-weight="800">3) T(+p_f)</text>
+        <text x="270" y="98" text-anchor="middle" fill="var(--muted)" font-size="9">ارجع لـ p_f</text>
+        <text x="165" y="156" text-anchor="middle" fill="var(--ink)" font-size="10" font-weight="700">الضرب من اليمين لليسار: q = C · B · A · p</text>
+      </svg>
     `
   };
 
@@ -189,12 +219,12 @@
     {
       id: 'lp-1',
       category: 'line',
-      chapterLabel: 'الفصل 3 · محاضرة 3',
-      sourceBadge: 'مثال المحاضرة الرسمي (CG_03 · ص 27–30)',
-      statusBadge: 'مسألة محاضرة · متوقعة 100%',
-      title: 'تتبع خوارزمية Bresenham للخط المستقيم (مثال السلايد الرسمي)',
-      verbatim: 'Digitize the line with endpoints (20, 10) and (30, 18) using Bresenham\'s line-drawing algorithm. Calculate Δx, Δy, initial decision parameter p0, and generate all pixel positions along the line.',
-      whyExpected: 'المثال الرسمي الوحيد المحلول بالجدول في سلايدات محاضرة 3 — الدكتورة بتجيب نفس الخطوات والجدول بالنص إما بنفس الأرقام أو بأرقام أصغر زي فاينل 2026.',
+      chapterLabel: 'الفصل 3 · محاضرة 3 + ميدتيرم 2026',
+      sourceBadge: 'مثال المحاضرة (CG_03 · ص 27–30) + Midterm Nov 2026 Q2 (4 Marks)',
+      statusBadge: 'جاءت بالنص في ميدتيرم 2026 · 100%',
+      title: 'تتبع خوارزمية Bresenham للخط المستقيم (20, 10) → (30, 18)',
+      verbatim: 'Digitize the line with endpoints (20, 10) and (30, 18) and draw the digited points. (Midterm Nov 18, 2026 · Q2 · 4 Marks)',
+      whyExpected: 'المثال الرسمي المحلول في سلايدات محاضرة 3 وجاء بالنص الحرفي في ميدتيرم نوفمبر 2026 (Q2 بـ 4 درجات) — نفس الجدول والخطوات مضمونة في الفاينل!',
       given: 'P₁ = (20, 10),  P₂ = (30, 18)  ⇒  Δx = 10,  Δy = 8  ⇒  m = 0.8 (< 1)',
       formula: 'p₀ = 2Δy − Δx = 16 − 10 = 6   |   2Δy = +16   |   2Δy − 2Δx = −4',
       modelTable: {
@@ -255,12 +285,12 @@
     {
       id: 'lp-3',
       category: 'circle',
-      chapterLabel: 'الفصل 3 · محاضرة 4',
-      sourceBadge: 'مثال المحاضرة (CG_04 · ص 24–27) + Mid 2025 AI',
-      statusBadge: 'مسألة محاضرة · متوقعة 100%',
-      title: 'خوارزمية Midpoint Circle لنصف قطر r = 10 عند الأصل',
-      verbatim: 'Use the Midpoint circle-drawing algorithm to digitize the pixels along the circular path with radius r = 10, centered at the coordinate origin (0, 0), in the first octant.',
-      whyExpected: 'المثال الرسمي الوحيد في محاضرة 4 وجاء بالنص الحرفي (r = 10) في ميدتيرم 2025 AI وتكرر بنفس الجدول لـ r = 8 و r = 5!',
+      chapterLabel: 'الفصل 3 · محاضرة 4 + ميدتيرم 2026',
+      sourceBadge: 'مثال المحاضرة (CG_04 · ص 24–27) + Mid 2025 AI + Mid Nov 2026 Q3 (5 Marks)',
+      statusBadge: 'جاءت بالنص في ميدتيرم 2026 · 100%',
+      title: 'خوارزمية Midpoint Circle لنصف قطر r = 10 والتماثل الثماني (8-Point Symmetry)',
+      verbatim: 'Use 8-point symmetry in drawing the digited points on the circumference of the circle with radius 10. (Midterm Nov 18, 2026 · Q3 · 5 Marks)',
+      whyExpected: 'المثال الرسمي في محاضرة 4 وتكرر بالنص الحرفي (r = 10) في ميدتيرم 2025 AI وعاد مرة أخرى بالنص في ميدتيرم نوفمبر 2026 (Q3 بـ 5 درجات)!',
       given: 'r = 10,   Center = (0, 0)   ⇒   Start = (0, 10)   |   Stop when x ≥ y',
       formula: 'p₀ = 1 − r = −9   |   p < 0 ⇒ +2x_(k+1) + 1   |   p ≥ 0 ⇒ +2x_(k+1) + 1 − 2y_(k+1)',
       modelTable: {
@@ -454,6 +484,136 @@
       trap: 'تنبيه سلايد 15: السلايد وصفت Scaling إنه rigid-body، لكن رياضياً فقط Translation و Rotation هما Rigid-Body!',
       labUrl: 'study/cg/transform-3d-mastery.html',
       labLabel: 'افتح ورشة التحويلات 3D'
+    },
+    {
+      id: 'lp-9',
+      category: '3d',
+      chapterLabel: 'الفصل 5 · محاضرة 10',
+      sourceBadge: 'أمثلة المحاضرة (CG_10 · ص 2–15)',
+      statusBadge: 'محاضرة 10 · متوقعة جداً',
+      title: 'الدوران 3D حول Y و Z (R3_y, R3_z) + القص ثلاثي الأبعاد 3D x-Shear بمعامل cot θ',
+      verbatim: 'Using 4×4 homogeneous matrices from Chapter 5 Lecture #2: (1) Rotate P(1, 2, 3) by 90° CCW about the y-axis (R3_y) and write its inverse. (2) Rotate P(2, 3, 4) by 90° CCW about the z-axis (R3_z). (3) Apply 3D x-shear H_x(45°) (cot 45° = 1) to P(2, 3, 5) and prove H_x⁻¹(θ) = H_x(-θ).',
+      whyExpected: 'المحاضرة العاشرة تغطي دوران Y (فخ الإشارة!) ودوران Z والقص ثلاثي الأبعاد 3D x-Shear بمعامل cot θ — من أهم التطبيقات الرقمية الجديدة.',
+      given: 'R3_y(90°): cos=0, sin=1 (row1 +1, row3 −1) · H_x(45°): cot45° = 1 at (Row 1, Col 2)',
+      formula: 'R3_y: x\'=x c+z s, y\'=y, z\'=−x s+z c   |   H_x(θ): x\'=x+y cotθ, y\'=y, z\'=z',
+      modelMatrices: [
+        {
+          title: 'Part 1 · 4×4 Y-Axis Rotation (فخ +sin في صف 1 و −sin في صف 3): R3_y(90°) × P(1,2,3)',
+          eq: [
+            { label: 'R3_y(90°)', rows: [['0', '0', '+1', '0'], ['0', '1', '0', '0'], ['−1', '0', '0', '0'], ['0', '0', '0', '1']], hl: ['0,2', '1,1', '2,0'] },
+            { op: '×' },
+            { label: 'P', rows: [['1'], ['2'], ['3'], ['1']] },
+            { op: '=' },
+            { label: 'P\'', rows: [['3'], ['2'], ['−1'], ['1']], hl: ['0,0', '1,0', '2,0'] }
+          ]
+        },
+        {
+          title: 'Part 3 · 4×4 3D x-Shear Matrix: H_x(45°) × P(2, 3, 5) = (5, 3, 5)',
+          eq: [
+            { label: 'H_x(45°)', rows: [['1', '1', '0', '0'], ['0', '1', '0', '0'], ['0', '0', '1', '0'], ['0', '0', '0', '1']], hl: ['0,1'] },
+            { op: '×' },
+            { label: 'P', rows: [['2'], ['3'], ['5'], ['1']] },
+            { op: '=' },
+            { label: 'P\'', rows: [['5'], ['3'], ['5'], ['1']], hl: ['0,0'] }
+          ]
+        }
+      ],
+      modelTable: {
+        title: 'ملخص المصفوفات الثلاث ومعكوساتها (CG_10 · ص 2–15)',
+        headers: ['Part', 'Matrix & Inverse', 'Result'],
+        rows: [
+          ['1', 'R3_y(90°) · Inv: R3_y(−90°) = R3_yᵀ', 'P\'(3, 2, −1) (y ثابتة)'],
+          ['2', 'R3_z(90°) · Inv: R3_z(−90°) = R3_zᵀ', 'P\'(−3, 2, 4) (z ثابتة)'],
+          ['3', 'H_x(45°) · Inv: H_x(−45°) (−cot θ)', 'P\'(5, 3, 5) (y, z ثابتتان)']
+        ]
+      },
+      plotKey: 'lp-9',
+      finalAnswer: '(1) (3, 2, −1) · (2) (−3, 2, 4) · (3) (5, 3, 5) · وقص x ثم z يعطي قصاً في مستوى x-z.',
+      trap: 'في H_x(θ) المعامل هو cot θ في (صف 1، عمود 2) وليس tan θ، ومعكوسه H_x(−θ) لأن cot(−θ) = −cot θ!',
+      labUrl: 'study/cg/transform-3d-mastery.html',
+      labLabel: 'افتح ورشة التحويلات 3D'
+    },
+    {
+      id: 'lp-10',
+      category: '3d',
+      chapterLabel: 'الفصل 5 · محاضرة 10',
+      sourceBadge: 'اشتقاق المحاضرة (CG_10 · ص 20 و 26 و 27)',
+      statusBadge: 'اشتقاق محاضرة 10 · مضمون',
+      title: 'تركيب التحويلات 3D: التحجيم غير المنتظم والدوران حول Z عند نقطة عامة (Slides 26–27)',
+      verbatim: 'Derive the composite 4×4 matrices for: (a) 3D non-uniform scaling S(sx, sy, sz) w.r.t. general point (xg, yg, zg). (b) 3D rotation about the z-axis with general rotation point (tx, ty, tz), then rotate P(3, 1, 5) by 90° CCW about (1, 1, 2).',
+      whyExpected: 'سلايدات 26 و 27 في محاضرة 10 تعرض الضرب التفصيلي على خطوتين (T·Transform ثم × T(−)) — وهو سؤال اشتقاق رئيسي ومباشر في الامتحان.',
+      given: 'Order (Right-to-Left): M = T(+p_f) · [S or R3_z(θ)] · T(−p_f)',
+      formula: 'Scale Col 4: [−xg·sx+xg, −yg·sy+yg, −zg·sz+zg, 1]ᵀ  |  Rz Col 4: [−tx·c+ty·s+tx, −tx·s−ty·c+ty, 0, 1]ᵀ',
+      modelMatrices: [
+        {
+          title: '(a) المصفوفة المركّبة للتحجيم غير المنتظم 3D حول (xg, yg, zg) — Slide 26',
+          stepsStrip: ['1) T(−xg,−yg,−zg)', '2) S(sx,sy,sz)', '3) T(+xg,+yg,+zg)'],
+          eq: [
+            { label: 'M_scale', rows: [['sx', '0', '0', '−xg·sx+xg'], ['0', 'sy', '0', '−yg·sy+yg'], ['0', '0', 'sz', '−zg·sz+zg'], ['0', '0', '0', '1']], hl: ['0,0', '1,1', '2,2', '0,3', '1,3', '2,3'] }
+          ]
+        },
+        {
+          title: '(b) المصفوفة المركّبة الصحيحة لدوران Z حول (tx, ty, tz) — Slide 27 (مصحّحة عن سلايد 24!)',
+          stepsStrip: ['1) T(−tx,−ty,−tz)', '2) R3_z(θ)', '3) T(+tx,+ty,+tz)'],
+          eq: [
+            { label: 'M_z', rows: [['cosθ', '−sinθ', '0', '−tx·c+ty·s+tx'], ['sinθ', 'cosθ', '0', '−tx·s−ty·c+ty'], ['0', '0', '1', '0'], ['0', '0', '0', '1']], hl: ['0,3', '1,3', '2,2', '2,3'] }
+          ]
+        }
+      ],
+      modelTable: {
+        title: 'تطبيق رقمي على M_z: دوران P(3, 1, 5) بزاوية 90° حول (1, 1, 2)',
+        headers: ['Step', 'Computation', 'Value'],
+        rows: [
+          ['Col 4 (θ=90°)', 'r1: 0+1(1)+1=2 | r2: −1(1)−0+1=0 | r3: 0', '[2, 0, 0, 1]ᵀ'],
+          ['Apply to P(3,1,5)', 'x\' = −1 + 2 = 1 · y\' = 3 + 0 = 3 · z\' = 5', 'P\'(1, 3, 5)'],
+          ['Fixed Point Check', 'Apply M_z to (1,1,2) → (−1+2, 1, 2) = (1,1,2)', 'لم تتحرك ✓']
+        ]
+      },
+      plotKey: 'lp-10',
+      finalAnswer: 'الناتج P\'(1, 3, 5) مع بقاء النقطة الثابتة (1, 1, 2) ثابتة تماماً، والصف 3 هو [0, 0, 1, 0].',
+      trap: 'تنبيه سلايد 24: فيها خطآن مطبعيان (كتبت xf بدل yf في صف 2 و [0,1,0,0] في صف 3) — التزم بالاشتقاق الصحيح في سلايد 27!',
+      labUrl: 'study/cg/transform-3d-mastery.html',
+      labLabel: 'افتح ورشة التحويلات 3D'
+    },
+    {
+      id: 'lp-11',
+      category: '3d',
+      chapterLabel: 'الفصل 5 · محاضرة 10 (تمرين ص 25)',
+      sourceBadge: 'تمرين المحاضرة (CG_10 · ص 25 + تصحيح ص 28–29)',
+      statusBadge: 'تمرين المحاضرة · سؤال اشتقاق فاينل',
+      title: 'حل تمرين سلايد 25: اشتقاق دوران X و Y حول نقطة عامة (a, b, c) + كشف تبديل سلايد 28 و 29',
+      verbatim: 'Exercise (Slide 25): Derive the composite matrix for 3D rotation about x-axis and y-axis with general rotation point (a, b, c).',
+      whyExpected: 'تمرين صريح ومخصص في سلايد 25 من محاضرة 10 واشتقاقه موجود في سلايد 28 و 29 — مع خطأ تبديل العنوانين في الـ PDF مما يجعله سؤال تمييز ذهبي في الفاينل!',
+      given: 'M_x = T(a,b,c)·R3_x(θ)·T(−a,−b,−c)   |   M_y = T(a,b,c)·R3_y(θ)·T(−a,−b,−c)',
+      formula: 'X-Axis: Row1=[1,0,0,0] (Slide 28)   |   Y-Axis: Row2=[0,1,0,0] (Slide 29)',
+      modelMatrices: [
+        {
+          title: '1) دوران محور X حول (a, b, c) — المصفوفة المشتقة فعلياً في سلايد 28 (Row 1 ثابتة!)',
+          eq: [
+            { label: 'M_x', rows: [['1', '0', '0', '0'], ['0', 'cosθ', '−sinθ', '−b·c+c·s+b'], ['0', 'sinθ', 'cosθ', '−b·s−c·c+c'], ['0', '0', '0', '1']], hl: ['0,0', '0,3', '1,3', '2,3'] }
+          ]
+        },
+        {
+          title: '2) دوران محور Y حول (a, b, c) — المصفوفة المشتقة فعلياً في سلايد 29 (Row 2 ثابتة!)',
+          eq: [
+            { label: 'M_y', rows: [['cosθ', '0', '+sinθ', '−a·c−c·s+a'], ['0', '1', '0', '0'], ['−sinθ', '0', 'cosθ', '+a·s−c·c+c'], ['0', '0', '0', '1']], hl: ['1,1', '1,3', '0,3', '2,3'] }
+          ]
+        }
+      ],
+      modelTable: {
+        title: 'دليل الإنقاذ السريع لمقارنة سلايدات 27 و 28 و 29 في محاضرة 10',
+        headers: ['Slide', 'PDF Title', 'Actual Axis Derived', 'Fixed Row (Col 4 = 0)'],
+        rows: [
+          ['Slide 27', 'z-axis rotation', 'Z-Axis (صحيح ✓)', 'Row 3 = [0, 0, 1, 0]'],
+          ['Slide 28', 'y-axis (عنوان مبدّل!)', 'X-Axis (R3_x)', 'Row 1 = [1, 0, 0, 0]'],
+          ['Slide 29', 'x-axis (عنوان مبدّل!)', 'Y-Axis (R3_y)', 'Row 2 = [0, 1, 0, 0]']
+        ]
+      },
+      plotKey: 'lp-10',
+      finalAnswer: 'العمود 4 لدوران X: [0, −b cosθ+c sinθ+b, −b sinθ−c cosθ+c, 1]ᵀ · ولـ Y: [−a cosθ−c sinθ+a, 0, +a sinθ−c cosθ+c, 1]ᵀ.',
+      trap: 'تحذير قاتل: في الـ PDF تبدّل عنوان سلايد 28 مع 29! اعتمد دائماً مكان الـ 1 الثابت: الصف 1 هو محور X والصف 2 هو محور Y!',
+      labUrl: 'study/cg/transform-3d-mastery.html',
+      labLabel: 'افتح ورشة التحويلات 3D'
     }
   ];
 
@@ -488,9 +648,9 @@
       qTypeLabel: 'اختياري (MCQ)',
       prob: 96,
       recent: true,
-      recencyTag: 'فاينل 2026 بالنص',
-      sources: 'Final 2026 Q1.16 · Final 2024 · CG_01 p.44',
-      whyExpected: 'جاء حرفياً في فاينل 2026 (Q1.16) وتكرر في 6 امتحانات سابقة لأنه رقم صريح ومباشر في سلايد 44 من المحاضرة الأولى.',
+      recencyTag: 'فاينل 2026 · ميدتيرم نوفمبر 2026',
+      sources: 'Mid Nov 2026 Q5 · Final 2026 Q1.16 · Final 2024 · CG_01 p.44',
+      whyExpected: 'جاء حرفياً في ميدتيرم نوفمبر 2026 (Q5) وفاينل 2026 (Q1.16) وتكرر في 7 امتحانات سابقة لأنه رقم صريح ومباشر في سلايد 44 من المحاضرة الأولى.',
       verbatim: 'The visible spectrum ranges approximately from ______.',
       options: ['A) 100–200 nm', 'B) 350–780 nm', 'C) 200–400 nm', 'D) 450–900 nm'],
       answer: 'B) 350–780 nm',
@@ -566,9 +726,9 @@
       qTypeLabel: 'اختياري (MCQ)',
       prob: 98,
       recent: true,
-      recencyTag: 'ميدتيرم 2025 · 12/12 امتحان',
-      sources: 'Mid 2025 AI Q9 · Final 2024 Q67 · CG_02 p.10',
-      whyExpected: 'أشهر سؤال اختياري في المادة كلها — مأخوذ بالنص الحرفي من سلايد 10 في محاضرة 2 وتكرر في ميدتيرم 2025 AI وفاينل 2024 و 2023!',
+      recencyTag: 'ميدتيرم نوفمبر 2026 · 13/13 امتحان',
+      sources: 'Mid Nov 2026 Q11 · Mid 2025 AI Q9 · Final 2024 Q67 · CG_02 p.10',
+      whyExpected: 'أشهر سؤال اختياري في المادة كلها — عاد بالنص الحرفي في ميدتيرم نوفمبر 2026 (Q11) وتكرر في ميدتيرم 2025 AI وفاينل 2024 و 2023!',
       verbatim: 'The ______ functions enable us to communicate with the window system, to initialize our programs, and to deal with any errors that take place during the execution of our programs.',
       options: ['A) Attribute', 'B) Control', 'C) Viewing', 'D) Input'],
       answer: 'B) Control',
@@ -604,9 +764,9 @@
       qTypeLabel: 'اختياري (MCQ)',
       prob: 95,
       recent: true,
-      recencyTag: 'ميدتيرم 2025 · فاينل 2026',
-      sources: 'Mid 2025 General Q5 · Final 2026 Q2.10 · CG_02 p.7 & 30',
-      whyExpected: 'ظهر كاختياري في ميدتيرم 2025 العام (Q5) وكأكمل في فاينل 2026 (Q2.10) بنفس الجملة من سلايدات 7 و 30!',
+      recencyTag: 'ميدتيرم نوفمبر 2026 · فاينل 2026',
+      sources: 'Mid Nov 2026 Q9 · Mid 2025 General Q5 · Final 2026 Q2.10 · CG_02 p.7 & 30',
+      whyExpected: 'جاء بالنص في ميدتيرم نوفمبر 2026 (Q9) وميدتيرم 2025 العام (Q5) وكأكمل في فاينل 2026 (Q2.10) بنفس الجملة من سلايدات 7 و 30!',
       verbatim: 'Attribute functions determine:',
       options: ['A) The input from mouse', 'B) The view of the camera', 'C) How objects are displayed', 'D) The order of rendering'],
       answer: 'C) How objects are displayed',
@@ -1121,21 +1281,227 @@
         'الترتيب من اليمين لليسار (سلايد 18 و 20): أولاً T(−p_f) للأصل، ثم R3_z(θ) للدوران، ثم T(p_f) للعودة.',
         'تنبيه ذهبي: في سلايد 28 و 29 تبدّل العنوانان خطأً — سلايد 28 فيها مصفوفة X-axis وسلايد 29 فيها مصفوفة Y-axis!'
       ]
+    },
+    /* ================= MIDTERM NOV 2026 (AI & DS) & EXTRA LECTURE 10 QUESTIONS ================= */
+    {
+      id: 'eq-35',
+      chapter: 'ch1',
+      chapterLabel: 'الفصل 1',
+      qType: 'mcq',
+      qTypeLabel: 'اختياري (MCQ)',
+      prob: 95,
+      recent: true,
+      recencyTag: 'ميدتيرم نوفمبر 2026 بالنص',
+      sources: 'Midterm Nov 2026 Q1 · CG_01 p.4–5',
+      whyExpected: 'أول سؤال اختياري في ميدتيرم نوفمبر 2026 (Q1) مأخوذ حرفياً من سلايدات مقدمة تطبيقات الرسوم بالحاسوب.',
+      verbatim: 'The applications of computer graphics are many and varied; we can, however, divide them into ______ major areas.',
+      options: ['A) Three', 'B) Four', 'C) Five', 'D) Six'],
+      answer: 'B) Four',
+      steps: [
+        'المجالات الأربعة الرئيسية لتطبيقات Computer Graphics: (1) Display of information، (2) Design، (3) Simulation and animation، (4) User interfaces.'
+      ]
+    },
+    {
+      id: 'eq-36',
+      chapter: 'ch1',
+      chapterLabel: 'الفصل 1',
+      qType: 'mcq',
+      qTypeLabel: 'اختياري (MCQ)',
+      prob: 94,
+      recent: true,
+      recencyTag: 'ميدتيرم نوفمبر 2026 بالنص',
+      sources: 'Midterm Nov 2026 Q2 · CG_01 p.6',
+      whyExpected: 'جاء حرفياً في ميدتيرم نوفمبر 2026 (Q2) من سلايد عرض المعلومات والتصور العلمي في محاضرة 1.',
+      verbatim: 'The field of ______ provides graphical tools that help researchers to interpret the vast quantity of data that they generate.',
+      options: ['A) Medicine', 'B) Biology', 'C) Scientific Visualization', 'D) Design'],
+      answer: 'C) Scientific Visualization',
+      steps: [
+        'التصور العلمي (Scientific Visualization) يحوّل الكميات الضخمة من بيانات الأبحاث إلى رسومات واضحة يسهل تفسيرها.'
+      ]
+    },
+    {
+      id: 'eq-37',
+      chapter: 'ch1',
+      chapterLabel: 'الفصل 1',
+      qType: 'mcq',
+      qTypeLabel: 'اختياري (MCQ)',
+      prob: 92,
+      recent: true,
+      recencyTag: 'ميدتيرم نوفمبر 2026 بالنص',
+      sources: 'Midterm Nov 2026 Q3 · CG_01 p.7',
+      whyExpected: 'جاء حرفياً في ميدتيرم نوفمبر 2026 (Q3) من سلايد مجال التصميم الهندسي والمعماري في محاضرة 1.',
+      verbatim: 'Based on Computer Graphics, and starting with a set of specifications, engineers and architects seek a ______ solution that satisfies the specifications.',
+      options: ['A) Cost-effective', 'B) Noisy', 'C) New', 'D) Modern'],
+      answer: 'A) Cost-effective',
+      steps: [
+        'التصميم بمساعدة الحاسوب (CAD / Design) يهدف للوصول إلى حل فعّال من حيث التكلفة (Cost-effective) يحقق المواصفات المطلوبة.'
+      ]
+    },
+    {
+      id: 'eq-38',
+      chapter: 'ch1',
+      chapterLabel: 'الفصل 1',
+      qType: 'mcq',
+      qTypeLabel: 'اختياري (MCQ)',
+      prob: 94,
+      recent: true,
+      recencyTag: 'ميدتيرم نوفمبر 2026 بالنص',
+      sources: 'Midterm Nov 2026 Q4 · CG_01 p.39',
+      whyExpected: 'جاء بالنص الحرفي في ميدتيرم نوفمبر 2026 (Q4) من سلايد عناصر تكوين الصورة (الإضاءة والمشاهد والأجسام).',
+      verbatim: 'If there is no light source, the objects would be ______, and there would be nothing visible in our image.',
+      options: ['A) Bright', 'B) Dark', 'C) Gray', 'D) Red'],
+      answer: 'B) Dark',
+      steps: [
+        'الضوء عنصر أساسي في تكوين الصورة؛ بدون مصدر إضاءة (Light source) تصبح الأجسام مظلمة (Dark) ولا يظهر شيء.'
+      ]
+    },
+    {
+      id: 'eq-39',
+      chapter: 'ch1',
+      chapterLabel: 'الفصل 1',
+      qType: 'mcq',
+      qTypeLabel: 'اختياري (MCQ)',
+      prob: 97,
+      recent: true,
+      recencyTag: 'ميدتيرم نوفمبر 2026 بالنص',
+      sources: 'Midterm Nov 2026 Q6 · Final 2024 Q84 · Final 2023 Q38 · CG_01 p.53',
+      whyExpected: 'تعريف الـ API الحرفي جاء في ميدتيرم نوفمبر 2026 (Q6) وتكرر في فاينل 2024 و 2023 وميدتيرم 2025 AI!',
+      verbatim: 'The interface between an application program and a graphics system can be specified through a set of functions that resides in a graphics library. These specifications are called the ______.',
+      options: ['A) GUI', 'B) CAD', 'C) API', 'D) VSLI'],
+      answer: 'C) API',
+      steps: [
+        'واجهة برمجة التطبيقات الرسومية (API = Application Programmer\'s Interface) تفصل كود التطبيق عن تفاصيل الهاردوير.'
+      ]
+    },
+    {
+      id: 'eq-40',
+      chapter: 'ch2',
+      chapterLabel: 'الفصل 2',
+      qType: 'mcq',
+      qTypeLabel: 'اختياري (MCQ)',
+      prob: 96,
+      recent: true,
+      recencyTag: 'ميدتيرم نوفمبر 2026 بالنص',
+      sources: 'Midterm Nov 2026 Q7 · CG_02 p.4–5',
+      whyExpected: 'جاء بالنص في ميدتيرم نوفمبر 2026 (Q7) وهو المدخل المباشر لمجموعات دوال الرسوميات السبع في الفصل الثاني.',
+      verbatim: 'The graphic functions are divided into ______ major groups.',
+      options: ['A) Four', 'B) Five', 'C) Six', 'D) Seven'],
+      answer: 'D) Seven',
+      steps: [
+        'المجموعات السبع (Seven): Primitive, Attribute, Viewing, Transformation, Input, Control, Query.'
+      ]
+    },
+    {
+      id: 'eq-41',
+      chapter: 'ch2',
+      chapterLabel: 'الفصل 2',
+      qType: 'mcq',
+      qTypeLabel: 'اختياري (MCQ)',
+      prob: 97,
+      recent: true,
+      recencyTag: 'ميدتيرم نوفمبر 2026 بالنص',
+      sources: 'Midterm Nov 2026 Q8 · Mid 2025 Gen Q1 · Final 2024 Q46 · CG_02 p.6',
+      whyExpected: 'جاء بالنص الحرفي في ميدتيرم نوفمبر 2026 (Q8) وميدتيرم 2025 العام (Q1) وفاينل 2024 و 2023!',
+      verbatim: 'The ______ functions define the low-level objects, or atomic entities that our system can display.',
+      options: ['A) Primitive', 'B) Viewing', 'C) Transformation', 'D) Attribute'],
+      answer: 'A) Primitive',
+      steps: [
+        'دوال البدائيات (Primitive functions) تُعرّف الكيانات الذرية منخفضة المستوى (نقاط، خطوط، مضلعات) — أي «ماذا» نرسم.'
+      ]
+    },
+    {
+      id: 'eq-42',
+      chapter: 'ch2',
+      chapterLabel: 'الفصل 2',
+      qType: 'mcq',
+      qTypeLabel: 'اختياري (MCQ)',
+      prob: 95,
+      recent: true,
+      recencyTag: 'ميدتيرم نوفمبر 2026 بالنص',
+      sources: 'Midterm Nov 2026 Q10 · Final 2023 Q61 · CG_02 p.10',
+      whyExpected: 'جاء بالنص الحرفي في ميدتيرم نوفمبر 2026 (Q10) وتكرر سابقاً في فاينل 2023 (Q61).',
+      verbatim: 'One of the characteristics of a good API is that it provides the user with a set of ______ functions that allows her to carry out rotation, translation, and scaling.',
+      options: ['A) Control', 'B) Attribute', 'C) Transformation', 'D) Viewing'],
+      answer: 'C) Transformation',
+      steps: [
+        'عمليات الدوران (Rotation) والإزاحة (Translation) والتحجيم (Scaling) تتبع مجموعة Transformation functions.'
+      ]
+    },
+    {
+      id: 'eq-43',
+      chapter: 'ch2',
+      chapterLabel: 'الفصل 2',
+      qType: 'mcq',
+      qTypeLabel: 'اختياري (MCQ)',
+      prob: 93,
+      recent: true,
+      recencyTag: 'ميدتيرم نوفمبر 2026 بالنص',
+      sources: 'Midterm Nov 2026 Q12 · CG_02 p.15',
+      whyExpected: 'جاء بالنص الحرفي في ميدتيرم نوفمبر 2026 (Q12) من سلايد بدائيات الإخراج الأساسية في الفصل الثاني.',
+      verbatim: 'A ______ can be displayed as a single pixel or a small group of pixels.',
+      options: ['A) Point', 'B) Circle', 'C) Straight Line', 'D) Polygon'],
+      answer: 'A) Point',
+      steps: [
+        'النقطة (Point) هي أبسط بدائية رسومية وتُعرض كبكسل واحد أو مجموعة صغيرة من البكسلات.'
+      ]
+    },
+    {
+      id: 'eq-44',
+      chapter: 'ch5',
+      chapterLabel: 'الفصل 5',
+      qType: 'mcq',
+      qTypeLabel: 'اختياري (MCQ)',
+      prob: 94,
+      recent: true,
+      recencyTag: 'محاضرة 10 بالنص',
+      sources: 'CG_10 Slides 17–18',
+      whyExpected: 'القاعدة الأساسية لتركيب التحويلات 3D في سلايد 18 من محاضرة 10 (ضرب المصفوفات من اليمين لليسار).',
+      verbatim: 'When three successive 3D transformations A, then B, then C are applied to a column-vector point p, the resulting point q is ______.',
+      options: ['A) q = A B C p', 'B) q = C B A p', 'C) q = B A C p', 'D) q = (A + B + C) p'],
+      answer: 'B) q = C B A p',
+      steps: [
+        'في متجهات الأعمدة يلامس أول تحويل (A) النقطة p مباشرة من اليمين: q = (C(B(Ap))) = C B A p.',
+        'خاصية التجميع (Associativity) تسمح بضرب M = C·B·A مرة واحدة وتطبيقها على كل نقاط المجسم.'
+      ]
+    },
+    {
+      id: 'eq-45',
+      chapter: 'ch5',
+      chapterLabel: 'الفصل 5',
+      qType: 'mcq',
+      qTypeLabel: 'اختياري (MCQ)',
+      prob: 92,
+      recent: true,
+      recencyTag: 'محاضرة 10 · تنبيه 28/29',
+      sources: 'CG_10 Slides 28–29 (Swap Fix)',
+      whyExpected: 'سؤال يكشف مدى انتباه الطالب لتبديل العنوان بين سلايد 28 (X-axis) وسلايد 29 (Y-axis) في محاضرة 10!',
+      verbatim: 'In the composite 4×4 matrix for 3D rotation about the Y-axis through general point (xg, yg, zg), which row is [0, 1, 0, 0] and what is Row 1 Column 4?',
+      options: [
+        'A) Row 1 = [0, 1, 0, 0] ; Row 1 Col 4 = 0',
+        'B) Row 2 = [0, 1, 0, 0] ; Row 1 Col 4 = −xg cos θ − zg sin θ + xg',
+        'C) Row 2 = [0, 1, 0, 0] ; Row 1 Col 4 = −xg cos θ + zg sin θ + xg',
+        'D) Row 3 = [0, 1, 0, 0] ; Row 1 Col 4 = −tx cos θ + ty sin θ + tx'
+      ],
+      answer: 'B) Row 2 = [0, 1, 0, 0] ; Row 1 Col 4 = −xg cos θ − zg sin θ + xg',
+      steps: [
+        'في دوران محور Y يكون إحداثي y ثابتاً ← الصف الثاني [0, 1, 0, 0].',
+        'ولأن الصف الأول في R3_y هو [cosθ, 0, +sinθ]، فبضربه في [−xg, −yg, −zg, 1]ᵀ وإضافة xg ينتج −xg cosθ − zg sinθ + xg.'
+      ]
     }
   ];
 
-  /* 3. REAL 12-EXAM TOPIC FREQUENCY ANALYTICS */
+  /* 3. REAL 13-EXAM TOPIC FREQUENCY ANALYTICS */
   const EXPECTED_TOPICS = [
-    { id: 't-fb', title: 'Frame Buffer, Pixel, Resolution & 24-bit Depth', chapter: 'الفصل 1', kind: 'theory', exams: 12, totalExams: 12, pct: 100, hits: 151, focus: 'تعريف الـ Frame Buffer والـ Pixel وعمق الألوان 24-bit ومسح CRT.', quizUrl: 'study/cg/quiz.html?chapter=1' },
-    { id: 't-funcs', title: '7 Groups of Graphics Functions (Control / Primitive / Attribute / Viewing)', chapter: 'الفصل 2', kind: 'theory', exams: 12, totalExams: 12, pct: 100, hits: 36, focus: 'الفرق الدقيق بين Control (النوافذ والأخطاء) و Primitive (WHAT) و Attribute (HOW).', quizUrl: 'study/cg/quiz.html?chapter=2' },
-    { id: 't-poly', title: 'Polygons, Triangulation (Simple, Flat, Convex) & 3 Render Modes', chapter: 'الفصل 2', kind: 'theory', exams: 11, totalExams: 12, pct: 92, hits: 56, focus: 'أهمية المضلعات في تقريب الأسطح وشروط المثلثات الـ 3 والوضع الافتراضي Filled.', quizUrl: 'study/cg/quiz.html?chapter=2' },
-    { id: 't-circle', title: 'Midpoint Circle Algorithm & 8-Way Octant Symmetry', chapter: 'الفصل 3', kind: 'problem', exams: 11, totalExams: 12, pct: 92, hits: 29, focus: 'ثُمن واحد من (0, r) حتى x ≥ y وبداية p₀ = 1 − r وتتبع جدول r = 10.', quizUrl: 'study/cg/quiz.html?chapter=4', labUrl: 'study/cg/circle-mastery.html' },
-    { id: 't-2d-basic', title: '2D Homogeneous 3×3 (Translation / Rotation / Scaling)', chapter: 'الفصل 4', kind: 'problem', exams: 10, totalExams: 12, pct: 83, hits: 80, focus: 'توحيد التحويلات بـ 3×3، دوران CW (−θ) مقابل CCW (+θ)، ومعكوس كل مصفوفة.', quizUrl: 'study/cg/quiz.html?chapter=6', labUrl: 'study/cg/transform-2d-mastery.html' },
-    { id: 't-composite', title: 'Composite Transformations (Not Commutative, Additive, Pivot Sandwich)', chapter: 'الفصل 4', kind: 'problem', exams: 10, totalExams: 12, pct: 83, hits: 23, focus: 'الترتيب من اليمين لليسار (T·R = Rotate ثم Translate) وإثبات تجميعية الدوران.', quizUrl: 'study/cg/quiz.html?chapter=6', labUrl: 'study/cg/transform-2d-mastery.html' },
-    { id: 't-colors', title: 'Color Models: Additive RGB vs Subtractive CMYK & Alpha', chapter: 'الفصل 2', kind: 'theory', exams: 10, totalExams: 12, pct: 83, hits: 35, focus: 'RGB للشاشات، CMYK للطباعة، و Alpha = 1 معتم مقابل 0 شفاف.', quizUrl: 'study/cg/quiz.html?chapter=2' },
-    { id: 't-reflect', title: '2D Reflection (Axes, y = x, and General Line y = ax + b)', chapter: 'الفصل 4', kind: 'problem', exams: 9, totalExams: 12, pct: 75, hits: 43, focus: 'سؤال الـ 7 درجات: الخطوات الـ 5 من اليمين لليسار مع تصحيح −b في سلايدات 24–27.', quizUrl: 'study/cg/quiz.html?chapter=6', labUrl: 'study/cg/transform-2d-mastery.html' },
-    { id: 't-line', title: "Bresenham's Line Algorithm (Integer Only & p₀ = 2Δy − Δx)", chapter: 'الفصل 3', kind: 'problem', exams: 8, totalExams: 12, pct: 67, hits: 16, focus: 'تتبع الجدول بالجمع والطرح الصحيح فقط وحالتا الميل m < 1 و m > 1.', quizUrl: 'study/cg/quiz.html?chapter=3', labUrl: 'study/cg/line-mastery.html' },
-    { id: 't-3d', title: '3D Transformations (4×4, R3_x/y/z, 3D Shear & Fixed-Point Composite)', chapter: 'الفصل 5', kind: 'problem', exams: 5, totalExams: 12, pct: 42, hits: 10, focus: 'دوران X/Y/Z، قص x-Shear بـ cot θ، التركيب T(pf)·R·T(-pf)، وتصحيح سلايد 28/29.', quizUrl: 'study/cg/quiz.html?chapter=7', labUrl: 'study/cg/transform-3d-mastery.html' }
+    { id: 't-fb', title: 'Frame Buffer, Pixel, Resolution, Visible Spectrum & API', chapter: 'الفصل 1', kind: 'theory', exams: 13, totalExams: 13, pct: 100, hits: 157, focus: 'تعريف الـ Frame Buffer، الطيف 350–780 nm، الـ API، ومجالات الرسوم الـ 4 (ميدتيرم نوفمبر 2026).', quizUrl: 'study/cg/quiz.html?chapter=1' },
+    { id: 't-funcs', title: '7 Groups of Graphics Functions (Control / Primitive / Attribute / Transformation)', chapter: 'الفصل 2', kind: 'theory', exams: 13, totalExams: 13, pct: 100, hits: 42, focus: 'جاءت 6 أسئلة كاملة منها في ميدتيرم نوفمبر 2026 (Q7–Q12): Seven Groups, Primitive, Attribute, Transformation, Control, Point.', quizUrl: 'study/cg/quiz.html?chapter=2' },
+    { id: 't-poly', title: 'Polygons, Triangulation (Simple, Flat, Convex) & 3 Render Modes', chapter: 'الفصل 2', kind: 'theory', exams: 11, totalExams: 13, pct: 85, hits: 56, focus: 'أهمية المضلعات في تقريب الأسطح وشروط المثلثات الـ 3 والوضع الافتراضي Filled.', quizUrl: 'study/cg/quiz.html?chapter=2' },
+    { id: 't-circle', title: 'Midpoint Circle Algorithm & 8-Way Octant Symmetry (r = 10)', chapter: 'الفصل 3', kind: 'problem', exams: 12, totalExams: 13, pct: 92, hits: 30, focus: 'جاءت بالنص في ميدتيرم نوفمبر 2026 (Q3 · 5 درجات) وميدتيرم 2025 AI: ثُمن واحد من (0,10) حتى (7,7) والتماثل الثماني.', quizUrl: 'study/cg/quiz.html?chapter=4', labUrl: 'study/cg/circle-mastery.html' },
+    { id: 't-2d-basic', title: '2D Homogeneous 3×3 (Translation / Rotation / Scaling)', chapter: 'الفصل 4', kind: 'problem', exams: 10, totalExams: 13, pct: 77, hits: 80, focus: 'توحيد التحويلات بـ 3×3، دوران CW (−θ) مقابل CCW (+θ)، ومعكوس كل مصفوفة.', quizUrl: 'study/cg/quiz.html?chapter=6', labUrl: 'study/cg/transform-2d-mastery.html' },
+    { id: 't-composite', title: 'Composite Transformations (Not Commutative, Additive, Pivot Sandwich)', chapter: 'الفصل 4', kind: 'problem', exams: 10, totalExams: 13, pct: 77, hits: 23, focus: 'الترتيب من اليمين لليسار (T·R = Rotate ثم Translate) وإثبات تجميعية الدوران.', quizUrl: 'study/cg/quiz.html?chapter=6', labUrl: 'study/cg/transform-2d-mastery.html' },
+    { id: 't-colors', title: 'Color Models: Additive RGB vs Subtractive CMYK & Alpha', chapter: 'الفصل 2', kind: 'theory', exams: 10, totalExams: 13, pct: 77, hits: 35, focus: 'RGB للشاشات، CMYK للطباعة، و Alpha = 1 معتم مقابل 0 شفاف.', quizUrl: 'study/cg/quiz.html?chapter=2' },
+    { id: 't-reflect', title: '2D Reflection (Axes, y = x, and General Line y = ax + b)', chapter: 'الفصل 4', kind: 'problem', exams: 9, totalExams: 13, pct: 69, hits: 43, focus: 'سؤال الـ 7 درجات: الخطوات الـ 5 من اليمين لليسار مع تصحيح −b في سلايدات 24–27.', quizUrl: 'study/cg/quiz.html?chapter=6', labUrl: 'study/cg/transform-2d-mastery.html' },
+    { id: 't-line', title: "Bresenham's Line Algorithm (20,10)→(30,18) & (2,3)→(10,6)", chapter: 'الفصل 3', kind: 'problem', exams: 9, totalExams: 13, pct: 69, hits: 17, focus: 'جاءت بالنص في ميدتيرم نوفمبر 2026 (Q2 · 4 درجات) وفاينل 2026 (Q3.2 · 8 درجات): p₀ = 2Δy − Δx بالجمع والطرح الصحيح فقط.', quizUrl: 'study/cg/quiz.html?chapter=3', labUrl: 'study/cg/line-mastery.html' },
+    { id: 't-3d', title: '3D Transformations (4×4, R3_x/y/z, 3D Shear & Fixed-Point Composite)', chapter: 'الفصل 5', kind: 'problem', exams: 5, totalExams: 13, pct: 38, hits: 12, focus: 'دوران X/Y/Z، قص x-Shear بـ cot θ، التركيب T(pf)·R·T(-pf)، تمرين سلايد 25 وتصحيح سلايد 28/29.', quizUrl: 'study/cg/quiz.html?chapter=7', labUrl: 'study/cg/transform-3d-mastery.html' }
   ];
 
   function renderExpectedDashboard(mountEl) {
@@ -1448,9 +1814,9 @@
         <section class="cg-exp-section">
           <div class="cg-exp-sec-head">
             <div>
-              <span class="cg-exp-sec-kicker">12-EXAM FREQUENCY ANALYTICS (2020–2026)</span>
+              <span class="cg-exp-sec-kicker">13-EXAM FREQUENCY ANALYTICS (2020–2026)</span>
               <h3>خريطة احتمالية ظهور كل موضوع في الامتحان</h3>
-              <p>مبنية على 533 سؤالاً داخل المنهج عبر 6 ميدتيرم + 6 فاينل (بعد استبعاد 46 سؤالاً محذوفاً).</p>
+              <p>مبنية على 547 سؤالاً داخل المنهج عبر 7 ميدتيرم (شامل نوفمبر 2026) + 6 فاينل (بعد استبعاد 46 سؤالاً محذوفاً).</p>
             </div>
             <div class="kernal-qe-filters" role="group" aria-label="تصفية الموضوعات">
               <button type="button" class="kernal-qe-filter-btn ${state.topicFilter === 'all' ? 'is-active' : ''}" data-topic-filter="all">الكل (10)</button>
@@ -1476,12 +1842,12 @@
           <section class="cg-exp-kpi-grid" aria-label="ملخص تحليل الامتحانات السابقة">
             <div class="cg-exp-kpi-card">
               <span class="cg-exp-kpi-label">الامتحانات المحلّلة</span>
-              <strong class="cg-exp-kpi-val" lang="en">12</strong>
-              <span class="cg-exp-kpi-sub">6 ميدتيرم + 6 فاينل (2020–2026)</span>
+              <strong class="cg-exp-kpi-val" lang="en">13</strong>
+              <span class="cg-exp-kpi-sub">7 ميدتيرم (شامل 2026) + 6 فاينل</span>
             </div>
             <div class="cg-exp-kpi-card">
               <span class="cg-exp-kpi-label">أسئلة داخل المنهج</span>
-              <strong class="cg-exp-kpi-val" lang="en">533</strong>
+              <strong class="cg-exp-kpi-val" lang="en">547</strong>
               <span class="cg-exp-kpi-sub">استبعاد 46 سؤالاً محذوفاً تلقائياً</span>
             </div>
             <div class="cg-exp-kpi-card is-accent">
@@ -1547,11 +1913,11 @@
           <header class="kernal-print-cover">
             <div class="kernal-print-cover-meta" lang="en">KERNAL · CS222 COMPUTER GRAPHICS · EXPECTED EXAM GUIDE</div>
             <h1>الملف الشامل للأسئلة المتوقعة ومسائل المحاضرات المحلولة</h1>
-            <p>تحليل 12 امتحان سابق (2020–2026) · ${PINNED_PROBLEMS.length} مسائل محلولة بالجدول والمصفوفات والرسمة · ${EXPECTED_QUESTIONS.length} سؤال اختياري وصح وغلط وأكمل محلول ومشروح · خريطة تكرار الموضوعات.</p>
+            <p>تحليل 13 امتحان سابق (2020–2026 · شامل ميدتيرم نوفمبر 2026) · ${PINNED_PROBLEMS.length} مسألة محلولة بالجدول والمصفوفات والرسمة · ${EXPECTED_QUESTIONS.length} سؤال اختياري وصح وغلط وأكمل محلول ومشروح · خريطة تكرار الموضوعات.</p>
           </header>
           <section class="cg-exp-kpi-grid">
-            <div class="cg-exp-kpi-card"><span class="cg-exp-kpi-label">الامتحانات المحلّلة</span><strong class="cg-exp-kpi-val" lang="en">12</strong></div>
-            <div class="cg-exp-kpi-card"><span class="cg-exp-kpi-label">أسئلة داخل المنهج</span><strong class="cg-exp-kpi-val" lang="en">533</strong></div>
+            <div class="cg-exp-kpi-card"><span class="cg-exp-kpi-label">الامتحانات المحلّلة</span><strong class="cg-exp-kpi-val" lang="en">13</strong></div>
+            <div class="cg-exp-kpi-card"><span class="cg-exp-kpi-label">أسئلة داخل المنهج</span><strong class="cg-exp-kpi-val" lang="en">547</strong></div>
             <div class="cg-exp-kpi-card is-accent"><span class="cg-exp-kpi-label">مسائل محلولة</span><strong class="cg-exp-kpi-val" lang="en">${PINNED_PROBLEMS.length}</strong></div>
             <div class="cg-exp-kpi-card is-sage"><span class="cg-exp-kpi-label">أسئلة متوقعة محلولة</span><strong class="cg-exp-kpi-val" lang="en">${EXPECTED_QUESTIONS.length}</strong></div>
           </section>
@@ -1641,7 +2007,7 @@
   root.CGExpectedDashboard = {
     render: renderExpectedDashboard,
     stats: {
-      examsCount: 12,
+      examsCount: 13,
       pinnedProblemsCount: PINNED_PROBLEMS.length,
       topicsCount: EXPECTED_TOPICS.length,
       theoryCount: EXPECTED_QUESTIONS.length
