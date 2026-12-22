@@ -141,7 +141,7 @@ async function main(){
           await page.locator('[data-kernal-tab="interactive"]').first().click();
           assert.equal(await page.locator('.kernal-qe-choice:visible').count(),2,'CG interactive gate has exactly 2 choices (slides + problems)');
           await page.locator('[data-kernal-tab="summaries"]').first().click();
-          assert.equal(await page.locator('.kernal-file-row:visible').count(),8,'CG unified summaries list renders all 8 lectures');
+          assert.equal(await page.locator('.kernal-file-row:visible').count(),9,'CG unified summaries list renders all 9 lectures');
           await page.locator('[data-kernal-tab="quizzes"]').first().click();
           assert.equal(await page.locator('.kernal-qe-choice:visible').count(),3,'CG quizzes gate has 3 choices (quizzes + exams + expected)');
           await page.locator('[data-qe-view="expected"]:visible').first().click();

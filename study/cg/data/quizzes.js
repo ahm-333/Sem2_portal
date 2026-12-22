@@ -1594,11 +1594,11 @@
       badgeCode: 'CS222 · CH5 QUIZ',
       shortTab: 'الفصل 5 · التحويلات 3D',
       shortTitle: 'كويز الفصل الخامس — التحويلات ثلاثية الأبعاد (3D Transformations)',
-      kicker: 'كويز الفصل الخامس (Chapter 5) — محاضرة 9 + مسائل 4×4',
-      title: 'التحويلات الهندسية 3D: نظام اليد اليمنى، مصفوفات 4×4، الإزاحة، التحجيم، والدوران',
-      sourcesLabel: 'Lecture 9 (24 Slides) + 3D Exam Bank',
-      summaryUrl: 'summary.html?lecture=9',
-      lessonUrl: 'lesson.html?lecture=9',
+      kicker: 'كويز الفصل الخامس (Chapter 5) — محاضرة 9 و 10 + مسائل 4×4 والتركيب والقص',
+      title: 'التحويلات الهندسية 3D: مصفوفات 4×4، دوران X/Y/Z، القص 3D Shear، والتركيب حول نقطة ثابتة',
+      sourcesLabel: 'Lectures 9 & 10 (53 Slides) + 3D Exam Bank',
+      summaryUrl: 'summary.html?lecture=10',
+      lessonUrl: 'lesson.html?lecture=10',
       masteryUrl: 'transform-3d-mastery.html',
       masteryLabel: 'افتح دليل مسائل التحويلات 3D',
       questions: [
@@ -1814,6 +1814,151 @@
           origin: 'الفصل 5 (محاضرة 9 · سلايد 13) — التحجيم حول نقطة ثابتة 3D',
           whyPoints: [
             'للتحقق: بتطبيق `M` على النقطة الثابتة `(1, 1, 1)` نفسها تعطي `(2-1, 3-2, 2-1) = (1, 1, 1)` لم تتحرك!'
+          ]
+        },
+        {
+          examKind: 'practice',
+          source: 'Lecture 10 (Slides 12–14)',
+          q: 'In 3D x-shear H_x(θ), which coordinates remain unchanged and what is the equation for x\'?',
+          options: [
+            'x and y unchanged ; z\' = z + y cot θ',
+            'y and z unchanged ; x\' = x + y cot θ',
+            'y and z unchanged ; x\' = x + z sin θ',
+            'x and z unchanged ; y\' = y + x cot θ'
+          ],
+          correct: 1,
+          origin: 'الفصل 5 (محاضرة 10 · سلايد 14) — معادلات القص 3D Shear',
+          whyPoints: [
+            'في `3D x-shear` لا يتغير `y` ولا `z`، وتتغير `x` فقط بالمعادلة `x\' = x + y cot θ`.'
+          ]
+        },
+        {
+          examKind: 'practice',
+          source: 'Lecture 10 (Slide 14)',
+          q: 'In the 4×4 3D x-shear matrix H_x(θ), where is cot θ placed?',
+          options: [
+            'Row 2, Column 1',
+            'Row 1, Column 2',
+            'Row 1, Column 4',
+            'Row 3, Column 2'
+          ],
+          correct: 1,
+          origin: 'الفصل 5 (محاضرة 10 · سلايد 14) — مصفوفة H_x(θ)',
+          whyPoints: [
+            'مصفوفة `H_x(θ)` هي مصفوفة الوحدة `4×4` مع وضع `cot θ` في الصف 1 العمود 2 لتُضرب في `y` وتُضاف إلى `x`.'
+          ]
+        },
+        {
+          examKind: 'practice',
+          source: 'Lecture 10 (Slide 14 Calculation)',
+          q: 'Applying 3D x-shear with θ = 45° (cot 45° = 1) to point P(2, 3, 5) yields:',
+          options: ['(2, 5, 5)', '(5, 3, 5)', '(2, 3, 8)', '(7, 3, 5)'],
+          correct: 1,
+          origin: 'الفصل 5 (محاضرة 10 · سلايد 14) — حساب القص 3D',
+          whyPoints: [
+            '`x\' = 2 + 3·cot(45°) = 2 + 3(1) = 5`، و `y\' = 3`، و `z\' = 5` ← `(5, 3, 5)`.'
+          ]
+        },
+        {
+          examKind: 'practice',
+          source: 'Lecture 10 (Slide 15)',
+          q: 'What is the inverse of the 3D x-shear matrix H_x(θ), and what does an x-shear followed by a z-shear represent?',
+          options: [
+            'H_x(1/θ) ; shear in the x-y plane',
+            'H_x(-θ) ; shear in the x-z plane (y unchanged)',
+            'H_x^T(θ) ; shear in the y-z plane',
+            '-H_x(θ) ; rigid-body rotation'
+          ],
+          correct: 1,
+          origin: 'الفصل 5 (محاضرة 10 · سلايد 15) — معكوس القص والقص في مستوى x-z',
+          whyPoints: [
+            'معكوس القص هو القص في الاتجاه المعاكس `H_x⁻¹(θ) = H_x(-θ)`، والقص في `x` ثم `z` يبقي `y` ثابتاً ويُعتبر قصاً في مستوى `x - z`.'
+          ]
+        },
+        {
+          examKind: 'practice',
+          source: 'Lecture 10 (Slides 17–18)',
+          q: 'When three successive 3D transformations A, then B, then C are applied to a column-vector point p, the resulting point q is:',
+          options: ['q = A B C p', 'q = C B A p', 'q = B C A p', 'q = (A + B + C) p'],
+          correct: 1,
+          origin: 'الفصل 5 (محاضرة 10 · سلايد 18) — ترتيب تركيب التحويلات',
+          whyPoints: [
+            'في نظام المتجهات العمودية يُطبَّق التحويل الأقرب للنقطة (على اليمين) أولاً: `q = (C(B(Ap))) = C B A p`.'
+          ]
+        },
+        {
+          examKind: 'practice',
+          source: 'Lecture 10 (Slide 20)',
+          q: 'To rotate a 3D object about the z-axis passing through an arbitrary fixed point p_f, what is the composite 4×4 matrix?',
+          options: [
+            'M = T(-p_f) · R3_z(θ) · T(p_f)',
+            'M = T(p_f) · R3_z(θ) · T(-p_f)',
+            'M = R3_z(θ) · T(p_f) · T(-p_f)',
+            'M = T(p_f) · T(-p_f) · R3_z(θ)'
+          ],
+          correct: 1,
+          origin: 'الفصل 5 (محاضرة 10 · سلايد 20) — الدوران حول نقطة ثابتة',
+          whyPoints: [
+            'أولاً `T(-p_f)` لنقل النقطة للأصل (على اليمين)، ثم `R3_z(θ)`، ثم `T(p_f)` للإعادة (على اليسار).'
+          ]
+        },
+        {
+          examKind: 'practice',
+          source: 'Lecture 10 (Slide 27)',
+          q: 'In the composite matrix T(tx, ty, tz) · R3_z(θ) · T(-tx, -ty, -tz), what are the entries of Row 3?',
+          options: ['[0, 1, 0, 0]', '[0, 0, 1, tz]', '[0, 0, 1, 0]', '[0, 0, 1, -tz]'],
+          correct: 2,
+          origin: 'الفصل 5 (محاضرة 10 · سلايد 27) — تصحيح خطأ سلايد 24',
+          whyPoints: [
+            'في دوران `Z` يظل `z` ثابتاً و `-tz + tz = 0`، لذا الصف 3 هو `[0, 0, 1, 0]` (سلايد 24 فيها خطأ مطبعي صُحّح في سلايد 27).'
+          ]
+        },
+        {
+          examKind: 'practice',
+          source: 'Lecture 10 (Slides 28–29 Swap Alert)',
+          q: 'In the composite 3D rotation matrix about the Y-axis through general point (xg, yg, zg), which row is [0, 1, 0, 0] and what is Row 1 Column 4?',
+          options: [
+            'Row 1 is [0, 1, 0, 0] ; Row 1 Col 4 is 0',
+            'Row 2 is [0, 1, 0, 0] ; Row 1 Col 4 is -xg cos θ - zg sin θ + xg',
+            'Row 2 is [0, 1, 0, 0] ; Row 1 Col 4 is -xg cos θ + zg sin θ + xg',
+            'Row 3 is [0, 1, 0, 0] ; Row 1 Col 4 is -tx cos θ + ty sin θ + tx'
+          ],
+          correct: 1,
+          origin: 'الفصل 5 (محاضرة 10 · سلايد 29) — فخ تبديل عنوان سلايد 28 و 29',
+          whyPoints: [
+            'في دوران `Y`: الصف 2 هو `[0, 1, 0, 0]` (`y` ثابتة)، والصف 1 من `R3_y` هو `[cos θ, 0, +sin θ]`، فعند الضرب في `[-xg, -yg, -zg, 1]^T` وإضافة `xg` ينتج `-xg cos θ - zg sin θ + xg`.'
+          ]
+        },
+        {
+          examKind: 'practice',
+          source: 'Lecture 10 (Slide 25 Exercise — Full Essay)',
+          type: 'essay',
+          q: 'Derive the composite 4×4 matrices for 3D rotation about the x-axis and y-axis with general rotation point (a, b, c).',
+          promptAr: 'حل تمرين سلايد 25: اشتق المصفوفتين المركّبتين 4×4 للدوران حول محور X وحول محور Y بالنسبة للنقطة العامة (a, b, c).',
+          modelAnswerEn: [
+            'Formula: M = T(a, b, c) · R3(θ) · T(-a, -b, -c). First multiply T(a,b,c) · R3(θ) (places a, b, c into col 4), then multiply by T(-a,-b,-c).',
+            'X-axis M_x: Row1=[1, 0, 0, 0], Row2=[0, cosθ, -sinθ, -b cosθ + c sinθ + b], Row3=[0, sinθ, cosθ, -b sinθ - c cosθ + c], Row4=[0, 0, 0, 1].',
+            'Y-axis M_y: Row1=[cosθ, 0, sinθ, -a cosθ - c sinθ + a], Row2=[0, 1, 0, 0], Row3=[-sinθ, 0, cosθ, a sinθ - c cosθ + c], Row4=[0, 0, 0, 1].'
+          ],
+          origin: 'الفصل 5 (محاضرة 10 · سلايد 25 و 28 و 29) — تمرين الاشتقاق المتوقع',
+          whyPoints: [
+            'تذكر تنبيه السلايدات: سلايد 28 فيها اشتقاق محور `X` وسلايد 29 فيها اشتقاق محور `Y` (العنوانان مبدّلان في الـ PDF)!'
+          ]
+        },
+        {
+          examKind: 'practice',
+          source: 'Lecture 10 (Worked 3D Fixed-Point Z-Rotation & Shear Essay)',
+          type: 'essay',
+          q: 'Rotate point P(3, 1, 5) by 90° CCW about the z-axis passing through fixed point (1, 1, 2), then apply 3D x-shear H_x(45°) to the result.',
+          promptAr: 'دوّر النقطة P(3, 1, 5) بزاوية 90° حول محور Z المار بالنقطة (1, 1, 2)، ثم طبّق على الناتج قص 3D في اتجاه X بزاوية 45°.',
+          modelAnswerEn: [
+            'Step 1 (Fixed-Point Z-Rotation at (1,1,2) with cos90°=0, sin90°=1): Col4 = [-1(0)+1(1)+1, -1(1)-1(0)+1, 0, 1]^T = [2, 0, 0, 1]^T.',
+            'M_z = [[0,-1,0,2], [1,0,0,0], [0,0,1,0], [0,0,0,1]] -> P1 = M_z · [3,1,5,1]^T = [-1+2, 3, 5, 1]^T = (1, 3, 5).',
+            'Step 2 (3D x-Shear H_x(45°), cot 45° = 1): x" = 1 + 3(1) = 4, y" = 3, z" = 5 -> P" = (4, 3, 5).'
+          ],
+          origin: 'الفصل 5 (محاضرة 10 · سلايدات 14 و 27) — مسألة مركّبة شاملة',
+          whyPoints: [
+            'لاحظ ثبات `z = 5` في الخطوتين لأن دوران `Z` والـ `x-shear` لا يغيّران قيمة `z`!'
           ]
         }
       ]

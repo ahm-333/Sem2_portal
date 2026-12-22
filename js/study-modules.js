@@ -20,6 +20,7 @@
   add('computer-graphics', 'lecture', 7, 'Computer Graphics · Lecture 7: 2D Transformations #2 (Scaling, Composite & Reflection)', 'study/cg/lesson.html?lecture=7');
   add('computer-graphics', 'lecture', 8, 'Computer Graphics · Lecture 8: 2D Transformations Numerical Examples', 'study/cg/lesson.html?lecture=8');
   add('computer-graphics', 'lecture', 9, 'Computer Graphics · Lecture 9: 3D Transformations #1 (4x4 Matrices)', 'study/cg/lesson.html?lecture=9');
+  add('computer-graphics', 'lecture', 10, 'Computer Graphics · Lecture 10: 3D Transformations #2 (Y/Z Rotation, Shear & Composite)', 'study/cg/lesson.html?lecture=10');
   add('database-systems', 'lecture', 2, 'Database · Chapter 1', 'study/db/lesson.html?lecture=2', ['study/db/chapter-1.html']);
   add('database-systems', 'lecture', 3, 'Database · Chapter 2', 'study/db/lesson.html?lecture=3', ['study/db/chapter-2.html']);
   add('computer-architecture', 'lecture', 5, 'Input / Output & DMA', 'study/arch/chapter-7.html');

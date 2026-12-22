@@ -1,7 +1,7 @@
 {
   "head": "729f29150f95f580f4f12678223fdbfc62a338a6",
   "files": {
-    "js/courses-data.js": "5eee9b976f061aa51fe1e5e130fb1d53f4ad7c9ff3a36d9c0d586c18e554a031",
+    "js/courses-data.js": "01d696d132e5b776b1020d1f9d721b1c1496b873466b66786f0e1f986006a3bf",
     "js/schedule-data.js": "47448803fa0f545c33e927f29bcdadf46f84f80da8d408db772b079ec847a619",
     "js/lecture-explanations-data.js": "34faac751e92214171ab5529633922a43b7c90feb2918daa98625a740aec5bb8",
     "tools/pending-schedule.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
@@ -643,47 +643,102 @@
       "videoExplanations": [
         {
           "id": 1,
-          "title": "بلاي ليست م. أحمد سلطان - خوارزميات الرسم بالحاسوب و OpenGL",
-          "subtitle": "#2 Computer Graphics- DDA Line Algorithm Example and Code using openGL بالعربي",
-          "url": "https://youtu.be/Dn5If4zcDeI?si=OUGXLWeFLOtA7Usn",
-          "type": "playlist",
-          "typeArabic": "قائمة تشغيل عملية",
+          "title": "Chapter 1: Introduction — شرح الفصل الأول",
+          "subtitle": "مقدمة في الرسم بالحاسوب ومعمارية نظام الرسوميات والكاميرا والعين البشرية",
+          "url": "https://drive.google.com/file/d/10f3HFkCH-HGWvknj1GvPAvmVrZ3v1Aya/view",
+          "type": "video",
+          "typeArabic": "الفصل 1 · Google Drive",
           "language": "عربي",
-          "author": "أحمد سلطان",
-          "badge": "شرح خوارزميات وكود"
+          "author": "Google Drive",
+          "badge": "Chapter 1"
         },
         {
           "id": 2,
-          "title": "دورة الرسم بالحاسوب بالعربي (أشهر شرح) - إعداد Codeblocks و Freeglut",
-          "subtitle": "1 - Computer Graphics in Arabic || Install Codeblocks and Freeglut",
-          "url": "https://youtu.be/DItMw3CAkuU?si=UJp5pVwuvyiJNm3t",
+          "title": "Chapter 2 (Part 1): Basic Concepts — الفصل الثاني (الجزء الأول)",
+          "subtitle": "شرح المفاهيم الأساسية للرسم بالحاسوب — الجزء الأول",
+          "url": "https://drive.google.com/file/d/10n2AkleN5xyOCgKfsRh5kSsdePaA-1Pq/view",
           "type": "video",
-          "typeArabic": "فيديو وتطبيق",
+          "typeArabic": "الفصل 2 · الجزء 1 · Google Drive",
           "language": "عربي",
-          "author": "أشهر مصدر عربي للمادة",
-          "badge": "تثبيت بيئة العمل"
+          "author": "Google Drive",
+          "badge": "Chapter 2 · Part 1"
         },
         {
           "id": 3,
-          "title": "OpenGL Course - Create 3D and 2D Graphics With C++ (freeCodeCamp)",
-          "subtitle": "دورة احترافية شاملة للرسم ثنائي وثلاثي الأبعاد باستخدام OpenGL ولغة C++",
-          "url": "https://youtu.be/45MIykWJ-C4?si=Ffxsz3BS3CEjin0f",
+          "title": "Chapter 2 (Part 2): Basic Concepts — الفصل الثاني (الجزء الثاني)",
+          "subtitle": "استكمال شرح المفاهيم الأساسية للرسم بالحاسوب — الجزء الثاني",
+          "url": "https://drive.google.com/file/d/10mvb8knNVAeKGnn5k6UHUdPtMXJccbs-/view",
           "type": "video",
-          "typeArabic": "دورة مكثفة",
-          "language": "English",
-          "author": "freeCodeCamp",
-          "badge": "شرح إنجليزي شامل"
+          "typeArabic": "الفصل 2 · الجزء 2 · Google Drive",
+          "language": "عربي",
+          "author": "Google Drive",
+          "badge": "Chapter 2 · Part 2"
         },
         {
           "id": 4,
-          "title": "OpenGL with C++: Intro and Setup (The Cherno)",
-          "subtitle": "السلسلة الشهيرة للمهندس The Cherno لتأسيس وبرمجة رسوميات OpenGL الحديثة",
-          "url": "https://youtu.be/4m9RHfdUU_M?si=c6J1ULf6ZTTrU3hS",
-          "type": "playlist",
-          "typeArabic": "قائمة تشغيل",
-          "language": "English",
-          "author": "The Cherno",
-          "badge": "مستوى متقدم"
+          "title": "Chapter 3 (Part 1): Line Drawing — رسم الخط المستقيم",
+          "subtitle": "شرح أوليات الإخراج وخوارزميات رسم الخط المستقيم DDA و Bresenham",
+          "url": "https://drive.google.com/file/d/1xtgb2fAJ3tNY8VIcwizf20AviqGPjouC/view",
+          "type": "video",
+          "typeArabic": "الفصل 3 · الجزء 1 · Google Drive",
+          "language": "عربي",
+          "author": "Google Drive",
+          "badge": "Chapter 3 · Part 1"
+        },
+        {
+          "id": 5,
+          "title": "Chapter 3 (Part 2): Circle Drawing — رسم الدائرة",
+          "subtitle": "شرح خوارزمية رسم الدائرة ونقطة المنتصف Midpoint Circle",
+          "url": "https://drive.google.com/file/d/1k8PFh5aXoxzgIZmyGbivykb8tS8q48V7/view",
+          "type": "video",
+          "typeArabic": "الفصل 3 · الجزء 2 · Google Drive",
+          "language": "عربي",
+          "author": "Google Drive",
+          "badge": "Chapter 3 · Part 2"
+        },
+        {
+          "id": 7,
+          "title": "Chapter 4 (Part 1): 2D Transformations — التحويلات ثنائية الأبعاد",
+          "subtitle": "الشرح الكامل للفصل الرابع: الإزاحة والدوران والتكبير والتحويلات المركبة",
+          "url": "https://drive.google.com/file/d/1DSrvr-kSZiYoZr1ADJNyvbMDPVwNTUWg/view",
+          "type": "video",
+          "typeArabic": "الفصل 4 · الجزء 1 · Google Drive",
+          "language": "عربي",
+          "author": "Google Drive",
+          "badge": "Chapter 4 · Part 1"
+        },
+        {
+          "id": 8,
+          "title": "Chapter 4 (Part 2): Special Cases & Examples — حالات خاصة وأمثلة",
+          "subtitle": "شرح الحالات الخاصة والأمثلة التطبيقية للتحويلات ثنائية الأبعاد",
+          "url": "https://youtu.be/b8yxRV56gOA?si=Duqofno7T71_Hb_M",
+          "type": "video",
+          "typeArabic": "الفصل 4 · الجزء 2 · YouTube",
+          "language": "عربي",
+          "author": "YouTube",
+          "badge": "Chapter 4 · Part 2"
+        },
+        {
+          "id": 9,
+          "title": "Chapter 5 (Part 1): 3D Transformations — التحويلات ثلاثية الأبعاد (الجزء الأول)",
+          "subtitle": "شرح د. ياسمين خضر: التحجيم والدوران ثلاثي الأبعاد ومعكوسهما ومقدمة القص (3D Scaling, Rotation & Shear Intro)",
+          "url": "https://drive.google.com/file/d/1-wUjznZS73x5KpPaFLInyYZeqhRMnYqw/view",
+          "type": "video",
+          "typeArabic": "الفصل 5 · الجزء 1 · Google Drive",
+          "language": "عربي",
+          "author": "Google Drive",
+          "badge": "Chapter 5 · Part 1"
+        },
+        {
+          "id": 10,
+          "title": "Chapter 5 (Part 2): 3D Shear & Composite Transformations — القص والتركيب والدوران حول نقطة عامة",
+          "subtitle": "استكمال شرح د. ياسمين خضر: القص ثلاثي الأبعاد ودمج التحويلات والتحجيم والدوران حول نقطة عامة",
+          "url": "https://drive.google.com/file/d/1pmW5UTFsAvedC2cmq_k-zwtw1byFW9f8/view",
+          "type": "video",
+          "typeArabic": "الفصل 5 · الجزء 2 · Google Drive",
+          "language": "عربي",
+          "author": "Google Drive",
+          "badge": "Chapter 5 · Part 2"
         }
       ],
       "lectures": [
@@ -691,130 +746,248 @@
           "id": 1,
           "chapter": "Lecture 1",
           "title": "Introduction to Computer Graphics",
-          "arabicTitle": "مقدمة في الرسم بالحاسوب ومفاهيمه وتطبيقاته الحديثة",
+          "arabicTitle": "مقدمة في الرسم بالحاسوب، نظام الرسوميات، الكاميرا المثقوبة والعين البشرية",
           "doctor": "سلايدات موحدة للدفعة",
           "doctorNote": "B1 • B2 • B3",
           "week": 1,
           "date": "المحاضرة 1",
           "fileType": "pdf",
-          "pages": 35,
-          "size": "Google Drive PDF",
+          "pages": 58,
+          "size": "1.5 MB",
           "driveId": "1Wzhbg1Qvqf17M2TYy3LfAAkyOLb1M_ji",
           "driveViewUrl": "https://drive.google.com/file/d/1Wzhbg1Qvqf17M2TYy3LfAAkyOLb1M_ji/view",
           "drivePreviewUrl": "https://drive.google.com/file/d/1Wzhbg1Qvqf17M2TYy3LfAAkyOLb1M_ji/preview",
           "driveDownloadUrl": "https://drive.google.com/uc?export=download&id=1Wzhbg1Qvqf17M2TYy3LfAAkyOLb1M_ji",
-          "pdfUrl": "https://drive.google.com/file/d/1Wzhbg1Qvqf17M2TYy3LfAAkyOLb1M_ji/preview",
+          "pdfUrl": "materials/cg/CG_01_Intro_2024_2025.pdf",
+          "localFile": "materials/cg/CG_01_Intro_2024_2025.pdf",
+          "studyManualUrl": "study/cg/lesson.html?lecture=1",
           "topics": [
-            "What is Computer Graphics?",
-            "Applications: CAD, Presentation Graphics, Virtual Reality, Visualization",
-            "Image Processing vs Computer Graphics",
-            "Graphics Pipeline & Display Technologies Overview"
+            "Applications of Computer Graphics (Display, Design, Simulation, GUI)",
+            "Graphics System Architecture (CPU, GPU, Memory, Frame Buffer)",
+            "Pixels, Bit Depth & Full-Color Systems (24-bit)",
+            "CRT Displays & Input Devices",
+            "Pinhole Camera Geometry, Human Visual System & 3D APIs"
           ],
-          "notes": "سلايدات المحاضرة المعتمدة الرسمية لعام 2024-2025 على Google Drive"
+          "notes": "CG_01_intro_2024_2025.pdf — السلايدات الرسمية المعتمدة للمحاضرة الأولى"
         },
         {
           "id": 2,
           "chapter": "Lecture 2",
-          "title": "Basic Concepts & Graphic Displays",
-          "arabicTitle": "المفاهيم الأساسية وشاشات العرض الرسومية (Raster vs Random Scan)",
+          "title": "Basic Concepts of Computer Graphics",
+          "arabicTitle": "المفاهيم الأساسية للرسم بالحاسوب ووظائف الرسوميات وأنظمة الألوان",
           "doctor": "سلايدات موحدة للدفعة",
           "doctorNote": "B1 • B2 • B3",
           "week": 2,
           "date": "المحاضرة 2",
           "fileType": "pdf",
           "pages": 42,
-          "size": "Google Drive PDF",
+          "size": "369 KB",
           "driveId": "1R4yUCGrZbiFwiTp55dZ1jDkIQOs1uoMh",
           "driveViewUrl": "https://drive.google.com/file/d/1R4yUCGrZbiFwiTp55dZ1jDkIQOs1uoMh/view",
           "drivePreviewUrl": "https://drive.google.com/file/d/1R4yUCGrZbiFwiTp55dZ1jDkIQOs1uoMh/preview",
           "driveDownloadUrl": "https://drive.google.com/uc?export=download&id=1R4yUCGrZbiFwiTp55dZ1jDkIQOs1uoMh",
-          "pdfUrl": "https://drive.google.com/file/d/1R4yUCGrZbiFwiTp55dZ1jDkIQOs1uoMh/preview",
+          "pdfUrl": "materials/cg/CG_02_Basic_Concepts_2024_2025.pdf",
+          "localFile": "materials/cg/CG_02_Basic_Concepts_2024_2025.pdf",
+          "studyManualUrl": "study/cg/lesson.html?lecture=2",
           "topics": [
-            "Cathode Ray Tube (CRT) Principles",
-            "Raster Scan Displays & Frame Buffer",
-            "Random Scan (Vector) Displays",
-            "Color CRT & Shadow Mask Method",
-            "Flat Panel Displays & Resolution Concepts"
+            "Graphics Functions & Programmer APIs",
+            "Primitives, Attributes, Viewing & Control Functions",
+            "Geometric Entities & Triangulation",
+            "Color Models (Additive RGB vs Subtractive CMY/CMYK)",
+            "Raster vs Vector & Resolution Concepts"
           ],
-          "notes": "سلايدات المحاضرة المعتمدة الرسمية لعام 2024-2025 على Google Drive"
+          "notes": "CG_02_Basic Concepts_2024_2025.pdf — السلايدات الرسمية المعتمدة للمحاضرة الثانية"
         },
         {
           "id": 3,
           "chapter": "Lecture 3",
-          "title": "Output Primitives & Line Drawing Algorithms",
-          "arabicTitle": "الرسم الأساسي وخوارزميات رسم الخط المستقيم (DDA & Bresenham)",
+          "title": "Chapter 3: Output Primitives (Lines — DDA & Bresenham)",
+          "arabicTitle": "أوليات الإخراج وخوارزميات رسم الخط المستقيم (DDA & Bresenham)",
           "doctor": "سلايدات موحدة للدفعة",
           "doctorNote": "B1 • B2 • B3",
           "week": 3,
           "date": "المحاضرة 3",
           "fileType": "pdf",
-          "pages": 48,
-          "size": "Google Drive PDF",
+          "pages": 30,
+          "size": "1.1 MB",
           "driveId": "1GyZrogRCLyJiuTh0vBY-olOwY-BADYt6",
           "driveViewUrl": "https://drive.google.com/file/d/1GyZrogRCLyJiuTh0vBY-olOwY-BADYt6/view",
           "drivePreviewUrl": "https://drive.google.com/file/d/1GyZrogRCLyJiuTh0vBY-olOwY-BADYt6/preview",
           "driveDownloadUrl": "https://drive.google.com/uc?export=download&id=1GyZrogRCLyJiuTh0vBY-olOwY-BADYt6",
-          "pdfUrl": "https://drive.google.com/file/d/1GyZrogRCLyJiuTh0vBY-olOwY-BADYt6/preview",
+          "pdfUrl": "materials/cg/CG_03_Output_Primitives_2024_2025.pdf",
+          "localFile": "materials/cg/CG_03_Output_Primitives_2024_2025.pdf",
+          "studyManualUrl": "study/cg/lesson.html?lecture=3",
           "topics": [
-            "Scan Conversion & Rasterization",
+            "Point Plotting & Scan Conversion",
+            "Stair-Step Effect (Jaggies) & Antialiasing",
             "Digital Differential Analyzer (DDA) Algorithm",
-            "Bresenham's Line Drawing Algorithm",
-            "Derivation of Decision Parameter",
-            "Slope Conditions (|m| < 1 & |m| > 1)"
+            "Bresenham's Line Drawing Algorithm & Decision Parameter",
+            "Slope Conditions (|m| < 1 & |m| >= 1)"
           ],
-          "notes": "سلايدات المحاضرة المعتمدة الرسمية لعام 2024-2025 على Google Drive"
+          "notes": "CG_03_Output Primitives_2024_2025.pdf — السلايدات الرسمية المعتمدة للمحاضرة الثالثة"
         },
         {
           "id": 4,
           "chapter": "Lecture 4",
-          "title": "Output Primitives: Circle Drawing Algorithms",
-          "arabicTitle": "خوارزميات رسم الدائرة (خوارزمية نقطة المنتصف Midpoint Circle)",
+          "title": "Chapter 3: Output Primitives #2 (Circle-Generating Algorithms)",
+          "arabicTitle": "خوارزميات رسم الدائرة (التماثل الثماني وخوارزمية نقطة المنتصف Midpoint Circle)",
           "doctor": "سلايدات موحدة للدفعة",
           "doctorNote": "B1 • B2 • B3",
           "week": 4,
           "date": "المحاضرة 4",
           "fileType": "pdf",
-          "pages": 36,
-          "size": "Google Drive PDF",
+          "pages": 27,
+          "size": "836 KB",
           "driveId": "16Jne0nkFuOXmIFqPGtq-3gh78RwiQ3XI",
           "driveViewUrl": "https://drive.google.com/file/d/16Jne0nkFuOXmIFqPGtq-3gh78RwiQ3XI/view",
           "drivePreviewUrl": "https://drive.google.com/file/d/16Jne0nkFuOXmIFqPGtq-3gh78RwiQ3XI/preview",
           "driveDownloadUrl": "https://drive.google.com/uc?export=download&id=16Jne0nkFuOXmIFqPGtq-3gh78RwiQ3XI",
-          "pdfUrl": "https://drive.google.com/file/d/16Jne0nkFuOXmIFqPGtq-3gh78RwiQ3XI/preview",
+          "pdfUrl": "materials/cg/CG_04_Output_Primitives_Circle.pdf",
+          "localFile": "materials/cg/CG_04_Output_Primitives_Circle.pdf",
+          "studyManualUrl": "study/cg/lesson.html?lecture=4",
           "topics": [
-            "Properties of Circles",
-            "Eight-Way Symmetry of a Circle",
+            "Properties of Circles & Polar Coordinates",
+            "Eight-Way (Octant) Symmetry of a Circle",
             "Midpoint Circle Algorithm Derivation",
             "Initial Decision Parameter P0",
             "Step-by-step Pixel Selection & Examples"
           ],
-          "notes": "سلايدات المحاضرة المعتمدة الرسمية على Google Drive"
+          "notes": "CG_04_Output Primitives_Circle.pdf — السلايدات الرسمية المعتمدة للمحاضرة الرابعة"
         },
         {
-          "id": 5,
-          "chapter": "Lecture 5",
-          "title": "Output Primitives: Ellipse Drawing Algorithms",
-          "arabicTitle": "خوارزميات رسم القطع الناقص (خوارزمية نقطة المنتصف Midpoint Ellipse)",
+          "id": 6,
+          "chapter": "Lecture 6",
+          "title": "Chapter 4: 2D Transformations #1 (Translation & Rotation)",
+          "arabicTitle": "التحويلات الهندسية ثنائية الأبعاد — الجزء الأول (الإزاحة والدوران والإحداثيات المتجانسة)",
           "doctor": "سلايدات موحدة للدفعة",
           "doctorNote": "B1 • B2 • B3",
-          "week": 5,
-          "date": "المحاضرة 5",
+          "week": 6,
+          "date": "المحاضرة 6",
           "fileType": "pdf",
-          "pages": 34,
-          "size": "Google Drive PDF",
-          "driveId": "19n0MoSKaI6x2mU1aEuF5WENPTCiLjIHz",
-          "driveViewUrl": "https://drive.google.com/file/d/19n0MoSKaI6x2mU1aEuF5WENPTCiLjIHz/view",
-          "drivePreviewUrl": "https://drive.google.com/file/d/19n0MoSKaI6x2mU1aEuF5WENPTCiLjIHz/preview",
-          "driveDownloadUrl": "https://drive.google.com/uc?export=download&id=19n0MoSKaI6x2mU1aEuF5WENPTCiLjIHz",
-          "pdfUrl": "https://drive.google.com/file/d/19n0MoSKaI6x2mU1aEuF5WENPTCiLjIHz/preview",
+          "pages": 19,
+          "size": "477 KB",
+          "pdfUrl": "materials/cg/CG_06_2D_Transformations_1.pdf",
+          "localFile": "materials/cg/CG_06_2D_Transformations_1.pdf",
+          "studyManualUrl": "study/cg/lesson.html?lecture=6",
+          "drivePreviewUrl": "materials/cg/CG_06_2D_Transformations_1.pdf",
+          "driveViewUrl": "materials/cg/CG_06_2D_Transformations_1.pdf",
+          "driveDownloadUrl": "materials/cg/CG_06_2D_Transformations_1.pdf",
           "topics": [
-            "Properties of Ellipses & Four-Way Symmetry",
-            "Midpoint Ellipse Algorithm",
-            "Region 1 vs Region 2 Decision Parameters",
-            "Derivative and Boundary Conditions",
-            "Tracing and Computational Examples"
+            "2D Translation Equations & Matrix Form",
+            "Translating Lines, Circles & Curved Objects",
+            "Homogeneous Coordinates & 3x3 Translation Matrix",
+            "2D Rotation (Counterclockwise vs Clockwise)",
+            "Polar Derivation & 3x3 Rotation Matrix"
           ],
-          "notes": "سلايدات المحاضرة المعتمدة الرسمية (Updated) على Google Drive"
+          "notes": "CG_06_2D_Transformations_2024#1.pdf — مرفوع محلياً للمعاينة والتحميل المباشر"
+        },
+        {
+          "id": 7,
+          "chapter": "Lecture 7",
+          "title": "Chapter 4: 2D Transformations #2 (Scaling, Composite & Reflection)",
+          "arabicTitle": "التحويلات الهندسية ثنائية الأبعاد — الجزء الثاني (التكبير والتصغير، التحويلات المركبة والانعكاس)",
+          "doctor": "سلايدات موحدة للدفعة",
+          "doctorNote": "B1 • B2 • B3",
+          "week": 7,
+          "date": "المحاضرة 7",
+          "fileType": "pdf",
+          "pages": 21,
+          "size": "326 KB",
+          "pdfUrl": "materials/cg/CG_07_2D_Transformations_2.pdf",
+          "localFile": "materials/cg/CG_07_2D_Transformations_2.pdf",
+          "studyManualUrl": "study/cg/lesson.html?lecture=7",
+          "drivePreviewUrl": "materials/cg/CG_07_2D_Transformations_2.pdf",
+          "driveViewUrl": "materials/cg/CG_07_2D_Transformations_2.pdf",
+          "driveDownloadUrl": "materials/cg/CG_07_2D_Transformations_2.pdf",
+          "topics": [
+            "2D Scaling (Uniform vs Non-Uniform)",
+            "3x3 Scaling Matrix in Homogeneous Coordinates",
+            "Composite Transformations (Successive Translations & Rotations)",
+            "Pivot-Point Rotation & Fixed-Point Scaling",
+            "2D Reflection about X-Axis & Y-Axis"
+          ],
+          "notes": "CG_07_2D_Transformations_2021#2.pdf — مرفوع محلياً للمعاينة والتحميل المباشر"
+        },
+        {
+          "id": 8,
+          "chapter": "Lecture 8",
+          "title": "Chapter 4: 2D Transformations — Numerical Examples & Reflections",
+          "arabicTitle": "التحويلات الهندسية ثنائية الأبعاد — أمثلة رقمية وحالات الانعكاس حول الخطوط المائلة",
+          "doctor": "سلايدات موحدة للدفعة",
+          "doctorNote": "B1 • B2 • B3",
+          "week": 8,
+          "date": "المحاضرة 8",
+          "fileType": "pdf",
+          "pages": 28,
+          "size": "513 KB",
+          "pdfUrl": "materials/cg/CG_08_2D_Transformations_Numerical_Examples.pdf",
+          "localFile": "materials/cg/CG_08_2D_Transformations_Numerical_Examples.pdf",
+          "studyManualUrl": "study/cg/lesson.html?lecture=8",
+          "drivePreviewUrl": "materials/cg/CG_08_2D_Transformations_Numerical_Examples.pdf",
+          "driveViewUrl": "materials/cg/CG_08_2D_Transformations_Numerical_Examples.pdf",
+          "driveDownloadUrl": "materials/cg/CG_08_2D_Transformations_Numerical_Examples.pdf",
+          "topics": [
+            "Second Reflection Case: Reflection about Diagonal Line (y = x)",
+            "Two Equivalent Matrix Compositions for Diagonal Reflection",
+            "Third Reflection Case: Arbitrary Line Reflection (y = mx + b)",
+            "Step-by-Step Matrix Multiplication Examples",
+            "Polygon Reflection Exercises"
+          ],
+          "notes": "CG_08_2D_Transformations_2026#6_Numerical_Examples.pdf — مرفوع محلياً للمعاينة والتحميل المباشر"
+        },
+        {
+          "id": 9,
+          "chapter": "Lecture 9",
+          "title": "Chapter 5: 3D Transformations #1 (Translation, Scaling & Rotation)",
+          "arabicTitle": "التحويلات الهندسية ثلاثية الأبعاد — الجزء الأول (نظام اليد اليمنى، الإزاحة، التكبير، والدوران)",
+          "doctor": "سلايدات موحدة للدفعة",
+          "doctorNote": "B1 • B2 • B3",
+          "week": 9,
+          "date": "المحاضرة 9",
+          "fileType": "pdf",
+          "pages": 24,
+          "size": "500 KB",
+          "pdfUrl": "materials/cg/CG_09_3D_Transformations_1.pdf",
+          "localFile": "materials/cg/CG_09_3D_Transformations_1.pdf",
+          "studyManualUrl": "study/cg/lesson.html?lecture=9",
+          "drivePreviewUrl": "materials/cg/CG_09_3D_Transformations_1.pdf",
+          "driveViewUrl": "materials/cg/CG_09_3D_Transformations_1.pdf",
+          "driveDownloadUrl": "materials/cg/CG_09_3D_Transformations_1.pdf",
+          "topics": [
+            "3D Coordinate Systems & Right-Hand Reference System",
+            "3D Translation Matrix (4x4) & Inverse Translation",
+            "3D Scaling (Magnification vs Reduction) & Inverse Scaling",
+            "3D Rotation Axes (Pitch, Yaw, Roll)",
+            "3D Rotation about X-Axis & Inverse Rotation"
+          ],
+          "notes": "CG_09_3D_Transformations_2026#1.pdf — مرفوع محلياً للمعاينة والتحميل المباشر"
+        },
+        {
+          "id": 10,
+          "chapter": "Lecture 10",
+          "title": "Chapter 5: 3D Transformations #2 (Y/Z Rotation, 3D Shear & Composite Fixed-Point)",
+          "arabicTitle": "التحويلات الهندسية ثلاثية الأبعاد — الجزء الثاني (دوران Y و Z، القص 3D Shear، والتركيب حول نقطة ثابتة)",
+          "doctor": "سلايدات موحدة للدفعة",
+          "doctorNote": "B1 • B2 • B3",
+          "week": 10,
+          "date": "المحاضرة 10",
+          "fileType": "pdf",
+          "pages": 29,
+          "size": "622 KB",
+          "pdfUrl": "materials/cg/CG_10_3D_Transformations_2.pdf",
+          "localFile": "materials/cg/CG_10_3D_Transformations_2.pdf",
+          "studyManualUrl": "study/cg/lesson.html?lecture=10",
+          "drivePreviewUrl": "materials/cg/CG_10_3D_Transformations_2.pdf",
+          "driveViewUrl": "materials/cg/CG_10_3D_Transformations_2.pdf",
+          "driveDownloadUrl": "materials/cg/CG_10_3D_Transformations_2.pdf",
+          "topics": [
+            "3D Rotation about Y-Axis (R3_y) & Z-Axis (R3_z) with Inverses",
+            "3D x-Shear Matrix H_x(θ) using cot θ & Inverse H_x(-θ)",
+            "Concatenation of 3D Transformations (q = C · B · A · p)",
+            "3D Rotation & Non-Uniform Scaling about a General Fixed Point",
+            "Composite 4x4 Matrix Derivations & Slide 24/28/29 Exam Corrections"
+          ],
+          "notes": "CG_10_3D_Transformations_2026#2.pdf — مرفوع محلياً للمعاينة والتحميل المباشر"
         }
       ],
       "sections": [
@@ -1091,7 +1264,98 @@
           "details": "تاسك عملي مطلوب لتطبيق الـ Translation و Rotation معاً وتوليد الأشكال المركبة من إعداد م. رحمه أحمد."
         }
       ],
-      "resources": [],
+      "resources": [
+        {
+          "id": 1,
+          "title": "ملخص المحاضرة 1: المقدمة ونظم التصوير",
+          "type": "58 سلايد",
+          "format": "تفاعلي + طباعة",
+          "year": "الفصل 1",
+          "icon": "book-marked",
+          "notes": "التطبيقات، الـ Frame Buffer، الكاميرا، والـ API.",
+          "fileUrl": "study/cg/summary.html?lecture=1"
+        },
+        {
+          "id": 2,
+          "title": "ملخص المحاضرة 2: الدوال السبعة والألوان",
+          "type": "42 سلايد",
+          "format": "تفاعلي + طباعة",
+          "year": "الفصل 2",
+          "icon": "book-marked",
+          "notes": "الدوال السبعة، المضلعات، النصوص، و RGB/CMY.",
+          "fileUrl": "study/cg/summary.html?lecture=2"
+        },
+        {
+          "id": 3,
+          "title": "ملخص المحاضرة 3: رسم الخط (Bresenham)",
+          "type": "30 سلايد",
+          "format": "تفاعلي + طباعة",
+          "year": "الفصل 3 · 1",
+          "icon": "book-marked",
+          "notes": "قوانين Bresenham وجدول المثال وتصحيح سلايد 22.",
+          "fileUrl": "study/cg/summary.html?lecture=3"
+        },
+        {
+          "id": 4,
+          "title": "ملخص المحاضرة 4: رسم الدائرة (Midpoint Circle)",
+          "type": "27 سلايد",
+          "format": "تفاعلي + طباعة",
+          "year": "الفصل 3 · 2",
+          "icon": "book-marked",
+          "notes": "التماثل الثماني، القوانين، وجدول r = 10.",
+          "fileUrl": "study/cg/summary.html?lecture=4"
+        },
+        {
+          "id": 6,
+          "title": "ملخص المحاضرة 6: التحويلات 2D (الإزاحة والدوران)",
+          "type": "19 سلايد",
+          "format": "تفاعلي + طباعة",
+          "year": "الفصل 4 · 1",
+          "icon": "book-marked",
+          "notes": "الإحداثيات المتجانسة 3×3 واشتقاق الدوران.",
+          "fileUrl": "study/cg/summary.html?lecture=6"
+        },
+        {
+          "id": 7,
+          "title": "ملخص المحاضرة 7: التحجيم والتركيب والانعكاس",
+          "type": "21 سلايد",
+          "format": "تفاعلي + طباعة",
+          "year": "الفصل 4 · 2",
+          "icon": "book-marked",
+          "notes": "Scaling، ترتيب T·R، و Pivot/Fixed Point.",
+          "fileUrl": "study/cg/summary.html?lecture=7"
+        },
+        {
+          "id": 8,
+          "title": "ملخص المحاضرة 8: الانعكاس حول y=x و y=ax+b",
+          "type": "28 سلايد",
+          "format": "تفاعلي + طباعة",
+          "year": "الفصل 4 · 3",
+          "icon": "book-marked",
+          "notes": "الخطوات الخمس وتصحيح السلايدات وحل فاينل 2026.",
+          "fileUrl": "study/cg/summary.html?lecture=8"
+        },
+        {
+          "id": 9,
+          "title": "ملخص المحاضرة 9: التحويلات ثلاثية الأبعاد (3D)",
+          "type": "24 سلايد",
+          "format": "تفاعلي + طباعة",
+          "year": "الفصل 5 · 1",
+          "icon": "book-marked",
+          "notes": "اليد اليمنى، مصفوفات 4×4، والإزاحة والتحجيم ودوران X.",
+          "fileUrl": "study/cg/summary.html?lecture=9"
+        },
+        {
+          "id": 10,
+          "title": "ملخص المحاضرة 10: دوران Y و Z، القص 3D Shear، والتركيب",
+          "type": "29 سلايد",
+          "format": "تفاعلي + طباعة",
+          "year": "الفصل 5 · 2",
+          "icon": "book-marked",
+          "notes": "R3_y و R3_z، قص cot θ، النقطة الثابتة وتصحيح سلايد 28/29.",
+          "fileUrl": "study/cg/summary.html?lecture=10"
+        }
+      ],
       "sectionsDriveFolderUrl": "https://drive.google.com/drive/folders/1QLwePQh_D3P7XXZ9J7Dbzo0WvsVcY3nB",
       "sectionsDriveFolderTitle": "مجلد درايف سكاشن الرسم بالحاسوب",
       "sectionsDriveFolders": [
@@ -1114,53 +1378,7 @@
           "ta": "م. رحمه أحمد"
         }
       ],
-      "practicalResources": [
-        {
-          "id": 1,
-          "title": "برنامج Code::Blocks مجهز ومعد لمعمل الرسم بالحاسوب",
-          "type": "بيئة تطوير (IDE)",
-          "year": "حزمة التثبيت الرسمية",
-          "size": "ملف مضغوط ZIP",
-          "notes": "نسخة برنامج Code::Blocks مع الكومبايلر وإعدادات الرسم بالحاسوب للسكاشن",
-          "fileUrl": "https://drive.google.com/uc?export=download&id=1-CELkjPqfrK0MOD7kjBrEH0TZRkz1GjW",
-          "folderUrl": "https://drive.google.com/file/d/1-CELkjPqfrK0MOD7kjBrEH0TZRkz1GjW/view",
-          "badge": "برنامج المعمل"
-        },
-        {
-          "id": 2,
-          "title": "مكتبة FreeGLUT الجاهزة للتضمين في C++",
-          "type": "مكتبة برمجية (Graphics Library)",
-          "year": "حزمة FreeGLUT",
-          "size": "ملف مضغوط ZIP",
-          "notes": "ملفات الرأس والـ DLLs لمكتبة FreeGLUT لربطها ببرنامج Code::Blocks",
-          "fileUrl": "https://drive.google.com/uc?export=download&id=1XRDkjJNm5xYOqGBazLz5WGIBHAIkWFfa",
-          "folderUrl": "https://drive.google.com/file/d/1XRDkjJNm5xYOqGBazLz5WGIBHAIkWFfa/view",
-          "badge": "مكتبة OpenGL"
-        },
-        {
-          "id": 3,
-          "title": "حزمة أكواد المعامل والسكاشن الجاهزة (Labs Code)",
-          "type": "أكواد برمجية جاهزة",
-          "year": "أكواد السكاشن",
-          "size": "ملف مضغوط ZIP",
-          "notes": "مجموعة الأكواد البرمجية للسكاشن والمعامل لتجربتها مباشرة والتعديل عليها",
-          "fileUrl": "https://drive.google.com/uc?export=download&id=18BjE8GGnOTLErnzPPeGMht7d51mqMpxH",
-          "folderUrl": "https://drive.google.com/file/d/18BjE8GGnOTLErnzPPeGMht7d51mqMpxH/view",
-          "badge": "أكواد السكاشن"
-        },
-        {
-          "id": 4,
-          "title": "كود main.cpp الأساسي للرسم والتلوين في OpenGL",
-          "type": "ملف كود C++",
-          "year": "م. رحمه أحمد",
-          "ta": "م. رحمه أحمد",
-          "size": "كود مصدري",
-          "notes": "كود البداية الجاهز للتعديل عليه ورسم المضلعات وإضافة الألوان",
-          "fileUrl": "https://drive.google.com/file/d/17eAdehJFzRtxaDqMO9HMCFx12C29CC0W/view",
-          "folderUrl": "https://drive.google.com/file/d/17eAdehJFzRtxaDqMO9HMCFx12C29CC0W/view",
-          "badge": "كود عملي"
-        }
-      ]
+      "practicalResources": []
     },
     {
       "id": "database-systems",
@@ -2771,5 +2989,5 @@
       "resources": []
     }
   ],
-  "coursesDataSha256": "5eee9b976f061aa51fe1e5e130fb1d53f4ad7c9ff3a36d9c0d586c18e554a031"
+  "coursesDataSha256": "01d696d132e5b776b1020d1f9d721b1c1496b873466b66786f0e1f986006a3bf"
 }

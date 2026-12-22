@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
 
-  root.CG_SUMMARY_ORDER = ['1', '2', '3', '4', '6', '7', '8', '9'];
+  root.CG_SUMMARY_ORDER = ['1', '2', '3', '4', '6', '7', '8', '9', '10'];
 
   root.CG_SUMMARIES = {
     /* ========================================================================
@@ -1727,6 +1727,120 @@
           q: 'What are the inverse matrices for 3D Translation, 3D Scaling, and 3D Rotation?',
           answer: 'T(-tx, -ty, -tz), S(1/sx, 1/sy, 1/sz), and R(-θ) = Rᵀ(θ).',
           whyPoints: ['تبديل الإشارة للإزاحة، المقلوب للتحجيم، والمدوّر للدوران.']
+        }
+      ]
+    },
+
+    /* ========================================================================
+       SUMMARY 10 — CHAPTER 5 (PART 2): 3D TRANSFORMATIONS #2 (29 SLIDES)
+       ======================================================================== */
+    '10': {
+      id: '10',
+      badgeCode: 'CS222 · CH5 #2 SUMMARY',
+      shortTab: 'الفصل 5 · 2 (Shear والتركيب)',
+      shortTitle: 'ملخص المحاضرة 10 — دوران Y و Z، القص 3D Shear، والتركيب حول نقطة ثابتة',
+      kicker: 'الملخص الشامل للمحاضرة العاشرة (Chapter 5 · Part 2)',
+      title: 'استكمال التحويلات 3D: دوران Y و Z، القص 3D Shear، التركيب، والدوران والتحجيم حول نقطة عامة',
+      leadPoints: [
+        'يغطي كل الـ 29 سلايد: مصفوفات الدوران `R3_y(θ)` و `R3_z(θ)` ومعكوسهما `R(-θ) = Rᵀ(θ)`، مع فخ إشارة `sin θ` في `R3_y`.',
+        'يشرح القص ثلاثي الأبعاد `3D x-Shear` بمعادلة `x\' = x + y cot θ` ومعكوسه `H_x(-θ)` والقص في مستوى `x-z`.',
+        'يلخص تركيب التحويلات (`q = C·B·A·p`) واشتقاق مصفوفات التحجيم والدوران حول نقطة عامة — مع **تصحيح أخطاء السلايدات 24 و 28 و 29**!'
+      ],
+      slidesCount: '29 سلايد',
+      readTime: '6 دقائق',
+      lessonUrl: 'lesson.html?lecture=10',
+      masteryUrl: 'transform-3d-mastery.html',
+      masteryLabel: 'دليل مسائل التحويلات 3D',
+      roadmap: [
+        {
+          title: 'الدوران حول Y و Z ومعكوسهما (Slides 1–9)',
+          points: [
+            '`R3_y(θ)`: `y` ثابت، صف 1 فيه `+sin θ` وصف 3 فيه `-sin θ` (`x\' = x cos θ + z sin θ`, `z\' = -x sin θ + z cos θ`).',
+            '`R3_z(θ)`: `z` ثابت، نفس مصفوفة دوران 2D في الركن العلوي الأيسر (`x\' = x cos θ - y sin θ`, `y\' = x sin θ + y cos θ`).',
+            'الدوران تحويل جسم صلب (`Rigid-Body`) بلا تشويه، ومعكوسه دائماً `R⁻¹(θ) = R(-θ) = Rᵀ(θ)`.'
+          ]
+        },
+        {
+          title: 'القص ثلاثي الأبعاد 3D Shear (Slides 10–15)',
+          points: [
+            'سحب الأعلى يميناً والأسفل يساراً يعطي `x-shear` دون تغيير `y` أو `z`: **`x\' = x + y cot θ`, `y\' = y`, `z\' = z`**.',
+            'المصفوفة `H_x(θ)`: مصفوفة وحدة `4×4` مع وضع `cot θ` في `(صف 1، عمود 2)`، ومعكوسها `H_x⁻¹(θ) = H_x(-θ)` (لأن `cot(-θ) = -cot θ`).',
+            'قص في `x` متبوعاً بقص في `z` يبقي `y` ثابتاً ويُعتبر قصاً في مستوى `x - z`.'
+          ]
+        },
+        {
+          title: 'تركيب التحويلات والدوران والتحجيم حول نقطة عامة (Slides 16–29)',
+          points: [
+            'خط الأنابيب `p → A → B → C → q` يُكتب من اليمين لليسار: **`q = C · B · A · p`** (بخاصية الدمج `Associativity`).',
+            'ساندوتش النقطة الثابتة: **`M = T(p_f) · Transform · T(-p_f)`** (السالب يمين، التحويل وسط، الموجب يسار).',
+            'تنبيه ذهبي: سلايد 24 فيها خطآن مطبعيان (مصححان في 27)، وعنوانا سلايد 28 و 29 مبدّلان (`28` هي `X-axis` و `29` هي `Y-axis`!).'
+          ]
+        }
+      ],
+      concepts: [
+        {
+          term: '1. 3D x-Shear Matrix H_x(θ) & Its Inverse',
+          tag: 'Slides 10–15 · موضع امتحان',
+          enPoints: [
+            'x\' = x + y cot θ, y\' = y, z\' = z (neither y nor z changes).',
+            'H_x⁻¹(θ) = H_x(-θ) since cot(-θ) = -cot θ; x-shear then z-shear = shear in x-z plane.'
+          ],
+          arPoints: [
+            'القص في اتجاه `x` يضيف `y cot θ` لإحداثي `x` فقط، والـ `cot θ` توضع في `(صف 1، عمود 2)` من مصفوفة الوحدة `4×4`.',
+            'المعكوس هو `H_x(-θ)` بعكس اتجاه القص (تبديل `cot θ` بـ `-cot θ`).'
+          ]
+        },
+        {
+          term: '2. Concatenation & Fixed-Point Composite Matrices',
+          tag: 'Slides 16–29 · سؤال اشتقاق فاينل',
+          enPoints: [
+            'Sequential transforms A then B then C on p give q = C · B · A · p (right-to-left).',
+            'Fixed-point transform about p_f: M = T(p_f) · [R or S] · T(-p_f).'
+          ],
+          arPoints: [
+            'الأقرب للنقطة `p` (على اليمين) هو التحويل الأول الذي يُطبّق، ونستفيد من التجميعية (`Associativity`) لحساب مصفوفة واحدة `4×4`.',
+            'في الدوران حول نقطة عامة: الصف الخاص بالمحور الثابت يكون عموده الرابع **`0`** دائماً (`-t + t = 0`).'
+          ]
+        }
+      ],
+      formulas: [
+        {
+          title: 'ملخص المصفوفات المركّبة الأربعة (Slides 26–29 — مصحّحة بالكامل)',
+          lines: [
+            'H_x(θ): I_4 with (1,2) = cot θ                 |  H_x⁻¹(θ) = H_x(-θ)',
+            'Fixed Scale (xg,yg,zg): diag(sx,sy,sz,1), col4 = [xg-xg·sx, yg-yg·sy, zg-zg·sz, 1]',
+            'Fixed R3_z (tx,ty,tz) [Slide 27]: col4 = [-tx·c+ty·s+tx, -tx·s-ty·c+ty, 0, 1]',
+            'Fixed R3_x (tx,ty,tz) [Slide 28]: col4 = [0, -ty·c+tz·s+ty, -ty·s-tz·c+tz, 1]',
+            'Fixed R3_y (xg,yg,zg) [Slide 29]: col4 = [-xg·c-zg·s+xg, 0, +xg·s-zg·c+zg, 1]'
+          ],
+          steps: [
+            'حيلة التحقق في اللجنة: اضرب المصفوفة في النقطة الثابتة نفسها `(tx, ty, tz, 1)^T` — لازم ترجع لك نفس النقطة بالظبط!'
+          ]
+        }
+      ],
+      traps: [
+        {
+          title: 'إنقاذ الامتحان: تبديل العنوان بين سلايد 28 وسلايد 29 وخطأ سلايد 24!',
+          badge: 'تنبيه ذهبي',
+          points: [
+            'في سلايد 24: الصف 2 العمود 4 الصحيح يبدأ بـ **`y_f`** (مش `x_f`)، والصف 3 الصحيح هو **`[0, 0, 1, 0]`** (مصحح في سلايد 27).',
+            'في سلايد 28: العنوان مكتوب `y-axis` لكن المصفوفة المشتقة هي **`X-axis`** (`Row 1 = [1, 0, 0, 0]`).',
+            'في سلايد 29: العنوان مكتوب `x-axis` لكن المصفوفة المشتقة هي **`Y-axis`** (`Row 2 = [0, 1, 0, 0]`).'
+          ]
+        }
+      ],
+      examQA: [
+        {
+          source: 'Lecture 10 · Slide 14–15',
+          q: 'Write the 4×4 matrix for 3D x-shear H_x(θ) and its inverse H_x⁻¹(θ).',
+          answer: 'H_x(θ) is the 4×4 identity matrix with cot θ at Row 1 Col 2; its inverse is H_x(-θ) with -cot θ at Row 1 Col 2.',
+          whyPoints: ['بما أن `cot(-θ) = -cot θ`، يكون `H_x(θ) · H_x(-θ) = I_4`.']
+        },
+        {
+          source: 'Lecture 10 · Slide 25 Exercise',
+          q: 'Derive the composite matrix for 3D rotation about the x-axis and y-axis about general point (a, b, c).',
+          answer: 'Use M = T(a,b,c) · R3(θ) · T(-a,-b,-c). For X: col4 = [0, -b cosθ + c sinθ + b, -b sinθ - c cosθ + c, 1]. For Y: col4 = [-a cosθ - c sinθ + a, 0, a sinθ - c cosθ + c, 1].',
+          whyPoints: ['اضرب `T(a,b,c)·R` أولاً بوضع `(a,b,c)` في العمود 4، ثم اضرب في `T(-a,-b,-c)`.']
         }
       ]
     }

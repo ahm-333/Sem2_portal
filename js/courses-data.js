@@ -942,6 +942,33 @@ const COURSES_DATA = [
           "3D Rotation about X-Axis & Inverse Rotation"
         ],
         "notes": "CG_09_3D_Transformations_2026#1.pdf — مرفوع محلياً للمعاينة والتحميل المباشر"
+      },
+      {
+        "id": 10,
+        "chapter": "Lecture 10",
+        "title": "Chapter 5: 3D Transformations #2 (Y/Z Rotation, 3D Shear & Composite Fixed-Point)",
+        "arabicTitle": "التحويلات الهندسية ثلاثية الأبعاد — الجزء الثاني (دوران Y و Z، القص 3D Shear، والتركيب حول نقطة ثابتة)",
+        "doctor": "سلايدات موحدة للدفعة",
+        "doctorNote": "B1 • B2 • B3",
+        "week": 10,
+        "date": "المحاضرة 10",
+        "fileType": "pdf",
+        "pages": 29,
+        "size": "622 KB",
+        "pdfUrl": "materials/cg/CG_10_3D_Transformations_2.pdf",
+        "localFile": "materials/cg/CG_10_3D_Transformations_2.pdf",
+        "studyManualUrl": "study/cg/lesson.html?lecture=10",
+        "drivePreviewUrl": "materials/cg/CG_10_3D_Transformations_2.pdf",
+        "driveViewUrl": "materials/cg/CG_10_3D_Transformations_2.pdf",
+        "driveDownloadUrl": "materials/cg/CG_10_3D_Transformations_2.pdf",
+        "topics": [
+          "3D Rotation about Y-Axis (R3_y) & Z-Axis (R3_z) with Inverses",
+          "3D x-Shear Matrix H_x(θ) using cot θ & Inverse H_x(-θ)",
+          "Concatenation of 3D Transformations (q = C · B · A · p)",
+          "3D Rotation & Non-Uniform Scaling about a General Fixed Point",
+          "Composite 4x4 Matrix Derivations & Slide 24/28/29 Exam Corrections"
+        ],
+        "notes": "CG_10_3D_Transformations_2026#2.pdf — مرفوع محلياً للمعاينة والتحميل المباشر"
       }
     ],
     "sections": [
@@ -1294,10 +1321,20 @@ const COURSES_DATA = [
         "title": "ملخص المحاضرة 9: التحويلات ثلاثية الأبعاد (3D)",
         "type": "24 سلايد",
         "format": "تفاعلي + طباعة",
-        "year": "الفصل 5",
+        "year": "الفصل 5 · 1",
         "icon": "book-marked",
-        "notes": "اليد اليمنى، مصفوفات 4×4، وفخ دوران Ry.",
+        "notes": "اليد اليمنى، مصفوفات 4×4، والإزاحة والتحجيم ودوران X.",
         "fileUrl": "study/cg/summary.html?lecture=9"
+      },
+      {
+        "id": 10,
+        "title": "ملخص المحاضرة 10: دوران Y و Z، القص 3D Shear، والتركيب",
+        "type": "29 سلايد",
+        "format": "تفاعلي + طباعة",
+        "year": "الفصل 5 · 2",
+        "icon": "book-marked",
+        "notes": "R3_y و R3_z، قص cot θ، النقطة الثابتة وتصحيح سلايد 28/29.",
+        "fileUrl": "study/cg/summary.html?lecture=10"
       }
     ],
     "sectionsDriveFolderUrl": "https://drive.google.com/drive/folders/1QLwePQh_D3P7XXZ9J7Dbzo0WvsVcY3nB",

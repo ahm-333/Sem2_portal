@@ -172,6 +172,31 @@
   function invRx(deg) { return Rx(-Number(deg)); }
   function invRy(deg) { return Ry(-Number(deg)); }
 
+  // 3D x-Shear Hx(θ): x' = x + y·cot(θ), y' = y, z' = z (Lecture 10 Slides 10-15)
+  function Hx(deg) {
+    const r = deg2rad(deg);
+    const s = Math.sin(r);
+    const cot = Math.abs(s) < 1e-9 ? 0 : cleanNum(Math.cos(r) / s);
+    return [
+      [1, cot, 0, 0],
+      [0, 1, 0, 0],
+      [0, 0, 1, 0],
+      [0, 0, 0, 1]
+    ];
+  }
+
+  function invHx(deg) { return Hx(-Number(deg)); }
+
+  // Fixed-Point 3D Rotation: M = T(xf, yf, zf) · R3_axis(θ) · T(-xf, -yf, -zf) (Lecture 10 Slides 19-29)
+  function fixedRot3(axis, xf, yf, zf, deg) {
+    const rot = axis === 'x' ? Rx(deg) : axis === 'y' ? Ry(deg) : Rz(deg);
+    return matMul4(T3(xf, yf, zf), matMul4(rot, T3(-xf, -yf, -zf)));
+  }
+
+  function invFixedRot3(axis, xf, yf, zf, deg) {
+    return fixedRot3(axis, xf, yf, zf, -Number(deg));
+  }
+
   // Composite sequence: steps applied in order steps[0], steps[1], ..., steps[n-1]
   // Pre-multiplication for column vectors: M = M_{n-1} · ... · M_1 · M_0
   function compose3D(steps, pt) {
@@ -344,6 +369,30 @@
       formula = `x' = x·cos(${fmtNum(deg)}°) - y·sin(${fmtNum(deg)}°),  y' = x·sin(${fmtNum(deg)}°) + y·cos(${fmtNum(deg)}°),  z' = z`;
       axisHighlight = 'z';
       note = 'الدوران حول محور Z (Roll): يشبه الدوران 2D تماماً في مستوى X-Y مع بقاء إحداثي z ثابتاً.';
+    } else if (op === 'shearX') {
+      const deg = cleanNum(p.deg);
+      M = Hx(deg);
+      MInv = invHx(deg);
+      const cotVal = M[0][1];
+      title = `Hx(${fmtNum(deg)}°)  [cot = ${fmtNum(cotVal)}]`;
+      invTitle = `Hx⁻¹(${fmtNum(deg)}°) = Hx(${fmtNum(-deg)}°)`;
+      formula = `x' = x + y·cot(${fmtNum(deg)}°) = x + (${fmtNum(cotVal)})·y,  y' = y,  z' = z`;
+      axisHighlight = 'x';
+      note = 'القص 3D في اتجاه X (محاضرة 10 · سلايدات 10–15): لا يتغير y ولا z، ومعكوسه هو Hx(-θ) لأن cot(-θ) = -cot(θ)!';
+    } else if (op === 'fixedRotZ' || op === 'fixedRotX' || op === 'fixedRotY') {
+      const axis = op === 'fixedRotX' ? 'x' : op === 'fixedRotY' ? 'y' : 'z';
+      const xf = cleanNum(p.xf);
+      const yf = cleanNum(p.yf);
+      const zf = cleanNum(p.zf);
+      const deg = cleanNum(p.deg);
+      M = fixedRot3(axis, xf, yf, zf, deg);
+      MInv = invFixedRot3(axis, xf, yf, zf, deg);
+      const rName = axis === 'x' ? 'R3x' : axis === 'y' ? 'R3y' : 'R3z';
+      title = `T(${fmtNum(xf)},${fmtNum(yf)},${fmtNum(zf)}) · ${rName}(${fmtNum(deg)}°) · T(${fmtNum(-xf)},${fmtNum(-yf)},${fmtNum(-zf)})`;
+      invTitle = `M⁻¹ = T(pf) · ${rName}(${fmtNum(-deg)}°) · T(-pf)`;
+      formula = `M = T(pf) · ${rName}(${fmtNum(deg)}°) · T(-pf)  —  الدوران حول محور ${axis.toUpperCase()} عند (${fmtNum(xf)}, ${fmtNum(yf)}, ${fmtNum(zf)})`;
+      axisHighlight = axis;
+      note = `الدوران حول نقطة ثابتة pf(${fmtNum(xf)}, ${fmtNum(yf)}, ${fmtNum(zf)}): نُزيح للأصل بـ T(-pf)، ندور بـ ${rName}(θ)، ثم نعود بـ T(pf) فتبقى pf ثابتة تماماً!`;
     } else if (op === 'composite') {
       const tx = cleanNum(p.tx);
       const ty = cleanNum(p.ty);
@@ -782,6 +831,10 @@
     invRz,
     invRx,
     invRy,
+    Hx,
+    invHx,
+    fixedRot3,
+    invFixedRot3,
     compose3D,
     buildDotProductRows,
     solveOperation,
@@ -843,6 +896,19 @@
             <div class="cg-field"><label for="cg3d-sz">sz</label><input id="cg3d-sz" type="number" step="any" value="${state.sz}"></div>
           `;
         }
+        if (state.op === 'fixedRotZ' || state.op === 'fixedRotX' || state.op === 'fixedRotY') {
+          return `
+            <div class="cg-field"><label for="cg3d-xf">xf / tx</label><input id="cg3d-xf" type="number" step="any" value="${state.xf}"></div>
+            <div class="cg-field"><label for="cg3d-yf">yf / ty</label><input id="cg3d-yf" type="number" step="any" value="${state.yf}"></div>
+            <div class="cg-field"><label for="cg3d-zf">zf / tz</label><input id="cg3d-zf" type="number" step="any" value="${state.zf}"></div>
+            <div class="cg-field"><label for="cg3d-deg">زاوية الدوران θ (°)</label><input id="cg3d-deg" type="number" step="any" value="${state.deg}"></div>
+          `;
+        }
+        if (state.op === 'shearX') {
+          return `
+            <div class="cg-field"><label for="cg3d-deg">زاوية القص θ (° — مثل 45°)</label><input id="cg3d-deg" type="number" step="any" value="${state.deg}"></div>
+          `;
+        }
         if (state.op === 'composite') {
           return `
             <div class="cg-field"><label for="cg3d-tx">tx</label><input id="cg3d-tx" type="number" step="any" value="${state.tx}"></div>
@@ -868,6 +934,10 @@
           ['rx', 'دوران X (Pitch)'],
           ['ry', 'دوران Y (Yaw)'],
           ['rz', 'دوران Z (Roll)'],
+          ['shearX', 'قص X (3D Shear)'],
+          ['fixedRotZ', 'دوران Z حول نقطة'],
+          ['fixedRotX', 'دوران X حول نقطة'],
+          ['fixedRotY', 'دوران Y حول نقطة'],
           ['composite', 'مركّب (T→Rz→S)']
         ];
 
@@ -900,6 +970,8 @@
                 <span class="cg-preset-label">أمثلة سريعة:</span>
                 <button type="button" class="cg-preset-btn" data-3d-preset="rx">Rx(90°) على (2,3,4)</button>
                 <button type="button" class="cg-preset-btn" data-3d-preset="ry">Ry(90°) على (1,2,3)</button>
+                <button type="button" class="cg-preset-btn" data-3d-preset="shear">Hx(45°) قص (2,3,5)</button>
+                <button type="button" class="cg-preset-btn" data-3d-preset="fixedRotZ">دوران Z حول (1,1,2)</button>
                 <button type="button" class="cg-preset-btn" data-3d-preset="fixed">تحجيم ثابت (1,1,1)</button>
                 <button type="button" class="cg-preset-btn" data-3d-preset="translate">إزاحة (3,4,-2)</button>
                 <button type="button" class="cg-chip-toggle" id="cg-3d-inv-toggle" aria-pressed="${state.showInverse ? 'true' : 'false'}" style="margin-right:auto">
@@ -1000,6 +1072,34 @@
                 ], 'Fixed-Point 3D Scaling')}
               </article>
             </div>
+
+            <div class="cg-lab-grid-2">
+              <article class="cg-lab-card is-amber">
+                <div class="cg-lab-card-head">
+                  <h3 class="cg-lab-card-title">7. القص 3D في اتجاه X (3D x-Shear)</h3>
+                  <span class="cg-lab-pill is-amber" lang="en">y, z Fixed · Hx⁻¹(θ) = Hx(-θ)</span>
+                </div>
+                ${renderSymbolicMatrix4Html([
+                  ['1', 'cot θ', '0', '0'],
+                  ['0', '1', '0', '0'],
+                  ['0', '0', '1', '0'],
+                  ['0', '0', '0', '1']
+                ], 'Hx(θ) — 3D x-Shear', { variant: 'amber' })}
+              </article>
+
+              <article class="cg-lab-card is-copper">
+                <div class="cg-lab-card-head">
+                  <h3 class="cg-lab-card-title">8. دوران Z حول نقطة عامة (tx, ty, tz)</h3>
+                  <span class="cg-lab-pill" lang="en">T(t) · R3z(θ) · T(-t)</span>
+                </div>
+                ${renderSymbolicMatrix4Html([
+                  ['cos θ', '-sin θ', '0', 'tx-tx·c+ty·s'],
+                  ['sin θ', 'cos θ', '0', 'ty-tx·s-ty·c'],
+                  ['0', '0', '1', '0'],
+                  ['0', '0', '0', '1']
+                ], 'Fixed-Point Z-Rotation')}
+              </article>
+            </div>
           </div>
         `;
       }
@@ -1059,6 +1159,10 @@
               Object.assign(state, { op: 'rx', x: 2, y: 3, z: 4, deg: 90 });
             } else if (p === 'ry') {
               Object.assign(state, { op: 'ry', x: 1, y: 2, z: 3, deg: 90 });
+            } else if (p === 'shear') {
+              Object.assign(state, { op: 'shearX', x: 2, y: 3, z: 5, deg: 45 });
+            } else if (p === 'fixedRotZ') {
+              Object.assign(state, { op: 'fixedRotZ', x: 3, y: 1, z: 5, xf: 1, yf: 1, zf: 2, deg: 90 });
             } else if (p === 'fixed') {
               Object.assign(state, { op: 'fixedScale', x: 3, y: 2, z: 4, xf: 1, yf: 1, zf: 1, sx: 2, sy: 3, sz: 2 });
             } else if (p === 'translate') {
@@ -1102,4 +1206,6 @@
       render();
     }
   };
+
+  root.CG_PROBLEM_LABS['10'] = root.CG_PROBLEM_LABS['9'];
 })(typeof window !== 'undefined' ? window : globalThis);

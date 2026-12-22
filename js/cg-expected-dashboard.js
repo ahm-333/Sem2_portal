@@ -1073,6 +1073,54 @@
         'العبارة صحيحة (True): في مصفوفة R3_x(θ) الصف الأول والعمود الأول هما [1, 0, 0, 0]، وبالتالي x\' = x دائماً ثابت.',
         'المعادلات: x\' = x · y\' = y cosθ − z sinθ · z\' = y sinθ + z cosθ.'
       ]
+    },
+    {
+      id: 'eq-33',
+      chapter: 'ch5',
+      chapterLabel: 'الفصل 5',
+      qType: 'mcq',
+      qTypeLabel: 'اختياري (MCQ)',
+      prob: 91,
+      recent: true,
+      recencyTag: 'محاضرة 10 بالنص',
+      sources: 'CG_10 Slides 10–15',
+      whyExpected: 'القص ثلاثي الأبعاد (3D x-Shear) موضوع مستقل وجديد تماماً في محاضرة 10 بمعامل cot θ ومعكوس H_x(-θ).',
+      verbatim: 'For 3D x-shear H_x(θ) where neither y nor z changes, the transformed x-coordinate and inverse matrix are ______.',
+      options: [
+        'A) x\' = x + y tan θ ; H_x(1/θ)',
+        'B) x\' = x + y cot θ ; H_x(−θ)',
+        'C) x\' = x + z cot θ ; −H_x(θ)',
+        'D) x\' = x − y sin θ ; H_xᵀ(θ)'
+      ],
+      answer: 'B) x\' = x + y cot θ ; H_x(−θ)',
+      steps: [
+        'في سلايد 14 (محاضرة 10): x\' = x + y cot θ، وتوضع cot θ في (صف 1، عمود 2) من مصفوفة الوحدة 4×4.',
+        'في سلايد 15: المعكوس هو القص في الاتجاه المعاكس H_x⁻¹(θ) = H_x(−θ) لأن cot(−θ) = −cot θ.'
+      ]
+    },
+    {
+      id: 'eq-34',
+      chapter: 'ch5',
+      chapterLabel: 'الفصل 5',
+      qType: 'mcq',
+      qTypeLabel: 'اختياري (MCQ)',
+      prob: 93,
+      recent: true,
+      recencyTag: 'محاضرة 10 بالنص',
+      sources: 'CG_10 Slides 18, 20 & 25–29',
+      whyExpected: 'ساندوتش الدوران والتحجيم حول نقطة عامة (p_f) وترتيب التركيب q = C·B·A·p أهم محور في محاضرة 10.',
+      verbatim: 'To rotate a 3D object about the z-axis passing through an arbitrary fixed point p_f, the single 4×4 composite matrix is ______.',
+      options: [
+        'A) M = T(−p_f) · R3_z(θ) · T(p_f)',
+        'B) M = T(p_f) · R3_z(θ) · T(−p_f)',
+        'C) M = R3_z(θ) · T(p_f) · T(−p_f)',
+        'D) M = T(p_f) · T(−p_f) · R3_z(θ)'
+      ],
+      answer: 'B) M = T(p_f) · R3_z(θ) · T(−p_f)',
+      steps: [
+        'الترتيب من اليمين لليسار (سلايد 18 و 20): أولاً T(−p_f) للأصل، ثم R3_z(θ) للدوران، ثم T(p_f) للعودة.',
+        'تنبيه ذهبي: في سلايد 28 و 29 تبدّل العنوانان خطأً — سلايد 28 فيها مصفوفة X-axis وسلايد 29 فيها مصفوفة Y-axis!'
+      ]
     }
   ];
 
@@ -1087,7 +1135,7 @@
     { id: 't-colors', title: 'Color Models: Additive RGB vs Subtractive CMYK & Alpha', chapter: 'الفصل 2', kind: 'theory', exams: 10, totalExams: 12, pct: 83, hits: 35, focus: 'RGB للشاشات، CMYK للطباعة، و Alpha = 1 معتم مقابل 0 شفاف.', quizUrl: 'study/cg/quiz.html?chapter=2' },
     { id: 't-reflect', title: '2D Reflection (Axes, y = x, and General Line y = ax + b)', chapter: 'الفصل 4', kind: 'problem', exams: 9, totalExams: 12, pct: 75, hits: 43, focus: 'سؤال الـ 7 درجات: الخطوات الـ 5 من اليمين لليسار مع تصحيح −b في سلايدات 24–27.', quizUrl: 'study/cg/quiz.html?chapter=6', labUrl: 'study/cg/transform-2d-mastery.html' },
     { id: 't-line', title: "Bresenham's Line Algorithm (Integer Only & p₀ = 2Δy − Δx)", chapter: 'الفصل 3', kind: 'problem', exams: 8, totalExams: 12, pct: 67, hits: 16, focus: 'تتبع الجدول بالجمع والطرح الصحيح فقط وحالتا الميل m < 1 و m > 1.', quizUrl: 'study/cg/quiz.html?chapter=3', labUrl: 'study/cg/line-mastery.html' },
-    { id: 't-3d', title: '3D Transformations (4×4, Right-Hand Rule, Pitch/Yaw/Roll, R3_x)', chapter: 'الفصل 5', kind: 'problem', exams: 5, totalExams: 12, pct: 42, hits: 8, focus: 'مقارنة 2D بـ 3D، مسميات الطيارة، وثبات محور X في R3_x(θ).', quizUrl: 'study/cg/quiz.html?chapter=7', labUrl: 'study/cg/transform-3d-mastery.html' }
+    { id: 't-3d', title: '3D Transformations (4×4, R3_x/y/z, 3D Shear & Fixed-Point Composite)', chapter: 'الفصل 5', kind: 'problem', exams: 5, totalExams: 12, pct: 42, hits: 10, focus: 'دوران X/Y/Z، قص x-Shear بـ cot θ، التركيب T(pf)·R·T(-pf)، وتصحيح سلايد 28/29.', quizUrl: 'study/cg/quiz.html?chapter=7', labUrl: 'study/cg/transform-3d-mastery.html' }
   ];
 
   function renderExpectedDashboard(mountEl) {
