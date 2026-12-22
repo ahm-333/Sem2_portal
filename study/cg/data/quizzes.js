@@ -46,7 +46,7 @@
         },
         {
           examKind: 'final',
-          source: 'Final 2024 (Q84) · Final 2023 (Q38) · Mid 2025 AI (Q10)',
+          source: 'Final 2024 (Q84) · Final 2023 (Q38) · Mid 2025 AI (Q10) · Mid Nov 2026 AI (Q6)',
           q: 'The interface between an application program and a graphics system can be specified through a set of functions that resides in a graphics library. These specifications are called the _________.',
           options: ['GUI', 'CAD', 'API', 'VLSI'],
           correct: 2,
@@ -96,7 +96,7 @@
         },
         {
           examKind: 'final',
-          source: 'Final 2023 (Q57)',
+          source: 'Final 2023 (Q57) · Mid Nov 2026 AI (Q5)',
           q: '_________ has wavelengths in the range of 350 to 780 nanometers (nm).',
           options: ['Gamma ray', 'X-Ray', 'Radio wave', 'The visible spectrum'],
           correct: 3,
@@ -327,6 +327,50 @@
           whyPoints: [
             'مخزن الإطار (**`Frame buffer`**) هو المنطقة المسؤولة عن حفظ قيم وألوان كل بكسل قبل إرسالها لجهاز العرض.'
           ]
+        },
+        {
+          examKind: 'midterm',
+          source: 'Midterm Nov 2026 AI (Q1)',
+          q: 'The applications of computer graphics are many and varied; we can, however, divide them into .................. major areas.',
+          options: ['Three', 'Four', 'Five', 'Six'],
+          correct: 1,
+          origin: 'الفصل 1 · سلايد 4–5 — المجالات الأربعة لتطبيقات الرسوم بالحاسوب',
+          whyPoints: [
+            'تنقسم تطبيقات الرسوم بالحاسوب إلى **4 (`Four`)** مجالات رئيسية: عرض المعلومات، التصميم، المحاكاة والتحريك، وواجهات المستخدم.'
+          ]
+        },
+        {
+          examKind: 'midterm',
+          source: 'Midterm Nov 2026 AI (Q2)',
+          q: 'The field of .................... provides graphical tools that help researchers to interpret the vast quantity of data that they generate.',
+          options: ['Medicine', 'Biology', 'Scientific Visualization', 'Design'],
+          correct: 2,
+          origin: 'الفصل 1 · سلايد 6 — التصور العلمي للبيانات (Scientific Visualization)',
+          whyPoints: [
+            'مجال **`Scientific Visualization`** يوفر أدوات رسومية تساعد الباحثين على تفسير وتحليل الكميات الضخمة من البيانات.'
+          ]
+        },
+        {
+          examKind: 'midterm',
+          source: 'Midterm Nov 2026 AI (Q3)',
+          q: 'Based on Computer Graphics, and starting with a set of specifications, engineers and architects seek a ...................... solution that satisfies the specifications.',
+          options: ['Cost-effective', 'Noisy', 'New', 'Modern'],
+          correct: 0,
+          origin: 'الفصل 1 · سلايد 7 — التصميم الهندسي والمعماري (CAD)',
+          whyPoints: [
+            'في التصميم يبحث المهندسون والمعماريون عن حل فعّال من حيث التكلفة (**`Cost-effective`**) يفي بالمواصفات المطلوبة.'
+          ]
+        },
+        {
+          examKind: 'midterm',
+          source: 'Midterm Nov 2026 AI (Q4)',
+          q: 'If there is no light source, the objects would be ............, and there would be nothing visible in our image.',
+          options: ['Bright', 'Dark', 'Gray', 'Red'],
+          correct: 1,
+          origin: 'الفصل 1 · سلايد 39 — تكوين الصورة ومصادر الضوء',
+          whyPoints: [
+            'بدون مصدر ضوء تصبح الأجسام مظلمة (**`Dark`**) ولا يظهر أي شيء في الصورة.'
+          ]
         }
       ]
     },
@@ -347,7 +391,7 @@
       questions: [
         {
           examKind: 'final',
-          source: 'Final 2024 (Q67) · Final 2023 (Q50) · Mid 2025 AI (Q9)',
+          source: 'Final 2024 (Q67) · Final 2023 (Q50) · Mid 2025 AI (Q9) · Mid Nov 2026 AI (Q11)',
           q: 'The _________ functions enable us to communicate with the window system, to initialize our programs, and to deal with any errors that take place during the execution of our programs.',
           options: ['Attribute', 'Control', 'Viewing', 'Input'],
           correct: 1,
@@ -358,7 +402,7 @@
         },
         {
           examKind: 'final',
-          source: 'Final 2024 (Q46) · Final 2023 (Q33) · Mid 2025 Gen (Q1)',
+          source: 'Final 2024 (Q46) · Final 2023 (Q33) · Mid 2025 Gen (Q1) · Mid Nov 2026 AI (Q8)',
           q: 'The _________ functions define the low-level objects or atomic entities that our system can display including points, line segments, polygons, pixels, text, and curves.',
           options: ['Transformation', 'Attribute', 'Viewing', 'Primitive'],
           correct: 3,
@@ -368,7 +412,7 @@
         },
         {
           examKind: 'final',
-          source: 'Final 2024 (Q66) · Mid 2025 Gen (Q5)',
+          source: 'Final 2024 (Q66) · Mid 2025 Gen (Q5) · Mid Nov 2026 AI (Q9)',
           q: '_________ functions allow us to perform operations ranging from choosing the color with which we display a line segment, to picking a fill pattern for a polygon, to selecting a typeface for text.',
           options: ['Attribute', 'Control', 'Viewing', 'Input'],
           correct: 0,
@@ -388,7 +432,7 @@
         },
         {
           examKind: 'final',
-          source: 'Final 2023 (Q61)',
+          source: 'Final 2023 (Q61) · Mid Nov 2026 AI (Q10)',
           q: 'One of the characteristics of a good API is that it provides the user with a set of _________ to carry out rotation, translation, and scaling.',
           options: ['Primitive functions', 'Attribute functions', 'Transformation functions', 'Viewing functions'],
           correct: 2,
@@ -657,6 +701,28 @@
           origin: 'الفصل 2 · سلايد 9 — دوال الرؤية Viewing Functions',
           whyPoints: [
             'دوال الرؤية (**`Viewing`**) هي المسؤولة عن ضبط الكاميرا وزوايا المشاهدة المختلفة.'
+          ]
+        },
+        {
+          examKind: 'midterm',
+          source: 'Midterm Nov 2026 AI (Q7)',
+          q: 'The graphic functions divided into .................... major groups.',
+          options: ['Four', 'Five', 'Six', 'Seven'],
+          correct: 3,
+          origin: 'الفصل 2 · سلايد 4–5 — مجموعات الدوال الرسومية السبع',
+          whyPoints: [
+            'تنقسم الدوال الرسومية في الـ `API` إلى **7 (`Seven`)** مجموعات رئيسية: `Primitive, Attribute, Viewing, Transformation, Input, Control, Query`.'
+          ]
+        },
+        {
+          examKind: 'midterm',
+          source: 'Midterm Nov 2026 AI (Q12)',
+          q: 'A ...................... can displayed as a single pixel or a small group of pixels.',
+          options: ['Point', 'Circle', 'Straight Line', 'Polygon'],
+          correct: 0,
+          origin: 'الفصل 2 · سلايد 15 — النقطة (Point Primitive)',
+          whyPoints: [
+            'النقطة (**`Point`**) تُعرض كبكسل واحد أو مجموعة صغيرة من البكسلات.'
           ]
         }
       ]
@@ -945,6 +1011,38 @@
           origin: 'الفصل 3 (الخط المستقيم) · سلايدات 24–29 — تتبع Bresenham الكامل',
           whyPoints: [
             'الميل `3/8` بين `0` و `1` فنزيد `x` بمقدار `1` في كل خطوة؛ انتبه عند `k = 3` لأن `p_3 = 0 >= 0` فنزود `y` إلى `(6, 5)`!'
+          ]
+        },
+        {
+          examKind: 'midterm',
+          source: 'Midterm Nov 2026 AI (Q2 · مسألة مقالية 4 درجات)',
+          type: 'essay',
+          q: 'Digitize the line with endpoints (20, 10) and (30, 18) and draw the digited points. (4 Marks)',
+          promptAr: 'احسب جميع البكسلات المرقمنة للخط من (20, 10) إلى (30, 18) بخوارزمية بريزنهام للخط وارسمها.',
+          modelAnswerEn: [
+            'Δx = 30 - 20 = 10, Δy = 18 - 10 = 8 (m = 0.8 < 1). Constants: 2Δy = 16, 2Δy - 2Δx = -4.',
+            'Initial: (20, 10), p_0 = 2Δy - Δx = 16 - 10 = 6.',
+            'Plotted pixels (k = 0..9): (20,10), (21,11), (22,12), (23,12), (24,13), (25,14), (26,15), (27,16), (28,16), (29,17), (30,18).'
+          ],
+          modelAnswerTable: {
+            headers: ['k', 'p_k', '(x_{k+1}, y_{k+1})', 'p_{k+1}'],
+            rows: [
+              ['Init', '—', '(20, 10)', 'p_0 = 6'],
+              ['0', '6', '(21, 11)', '2'],
+              ['1', '2', '(22, 12)', '-2'],
+              ['2', '-2', '(23, 12)', '14'],
+              ['3', '14', '(24, 13)', '10'],
+              ['4', '10', '(25, 14)', '6'],
+              ['5', '6', '(26, 15)', '2'],
+              ['6', '2', '(27, 16)', '-2'],
+              ['7', '-2', '(28, 16)', '14'],
+              ['8', '14', '(29, 17)', '10'],
+              ['9', '10', '(30, 18)', 'Done']
+            ]
+          },
+          origin: 'الفصل 3 (الخط المستقيم) · سلايد 24–29 — مثال Bresenham الرسمي',
+          whyPoints: [
+            'عند `p_k >= 0` نزيد `y` ونطرح `4`؛ وعند `p_k < 0` تظل `y` ثابتة ونجمع `16`!'
           ]
         }
       ]
@@ -1237,6 +1335,35 @@
           origin: 'الفصل 3 (الدائرة) · سلايد 12–13 — التماثل الثماني للدائرة',
           whyPoints: [
             'خوارزمية رسم الدائرة تستغل التماثل الثماني (**`8-way symmetry`**) بخلاف القطع الناقص الذي يستغل `4-way symmetry`.'
+          ]
+        },
+        {
+          examKind: 'midterm',
+          source: 'Midterm Nov 2026 AI (Q3 · مسألة مقالية 5 درجات)',
+          type: 'essay',
+          q: 'Use 8-point symmetry in drawing the digited points on the circumference of the circle with radius 10. (5 Marks)',
+          promptAr: 'استخدم التماثل الثماني وخوارزمية Midpoint للدائرة لحساب ورسم نقاط محيط دائرة نصف قطرها r = 10.',
+          modelAnswerEn: [
+            'Start: (x_0, y_0) = (0, 10), p_0 = 1 - r = -9.',
+            'First octant (while x < y): (0,10), (1,10), (2,10), (3,10), (4,9), (5,9), (6,8), (7,7).',
+            '8-Point Symmetry: replicate each (x, y) to (±x, ±y) and (±y, ±x) to plot the full circle.'
+          ],
+          modelAnswerTable: {
+            headers: ['k', 'p_k', '(x_{k+1}, y_{k+1})', '2x_{k+1}', '2y_{k+1}'],
+            rows: [
+              ['Init', '—', '(0, 10)', '0', '20'],
+              ['0', '-9', '(1, 10)', '2', '20'],
+              ['1', '-6', '(2, 10)', '4', '20'],
+              ['2', '-1', '(3, 10)', '6', '20'],
+              ['3', '6', '(4, 9)', '8', '18'],
+              ['4', '-3', '(5, 9)', '10', '18'],
+              ['5', '8', '(6, 8)', '12', '16'],
+              ['6', '5', '(7, 7)', '14', '14']
+            ]
+          },
+          origin: 'الفصل 3 (الدائرة) · سلايد 21–27 — مسألة r = 10 والتماثل الثماني',
+          whyPoints: [
+            'المتوقف عند `(7, 7)` لأن `x >= y`، ثم نُطبّق التماثل الثماني `(±x, ±y)` و `(±y, ±x)` لإكمال الدائرة كاملة!'
           ]
         }
       ]

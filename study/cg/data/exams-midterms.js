@@ -1,8 +1,254 @@
-/* Computer Graphics (CS222) — Official Past Midterm Exams Dataset (6 Exams, 119 Questions) */
+/* Computer Graphics (CS222) — Official Past Midterm Exams Dataset (7 Exams, 133 Questions) */
 (function (root) {
   'use strict';
 
   root.CG_PAST_EXAMS = root.CG_PAST_EXAMS || {};
+
+  /* =========================================================================
+   * 0. MIDTERM NOV 18, 2026 (AY 2026-2027) — AI & DATA SCIENCES PROGRAM
+   *    12 MCQ (6 Marks) + Q2 Bresenham Line (4 Marks) + Q3 Circle r=10 (5 Marks) = 14 Questions (15 Marks)
+   * ========================================================================= */
+  root.CG_PAST_EXAMS['mid-2026-ai'] = {
+    id: 'mid-2026-ai',
+    kind: 'midterm',
+    year: '2026',
+    badgeCode: 'CS222 · MID NOV 2026 (AI & DS)',
+    shortTab: 'ميدتيرم نوفمبر 2026 (AI)',
+    shortTitle: 'ميدتيرم نوفمبر 2026 (2026–2027) — الذكاء الاصطناعي وعلوم البيانات',
+    kicker: 'الفرقة الثانية (AI & Data Sciences) · 18 نوفمبر 2026 · 15 درجة',
+    title: 'امتحان منتصف الفصل — نوفمبر 2026 (ذكاء اصطناعي وعلوم بيانات)',
+    metaLabel: '14 سؤالاً · 12 اختياري (6 درجات) + مسألة خط Bresenham (4 درجات) + مسألة دائرة r = 10 (5 درجات) · 15 درجة',
+    duration: 'ساعة واحدة (60 دقيقة)',
+    questions: [
+      {
+        num: 1,
+        section: 'Q(I): Choose the correct answer (12×0.5 = 6 Marks)',
+        type: 'mcq',
+        q: 'The applications of computer graphics are many and varied; we can, however, divide them into .................. major areas.',
+        options: ['Three', 'Four', 'Five', 'Six'],
+        correct: 1,
+        origin: 'الفصل 1 · سلايد 4–5 — مجالات تطبيقات الرسوم بالحاسوب الأربعة',
+        whyPoints: [
+          'تنقسم تطبيقات الرسوم بالحاسوب في المنهج إلى **أربعة (`Four`)** مجالات رئيسية: `Display of information`، `Design`، `Simulation and animation`، و `User interfaces`.'
+        ]
+      },
+      {
+        num: 2,
+        section: 'Q(I): Choose the correct answer (12×0.5 = 6 Marks)',
+        type: 'mcq',
+        q: 'The field of .................... provides graphical tools that help researchers to interpret the vast quantity of data that they generate.',
+        options: ['Medicine', 'Biology', 'Scientific Visualization', 'Design'],
+        correct: 2,
+        origin: 'الفصل 1 · سلايد 6 — التصور العلمي للبيانات (Scientific Visualization)',
+        whyPoints: [
+          'مجال التصور العلمي (**`Scientific Visualization`**) هو الذي يوفر الأدوات الرسومية التي تساعد الباحثين على تفسير وتحليل الكميات الضخمة من البيانات.'
+        ]
+      },
+      {
+        num: 3,
+        section: 'Q(I): Choose the correct answer (12×0.5 = 6 Marks)',
+        type: 'mcq',
+        q: 'Based on Computer Graphics, and starting with a set of specifications, engineers and architects seek a ...................... solution that satisfies the specifications.',
+        options: ['Cost-effective', 'Noisy', 'New', 'Modern'],
+        correct: 0,
+        origin: 'الفصل 1 · سلايد 7 — التصميم الهندسي (CAD / Design)',
+        whyPoints: [
+          'في مجال التصميم (`Design`) يبدأ المهندسون والمعماريون بمجموعة من المواصفات للوصول إلى حل **فعّال من حيث التكلفة (`Cost-effective`)** يحقق تلك المواصفات.'
+        ]
+      },
+      {
+        num: 4,
+        section: 'Q(I): Choose the correct answer (12×0.5 = 6 Marks)',
+        type: 'mcq',
+        q: 'If there is no light source, the objects would be ............, and there would be nothing visible in our image.',
+        options: ['Bright', 'Dark', 'Gray', 'Red'],
+        correct: 1,
+        origin: 'الفصل 1 · سلايد 39 — تكوين الصورة ومصادر الإضاءة',
+        whyPoints: [
+          'بدون مصدر إضاءة (`Light source`) تصبح الأجسام **مظلمة (`Dark`)** تماماً ولا يظهر أي شيء مرئي في الصورة.'
+        ]
+      },
+      {
+        num: 5,
+        section: 'Q(I): Choose the correct answer (12×0.5 = 6 Marks)',
+        type: 'mcq',
+        q: '.................., which has wavelengths in the range of 350 to 780 nanometers (nm).',
+        options: ['Gamma ray', 'Radio wave', 'The visible spectrum', 'X-Ray'],
+        correct: 2,
+        origin: 'الفصل 1 · سلايد 42–43 — الطيف المرئي (The Visible Spectrum)',
+        whyPoints: [
+          'الطيف المرئي (**`The visible spectrum`**) الذي تراه العين البشرية يمتد أطواله الموجية من **`350` إلى `780` نانومتر (`nm`)**.'
+        ]
+      },
+      {
+        num: 6,
+        section: 'Q(I): Choose the correct answer (12×0.5 = 6 Marks)',
+        type: 'mcq',
+        q: 'The interface between an application program and a graphics system can specified through a set of functions that resides in a graphics library. These specifications are called the ...........................',
+        options: ['GUI', 'CAD', 'API', 'VSLI'],
+        correct: 2,
+        origin: 'الفصل 1 · سلايد 53 — واجهة برمجة التطبيقات الرسومية (API)',
+        whyPoints: [
+          'الواجهة البرمجية بين التطبيق ونظام الرسوميات عبر مجموعة دوال في مكتبة رسومية تُسمى **`API` (`Application Programmer\'s Interface`)**.'
+        ]
+      },
+      {
+        num: 7,
+        section: 'Q(I): Choose the correct answer (12×0.5 = 6 Marks)',
+        type: 'mcq',
+        q: 'The graphic functions divided into .................... major groups.',
+        options: ['Four', 'Five', 'Six', 'Seven'],
+        correct: 3,
+        origin: 'الفصل 2 · سلايد 4–5 — مجموعات الدوال الرسومية السبع',
+        whyPoints: [
+          'تنقسم دوال الـ `API` الرسومية إلى **سبع (`Seven`)** مجموعات رئيسية: `Primitive, Attribute, Viewing, Transformation, Input, Control, Query`.'
+        ]
+      },
+      {
+        num: 8,
+        section: 'Q(I): Choose the correct answer (12×0.5 = 6 Marks)',
+        type: 'mcq',
+        q: 'The .......... functions define the low-level objects, or atomic entities that our system can display.',
+        options: ['Primitive', 'Viewing', 'Transformation', 'Attribute'],
+        correct: 0,
+        origin: 'الفصل 2 · سلايد 6 — دوال البدائيات (Primitive Functions)',
+        whyPoints: [
+          'دوال البدائيات (**`Primitive`**) تُعرّف الكيانات الذرية منخفضة المستوى (مثل النقاط والخطوط والمضلعات) — أي تحدد «ماذا» سيُعرض.'
+        ]
+      },
+      {
+        num: 9,
+        section: 'Q(I): Choose the correct answer (12×0.5 = 6 Marks)',
+        type: 'mcq',
+        q: '................ functions allow us to perform operations ranging from choosing the color with which we display a line segment, to picking a pattern with which to fill the inside of a polygon, to selecting a typeface for the titles on a graph.',
+        options: ['Primitive', 'Transformation', 'Attribute', 'Viewing'],
+        correct: 2,
+        origin: 'الفصل 2 · سلايد 7 — دوال الخصائص (Attribute Functions)',
+        whyPoints: [
+          'دوال الخصائص (**`Attribute`**) تحدد «كيف» يُعرض الكائن: اختيار اللون، نمط تعبئة المضلع، ونوع الخط للعناوين.'
+        ]
+      },
+      {
+        num: 10,
+        section: 'Q(I): Choose the correct answer (12×0.5 = 6 Marks)',
+        type: 'mcq',
+        q: 'One of the characteristics of a good API is that it provides the user with a set of .............. functions that allows her to carry out rotation, translation, and scaling.',
+        options: ['Control', 'Attribute', 'Transformation', 'Viewing'],
+        correct: 2,
+        origin: 'الفصل 2 · سلايد 10 — دوال التحويلات (Transformation Functions)',
+        whyPoints: [
+          'تنفيذ الدوران (`Rotation`) والإزاحة (`Translation`) والتحجيم (`Scaling`) هو اختصاص دوال التحويلات (**`Transformation`**).'
+        ]
+      },
+      {
+        num: 11,
+        section: 'Q(I): Choose the correct answer (12×0.5 = 6 Marks)',
+        type: 'mcq',
+        q: 'The ............. functions enable us to communicate with the window system, to initialize our programs, and to deal with any errors that take place during the execution of our programs.',
+        options: ['Control', 'Attribute', 'Transformation', 'Viewing'],
+        correct: 0,
+        origin: 'الفصل 2 · سلايد 12 — دوال التحكم (Control Functions)',
+        whyPoints: [
+          'دوال التحكم (**`Control`**) هي المسؤولة عن التواصل مع نظام النوافذ، تهيئة البرنامج (`Initialization`)، ومعالجة أخطاء التشغيل.'
+        ]
+      },
+      {
+        num: 12,
+        section: 'Q(I): Choose the correct answer (12×0.5 = 6 Marks)',
+        type: 'mcq',
+        q: 'A ...................... can displayed as a single pixel or a small group of pixels.',
+        options: ['Point', 'Circle', 'Straight Line', 'Polygon'],
+        correct: 0,
+        origin: 'الفصل 2 · سلايد 15 — تمثيل النقطة (Point Primitive)',
+        whyPoints: [
+          'النقطة (**`Point`**) هي أبسط بدائية رسومية ويمكن عرضها كبكسل واحد (`single pixel`) أو مجموعة صغيرة من البكسلات.'
+        ]
+      },
+      {
+        num: 13,
+        section: 'Q2: Written Problem (4 Marks)',
+        type: 'essay',
+        q: 'Q2: Digitize the line with endpoints (20, 10) and (30, 18) and draw the digited points. (4 Marks)',
+        promptAr: 'احسب جميع البكسلات المرقمنة للخط المستقيم الواصل بين النقطتين (20, 10) و (30, 18) باستخدام خوارزمية بريزنهام للخط، ثم ارسم النقاط على الشبكة.',
+        modelAnswerEn: [
+          'Given endpoints: (x_0, y_0) = (20, 10) and (x_end, y_end) = (30, 18).',
+          'Step 1 — Deltas & Slope: Δx = 30 - 20 = 10, Δy = 18 - 10 = 8  =>  slope m = 8/10 = 0.8 (0 < m < 1).',
+          'Step 2 — Constants: 2Δy = 16,  2Δy - 2Δx = 16 - 20 = -4.',
+          'Step 3 — Initial decision parameter: p_0 = 2Δy - Δx = 16 - 10 = 6. Plot starting pixel (20, 10).',
+          'k = 0: p_0 = 6 >= 0  =>  Plot (21, 11),  p_1 = 6 + (-4) = 2.',
+          'k = 1: p_1 = 2 >= 0  =>  Plot (22, 12),  p_2 = 2 + (-4) = -2.',
+          'k = 2: p_2 = -2 < 0  =>  Plot (23, 12),  p_3 = -2 + 16 = 14.',
+          'k = 3: p_3 = 14 >= 0 =>  Plot (24, 13),  p_4 = 14 + (-4) = 10.',
+          'k = 4: p_4 = 10 >= 0 =>  Plot (25, 14),  p_5 = 10 + (-4) = 6.',
+          'k = 5: p_5 = 6 >= 0  =>  Plot (26, 15),  p_6 = 6 + (-4) = 2.',
+          'k = 6: p_6 = 2 >= 0  =>  Plot (27, 16),  p_7 = 2 + (-4) = -2.',
+          'k = 7: p_7 = -2 < 0  =>  Plot (28, 16),  p_8 = -2 + 16 = 14.',
+          'k = 8: p_8 = 14 >= 0 =>  Plot (29, 17),  p_9 = 14 + (-4) = 10.',
+          'k = 9: p_9 = 10 >= 0 =>  Plot (30, 18) — Endpoint reached!',
+          'All 11 digitized pixels: (20,10), (21,11), (22,12), (23,12), (24,13), (25,14), (26,15), (27,16), (28,16), (29,17), (30,18).'
+        ],
+        modelAnswerTable: {
+          headers: ['k', 'p_k', 'Decision', '(x_{k+1}, y_{k+1})', 'p_{k+1}'],
+          rows: [
+            ['Init', '—', 'Start Point', '(20, 10)', 'p_0 = 6'],
+            ['0', '6', 'p_0 ≥ 0 (y + 1)', '(21, 11)', '2'],
+            ['1', '2', 'p_1 ≥ 0 (y + 1)', '(22, 12)', '-2'],
+            ['2', '-2', 'p_2 < 0 (y ثابتة)', '(23, 12)', '14'],
+            ['3', '14', 'p_3 ≥ 0 (y + 1)', '(24, 13)', '10'],
+            ['4', '10', 'p_4 ≥ 0 (y + 1)', '(25, 14)', '6'],
+            ['5', '6', 'p_5 ≥ 0 (y + 1)', '(26, 15)', '2'],
+            ['6', '2', 'p_6 ≥ 0 (y + 1)', '(27, 16)', '-2'],
+            ['7', '-2', 'p_7 < 0 (y ثابتة)', '(28, 16)', '14'],
+            ['8', '14', 'p_8 ≥ 0 (y + 1)', '(29, 17)', '10'],
+            ['9', '10', 'p_9 ≥ 0 (y + 1)', '(30, 18)', 'Done']
+          ]
+        },
+        origin: 'الفصل 3 (الجزء 1) · سلايد 24–29 — مثال الكتاب الرسمي لخوارزمية Bresenham للخط',
+        whyPoints: [
+          'هذا هو المثال القياسي الأشهر في المحاضرة! لأن الميل `m = 0.8 < 1` تزيد `x` بواحد في كل خطوة؛ عندما `p_k >= 0` نزيد `y` ونطرح `4` (`+2Δy-2Δx`)، وعندما `p_k < 0` نثبّت `y` ونجمع `16` (`+2Δy`).',
+          'لاحظ النمط الدوري الجميل: القيم تتكرر كل 5 خطوات (`6, 2, -2, 14, 10`) مما يجعل التحقق من حلك في اللجنة فوري ومضمون 100%!'
+        ]
+      },
+      {
+        num: 14,
+        section: 'Q3: Written Problem (5 Marks)',
+        type: 'essay',
+        q: 'Q3: Use 8-point symmetry in drawing the digited points on the circumference of the circle with radius 10. (5 Marks)',
+        promptAr: 'استخدم خوارزمية Midpoint للدائرة والتماثل الثماني (8-point symmetry) لحساب ورسم النقاط المرقمنة على محيط دائرة نصف قطرها r = 10 ومركزها (0, 0).',
+        modelAnswerEn: [
+          'Given: r = 10, center (0, 0). Starting point: (x_0, y_0) = (0, 10).',
+          'Initial decision parameter: p_0 = 1 - r = 1 - 10 = -9.',
+          'k = 0: p_0 = -9 < 0  =>  Plot (1, 10),  p_1 = -9 + 2(1) + 1 = -6.',
+          'k = 1: p_1 = -6 < 0  =>  Plot (2, 10),  p_2 = -6 + 2(2) + 1 = -1.',
+          'k = 2: p_2 = -1 < 0  =>  Plot (3, 10),  p_3 = -1 + 2(3) + 1 = 6.',
+          'k = 3: p_3 = 6 >= 0  =>  Plot (4, 9),   p_4 = 6 + 2(4) + 1 - 2(9) = -3.',
+          'k = 4: p_4 = -3 < 0  =>  Plot (5, 9),   p_5 = -3 + 2(5) + 1 = 8.',
+          'k = 5: p_5 = 8 >= 0  =>  Plot (6, 8),   p_6 = 8 + 2(6) + 1 - 2(8) = 5.',
+          'k = 6: p_6 = 5 >= 0  =>  Plot (7, 7) — Stop condition reached (x >= y).',
+          'First-octant points: (0,10), (1,10), (2,10), (3,10), (4,9), (5,9), (6,8), (7,7).',
+          '8-Point Symmetry Rule: for each computed (x, y), plot all 8 symmetric pixels: (x, y), (y, x), (-x, y), (-y, x), (-x, -y), (-y, -x), (x, -y), (y, -x).'
+        ],
+        modelAnswerTable: {
+          headers: ['k', 'p_k', 'Decision', '(x_{k+1}, y_{k+1})', '2x_{k+1}', '2y_{k+1}'],
+          rows: [
+            ['Init', '—', 'Start (0, r)', '(0, 10)', '0', '20'],
+            ['0', '-9', 'p_0 < 0 (y ثابتة)', '(1, 10)', '2', '20'],
+            ['1', '-6', 'p_1 < 0 (y ثابتة)', '(2, 10)', '4', '20'],
+            ['2', '-1', 'p_2 < 0 (y ثابتة)', '(3, 10)', '6', '20'],
+            ['3', '6', 'p_3 ≥ 0 (y - 1)', '(4, 9)', '8', '18'],
+            ['4', '-3', 'p_4 < 0 (y ثابتة)', '(5, 9)', '10', '18'],
+            ['5', '8', 'p_5 ≥ 0 (y - 1)', '(6, 8)', '12', '16'],
+            ['6', '5', 'p_6 ≥ 0 (y - 1)', '(7, 7)', '14', '14']
+          ]
+        },
+        origin: 'الفصل 3 (الجزء 2) · سلايد 21–27 — مثال r = 10 الرسمي والتماثل الثماني للدائرة',
+        whyPoints: [
+          'نحسب الثُمن الأول فقط من `(0, 10)` حتى يتساوى `x = y = 7`، ثم نُعمّم كل نقطة `(x, y)` على الـ 8 أثمان بقاعدة التماثل الثماني: `(±x, ±y)` و `(±y, ±x)`.',
+          'لا تنسَ كتابة النقاط الثماني المتماثلة لنقطة واحدة كمثال (مثلاً `(6,8), (8,6), (-6,8), (-8,6), (-6,-8), (-8,-6), (6,-8), (8,-6)`) ورسم المحاور والدائرة لضمان الـ 5 درجات كاملة!'
+        ]
+      }
+    ]
+  };
 
   /* =========================================================================
    * 1. MIDTERM APRIL 2025 — GENERAL PROGRAM (Model 1A)

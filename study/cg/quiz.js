@@ -16,6 +16,7 @@
 
   const examRegistry = window.CG_PAST_EXAMS || {};
   const defaultExamOrder = [
+    'mid-2026-ai',
     'mid-2025-general',
     'mid-2025-ai',
     'mid-2024',
