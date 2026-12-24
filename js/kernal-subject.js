@@ -81,7 +81,7 @@
     const hasInteractiveHub = Boolean(hub && hub.status !== 'coming-soon' && (hub.items?.length || hub.mainUrl));
 
     const lectures = (Array.isArray(course.lectures) ? course.lectures : []).filter(l => !isDS || !l.supplementary);
-    const videos = isLecturesOnlyCourse ? [] : (Array.isArray(course.videoExplanations) ? course.videoExplanations : []);
+    const videos = isLecturesOnlyCourse ? [] : (Array.isArray(powerData?.videoExplanations) ? powerData.videoExplanations : (Array.isArray(course.videoExplanations) ? course.videoExplanations : []));
     const summaries = powerData?.summaries || (isLecturesOnlyCourse
       ? []
       : [
