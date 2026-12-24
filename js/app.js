@@ -18,10 +18,11 @@ document.addEventListener("DOMContentLoaded", function () {
   let searchQuery = "";
   let selectedDayKey = null;
 
-  const FULL_FEATURE_COURSES = new Set(["computer-graphics"]);
+  const FULL_FEATURE_COURSES = new Set(["computer-graphics","data-structure"]);
 
   const INTERACTIVE_BADGES = {
-    "computer-graphics": "شرح تفاعلي وامتحانات"
+    "computer-graphics": "شرح تفاعلي وامتحانات",
+    "data-structure": "مراجعة الفاينل وامتحانات"
   };
 
   function getCourseProgressPercent(courseId) {

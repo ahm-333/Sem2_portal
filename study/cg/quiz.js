@@ -36,10 +36,12 @@
     if (!examOrder.includes(id)) examOrder.push(id);
   });
 
+  const course = window.KernalStudyCourse || {id:'computer-graphics', label:'الرسم بالحاسوب', key:'cg'};
+  const subjectQuiz = '../../subject.html?id=' + encodeURIComponent(course.id) + '&tab=quizzes';
   const FONT_KEY = 'sem2_cg_slide_font_scale';
-  const PROG_CHAPTER_PREFIX = 'sem2_cg_chapter_quiz_v2_';
-  const PROG_EXAM_PREFIX = 'sem2_cg_past_exam_v1_';
-  const SHUFFLE_SEED_PREFIX = 'sem2_cg_quiz_shuffle_seed_v1_';
+  const PROG_CHAPTER_PREFIX = 'sem2_' + course.key + '_chapter_quiz_v2_';
+  const PROG_EXAM_PREFIX = 'sem2_' + course.key + '_past_exam_v1_';
+  const SHUFFLE_SEED_PREFIX = 'sem2_' + course.key + '_quiz_shuffle_seed_v1_';
 
   const storage = (window.PortalStorage && typeof window.PortalStorage.getItem === 'function')
     ? window.PortalStorage
@@ -293,6 +295,10 @@
     }
   }
 
+  function restoreDrafts(){
+    try{const value=JSON.parse(window.sessionStorage.getItem(getStoragePrefix()+state.activeId+':drafts')||'{}');return value && typeof value === 'object' ? value : {};}catch(_){return {};}
+  }
+  function storeDrafts(){try{window.sessionStorage.setItem(getStoragePrefix()+state.activeId+':drafts',JSON.stringify(state.essayDrafts));}catch(_){}}
   function saveAnswers() {
     try {
       storage.setItem(getStoragePrefix() + state.activeId, JSON.stringify(state.answers));
@@ -603,8 +609,8 @@
       const nextId = curPos >= 0 && curPos < ord.length - 1 ? ord[curPos + 1] : null;
       const nextPack = nextId ? reg[nextId] : null;
       const backHref = state.mode === 'exam'
-        ? '../../subject.html?id=computer-graphics&tab=quizzes&view=exams'
-        : '../../subject.html?id=computer-graphics&tab=quizzes&view=quizzes';
+        ? subjectQuiz + '&view=exams'
+        : subjectQuiz + '&view=quizzes';
       const backText = state.mode === 'exam' ? 'العودة لقائمة الامتحانات' : 'العودة لقائمة الكويزات';
 
       navHtml = `
@@ -687,8 +693,8 @@
     const backLabel = document.getElementById('cg-quiz-back-label');
     if (backLink) {
       backLink.href = state.mode === 'exam'
-        ? '../../subject.html?id=computer-graphics&tab=quizzes&view=exams'
-        : '../../subject.html?id=computer-graphics&tab=quizzes&view=quizzes';
+        ? subjectQuiz + '&view=exams'
+        : subjectQuiz + '&view=quizzes';
     }
     if (backLabel) {
       backLabel.textContent = state.mode === 'exam' ? 'العودة للامتحانات' : 'العودة للكويزات';
@@ -726,7 +732,7 @@
     const fill = document.getElementById('cg-quiz-progress');
     if (fill) fill.style.width = `${pct}%`;
 
-    document.title = `${pack.title} | ${state.mode === 'exam' ? 'امتحانات' : 'كويزات'} الرسم بالحاسوب — Kernal`;
+    document.title = `${pack.title} | ${state.mode === 'exam' ? 'امتحانات' : 'كويزات'} ${course.label} — Kernal`;
     const badge = document.getElementById('cg-quiz-badge');
     const topTitle = document.getElementById('cg-quiz-topbar-title');
     if (badge) badge.textContent = pack.badgeCode;
@@ -742,7 +748,7 @@
           { id: 'excluded', label: 'مش معانا', count: excludedCount },
           { id: 'mcq', label: 'اختياري', count: mcqCount },
           { id: 'tf', label: 'صح / غلط', count: tfCount },
-          { id: 'essay', label: 'مقالي ومسائل', count: essayCount },
+          { id: 'essay', label: course.key==='ds'?'تدريب بإجابة مفتوحة':'مقالي ومسائل', count: essayCount },
           { id: 'wrong', label: 'أخطائي', count: wrongCount }
         ].filter(f => f.id === 'all' || f.id === 'wrong' || f.count > 0)
       : [
@@ -825,11 +831,11 @@
     ` : `
       <footer class="cg-sum-footer" aria-label="روابط المراجعة المرتبطة">
         <div class="cg-sum-companions">
-          <a href="../../subject.html?id=computer-graphics&amp;tab=quizzes&amp;view=exams" class="cg-sum-comp-link">
+          <a href="${esc(subjectQuiz)}&amp;view=exams" class="cg-sum-comp-link">
             <i data-lucide="award" aria-hidden="true"></i>
             <span>كل الامتحانات السابقة</span>
           </a>
-          <a href="../../subject.html?id=computer-graphics&amp;tab=quizzes&amp;view=quizzes" class="cg-sum-comp-link is-sage">
+          <a href="${esc(subjectQuiz)}&amp;view=quizzes" class="cg-sum-comp-link is-sage">
             <i data-lucide="check-circle-2" aria-hidden="true"></i>
             <span>كويزات المحاضرات والفصول</span>
           </a>
@@ -924,7 +930,7 @@
     state.pos = 0;
     state.answers = loadAnswers(nextId);
     state.revealed = {};
-    state.essayDrafts = {};
+    state.essayDrafts = restoreDrafts();
     const nextUrl = new URL(window.location.href);
     if (state.mode === 'exam') {
       nextUrl.searchParams.delete('chapter');
@@ -980,6 +986,7 @@
 
   function init() {
     state.answers = loadAnswers(state.activeId);
+    state.essayDrafts = restoreDrafts();
     applyFontScale();
     syncThemeButtons();
     render();
@@ -1042,6 +1049,7 @@
       const ta = event.target.closest('[data-essay-draft]');
       if (ta) {
         state.essayDrafts[Number(ta.dataset.essayDraft)] = ta.value;
+        storeDrafts();
       }
     });
 
@@ -1120,7 +1128,7 @@
       if (event.target.closest('#cg-qz-reset') || event.target.closest('#cg-qz-reset-done')) {
         state.answers = {};
         state.revealed = {};
-        state.essayDrafts = {};
+        state.essayDrafts = {};storeDrafts();
         state.filter = 'all';
         state.pos = 0;
         const activePack = getActivePack();

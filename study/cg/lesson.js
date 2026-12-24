@@ -15,7 +15,7 @@
     return;
   }
 
-  const STORAGE_KEY = 'sem2_cg_slide_lesson_v1_' + lesson.id;
+  const STORAGE_KEY = (lesson.storagePrefix || 'sem2_cg_slide_lesson_v1_') + lesson.id;
   const FONT_KEY = 'sem2_cg_slide_font_scale';
 
   const storage = (window.PortalStorage && typeof window.PortalStorage.getItem === 'function')
@@ -478,7 +478,7 @@
       examHtml = `<section class="cg-exam-card" id="cg-sec-exam-${slide.num}" aria-label="موضع سؤال في الامتحان">
           <div class="cg-drawer-head">
             <i data-lucide="flame" aria-hidden="true"></i>
-            <span>موضع سؤال في الامتحان — سلايد ${slide.num}</span>
+            <span>${esc(slide.examSpot.heading || 'موضع سؤال في الامتحان')} — سلايد ${slide.num}</span>
             ${slide.examSpot.tag ? `<span class="cg-exam-tag" lang="en">${esc(slide.examSpot.tag)}</span>` : ''}
           </div>
           <ul class="cg-exam-list">
@@ -576,7 +576,7 @@
             </button>
             <div class="cg-slide-plate-foot">
               <span>اضغط على الصورة للتكبير بملء الشاشة</span>
-              <span lang="en" dir="ltr">${esc(lesson.sourceFile)} · p.${slide.num}</span>
+              ${lesson.sourceHref ? `<a href="${esc(lesson.sourceHref)}#page=${slide.num}" target="_blank" rel="noopener" aria-label="افتح صفحة ${slide.num} في ملف PDF الأصلي"><span dir="ltr" lang="en">PDF · p.${slide.num}</span></a>` : `<span lang="en" dir="ltr">${esc(lesson.sourceFile)} · p.${slide.num}</span>`}
             </div>
           </div>
           ${plateDockHtml}
@@ -660,7 +660,7 @@
 
     const headerBanner = opts.printBanner
       ? `<header class="cg-print-cover">
-          <div class="cg-print-cover-meta" lang="en">KERNAL · COMPUTER GRAPHICS · ${esc(lesson.code || 'CS222')}</div>
+          <div class="cg-print-cover-meta" lang="en">KERNAL · ${esc(lesson.courseLabel || 'COMPUTER GRAPHICS')} · ${esc(lesson.code || 'CS222')}</div>
           <h1>${esc(lesson.title)}</h1>
           <p>${list.length} شريحة مشروحة بالكامل مع ملخص الكشكول المسطّر ومواضع وأسئلة الامتحان المحلولة.</p>
         </header>`
@@ -865,7 +865,7 @@
   }
 
   function init() {
-    document.title = `${lesson.title} | Computer Graphics — Kernal`;
+    document.title = `${lesson.title} | ${lesson.courseLabel || 'Computer Graphics'} — Kernal`;
     const codeEl = document.getElementById('cg-course-code');
     const topTitle = document.getElementById('cg-topbar-title');
 

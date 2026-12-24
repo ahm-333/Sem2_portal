@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>كويزات المحاضرات والتدريب على الأوراق السابقة | Data Structures — Kernal</title>
+  <meta name="description" content="كويزات تفاعلية مصنفة على كل فصل في مادة هياكل البيانات ومراجعة للأسئلة السابقة مع تصحيح فوري وشرح كل إجابة.">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2">
+  <link rel="shortcut icon" href="../../favicon.ico?v=2">
+  <script src="../../js/shared/storage.js"></script>
+  <script src="../../js/theme.js"></script>
+  <link rel="preload" href="../../css/fonts/alexandria-0.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../css/fonts/alexandria-3.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/fonts/fonts.css">
+  <link rel="stylesheet" href="../cg/lesson.css">
+  <link rel="stylesheet" href="../cg/summary.css">
+  <link rel="stylesheet" href="../cg/quiz.css">
+  <script defer src="../../js/vendor/lucide.min.js"></script>
+  <link rel="stylesheet" href="native.css">
+</head>
+<body class="cg-lesson-body cg-summary-body">
+  <a class="cg-skip-link" href="#cg-quiz-main">تخطّي إلى أسئلة الكويز</a>
+
+  <header class="cg-topbar" aria-label="شريط التنقل العلوي للكويزات والامتحانات">
+    <div class="cg-topbar-inner">
+      <div class="cg-topbar-right">
+        <a href="../../subject.html?id=data-structure&amp;tab=quizzes" id="cg-quiz-back-link" class="cg-back-btn" aria-label="العودة إلى كويزات وامتحانات المادة">
+          <i data-lucide="arrow-right" aria-hidden="true"></i>
+          <span id="cg-quiz-back-label">العودة للكويزات</span>
+        </a>
+        <div class="cg-topbar-divider" aria-hidden="true"></div>
+        <div class="cg-topbar-meta">
+          <span class="cg-course-pill" lang="en" id="cg-quiz-badge">CS200 · QUIZ</span>
+          <h1 class="cg-topbar-title" id="cg-quiz-topbar-title">جاري تحميل الكويز...</h1>
+        </div>
+      </div>
+
+      <div class="cg-topbar-actions">
+        <div class="cg-print-wrap">
+          <button type="button" class="cg-print-btn" id="cg-quiz-print-toggle" aria-expanded="false" aria-controls="cg-quiz-print-menu" title="طباعة الأسئلة أو الامتحان بالألوان">
+            <i data-lucide="printer" aria-hidden="true"></i>
+            <span>طباعة</span>
+          </button>
+          <div class="cg-print-menu" id="cg-quiz-print-menu" role="menu" hidden>
+            <button type="button" class="cg-print-opt" role="menuitem" data-qz-print="answers">
+              <i data-lucide="check-circle-2" aria-hidden="true"></i>
+              <span>طباعة بالإجابات والشرح كامل<small>كل الأسئلة محلولة ومشروحة بالألوان</small></span>
+            </button>
+            <button type="button" class="cg-print-opt" role="menuitem" data-qz-print="blank">
+              <i data-lucide="file-text" aria-hidden="true"></i>
+              <span>طباعة كورقة اختبار فاضية<small>كل الأسئلة بدون إجابات للتدريب</small></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="cg-font-group" role="group" aria-label="التحكم في حجم الخط">
+          <button type="button" class="cg-icon-btn" id="cg-font-dec" aria-label="تصغير الخط" title="تصغير الخط">A-</button>
+          <button type="button" class="cg-icon-btn" id="cg-font-inc" aria-label="تكبير الخط" title="تكبير الخط">A+</button>
+        </div>
+
+        <div class="cg-theme-group" role="group" aria-label="وضع القراءة والألوان">
+          <button type="button" class="cg-icon-btn" data-theme-btn="dark" aria-label="الوضع الليلي" title="الوضع الليلي">
+            <i data-lucide="moon" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="cg-icon-btn" data-theme-btn="light" aria-label="الوضع النهاري" title="الوضع النهاري">
+            <i data-lucide="sun" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="cg-icon-btn" data-theme-btn="reading" aria-label="وضع القراءة الورقي" title="وضع القراءة الورقي">
+            <i data-lucide="book-open" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cg-progress-track" aria-hidden="true">
+      <div class="cg-progress-fill" id="cg-quiz-progress" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <main id="cg-quiz-main" class="cg-sum-main" tabindex="-1">
+    <div id="cg-quiz-mount"></div>
+  </main>
+
+
+
+
+
+
+  <script src="final-data.js"></script>
+  <script src="source-cards.js"></script>
+  <script src="final-evidence.js"></script>
+  <script src="quiz-drills.js"></script>
+  <script src="native-data.js"></script>
+  <script src="../cg/quiz.js"></script>
+</body>
+</html>

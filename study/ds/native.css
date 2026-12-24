@@ -1,0 +1,12 @@
+/* Local simulator extension of the existing Kernal slide workbench. */
+#cg-problems-mount .lab{max-width:58rem;margin:1.2rem auto;background:var(--paper);color:var(--ink);border:1px solid var(--line-strong);border-radius:20px;padding:clamp(16px,4vw,38px)}
+.lab .eyebrow{font:700 .7rem/1.4 monospace;color:var(--muted);letter-spacing:.12em}
+.lab p{line-height:1.9}.lab form,.lab .actions,.lab .chips{display:flex;align-items:end;flex-wrap:wrap;gap:.65rem}
+.lab label{display:grid;gap:.4rem;font-weight:600}.lab input,.lab select,.lab button{font:inherit;color:inherit;background:transparent;border:1px solid #a99d8f;border-radius:10px;padding:.5rem .75rem;max-width:100%}
+.lab button:not([disabled]){cursor:pointer}.lab button:disabled{opacity:.4}.lab .workbench{margin-block:1.2rem;padding:1rem;border-inline-start:4px solid #af643b}.lab .chip{border:1px solid #ce8053;border-radius:8px;padding:.3rem .65rem;font-family:monospace}
+@media print{.lab form,.lab .actions{display:none}}
+
+
+.ds-lab-figure{margin:0;display:grid;gap:.7rem}.ds-viz{display:block;max-height:340px;width:100%;height:auto;min-height:95px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:8px;overflow:visible}
+.ds-node{stroke:var(--line-strong);fill:var(--paper);stroke-width:1.5}.ds-node.active{stroke:var(--accent);fill:var(--accent-soft);stroke-width:2.4}.ds-label{fill:var(--ink);font:700 13px monospace}
+.ds-index{fill:var(--accent-strong);font:700 7px monospace}.ds-edge{stroke:var(--accent);stroke-width:1.6;fill:none}.ds-arrow-shape{fill:var(--accent)}.ds-lab-figure figcaption{color:var(--muted);font-size:.8rem}

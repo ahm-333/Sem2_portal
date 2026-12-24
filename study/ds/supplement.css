@@ -1,0 +1,13 @@
+/* Match the shared Graphics workbench palette and hierarchy. No independent teal hero. */
+:root,html[data-theme=light],html[data-theme=reading]{--paper:#fcfaf6;--panel:#fffdf9;--ink:#28211c;--muted:#66594e;--rule:#d9cec0;--accent:#845436;--sand:#f0e5d4}
+html[data-theme=dark]{--paper:#141311;--panel:#1c1a17;--ink:#f2ede6;--muted:#b0a69b;--rule:#524a42;--accent:#d6a889;--sand:#302820}
+body{font-family:Alexandria,Tahoma,sans-serif;background:var(--bg);line-height:1.7}
+body > .cg-topbar{border-radius:0;margin:0;padding:0;border:0;border-bottom:1px solid var(--line);background:var(--glass);box-shadow:var(--shadow-sm)}
+.cg-topbar .cg-topbar-title{font-size:clamp(.85rem,1.5vw,1.22rem);margin:0;line-height:1.5}
+.cg-topbar .cg-step-btn,.cg-topbar .cg-back-btn{margin:0;line-height:1.4}
+main{width:min(1160px,96%);margin:1.2rem auto 4rem}.card,#bank-results article,.bank-disclosure{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:clamp(15px,2vw,28px);box-shadow:var(--shadow-sm)}
+.bank-disclosure{border-inline-start:4px solid var(--accent);font-size:.9rem}.card h2,.card h3{margin:0 0 .65em}.card label,.card input,.card select{font-size:.87rem}#bank-results article>h3{font:600 1.02rem/1.6 Alexandria,Tahoma,sans-serif}
+@media(max-width:650px){.cg-topbar-inner{flex-wrap:wrap;gap:.4rem}.cg-topbar-actions{width:100%;min-width:0;flex-wrap:wrap}.cg-topbar-actions .cg-step-btn{font-size:.7rem}main{width:94%}}
+@media print{.cg-topbar{display:none!important}#bank-print-content{color:#27211b;background:white;font-family:Alexandria,Tahoma,sans-serif}#bank-print-content h1{border-bottom:4px solid #9b683f;padding-bottom:.4cm}#bank-print-content article{border:1px solid #d5c8b8;border-inline-start:4px solid #916842;padding:.25cm .45cm;margin:.2cm 0;break-inside:avoid}#bank-print-content article h3{font:700 9pt Alexandria,sans-serif;color:#75472c}#bank-print-content article p:nth-of-type(2){border-inline-start:2px solid #5b8265;padding-inline-start:8pt;color:#244d35}}
+
+@media print{#bank-print-content p{orphans:3;widows:3}#bank-print-content h1,#bank-print-content h2{break-after:avoid}}

@@ -2158,7 +2158,7 @@ const COURSES_DATA = [
   },
   {
     "id": "data-structure",
-    "code": "CS213",
+    "code": "CS200",
     "name": "data structure",
     "arabicName": "هياكل البيانات والخوارزميات",
     "shortDesc": "هياكل البيانات الأساسية: Arrays, Linked Lists, Stacks, Queues, Trees, Graphs وتحليل الكفاءة (Big O).",
@@ -2168,7 +2168,7 @@ const COURSES_DATA = [
     "icon": "network",
     "driveFolderUrl": "https://drive.google.com/drive/folders/1gQrSrTFNGcauZk5Fdf8y3xsDQ466oK84",
     "driveFolderId": "1gQrSrTFNGcauZk5Fdf8y3xsDQ466oK84",
-    "sectionsDriveFolderUrl": "https://drive.google.com/drive/folders/1p1zE6XWM2uYRn7_MnnkN51IL_HWirf-m",
+    "sectionsDriveFolderUrl": "https://drive.google.com/drive/folders/1Vyxr0lArZEGTRyGBshf4SvyQsL3NTpTM",
     "sectionsDriveFolderTitle": "درايف م.م. أحمد حسام",
     "sectionsDriveFolders": [
       {
@@ -2196,7 +2196,7 @@ const COURSES_DATA = [
       "description": "سلايدات المحاضرات الرسمية المعتمدة لجميع دفعات الذكاء الاصطناعي والحاسبات مع شروحات وقوائم تشغيل ممتازة بلغة C++.",
       "status": "متصل بـ Google Drive",
       "features": [
-        "سلايدات رسمية ومحدثة من Lecture 0 إلى Stacks",
+        "ملف تمهيدي وتسع محاضرات حتى خوارزميات الترتيب",
         "شروحات باللغة العربية مع د. محمد الدسوقي وقنوات متخصصة",
         "دورات عالمية باللغة الإنجليزية لهياكل البيانات والخوارزميات"
       ]
@@ -2322,7 +2322,7 @@ const COURSES_DATA = [
         "week": 3,
         "date": "المحاضرة 2",
         "fileType": "pdf",
-        "pages": 37,
+        "pages": 40,
         "size": "1.7 MB",
         "localFile": "materials/ds/DS_Lec02_Linked_Lists.pdf",
         "pdfUrl": "materials/ds/DS_Lec02_Linked_Lists.pdf",
@@ -2376,7 +2376,7 @@ const COURSES_DATA = [
         "week": 5,
         "date": "المحاضرة 4",
         "fileType": "pdf",
-        "pages": 45,
+        "pages": 36,
         "size": "1.3 MB",
         "localFile": "materials/ds/DS_Lec04_Stacks.pdf",
         "pdfUrl": "materials/ds/DS_Lec04_Stacks.pdf",
@@ -2402,7 +2402,7 @@ const COURSES_DATA = [
         "week": 6,
         "date": "المحاضرة 5",
         "fileType": "pdf",
-        "pages": 42,
+        "pages": 101,
         "size": "2.7 MB",
         "localFile": "materials/ds/DS_Lec05_Queues_PQ_STL.pdf",
         "pdfUrl": "materials/ds/DS_Lec05_Queues_PQ_STL.pdf",
@@ -2429,6 +2429,7 @@ const COURSES_DATA = [
         "week": 7,
         "date": "المحاضرة 6",
         "fileType": "pdf",
+        "pages": 68,
         "size": "2.2 MB",
         "localFile": "materials/ds/DS_Lec06_Trees_BST.pdf",
         "pdfUrl": "materials/ds/DS_Lec06_Trees_BST.pdf",
@@ -2447,6 +2448,7 @@ const COURSES_DATA = [
         "week": 8,
         "date": "المحاضرة 7",
         "fileType": "pdf",
+        "pages": 34,
         "size": "746 KB",
         "localFile": "materials/ds/DS_Lec07_Graphs.pdf",
         "pdfUrl": "materials/ds/DS_Lec07_Graphs.pdf",
@@ -2466,6 +2468,7 @@ const COURSES_DATA = [
         "week": 9,
         "date": "المحاضرة 8",
         "fileType": "pdf",
+        "pages": 25,
         "size": "900 KB",
         "localFile": "materials/ds/DS_Lec08_Searching.pdf",
         "pdfUrl": "materials/ds/DS_Lec08_Searching.pdf",
@@ -2485,6 +2488,7 @@ const COURSES_DATA = [
         "week": 10,
         "date": "المحاضرة 9",
         "fileType": "pdf",
+        "pages": 52,
         "size": "2.2 MB",
         "localFile": "materials/ds/DS_Lec09_Sorting.pdf",
         "pdfUrl": "materials/ds/DS_Lec09_Sorting.pdf",
@@ -2496,8 +2500,9 @@ const COURSES_DATA = [
       },
       {
         "id": 11,
+        "supplementary": true,
         "chapter": "Lecture 10",
-        "title": "Lecture 10: Hashing & Hash Tables",
+        "title": "Enrichment (outside this final): Hashing & Hash Tables",
         "arabicTitle": "المحاضرة العاشرة — التجزئة وجداول التجزئة (Hashing & Collision Resolution)",
         "doctor": "سلايدات موحدة للدفعة",
         "doctorNote": "B1 • B2 • B3",
@@ -2878,7 +2883,7 @@ const COURSES_DATA = [
         "size": "86 KB",
         "notes": "سلايدات تمهيدية ومراجعة مكثفة لقواعد لغة C++ الأساسية لسكاشن هياكل البيانات",
         "fileUrl": "https://drive.google.com/file/d/1C-7-6sPIecltpupe99XMNw88JQEzIlQp/view",
-        "folderUrl": "https://drive.google.com/drive/folders/1p1zE6XWM2uYRn7_MnnkN51IL_HWirf-m",
+        "folderUrl": "https://drive.google.com/drive/folders/1Vyxr0lArZEGTRyGBshf4SvyQsL3NTpTM",
         "badge": "مراجعة مهمة"
       },
       {
@@ -2890,7 +2895,7 @@ const COURSES_DATA = [
         "size": "77 KB",
         "notes": "شيت الـ 20 مسألة العملية المتدرجة على المصفوفات في C++ (المستويات الأربعة)",
         "fileUrl": "https://drive.google.com/file/d/1rLUdeP0zDuERtcxUG-MUc0ur0LQmCClW/view",
-        "folderUrl": "https://drive.google.com/drive/folders/1p1zE6XWM2uYRn7_MnnkN51IL_HWirf-m",
+        "folderUrl": "https://drive.google.com/drive/folders/1Vyxr0lArZEGTRyGBshf4SvyQsL3NTpTM",
         "badge": "تاسك سكشن 1"
       },
       {
