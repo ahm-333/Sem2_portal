@@ -30,17 +30,17 @@ function picture(host, mode, input, frames, at, key){
   for(const [v,[x,y]] of pp)node(svg,x,y,v,mode==='adj'?v===key:(at>0&&v===f.state[f.state.length-1]));
   topLabel(host,'الأسهم بتمثّل اتجاه الحواف. في معمل التجاور، الرأس المحدد ملوّن.');return;
  }
- const stack=mode==='stack'||mode==='sum', list=mode==='list', initial=['stack','queue','priority','sum'].includes(mode)&&at===0;
+ const stack=mode==='stack'||mode==='stack_bounded'||mode==='sum', list=mode==='list', qMode=mode==='queue'||mode==='circular_queue', initial=['stack','stack_bounded','queue','circular_queue','priority','sum'].includes(mode)&&at===0;
  const values=initial?[]:f.state;const prior=at>0?frames[at-1].state:[];const columns=stack?1:Math.min(8,Math.max(1,values.length));const rows=Math.max(1,Math.ceil(values.length/columns));const sx=list?76:57;
  svg.setAttribute('viewBox','0 0 '+Math.max(180,columns*sx+40)+' '+Math.max(88,rows*48+32));
  if(!values.length)label(svg,90,35,'∅');
  const low=mode==='binary'?Number((f.why.match(/low=(\d+)/)||[])[1]||0):0;
  for(let j=0;j<values.length;j++){
   const v=values[j],k=stack?values.length-j-1:j,x=26+(k%columns)*sx,y=15+Math.floor(k/columns)*48;
-  const active=stack?j===values.length-1:mode==='queue'?j===0:mode==='priority'?v===Math.max(...values):mode==='array'?at>0&&j===key:list?(j===(at===1?1:0)):at>0&&prior[j]!==v;
+  const active=stack?j===values.length-1:qMode?j===0:mode==='priority'?v===Math.max(...values):mode==='array'?at>0&&j===key:list?(j===(at===1?1:0)):at>0&&prior[j]!==v;
   if(list&&k%columns<columns-1&&j<values.length-1)line(svg,x+36,y+13,x+sx-3,y+13,true);
   svg.append(el('rect',{x,y,width:38,height:28,rx:6,class:active?'ds-node active':'ds-node'}));label(svg,x+19,y+14,v);
-  const index=mode==='binary'&&f.why.startsWith('موجود عند')?Number(f.why.split(' ').pop()):j+low;const sub=stack?(j===values.length-1?'TOP':''):list?(j===(at===1?1:0)?'HEAD':''):mode==='queue'?(j===0?'FRONT':j===values.length-1?'REAR':''):mode==='priority'?(active?'NEXT':''):String(index);
+  const index=mode==='binary'&&f.why.startsWith('موجود عند')?Number(f.why.split(' ').pop()):j+low;const sub=stack?(j===values.length-1?'TOP':''):list?(j===(at===1?1:0)?'HEAD':''):qMode?(j===0?'FRONT':j===values.length-1?'REAR':''):mode==='priority'?(active?'NEXT':''):String(index);
   if(sub)label(svg,x+19,y+36,sub,'ds-index');
  }
  topLabel(host,stack?'المكدس من أعلى لأسفل؛ TOP هو التالي في الرجوع أو الحذف.':list?'الأسهم روابط next. HEAD يتحرك إلى العقدة الجديدة بعد توصيلها بالرأس القديم.':mode==='priority'?'عرض منطقي للأولوية، وليس خريطة ذاكرة الـheap.':'القيم معروضة من اليسار لليمين؛ راجع وصف الخطوة قبل الانتقال.');

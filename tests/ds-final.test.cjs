@@ -35,6 +35,10 @@ test('algorithm labs preserve inputs and implement the named operations',()=>{
   const graph=[1,2,1,3,2,4,3,4];assert.deepEqual(trace('bfs',graph,1).at(-1).state,[1,2,3,4]);assert.deepEqual(trace('dfs',graph,1).at(-1).state,[1,2,4,3]);
   assert.throws(()=>trace('bfs',[1,2,3],1));assert.throws(()=>trace('sum',[99],0));assert.match(trace('sum',[4],0).at(-1).why,/10/);
   assert.match(trace('priority',[2,8,5],0)[4].why,/8/);assert.match(trace('queue',[2,8,5],0)[4].why,/2/);
+  assert.match(trace('row_major_2d',[4,3,2,1],1000).at(-1).why,/1028/);
+  assert.ok(trace('stack_bounded',[4,9,2,7],3).some(s=>/Overflow/.test(s.why)));
+  assert.ok(trace('circular_queue',[10,20,30,40],3).some(s=>/Full!/.test(s.why)));
+  assert.match(trace('selection',[5,3,4,1],0).at(-1).why,/مقارنات: 6/);
 });
 
 test('all 450 source page images have one, and only one, contextual note',()=>{
@@ -49,13 +53,15 @@ test('all 450 source page images have one, and only one, contextual note',()=>{
 
 test('the subject uses the real Graphics engines with course-isolated state and sourced practice',()=>{
   const w={};const ctx={window:w,location:{search:'?lecture=5'},URLSearchParams};
-  for(const name of ['final-data','final-evidence','source-cards','slide-notes','slide-pages','quiz-drills','native-data'])script('study/ds/'+name+'.js',ctx);
+  for(const name of ['final-data','final-evidence','source-cards','slide-notes','slide-pages','quiz-drills','rich-lec-1-3','rich-lec-4-6','rich-lec-7-9','native-data'])script('study/ds/'+name+'.js',ctx);
   assert.equal(w.CG_SLIDE_LESSONS[5].slides.length,101);assert.equal(w.CG_SLIDE_LESSONS[5].courseLabel,'Data Structures');
   const individual=Object.values(w.DSSlidePages).flat();assert.equal(individual.length,450);assert.equal(new Set(individual.map(s=>s.caption)).size,450);
-  assert.match(w.CG_SLIDE_LESSONS[5].slides[83].explanation[0],/front/);assert.ok(w.CG_SLIDE_LESSONS[5].slides.every(s=>s.notebook.lines.length));
+  assert.match(w.CG_SLIDE_LESSONS[5].slides[83].explanation[0],/front/);assert.ok(w.CG_SLIDE_LESSONS[5].slides.every(s=>s.notebook.lines.length&&s.explanation.length>=2&&s.points.length>=2));
+  assert.ok(w.CG_SLIDE_LESSONS[5].slides[0].easyGuide&&w.CG_SLIDE_LESSONS[5].slides[0].depth.formula);
   assert.equal(w.CG_SLIDE_LESSONS[5].slides.filter(s=>s.examSpot).length,5);assert.equal(Object.keys(w.CG_SUMMARIES).length,9);
-  const chapters=Object.values(w.CG_CHAPTER_QUIZZES);assert.ok(chapters.every(c=>c.questions.length===6));
-  for(const q of chapters.flatMap(c=>c.questions)){assert.equal(new Set(q.options).size,q.options.length);assert.ok(q.correct>=0 && q.correct<q.options.length && q.whyPoints[0]);}
+  for(const sum of Object.values(w.CG_SUMMARIES)){assert.ok(sum.comparisons[0].rows.length>=5&&sum.traps.length>=5);}
+  const chapters=Object.values(w.CG_CHAPTER_QUIZZES);assert.ok(chapters.every(c=>c.questions.length>=12));
+  for(const q of chapters.flatMap(c=>c.questions)){assert.ok(q.options.length>=4);assert.equal(new Set(q.options).size,q.options.length);assert.ok(q.correct>=0 && q.correct<q.options.length && q.whyPoints[0]);}
   assert.equal(Object.values(w.CG_PAST_EXAMS).reduce((n,p)=>n+p.questions.length,0),263);
   assert.match(w.CG_PAST_EXAMS.f25.questions.find(q=>q.num==='4.II').section,/مش بند صريح/);
   assert.ok(w.CG_PAST_EXAMS.f21.questions.some(q=>q.type==='tf'));

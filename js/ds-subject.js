@@ -15,8 +15,8 @@
   const labNames=['فهرسة المصفوفة','ربط العقدة ونقل الرأس','Call Stack للاستدعاء الذاتي','دَفْع وسحب فوق المكدس','FIFO والأولوية','إدراج وبحث ومرور BST','قائمة التجاور والدرجات','خطوات البحث التسلسلي والثنائي','مقارنة طرق الترتيب الثلاث'];
   hubData.interactiveHub.items = [...curriculum.units.map(u=>card(u,'lesson')),
     ...curriculum.units.map((u,i)=>({title:labNames[i],sub:u.task+' غيّر المدخلات وتتبّع الفرق.',isCompanion:true,code:'LAB '+String(u.id).padStart(2,'0'),url:native('lesson',u)+'&mode=problems',icon:['grid-3x3','link','layers','layers','list-ordered','network','network','search','list-ordered'][i],ctaLabel:'جرّب المعمل'}))];
-  hubData.interactiveHub.storyItems = curriculum.units.map(u=>({...card(u,'summary'),tag:'ملخص ومثال محلول'}));
-  hubData.chapterQuizzes = curriculum.units.map(u=>({...card(u,'practice'),tag:'٦ أسئلة تدريبية مع التفسير'}));
+  hubData.interactiveHub.storyItems = curriculum.units.map(u=>({...card(u,'summary'),tag:'ملخص شامل + مقارنات وأفخاخ'}));
+  hubData.chapterQuizzes = curriculum.units.map(u=>({...card(u,'practice'),tag:'١٢ سؤالاً (٤ اختيارات) مع التفسير'}));
   hubData.pastExams = evidence.papers.filter(p=>p.kind==='final'||p.kind==='midterm').map(p=>({
     id:p.id,kind:p.kind,code:p.short,title:p.label,sub:p.format,tag:'أرشيف سابق',ctaLabel:'افتح تفاصيل الورقة وأسئلتها',url:'study/ds/quiz.html?exam='+p.id}));
   hubData.summaries=curriculum.units.map(u=>({title:u.id+' · '+u.title,year:'2026/27',notes:u.en,url:native('summary',u)}));

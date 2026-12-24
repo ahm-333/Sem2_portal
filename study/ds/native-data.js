@@ -32,42 +32,59 @@
     7:{1:'F22-13',8:'F22-15',19:'F22-19'},8:{15:'F25-26-4.I.a'},9:{4:'Practice-12',11:'Practice-14',17:'Practice-13'}
   };
   const pdfFiles=['DS_Lec01_Introduction.pdf','DS_Lec02_Linked_Lists.pdf','DS_Lec03_Recursion.pdf','DS_Lec04_Stacks.pdf','DS_Lec05_Queues_PQ_STL.pdf','DS_Lec06_Trees_BST.pdf','DS_Lec07_Graphs.pdf','DS_Lec08_Searching.pdf','DS_Lec09_Sorting.pdf'];
+  const richAll=root.DSRichContent||{};
   const requested=Number(new URLSearchParams(location.search).get('lecture'))||1;
   for(const u of units){
     const id=String(u.id), section=groups[id]||[], count=section.length?section[section.length-1].to:0;
-    const href='lesson.html?lecture='+id, input=pages[id]||[], cmp=compares[u.id-1];
+    const href='lesson.html?lecture='+id, input=pages[id]||[], cmp=compares[u.id-1], rich=richAll[id]||null;
     const recs=records.filter(r=>topics[u.id-1].includes(r.topic)&&r.scope==='core'&&r.exam!=='Practice');
     if(u.id===requested||(!units.some(x=>x.id===requested)&&u.id===1)){
       const slides=[];
       for(let n=1;n<=count;n++){
-        const g=section.find(x=>n>=x.from&&n<=x.to);
+        const gIdx=section.findIndex(x=>n>=x.from&&n<=x.to);
+        const g=section[gIdx];
+        const rg=rich?.groups?.[gIdx]||null;
         const page=Array.isArray(input)?input[n-1]:input[n];
         const heading=page?.heading||page?.title||'', detail=page?.description||page?.caption||page?.text||'';
         const text=Array.isArray(detail)?detail.join(' '):detail;
         const intro=text || (n===1?u.summary:g.why);
-        const s={num:n,title:g.title,enTitle:heading||u.en,explanation:[intro],points:[],notebook:null};
-        if(n===g.from)s.points=[{term:g.from+'–'+g.to+' · '+u.en,desc:g.why}];
-        if(heading&&text)s.notebook={title:heading,lines:[{en:heading,ar:text}]};
+        const explanation=[intro];
+        if(rg?.explain?.length)explanation.push(...rg.explain);
+        else if(g.why&&g.why!==intro)explanation.push(g.why);
+        const pts=[];
+        if(n===g.from)pts.push({term:'نطاق السلايد '+g.from+'–'+g.to+' · '+g.title,desc:g.why});
+        if(rg?.points?.length)pts.push(...rg.points);
+        const nbLines=[];
+        if(heading&&text)nbLines.push({en:heading,ar:text});
+        if(n===g.from)nbLines.push({en:u.en+' · pp. '+g.from+'–'+g.to,ar:g.why});
+        if(rg?.notebook?.length)nbLines.push(...rg.notebook);
+        const s={num:n,title:g.title,enTitle:heading||u.en,explanation,points:pts,notebook:nbLines.length?{title:heading||g.title,lines:nbLines}:null};
+        if(n===g.from&&rg?.easyGuide)s.easyGuide=rg.easyGuide;
         if(n===g.from){
-          if(!s.notebook)s.notebook={title:heading||u.en,lines:[]};
-          s.notebook.lines.push({en:u.en+' · '+g.from+'–'+g.to,ar:g.why});
-          s.depth={title:'اختبر فهمك: '+g.check,paragraphs:[g.answer]};
+          if(rg?.depth)s.depth={title:rg.depth.title,paragraphs:[...rg.depth.paragraphs,'سؤال سريع: '+g.check+' — '+g.answer],formula:rg.depth.formula};
+          else s.depth={title:'اختبر فهمك: '+g.check,paragraphs:[g.answer]};
         }
         const spot=records.find(r=>r.id===spots[u.id]?.[n]);
         if(spot){const prior=spot.exam!=='Practice';s.examSpot={heading:prior?'ارتباط موثّق بسؤال سابق':'تدريب على المنهج، مش سؤال سابق',tag:prior?spot.exam+' · '+spot.ref:'PRACTICE',items:[{en:spot.prompt,ar:prior?'المرجع '+spot.exam+' / '+spot.ref+' يختبر الفكرة دي أو تطبيقها، مش دليل إن السؤال اتاخد من السلايد نفسها.':'مفيش سؤال مستقل موثّق للفكرة دي في أجزاء الفاينلات اللي قدرنا نقراها. ده تطبيق جديد.'},{en:spot.answer,ar:spot.note||'قارن خطواتك بالحل المقترح، مش مفتاح تصحيح رسمي.'}]};}
-        if(n===1)s.quiz=benchQ(u.questions[0]);if(n===count)s.quiz=benchQ(u.questions[1]);
+        if(n===1)s.quiz=benchQ(u.questions[0]);
+        else if(n===count)s.quiz=benchQ(u.questions[1]);
+        else if(n===g.from&&rg?.midQuiz)s.quiz=benchQ(rg.midQuiz);
         slides.push(s);
       }
       root.CG_SLIDE_LESSONS[id]={id,code:'CS200',badgeCode:'CS200 · LEC '+id,courseLabel:'Data Structures',storagePrefix:'sem2_ds_native_slide_',kicker:'هياكل البيانات · محاضرة '+id,title:u.title,subtitle:u.en,sourceFile:'CS200 · Lecture '+id,sourceHref:'../../materials/ds/'+pdfFiles[u.id-1],slideBasePath:'materials/slides/ds-lec'+id,sections:section.map((g,i)=>({...g,id:'group-'+(i+1)})),slides,masteryUrl:'quiz.html?chapter='+id,masteryLabel:'كويز المحاضرة'};
       root.CG_PROBLEM_LABS[id]={mount(host){host.replaceChildren();root.DSReader.lab(host,u);}};
     }
-    root.CG_SUMMARIES[id]={id,badgeCode:'CS200 · L'+id+' SUMMARY',shortTab:'م '+id+' · '+u.title,shortTitle:'كشكول '+u.title,kicker:'كشكول المحاضرة '+id,title:u.title,leadPoints:[u.summary,u.task],slidesCount:count+' سلايد',readTime:section.length+' مجموعات أفكار',lessonUrl:href,masteryUrl:href+'&mode=problems',masteryLabel:'جرّب معمل المحاضرة',roadmap:section.map(g=>({title:g.title,points:[g.why]})),
-      concepts:section.map(g=>({term:g.title,tag:'سلايد '+g.from+'–'+g.to,enPoints:[u.en+' · pp. '+g.from+'–'+g.to],arPoints:[g.why]})),
-      comparisons:[{title:'قارن قبل ما تحفظ',headers:['وجه المقارنة',cmp[0],cmp[1]],rows:[[cmp[2],cmp[3],cmp[4]],[cmp[5],cmp[6],cmp[7]]]}],
-      formulas:[{title:u.task,lines:u.code.split('\n'),steps:u.steps}],
-      traps:u.questions.map(q=>({title:q.q,badge:'اختبر نفسك',points:[q.options[q.answer],q.why]})),
+    const rSum=rich?.summary||null;
+    root.CG_SUMMARIES[id]={id,badgeCode:'CS200 · L'+id+' SUMMARY',shortTab:'م '+id+' · '+u.title,shortTitle:'كشكول '+u.title,kicker:'كشكول المحاضرة '+id,title:u.title,leadPoints:rSum?.leadPoints||[u.summary,u.task],slidesCount:count+' سلايد',readTime:section.length+' مجموعات أفكار',lessonUrl:href,masteryUrl:href+'&mode=problems',masteryLabel:'جرّب معمل المحاضرة',roadmap:section.map((g,i)=>({title:g.title,points:[g.why,...(rich?.groups?.[i]?.points?.slice(0,1).map(p=>p.term+': '+p.desc)||[])]})),
+      concepts:section.map((g,i)=>{const rg=rich?.groups?.[i];return {term:g.title,tag:'سلايد '+g.from+'–'+g.to,enPoints:rg?.enPoints||[u.en+' · pp. '+g.from+'–'+g.to],arPoints:[g.why,...(rg?.points?.slice(0,2).map(p=>p.term+' — '+p.desc)||[])]};}),
+      comparisons:rSum?.comparisons||[{title:'قارن قبل ما تحفظ',headers:['وجه المقارنة',cmp[0],cmp[1]],rows:[[cmp[2],cmp[3],cmp[4]],[cmp[5],cmp[6],cmp[7]]]}],
+      formulas:rSum?.formulas||[{title:u.task,lines:u.code.split('\n'),steps:u.steps}],
+      traps:rSum?.traps||u.questions.map(q=>({title:q.q,badge:'اختبر نفسك',points:[q.options[q.answer],q.why]})),
       examQA:recs.slice(0,4).map(r=>({source:r.exam+' · '+r.ref+' · صياغة تدريبية',q:r.prompt,answer:r.answer,whyPoints:r.note?[r.note]:[]})).concat(section.slice(0,3).map(g=>({source:'سلايد '+g.from+'–'+g.to+' · تمرين جديد، مش نص امتحان',q:g.check,answer:g.answer})))};
-    root.CG_CHAPTER_QUIZZES[id]={id,badgeCode:'CS200 · L'+id+' QUIZ',shortTab:'م '+id+' · '+u.title,shortTitle:'كويز '+u.title,kicker:'اختبر فهم المحاضرة '+id,title:u.title,sourcesLabel:'تدريبات مؤلَّفة للمراجعة، مش نقل من ورقة سابقة',summaryUrl:'summary.html?lecture='+id,lessonUrl:href,questions:[...u.questions,...(root.DSQuizDrills?.[u.id-1]||[]).map(([q,options,answer,why])=>({q,options,answer,why}))].map(q=>({examKind:'practice',source:'تدريب مؤلَّف للمحاضرة '+id,q:q.q,options:q.options,correct:q.answer,whyPoints:[q.why]}))};
+    const quizRows=rich?.quiz?.length
+      ? rich.quiz.map(q=>({examKind:'practice',source:'تدريب مكثّف للمحاضرة '+id,q:q.q,options:q.options,correct:q.answer,whyPoints:q.whyPoints}))
+      : [...u.questions,...(root.DSQuizDrills?.[u.id-1]||[]).map(([q,options,answer,why])=>({q,options,answer,why}))].map(q=>({examKind:'practice',source:'تدريب مؤلَّف للمحاضرة '+id,q:q.q,options:q.options,correct:q.answer,whyPoints:[q.why]}));
+    root.CG_CHAPTER_QUIZZES[id]={id,badgeCode:'CS200 · L'+id+' QUIZ',shortTab:'م '+id+' · '+u.title,shortTitle:'كويز '+u.title,kicker:'اختبر فهم المحاضرة '+id,title:u.title,sourcesLabel:'تدريبات مكثّفة (١٢ سؤالاً × ٤ اختيارات) متوافقة مع نطاق المنهج الرسمي',summaryUrl:'summary.html?lecture='+id,lessonUrl:href,questions:quizRows};
   }
   root.CG_PAST_EXAMS={};root.CG_EXAM_ORDER=[];
   for(const p of evidence.papers||[]){
