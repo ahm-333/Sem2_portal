@@ -36,6 +36,10 @@ The reader pairs each of 450 source pages with its own Egyptian-Arabic cue and s
 
 Sequential linear-search failure is returned only after the full loop. BST lookup goes down one ordered branch; traversing both is ordinary tree search. `std::queue` uses `front()`, not `top()`. Conventional selection sort scans for the minimum then swaps at most once per outer pass. Notes distinguish the source variant. For multiple-choice questions with ambiguous or equivalent options the bank explains, rather than presenting a speculative official key.
 
+## Native screen comparison
+
+![Actual Graphics production reader next to the Data Structures native reader at the same desktop viewport; examples show queue page 84 and BST page 58.](study-feature-evidence/ds-native-reader.png)
+
 ## Verification
 
 - Run `npm run build && npm run check && npm run validate && npm run lint && npm test`.
