@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الشرح التسلسلي وأكواد المحاضرات | Data Structures — Kernal</title>
+  <meta name="description" content="شرح تسلسلي شامل لكل شابتر في هياكل البيانات (CS213): تقسيم النظري والأفكار الأساسية بالترتيب، وكل فكرة ومعها كودها الكامل بـ C++ مشروحاً سطر بسطر.">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2">
+  <link rel="shortcut icon" href="../../favicon.ico?v=2">
+  <script src="../../js/shared/storage.js"></script>
+  <script src="../../js/theme.js"></script>
+  <link rel="preload" href="../../css/fonts/alexandria-0.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../css/fonts/alexandria-3.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/fonts/fonts.css">
+  <link rel="stylesheet" href="../cg/lesson.css">
+  <link rel="stylesheet" href="lesson.css">
+  <link rel="stylesheet" href="codes.css">
+  <script defer src="../../js/vendor/lucide.min.js"></script>
+</head>
+<body class="cg-lesson-body ds-codes-body">
+  <a class="cg-skip-link" href="#ds-codes-main">تخطّي إلى شرح الشابتر والأكواد</a>
+
+  <header class="cg-topbar" aria-label="شريط التنقل العلوي للشرح التسلسلي والأكواد">
+    <div class="cg-topbar-inner">
+      <div class="cg-topbar-right">
+        <a href="../../subject.html?id=data-structure&amp;tab=interactive&amp;mode=codes" class="cg-back-btn" aria-label="العودة إلى قائمة الشباتر والأكواد">
+          <i data-lucide="arrow-right" aria-hidden="true"></i>
+          <span>شرح الشباتر والأكواد</span>
+        </a>
+        <div class="cg-topbar-divider" aria-hidden="true"></div>
+        <div class="cg-topbar-meta">
+          <span class="cg-course-pill" lang="en" id="ds-codes-pill">CS213 · CH 01 · GUIDE</span>
+          <h1 class="cg-topbar-title" id="ds-codes-topbar-title">جاري تحميل الشابتر...</h1>
+        </div>
+      </div>
+
+      <div class="cg-topbar-actions">
+        <button type="button" class="cg-print-btn" id="ds-codes-print" title="طباعة شرح الشابتر والأكواد أو حفظه PDF">
+          <i data-lucide="printer" aria-hidden="true"></i>
+          <span>طباعة</span>
+        </button>
+
+        <div class="cg-font-group" role="group" aria-label="التحكم في حجم الخط">
+          <button type="button" class="cg-icon-btn" id="ds-codes-font-dec" aria-label="تصغير الخط" title="تصغير الخط">A-</button>
+          <button type="button" class="cg-icon-btn" id="ds-codes-font-inc" aria-label="تكبير الخط" title="تكبير الخط">A+</button>
+        </div>
+
+        <div class="cg-theme-group" role="group" aria-label="وضع العرض">
+          <button type="button" class="cg-icon-btn" data-theme-btn="dark" aria-label="الوضع الليلي" title="الوضع الليلي">
+            <i data-lucide="moon" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="cg-icon-btn" data-theme-btn="light" aria-label="الوضع النهاري" title="الوضع النهاري">
+            <i data-lucide="sun" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="cg-icon-btn" data-theme-btn="reading" aria-label="وضع القراءة" title="وضع القراءة">
+            <i data-lucide="book-open" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cg-progress-track" aria-hidden="true">
+      <div class="cg-progress-fill" id="ds-codes-progress" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <main id="ds-codes-main" class="ds-codes-main" tabindex="-1">
+    <nav class="ds-codes-lec-tabs" id="ds-codes-lec-tabs" aria-label="اختيار الشابتر"></nav>
+    <div id="ds-codes-hero"></div>
+    <div id="ds-codes-toolbar"></div>
+    <div id="ds-codes-toc"></div>
+    <div id="ds-codes-mount" class="ds-codes-feed"></div>
+    <nav id="ds-codes-footer-nav" class="ds-lec-footer-nav" aria-label="التنقل بين الشباتر" hidden></nav>
+  </main>
+
+  <script src="codes-diagrams.js"></script>
+  <script src="codes.js"></script>
+</body>
+</html>

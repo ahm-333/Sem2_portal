@@ -1,0 +1,809 @@
+/* ============================================================================
+   Data Structures (CS213) — Exam Paper & Question Workbench Polish Layer
+   Layered on top of ../cg/quiz.css & lesson.css for:
+   - Official University Exam Paper Masthead
+   - Section Dividers in Full Sheet Mode
+   - Structured Question Prompts (sub-parts, marks badges, inline code, blanks)
+   - Syntax-Highlighted C++ IDE Windows inside Prompts & Model Answers
+   - Crisp Theme-Aware SVG Diagrams & Comparison / Trace Tables
+   ============================================================================ */
+
+/* Official Exam Paper Masthead */
+.ds-exam-masthead {
+  padding: 18px 22px;
+  margin-bottom: 16px;
+  border-radius: 20px;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent-soft) 52%, var(--paper)),
+    var(--paper) 64%
+  );
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ds-exam-masthead-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ds-exam-masthead-copy {
+  min-width: 0;
+  flex: 1 1 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ds-exam-univ {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--accent-strong);
+}
+
+.ds-exam-univ svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.ds-exam-meta-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.ds-exam-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.ds-exam-pill svg {
+  width: 13px;
+  height: 13px;
+  color: var(--accent-strong);
+  flex-shrink: 0;
+}
+
+.ds-exam-pill.is-sage {
+  background: var(--sage-soft);
+  border-color: var(--sage-border);
+  color: var(--sage);
+}
+
+.ds-exam-pill.is-sage svg {
+  color: var(--sage);
+}
+
+.ds-exam-pill.is-amber {
+  background: var(--amber-soft);
+  border-color: var(--amber-border);
+  color: var(--amber);
+}
+
+.ds-exam-pill.is-amber svg {
+  color: var(--amber);
+}
+
+/* Section Group Dividers in Full Sheet Mode */
+.ds-qz-sec-divider {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  margin-top: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--accent-border);
+  border-inline-start: 4px solid var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 68%, var(--paper));
+}
+
+.ds-qz-sec-divider-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-family: 'Segoe UI', 'Alexandria', Tahoma, sans-serif;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--ink);
+  direction: ltr;
+  text-align: left;
+}
+
+.ds-qz-sec-divider-title svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent-strong);
+  flex-shrink: 0;
+}
+
+.ds-qz-sec-divider-count {
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+/* Structured Question Prompt Container */
+.ds-qz-prompt-wrap {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-left: 3.5px solid var(--accent);
+  direction: ltr;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--ink);
+}
+
+.ds-qz-prompt-lead {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.72;
+  color: var(--ink);
+}
+
+.ds-qz-inline-code {
+  display: inline-block;
+  padding: 1px 7px;
+  margin: 0 2px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent-soft) 65%, var(--paper));
+  border: 1px solid var(--line-strong);
+  color: var(--accent-strong);
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 0.88em;
+  font-weight: 700;
+  direction: ltr;
+}
+
+.ds-qz-blank {
+  display: inline-block;
+  min-width: 68px;
+  padding: 0 10px;
+  margin: 0 4px;
+  border-bottom: 2px dashed var(--accent);
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--accent-soft) 40%, transparent);
+  color: var(--accent-strong);
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 0.82em;
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: 0.04em;
+  vertical-align: baseline;
+}
+
+.ds-qz-mark-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  margin-left: 6px;
+  border-radius: 999px;
+  background: var(--amber-soft);
+  border: 1px solid var(--amber-border);
+  color: var(--amber);
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 800;
+  vertical-align: middle;
+}
+
+/* Sub-questions list inside prompt: (a), (b), (c) or 1., 2., 3. */
+.ds-qz-subq-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ds-qz-subq-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 0.96rem;
+  font-weight: 600;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.ds-qz-subq-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-strong);
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.ds-qz-subq-text {
+  min-width: 0;
+  flex: 1;
+}
+
+/* IDE Syntax-Highlighted C++ Code Window (for Prompts & Model Answers) */
+.ds-qz-code-window {
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  background: #0d1117;
+  color: #e6edf3;
+  overflow: hidden;
+  direction: ltr;
+  text-align: left;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+}
+
+html[data-theme="light"] .ds-qz-code-window,
+html[data-theme="reading"] .ds-qz-code-window {
+  background: #171c24;
+  border-color: rgba(15, 23, 42, 0.22);
+}
+
+.ds-qz-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 13px;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ds-qz-code-bar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #9fb0c8;
+}
+
+.ds-qz-code-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.ds-qz-code-dots i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.ds-qz-code-dots i:nth-child(1) { background: #ff5f56; }
+.ds-qz-code-dots i:nth-child(2) { background: #ffbd2e; }
+.ds-qz-code-dots i:nth-child(3) { background: #27c93f; }
+
+.ds-qz-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #dbe6f5;
+  font-family: 'Alexandria', Tahoma, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.ds-qz-copy-btn:hover {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #ffffff;
+}
+
+.ds-qz-copy-btn.is-copied {
+  background: rgba(34, 197, 94, 0.22);
+  border-color: rgba(34, 197, 94, 0.55);
+  color: #86efac;
+}
+
+.ds-qz-copy-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.ds-qz-code-pre {
+  margin: 0;
+  padding: 13px 16px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 0.86rem;
+  line-height: 1.68;
+  color: #e6edf3;
+  tab-size: 4;
+}
+
+.ds-qz-code-line {
+  display: flex;
+  gap: 14px;
+  min-width: max-content;
+}
+
+.ds-qz-code-ln {
+  min-width: 24px;
+  text-align: right;
+  color: #637288;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.ds-qz-code-src {
+  white-space: pre;
+}
+
+/* C++ Syntax Tokens inside Code Window */
+.ds-qz-code-window .tok-kw { color: #ff7b72; font-weight: 700; }
+.ds-qz-code-window .tok-type { color: #79c0ff; font-weight: 700; }
+.ds-qz-code-window .tok-fn { color: #d2a8ff; }
+.ds-qz-code-window .tok-str { color: #a5d6ff; }
+.ds-qz-code-window .tok-num { color: #ffa657; }
+.ds-qz-code-window .tok-cm { color: #8b949e; font-style: italic; }
+
+/* Monospace Trace Box (Recursion / Execution Trace) */
+.ds-qz-trace-box {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 13px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  overflow-x: auto;
+  white-space: pre;
+  direction: ltr;
+  text-align: left;
+}
+
+/* Structured Conceptual Model Answer List */
+.ds-qz-model-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  direction: ltr;
+  text-align: left;
+}
+
+.ds-qz-model-heading {
+  margin: 6px 0 0;
+  padding: 6px 11px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  color: var(--accent-strong);
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.ds-qz-model-point {
+  padding: 9px 13px;
+  border-radius: 11px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+/* Interactive Exam SVG Diagram Card */
+.ds-qz-diagram-card {
+  margin: 0;
+  border-radius: 16px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.ds-qz-diagram-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 14px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.ds-qz-diagram-title {
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.ds-qz-diagram-badge {
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-strong);
+}
+
+.ds-qz-diagram-stage {
+  padding: 14px 12px 10px;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+}
+
+.ds-qz-svg {
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  display: block;
+}
+
+.ds-qz-diagram-cap {
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-2) 65%, var(--paper));
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* SVG Theme Tokens */
+.ds-svg-edge {
+  stroke: var(--line-strong);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.ds-svg-edge.is-highlight {
+  stroke: var(--sage);
+  stroke-width: 3.4;
+}
+
+.ds-svg-edge.is-muted {
+  stroke: var(--line);
+  stroke-dasharray: 4 4;
+}
+
+.ds-svg-dash {
+  stroke-dasharray: 6 4;
+}
+
+.ds-svg-arrow {
+  fill: var(--muted);
+}
+
+.ds-svg-arrow.is-ok {
+  fill: var(--sage);
+}
+
+.ds-svg-node circle {
+  fill: var(--surface-2);
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+
+.ds-svg-node text {
+  fill: var(--ink);
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.ds-svg-node.is-root circle {
+  fill: var(--accent);
+  stroke: var(--accent-strong);
+}
+
+.ds-svg-node.is-root text {
+  fill: var(--accent-ink);
+}
+
+.ds-svg-node.is-ok circle {
+  fill: var(--sage-soft);
+  stroke: var(--sage);
+  stroke-width: 2.6;
+}
+
+.ds-svg-node.is-ok text {
+  fill: var(--sage);
+}
+
+.ds-svg-weight rect {
+  fill: var(--paper);
+  stroke: var(--line-strong);
+  stroke-width: 1.4;
+}
+
+.ds-svg-weight text {
+  fill: var(--ink);
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.ds-svg-weight.is-highlight rect {
+  fill: var(--sage);
+  stroke: var(--sage);
+}
+
+.ds-svg-weight.is-highlight text {
+  fill: var(--accent-ink);
+}
+
+.ds-svg-box rect {
+  fill: var(--surface-2);
+  stroke: var(--line-strong);
+  stroke-width: 1.8;
+}
+
+.ds-svg-box.is-root rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+
+.ds-svg-box.is-ok rect {
+  fill: var(--sage-soft);
+  stroke: var(--sage);
+  stroke-width: 2;
+}
+
+.ds-svg-box.is-ret rect {
+  fill: var(--paper);
+  stroke: var(--sage-border);
+}
+
+.ds-svg-box-main {
+  fill: var(--ink);
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.ds-svg-box-sub {
+  fill: var(--muted);
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ds-svg-box-sub.is-ok {
+  fill: var(--sage);
+}
+
+.ds-svg-depth {
+  fill: var(--muted);
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.ds-svg-col-head {
+  fill: var(--ink);
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.ds-svg-col-head.is-ok {
+  fill: var(--sage);
+}
+
+.ds-svg-ll .ds-svg-ll-data {
+  fill: var(--surface-2);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.ds-svg-ll .ds-svg-ll-next {
+  fill: var(--paper);
+  stroke: var(--line-strong);
+  stroke-width: 1.6;
+}
+
+.ds-svg-ll text {
+  fill: var(--ink);
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.ds-svg-ll .ds-svg-ll-dot {
+  fill: var(--accent);
+}
+
+.ds-svg-ll.is-del .ds-svg-ll-data {
+  fill: var(--danger-soft);
+  stroke: var(--danger);
+  stroke-dasharray: 4 3;
+}
+
+.ds-svg-ll.is-del text {
+  fill: var(--danger);
+  text-decoration: line-through;
+}
+
+.ds-svg-ll.is-ok .ds-svg-ll-data {
+  fill: var(--sage-soft);
+  stroke: var(--sage);
+}
+
+.ds-svg-ll.is-ok .ds-svg-ll-dot {
+  fill: var(--sage);
+}
+
+/* Improved Table Readability */
+.cg-qz-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 13px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+}
+
+.cg-qz-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 0.87rem;
+}
+
+.cg-qz-table thead th {
+  background: color-mix(in srgb, var(--accent-soft) 72%, var(--surface-2));
+  color: var(--ink);
+  font-weight: 800;
+  text-align: left;
+  padding: 10px 13px;
+  border-bottom: 1.5px solid var(--line-strong);
+  white-space: nowrap;
+}
+
+.cg-qz-table tbody td {
+  padding: 9px 13px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  line-height: 1.55;
+  vertical-align: top;
+}
+
+.cg-qz-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.cg-qz-table tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--surface-2) 48%, transparent);
+}
+
+.cg-qz-table tbody td:first-child {
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+/* Responsive Mobile Tweaks (360px safe) */
+@media (max-width: 720px) {
+  .ds-exam-masthead {
+    padding: 14px 14px;
+    border-radius: 16px;
+  }
+
+  .ds-exam-masthead-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .ds-exam-masthead-copy {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .ds-exam-masthead .cg-qz-slim-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .ds-qz-prompt-wrap {
+    padding: 14px 13px;
+  }
+
+  .ds-qz-prompt-lead {
+    font-size: 0.97rem;
+  }
+
+  .ds-qz-subq-item {
+    padding: 9px 10px;
+    font-size: 0.9rem;
+  }
+
+  .ds-qz-code-pre {
+    padding: 11px 12px;
+    font-size: 0.78rem;
+  }
+
+  .ds-qz-sec-divider {
+    padding: 10px 12px;
+  }
+}
+
+@media print {
+  .ds-qz-copy-btn {
+    display: none !important;
+  }
+
+  .ds-qz-code-window {
+    background: #f6f8fa !important;
+    color: #111827 !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+
+  .ds-qz-code-pre,
+  .ds-qz-code-window .tok-kw,
+  .ds-qz-code-window .tok-type,
+  .ds-qz-code-window .tok-fn,
+  .ds-qz-code-window .tok-str,
+  .ds-qz-code-window .tok-num,
+  .ds-qz-code-window .tok-cm {
+    color: #111827 !important;
+  }
+}

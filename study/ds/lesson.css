@@ -1,0 +1,1861 @@
+/* ============================================================================
+   Data Structures (CS213) — Unified Slide-by-Slide Studio Extensions
+   Inherits all core layout, themes (Dark / Light / Reading), ruled notebook,
+   and full-color print styles from ../cg/lesson.css
+   ============================================================================ */
+
+/* IDE / Code Editor Window Styling */
+.ds-code-card {
+  margin: 18px 0;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #121215;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+}
+
+html[data-theme="light"] .ds-code-card,
+html[data-theme="reading"] .ds-code-card {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+}
+
+.ds-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: #1b1b20;
+}
+
+html[data-theme="light"] .ds-code-head,
+html[data-theme="reading"] .ds-code-head {
+  background: #e2e8f0;
+  border-bottom-color: rgba(15, 23, 42, 0.1);
+}
+
+.ds-ide-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-end: 6px;
+  direction: ltr;
+}
+
+.ds-ide-dots i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.ds-ide-dots i:nth-child(1) { background: #ff5f56; }
+.ds-ide-dots i:nth-child(2) { background: #ffbd2e; }
+.ds-ide-dots i:nth-child(3) { background: #27c93f; }
+
+.ds-code-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: calc(0.84rem * var(--cg-font-scale, 1));
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ds-ide-title {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.ds-code-head-right svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.ds-code-lang {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-strong);
+}
+
+.ds-code-pre {
+  margin: 0;
+  padding: 12px 0;
+  overflow-x: auto;
+  direction: ltr;
+  text-align: left;
+  font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', Consolas, monospace;
+  font-size: calc(0.92rem * var(--cg-font-scale, 1));
+  line-height: 1.75;
+  color: #e4e4e7;
+  background: #121215;
+  tab-size: 2;
+}
+
+html[data-theme="light"] .ds-code-pre,
+html[data-theme="reading"] .ds-code-pre {
+  color: #0f172a;
+  background: #f8fafc;
+}
+
+.ds-code-note {
+  margin: 0;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  font-size: calc(0.88rem * var(--cg-font-scale, 1));
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+/* Line-by-Line Literal Explanation inside Code Card */
+.ds-code-lines-wrap {
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.ds-code-lines-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: calc(0.82rem * var(--cg-font-scale, 1));
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.ds-code-lines-head i,
+.ds-code-lines-head svg {
+  width: 15px;
+  height: 15px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.ds-code-lines-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ds-code-line-row {
+  display: grid;
+  grid-template-columns: minmax(210px, 46%) 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ds-code-line-row:last-child {
+  border-bottom: none;
+}
+
+.ds-code-line-row:nth-child(even) {
+  background: rgba(128, 128, 128, 0.035);
+}
+
+.ds-code-line-code {
+  margin: 0;
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  direction: ltr;
+  text-align: left;
+  font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  font-size: calc(0.8rem * var(--cg-font-scale, 1));
+  line-height: 1.5;
+  color: var(--accent-strong);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.ds-code-line-desc {
+  margin: 0;
+  font-size: calc(0.88rem * var(--cg-font-scale, 1));
+  line-height: 1.7;
+  color: var(--ink);
+  text-align: right;
+  direction: rtl;
+}
+
+@media (max-width: 720px) {
+  .ds-code-line-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
+/* Dry-Run / Trace Table inside Code Card */
+.ds-trace-wrap {
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.ds-trace-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: calc(0.82rem * var(--cg-font-scale, 1));
+  font-weight: 700;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+
+.ds-trace-head i,
+.ds-trace-head svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.ds-trace-scroll {
+  overflow-x: auto;
+}
+
+.ds-trace-table {
+  width: 100%;
+  border-collapse: collapse;
+  direction: ltr;
+  text-align: center;
+  font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  font-size: calc(0.82rem * var(--cg-font-scale, 1));
+}
+
+.ds-trace-table th,
+.ds-trace-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.ds-trace-table th:last-child,
+.ds-trace-table td:last-child {
+  border-right: none;
+}
+
+.ds-trace-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ds-trace-table thead th {
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.ds-trace-table tbody tr:nth-child(even) {
+  background: rgba(128, 128, 128, 0.045);
+}
+
+/* Dedicated Output Box */
+.ds-output-box {
+  border-top: 1px solid var(--sage-border);
+  background: var(--sage-soft);
+  padding: 10px 14px;
+}
+
+.ds-output-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: calc(0.8rem * var(--cg-font-scale, 1));
+  font-weight: 700;
+  color: var(--sage);
+}
+
+.ds-output-label i,
+.ds-output-label svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.ds-output-pre {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--sage-border);
+  background: var(--paper);
+  direction: ltr;
+  text-align: left;
+  font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  font-size: calc(0.84rem * var(--cg-font-scale, 1));
+  line-height: 1.6;
+  color: var(--ink);
+  overflow-x: auto;
+}
+
+/* Time & Space Complexity Strip */
+.ds-complexity-card {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--sage-border);
+  background: var(--sage-soft);
+}
+
+.ds-complexity-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: calc(0.88rem * var(--cg-font-scale, 1));
+  font-weight: 700;
+  color: var(--sage);
+}
+
+.ds-complexity-head i,
+.ds-complexity-head svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.ds-complexity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.ds-complexity-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.ds-complexity-op {
+  font-size: calc(0.82rem * var(--cg-font-scale, 1));
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.ds-complexity-vals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  direction: ltr;
+  justify-content: flex-end;
+}
+
+.ds-complexity-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 7px;
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border: 1px solid var(--accent-border);
+}
+
+.ds-complexity-pill.is-space {
+  background: var(--sage-soft);
+  color: var(--sage);
+  border-color: var(--sage-border);
+}
+
+.ds-complexity-note {
+  margin: 10px 0 0;
+  font-size: calc(0.86rem * var(--cg-font-scale, 1));
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+/* Prev / Next Lecture Switcher Footer */
+.ds-lec-footer-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.ds-lec-footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.18s ease;
+}
+
+.ds-lec-footer-link:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+.ds-lec-footer-link i,
+.ds-lec-footer-link svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
+/* ============================================================================
+   Presentation Upgrades: Syntax Highlighting, Tabs, Trace Stepper & Compact Grid
+   ============================================================================ */
+
+/* Slide Section Filter Tabs (Single Slide Mode) */
+.ds-slide-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 12px 0 16px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.ds-slide-tab {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: calc(0.82rem * var(--cg-font-scale, 1));
+  font-weight: 700;
+  padding: 6px 13px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.ds-slide-tab:hover {
+  color: var(--ink);
+  background: rgba(128, 128, 128, 0.08);
+}
+
+.ds-slide-tab.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border-color: var(--accent-border);
+}
+
+.cg-slide-explain-col[data-ds-filter="explain"] > .ds-sec-slot:not([data-sec-group="explain"]),
+.cg-slide-explain-col[data-ds-filter="code"] > .ds-sec-slot:not([data-sec-group="code"]),
+.cg-slide-explain-col[data-ds-filter="notebook"] > .ds-sec-slot:not([data-sec-group="notebook"]),
+.cg-slide-explain-col[data-ds-filter="exam"] > .ds-sec-slot:not([data-sec-group="exam"]) {
+  display: none;
+}
+
+/* Points list stays stacked cleanly (compact full-width rows defined below) */
+
+/* Code Card Tabs */
+.ds-code-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.ds-code-tab {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: calc(0.79rem * var(--cg-font-scale, 1));
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.ds-code-tab i,
+.ds-code-tab svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.ds-code-tab:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.ds-code-tab.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border-color: var(--accent-border);
+}
+
+.ds-code-card.has-tabs[data-active-tab="code"] > .ds-code-panel:not([data-code-panel="code"]),
+.ds-code-card.has-tabs[data-active-tab="trace"] > .ds-code-panel:not([data-code-panel="trace"]),
+.ds-code-card.has-tabs[data-active-tab="output"] > .ds-code-panel:not([data-code-panel="output"]) {
+  display: none;
+}
+
+/* Numbered Lines + Clickable Line Sync */
+.ds-code-pre.has-linenums {
+  padding: 10px 0;
+}
+
+.ds-code-pre.has-linenums code {
+  display: block;
+}
+
+.ds-cl {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 3px 16px 3px 0;
+  line-height: 1.72;
+  transition: background 0.14s ease;
+}
+
+.ds-cl:hover {
+  background: rgba(96, 165, 250, 0.06);
+}
+
+.ds-cl-num {
+  width: 44px;
+  padding-right: 12px;
+  margin-right: 4px;
+  text-align: right;
+  user-select: none;
+  color: rgba(161, 161, 170, 0.58);
+  font-size: 0.8em;
+  flex-shrink: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="light"] .ds-cl-num,
+html[data-theme="reading"] .ds-cl-num {
+  color: rgba(71, 85, 105, 0.65);
+  border-right-color: rgba(15, 23, 42, 0.1);
+}
+
+.ds-cl-txt {
+  flex: 0 0 auto;
+  white-space: pre;
+}
+
+.ds-cl-cm {
+  flex: 1 1 auto;
+  min-width: 200px;
+  direction: rtl;
+  unicode-bidi: isolate;
+  text-align: start;
+  white-space: normal;
+  font-family: var(--font-ar, 'Alexandria', 'Cairo', 'IBM Plex Sans Arabic', sans-serif);
+  font-size: calc(0.98rem * var(--cg-font-scale, 1));
+  font-weight: 500;
+  line-height: 1.6;
+  color: #86efac;
+  opacity: 0.94;
+  padding-inline-start: 12px;
+  border-inline-start: 1px dashed rgba(134, 239, 172, 0.28);
+}
+
+html[data-theme="light"] .ds-cl-cm,
+html[data-theme="reading"] .ds-cl-cm {
+  color: #15803d;
+  border-inline-start-color: rgba(21, 128, 61, 0.28);
+}
+
+.ds-cl-cm-slash {
+  display: inline-block;
+  font-family: 'Cascadia Code', Consolas, monospace;
+  opacity: 0.8;
+  margin-inline-end: 5px;
+}
+
+@media (max-width: 820px) {
+  .ds-cl {
+    flex-wrap: wrap;
+    gap: 2px 10px;
+  }
+  .ds-cl-cm {
+    flex: 1 1 100%;
+    padding-inline-start: 56px;
+    border-inline-start: none;
+    margin-bottom: 5px;
+  }
+}
+
+/* Stacked multi-line code block inside Interactive Linked List Visualizer */
+.llv-code-block {
+  margin: 8px 0 6px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #121215;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  direction: ltr;
+  text-align: left;
+  font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: #e4e4e7;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow-x: auto;
+}
+
+html[data-theme="light"] .llv-code-block,
+html[data-theme="reading"] .llv-code-block {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+
+.llv-code-stmt {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 5px 2px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.llv-code-stmt + .llv-code-stmt {
+  border-top: 1px dashed rgba(255, 255, 255, 0.09);
+}
+
+html[data-theme="light"] .llv-code-stmt + .llv-code-stmt,
+html[data-theme="reading"] .llv-code-stmt + .llv-code-stmt {
+  border-top-color: rgba(15, 23, 42, 0.1);
+}
+
+.llv-code-stmt-num {
+  color: rgba(161, 161, 170, 0.55);
+  font-size: 0.78em;
+  min-width: 18px;
+  text-align: right;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.llv-code-stmt-txt {
+  color: var(--accent-strong);
+}
+
+html[data-theme="light"] .llv-code-stmt-txt,
+html[data-theme="reading"] .llv-code-stmt-txt {
+  color: #0369a1;
+}
+
+.ds-cl.is-hl-row {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.ds-code-lines-hint {
+  margin-right: auto;
+  font-size: calc(0.74rem * var(--cg-font-scale, 1));
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.ds-code-line-row {
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.ds-code-line-row:hover {
+  background: rgba(128, 128, 128, 0.08);
+}
+
+.ds-code-line-row.is-hl-row {
+  background: var(--accent-soft);
+  box-shadow: inset -3px 0 0 var(--accent);
+}
+
+/* Syntax Highlighting Tokens (Dark Default) */
+.tok-kw { color: #f49b72; font-weight: 600; }
+.tok-ty { color: #7ec8e3; font-weight: 600; }
+.tok-lit { color: #d8a3f5; font-weight: 600; }
+.tok-str { color: #9ad29c; }
+.tok-num { color: #f2c97d; }
+.tok-cm { color: #8b949e; font-style: italic; }
+.tok-pp { color: #e5a0c5; }
+.tok-io { color: #6ed4c8; }
+
+html[data-theme="light"] .tok-kw,
+html[data-theme="reading"] .tok-kw { color: #b43b0e; font-weight: 700; }
+html[data-theme="light"] .tok-ty,
+html[data-theme="reading"] .tok-ty { color: #0b5f8a; font-weight: 700; }
+html[data-theme="light"] .tok-lit,
+html[data-theme="reading"] .tok-lit { color: #6b2ca0; font-weight: 700; }
+html[data-theme="light"] .tok-str,
+html[data-theme="reading"] .tok-str { color: #1c6b2d; }
+html[data-theme="light"] .tok-num,
+html[data-theme="reading"] .tok-num { color: #9a5700; }
+html[data-theme="light"] .tok-cm,
+html[data-theme="reading"] .tok-cm { color: #6e7781; font-style: italic; }
+html[data-theme="light"] .tok-pp,
+html[data-theme="reading"] .tok-pp { color: #8e2458; }
+html[data-theme="light"] .tok-io,
+html[data-theme="reading"] .tok-io { color: #0d6e6e; }
+
+/* Interactive Trace Stepper */
+.ds-trace-head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.ds-trace-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ds-trace-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ds-trace-btn {
+  appearance: none;
+  border: 1px solid var(--accent-border);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.ds-trace-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.ds-trace-btn.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.ds-trace-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.ds-trace-pos {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent-strong);
+  padding: 0 4px;
+}
+
+.ds-trace-table tbody tr.is-trace-active {
+  background: var(--accent-soft) !important;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  font-weight: 700;
+}
+
+.ds-trace-table tbody tr.is-trace-done {
+  opacity: 0.78;
+}
+
+.ds-trace-table tbody tr.is-trace-dim {
+  opacity: 0.3;
+}
+
+/* ============================================================================
+   Focused Full-Width Compact Layout
+   Nearly full screen width, stacked compact points, minimal scrolling.
+   ============================================================================ */
+.cg-main {
+  max-width: min(1480px, 97vw) !important;
+  padding-inline: clamp(10px, 1.5vw, 22px) !important;
+}
+
+.cg-single-stage,
+.cg-all-stage {
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.cg-slide-bench {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* Compact Centered Slide Preview on TOP */
+.cg-slide-plate-col {
+  order: 1;
+  position: static;
+  top: auto;
+  width: 100%;
+  max-width: 780px;
+  margin-inline: auto;
+}
+
+.cg-slide-plate {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.cg-slide-plate-head {
+  padding: 6px 10px;
+  background: transparent;
+}
+
+.cg-slide-plate-foot {
+  padding: 5px 10px;
+  font-size: 0.74rem;
+}
+
+.cg-plate-dock {
+  display: none;
+}
+
+/* Explanation Deck takes Full Width below Slide */
+.cg-slide-explain-col {
+  order: 2;
+  width: 100%;
+  gap: 12px;
+}
+
+.cg-exp-head {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.cg-exp-title {
+  font-size: clamp(1.22rem, 1.9vw, 1.55rem);
+  line-height: 1.3;
+  margin: 4px 0 2px;
+}
+
+.cg-exp-en {
+  font-size: 0.86rem;
+  margin: 0;
+}
+
+/* De-box nested sections -> tight, clean reading rhythm */
+.cg-overview-box {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0 0 4px;
+  box-shadow: none;
+}
+
+.cg-overview-label {
+  margin-bottom: 6px;
+}
+
+.cg-exp-paragraphs {
+  gap: 6px;
+}
+
+.cg-exp-main {
+  font-size: calc(0.96rem * var(--cg-font-scale, 1));
+  line-height: 1.65;
+  margin: 0;
+}
+
+.cg-easy-box {
+  border: none;
+  border-right: 3px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  padding: 10px 14px;
+  box-shadow: none;
+}
+
+.cg-depth-drawer {
+  border: none;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.cg-depth-drawer summary {
+  padding: 8px 4px;
+}
+
+.cg-depth-content {
+  padding: 2px 4px 10px;
+}
+
+.cg-lines-section {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 2px 0 0;
+  box-shadow: none;
+}
+
+.cg-lines-head {
+  padding: 0 0 6px;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+
+/* Stacked Compact Points Rows: English term on top, Arabic explanation directly UNDER it */
+.cg-points-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0 0;
+}
+
+.cg-point-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-right: 3px solid var(--accent-border);
+  background: var(--surface-2);
+  border-radius: 9px;
+  padding: 9px 14px;
+  margin: 0;
+  box-shadow: none;
+}
+
+.cg-point-en-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+}
+
+.cg-point-body {
+  width: 100%;
+  padding: 0 28px 0 0;
+  margin: 0;
+}
+
+.cg-point-desc {
+  margin: 0;
+  font-size: calc(0.93rem * var(--cg-font-scale, 1));
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+/* Compact Code Cards, Line-by-Line & Trace Tables */
+.ds-code-card {
+  border-radius: 12px;
+  box-shadow: none;
+  margin: 2px 0 8px;
+}
+
+.ds-code-pre {
+  font-size: calc(0.88rem * var(--cg-font-scale, 1));
+}
+
+.ds-code-line-row {
+  grid-template-columns: minmax(260px, 40%) 1fr;
+  padding: 6px 12px;
+  gap: 10px;
+}
+
+.ds-slide-tabs {
+  margin: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0 0 10px;
+  gap: 6px;
+}
+
+.ds-slide-tab {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.82rem;
+}
+
+.cg-exam-card,
+.cg-quiz-card {
+  box-shadow: none;
+  border-radius: 14px;
+}
+
+.ds-sec-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (max-width: 680px) {
+  .cg-slide-bench {
+    padding: 18px 14px;
+    border-radius: 14px;
+  }
+}
+
+/* ============================================================================
+   Original Warm Obsidian (Dark) + Sepia (Reading) + Crisp Blue (Light)
+   Matches css/kernal-v2.css and study/cg/lesson.css across the whole portal.
+   ============================================================================ */
+:root,
+html[data-theme="dark"] {
+  --bg: #0c0b0a;
+  --paper: #141311;
+  --surface: #141311;
+  --surface-2: #1c1a17;
+  --ink: #f2ede6;
+  --muted: #b0a69b;
+  --line: rgba(215, 199, 182, 0.12);
+  --line-strong: rgba(215, 199, 182, 0.24);
+  --accent: #c49574;
+  --accent-strong: #dfb799;
+  --accent-soft: rgba(196, 149, 116, 0.13);
+  --accent-border: rgba(196, 149, 116, 0.32);
+  --sage: #86b3a1;
+  --sage-soft: rgba(134, 179, 161, 0.12);
+  --sage-border: rgba(134, 179, 161, 0.30);
+  --amber: #e5b769;
+  --amber-soft: rgba(229, 183, 105, 0.11);
+  --slide-frame-bg: #181614;
+}
+
+html[data-theme="light"] {
+  --bg: #f1f5f9;
+  --paper: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --ink: #0f172a;
+  --muted: #475569;
+  --line: rgba(15, 23, 42, 0.10);
+  --line-strong: rgba(15, 23, 42, 0.18);
+  --accent: #0284c7;
+  --accent-strong: #0369a1;
+  --accent-soft: rgba(2, 132, 199, 0.09);
+  --accent-border: rgba(2, 132, 199, 0.28);
+  --sage: #059669;
+  --sage-soft: rgba(5, 150, 105, 0.09);
+  --sage-border: rgba(5, 150, 105, 0.26);
+  --amber: #b45309;
+  --amber-soft: rgba(180, 83, 9, 0.09);
+  --slide-frame-bg: #eef2f6;
+}
+
+html[data-theme="reading"] {
+  --bg: #f0eadf;
+  --paper: #faf6ec;
+  --surface: #faf6ec;
+  --surface-2: #e8e0cf;
+  --ink: #29221b;
+  --muted: #5c5043;
+  --line: rgba(41, 34, 27, 0.13);
+  --line-strong: rgba(41, 34, 27, 0.24);
+  --accent: #855233;
+  --accent-strong: #673d23;
+  --accent-soft: rgba(133, 82, 51, 0.10);
+  --accent-border: rgba(133, 82, 51, 0.28);
+  --sage: #31614b;
+  --sage-soft: rgba(49, 97, 75, 0.10);
+  --sage-border: rgba(49, 97, 75, 0.28);
+  --amber: #8a5414;
+  --amber-soft: rgba(138, 84, 20, 0.10);
+  --slide-frame-bg: #efe8da;
+}
+
+body.cg-lesson-body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.cg-topbar {
+  background: rgba(22, 22, 24, 0.90);
+  backdrop-filter: blur(12px);
+  border-bottom-color: var(--line);
+}
+
+html[data-theme="light"] .cg-topbar {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+/* ============================================================================
+   Interactive Linked List Memory Visualizer (.llv-*)
+   ============================================================================ */
+.llv-card {
+  margin: 4px 0 6px;
+  border-radius: 14px;
+  border: 1px solid var(--accent-border);
+  background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface-2) 60%);
+  overflow: hidden;
+}
+
+.llv-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.llv-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.llv-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  flex-shrink: 0;
+}
+
+.llv-controls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.llv-input {
+  width: 68px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.llv-btn {
+  appearance: none;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.llv-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  transform: translateY(-1px);
+}
+
+.llv-btn.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0b1120;
+}
+
+.llv-btn.is-warn:hover:not(:disabled) {
+  border-color: #f87171;
+  color: #fca5a5;
+}
+
+.llv-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.llv-pos {
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent-strong);
+  padding: 0 4px;
+}
+
+.llv-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 118px;
+  padding: 20px 16px;
+  overflow-x: auto;
+}
+
+.llv-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.llv-ptrs-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  min-height: 22px;
+}
+
+.llv-ptr {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.llv-ptr.is-head {
+  background: rgba(56, 189, 248, 0.2);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+}
+
+.llv-ptr.is-temp {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.5);
+}
+
+.llv-ptr.is-new {
+  background: rgba(52, 211, 153, 0.2);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.5);
+}
+
+.llv-ptr.is-del {
+  background: rgba(248, 113, 113, 0.2);
+  color: #fca5a5;
+  border: 1px solid rgba(248, 113, 113, 0.5);
+}
+
+.llv-node {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: 10px;
+  border: 2px solid var(--line-strong);
+  background: var(--paper);
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.llv-node.is-active {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+  transform: translateY(-2px);
+}
+
+.llv-node.is-new {
+  border-color: #34d399;
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2);
+}
+
+.llv-node.is-done {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+}
+
+.llv-node.is-delete {
+  border-color: #f87171;
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2);
+  opacity: 0.85;
+}
+
+.llv-node.is-detached {
+  border-style: dashed;
+  margin-inline: 14px;
+}
+
+.llv-data {
+  min-width: 48px;
+  padding: 10px 14px;
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--ink);
+  text-align: center;
+}
+
+.llv-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  padding: 8px 10px;
+  border-left: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.llv-next.is-null {
+  color: var(--muted);
+}
+
+.llv-arrow {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--accent);
+  margin-top: 24px;
+  line-height: 1;
+}
+
+.llv-null {
+  padding: 6px 10px;
+  margin-top: 24px;
+  border-radius: 7px;
+  border: 1px dashed var(--line-strong);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.llv-empty {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.llv-empty .llv-arrow,
+.llv-empty .llv-null {
+  margin-top: 0;
+}
+
+.llv-empty-txt {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.llv-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.llv-code-line {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.82rem;
+  color: var(--accent-strong);
+}
+
+.llv-desc {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.llv-out {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: var(--sage-soft);
+  border: 1px solid var(--sage-border);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--sage);
+  align-self: flex-start;
+}
+
+html[data-theme="light"] .llv-ptr.is-head { color: #0369a1; }
+html[data-theme="light"] .llv-ptr.is-temp { color: #b45309; }
+html[data-theme="light"] .llv-ptr.is-new { color: #047857; }
+html[data-theme="light"] .llv-ptr.is-del { color: #b91c1c; }
+
+/* Clickable Step Timeline + Detailed Action Log + Bottom Nav */
+.llv-steps-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.llv-step-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.llv-step-pill:hover {
+  color: var(--ink);
+  border-color: var(--accent-border);
+}
+
+.llv-step-pill.is-done {
+  border-color: var(--sage-border);
+  color: var(--sage);
+  background: var(--sage-soft);
+}
+
+.llv-step-pill.is-active {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.18);
+}
+
+.llv-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.72rem;
+  background: rgba(128, 128, 128, 0.14);
+}
+
+.llv-step-pill.is-active .llv-step-num {
+  background: var(--accent);
+  color: #161618;
+}
+
+.llv-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.llv-detail-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-strong);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.llv-detail-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 6px;
+}
+
+.llv-detail-row {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  align-items: start;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent);
+}
+
+.llv-detail-row.is-why {
+  border-inline-start-color: var(--amber);
+}
+
+.llv-detail-row.is-res {
+  border-inline-start-color: var(--sage);
+}
+
+.llv-detail-key {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--accent-strong);
+  padding-top: 2px;
+}
+
+.llv-detail-row.is-why .llv-detail-key {
+  color: var(--amber);
+}
+
+.llv-detail-row.is-res .llv-detail-key {
+  color: var(--sage);
+}
+
+.llv-detail-val {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.llv-inline-code {
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+  padding: 1px 6px;
+  margin: 0 2px;
+  border-radius: 5px;
+  background: rgba(96, 165, 250, 0.12);
+  border: 1px solid rgba(96, 165, 250, 0.22);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.82em;
+  color: var(--accent-strong);
+  vertical-align: baseline;
+}
+
+html[data-theme="light"] .llv-inline-code {
+  background: rgba(2, 132, 199, 0.08);
+  border-color: rgba(2, 132, 199, 0.22);
+  color: #0369a1;
+}
+
+@media (max-width: 640px) {
+  .llv-detail-row {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+}
+
+.llv-detail-list {
+  margin: 4px 0 0;
+  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.llv-nav-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  margin-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+
+/* ============================================================================
+   Unified Interactive Visualizers (.dsv-*) — Arrays, 2D Matrices, Call Stack,
+   Array Stack, and Linked List Stack (Lectures 1, 3, 4)
+   ============================================================================ */
+.llv-code-stmt.is-hl {
+  background: var(--accent-soft);
+  border-radius: 5px;
+  padding-inline: 6px;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.dsv-arr-wrap,
+.dsv-stack-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 4px;
+}
+
+.dsv-arr-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.dsv-arr-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.dsv-ptr-slot {
+  min-height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dsv-cell {
+  min-width: 58px;
+  height: 46px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  transition: all 0.18s ease;
+}
+
+.dsv-cell.is-active {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.dsv-cell.is-done,
+.dsv-cell.is-filled {
+  border-color: var(--sage-border);
+  background: var(--sage-soft);
+}
+
+.dsv-cell.is-top {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px var(--accent-border);
+}
+
+.dsv-idx {
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.dsv-matrix {
+  border-collapse: separate;
+  border-spacing: 6px;
+}
+
+.dsv-matrix th {
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 2px 6px;
+}
+
+.dsv-matrix td.dsv-cell {
+  display: table-cell;
+  text-align: center;
+  vertical-align: middle;
+  min-width: 56px;
+  height: 42px;
+}
+
+.dsv-stack-label {
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.dsv-stack-col {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: min(460px, 100%);
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px dashed var(--line-strong);
+  background: var(--paper);
+}
+
+.dsv-frame {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 13px;
+  border-radius: 9px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.86rem;
+}
+
+.dsv-frame.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.dsv-frame.is-base {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+}
+
+.dsv-frame.is-ret {
+  border-color: var(--sage-border);
+  background: var(--sage-soft);
+}
+
+.dsv-frame-call {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.dsv-frame-val {
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+.dsv-stack-empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 12px;
+  font-size: 0.86rem;
+}
+
+.dsv-vstack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dsv-vstack-row {
+  display: grid;
+  grid-template-columns: 56px 96px 96px;
+  align-items: center;
+  gap: 10px;
+}
+
+.dsv-vstack-row .dsv-cell {
+  width: 96px;
+  height: 40px;
+}
+
+.dsv-top-slot {
+  display: flex;
+  align-items: center;
+}
+
+.dsv-llstack-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.dsv-stage-note {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.78rem;
+  color: var(--ink);
+  text-align: center;
+}
+
+@media print {
+  .ds-lec-footer-nav,
+  .ds-code-head .cg-nb-action-btn,
+  .ds-slide-tabs,
+  .ds-code-tabs,
+  .ds-trace-stepper,
+  .ds-code-lines-hint,
+  .llv-controls,
+  .llv-nav-bottom {
+    display: none !important;
+  }
+
+  .ds-code-card.has-tabs > .ds-code-panel,
+  .cg-slide-explain-col > .ds-sec-slot {
+    display: block !important;
+  }
+
+  .ds-code-card,
+  .ds-complexity-card,
+  .llv-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ds-code-pre,
+  .ds-cl-txt {
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow: visible;
+  }
+}

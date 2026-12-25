@@ -1,0 +1,1829 @@
+/* ============================================================================
+   Data Structures (CS213) — Lecture Codes Studio (Idea -> Interactive -> Line-by-Line)
+   Inherits Kernal V2 theme tokens (Dark / Light / Reading) from ../cg/lesson.css & lesson.css
+   ============================================================================ */
+
+.ds-codes-main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 20px 18px 72px;
+}
+
+/* Lecture Switcher Strip */
+.ds-codes-lec-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.ds-codes-lec-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.ds-codes-lec-tab:hover {
+  border-color: var(--accent-border);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.ds-codes-lec-tab.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.ds-codes-lec-tab-code {
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.74rem;
+  opacity: 0.85;
+}
+
+/* Hero Banner */
+.ds-codes-hero {
+  padding: 22px 24px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-soft, 0 8px 24px rgba(0, 0, 0, 0.14));
+}
+
+.ds-codes-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ds-codes-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.ds-codes-hero h2 {
+  margin: 0 0 8px;
+  font-size: calc(1.38rem * var(--cg-font-scale, 1));
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.ds-codes-hero-sub {
+  margin: 0;
+  font-size: calc(0.94rem * var(--cg-font-scale, 1));
+  line-height: 1.8;
+  color: var(--muted);
+  max-width: 720px;
+}
+
+.ds-codes-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.ds-codes-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2, rgba(255, 255, 255, 0.03));
+  font-size: 0.84rem;
+  color: var(--ink);
+}
+
+.ds-codes-stat strong {
+  font-family: 'Cascadia Code', Consolas, monospace;
+  color: var(--accent-strong);
+  font-size: 0.96rem;
+}
+
+.ds-codes-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.ds-codes-hero-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-2, rgba(255, 255, 255, 0.03));
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.ds-codes-hero-link:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.ds-codes-hero-link.is-primary {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.ds-codes-hero-link svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Search & Filter Toolbar */
+.ds-codes-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  margin-bottom: 16px;
+}
+
+.ds-codes-search-wrap {
+  position: relative;
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+}
+
+.ds-codes-search-wrap svg {
+  position: absolute;
+  inset-inline-start: 12px;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.ds-codes-search {
+  width: 100%;
+  padding: 9px 14px;
+  padding-inline-start: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.ds-codes-search:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ds-codes-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ds-codes-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.ds-codes-filter-btn:hover {
+  border-color: var(--accent-border);
+  color: var(--ink);
+}
+
+.ds-codes-filter-btn.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.ds-codes-filter-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Quick Jump Table of Contents */
+.ds-codes-toc {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  margin-bottom: 22px;
+}
+
+.ds-codes-toc-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.ds-codes-toc-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.ds-codes-toc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.79rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.ds-codes-toc-pill:hover {
+  border-color: var(--accent-border);
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+
+.ds-codes-toc-pill .toc-idx {
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--accent-strong);
+}
+
+.ds-codes-toc-pill .toc-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  flex-shrink: 0;
+}
+
+/* Feed of Code Study Cards */
+.ds-codes-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* Individual Code Entry Card */
+.ds-code-entry {
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow: hidden;
+  scroll-margin-top: 86px;
+  box-shadow: var(--shadow-soft, 0 8px 26px rgba(0, 0, 0, 0.16));
+}
+
+.ds-code-entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(135deg, var(--accent-soft) 0%, transparent 70%);
+}
+
+.ds-code-entry-head-right {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.ds-code-entry-num {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-strong);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.92rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ds-code-entry-titles {
+  min-width: 0;
+}
+
+.ds-code-entry-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.ds-code-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.ds-code-badge.is-slide {
+  font-family: 'Cascadia Code', Consolas, monospace;
+  color: var(--accent-strong);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.ds-code-badge.is-interactive {
+  color: #10b981;
+  border-color: rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.1);
+}
+
+.ds-code-entry-titles h3 {
+  margin: 0;
+  font-size: calc(1.12rem * var(--cg-font-scale, 1));
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.ds-code-entry-sub {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.ds-code-entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ds-code-slide-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.ds-code-slide-link:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.ds-code-slide-link svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Card Body — Strict 3-Stage Flow */
+.ds-code-entry-body {
+  padding: 18px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Stage Section Header */
+.ds-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ds-stage-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: calc(0.95rem * var(--cg-font-scale, 1));
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.ds-stage-step-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-strong);
+}
+
+.ds-stage-label svg {
+  width: 17px;
+  height: 17px;
+  color: var(--accent-strong);
+}
+
+/* Stage 1: Idea Box */
+.ds-idea-box {
+  padding: 15px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--accent-border);
+  border-inline-start: 4px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--bg));
+}
+
+.ds-idea-box p {
+  margin: 0 0 8px;
+  font-size: calc(0.95rem * var(--cg-font-scale, 1));
+  line-height: 1.85;
+  color: var(--ink);
+}
+
+.ds-idea-box p:last-child {
+  margin-bottom: 0;
+}
+
+.ds-idea-note {
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 158, 11, 0.32);
+  background: rgba(245, 158, 11, 0.09);
+  font-size: calc(0.88rem * var(--cg-font-scale, 1));
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+.ds-idea-exam {
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(239, 68, 68, 0.32);
+  background: rgba(239, 68, 68, 0.08);
+  font-size: calc(0.87rem * var(--cg-font-scale, 1));
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+.ds-idea-exam-tag {
+  display: inline-block;
+  font-weight: 800;
+  color: #f87171;
+  margin-inline-end: 6px;
+}
+
+html[data-theme="light"] .ds-idea-exam-tag,
+html[data-theme="reading"] .ds-idea-exam-tag {
+  color: #b91c1c;
+}
+
+.ds-idea-complexity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ds-idea-cx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+
+.ds-idea-cx-chip code {
+  font-family: 'Cascadia Code', Consolas, monospace;
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+/* Stage 2: Interactive Area */
+.ds-interactive-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Interactive Dry-Run Trace Table */
+.ds-codes-trace {
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.ds-codes-trace-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2, rgba(255, 255, 255, 0.03));
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ds-codes-trace-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ds-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.ds-mini-btn:hover:not(:disabled) {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.ds-mini-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.ds-mini-btn.is-primary {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.ds-codes-trace-table-wrap {
+  overflow-x: auto;
+}
+
+.ds-codes-trace-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: calc(0.84rem * var(--cg-font-scale, 1));
+}
+
+.ds-codes-trace-table th,
+.ds-codes-trace-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  vertical-align: top;
+  line-height: 1.6;
+}
+
+.ds-codes-trace-table th {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--accent-strong);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ds-codes-trace-table tr.is-active td {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  font-weight: 700;
+}
+
+.ds-codes-trace-table tr.is-dim td {
+  opacity: 0.38;
+}
+
+/* Output Terminal */
+.ds-codes-output {
+  border-radius: 12px;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  background: #0d1310;
+  overflow: hidden;
+}
+
+html[data-theme="light"] .ds-codes-output,
+html[data-theme="reading"] .ds-codes-output {
+  background: #f0fdf4;
+  border-color: rgba(22, 163, 74, 0.28);
+}
+
+.ds-codes-output-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: #34d399;
+}
+
+html[data-theme="light"] .ds-codes-output-head,
+html[data-theme="reading"] .ds-codes-output-head {
+  color: #15803d;
+}
+
+.ds-codes-output pre {
+  margin: 0;
+  padding: 11px 14px;
+  direction: ltr;
+  text-align: left;
+  overflow-x: auto;
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: calc(0.86rem * var(--cg-font-scale, 1));
+  line-height: 1.65;
+  color: #d1fae5;
+}
+
+html[data-theme="light"] .ds-codes-output pre,
+html[data-theme="reading"] .ds-codes-output pre {
+  color: #14532d;
+}
+
+/* Stage 3: Full Code + Interactive Line-by-Line Walkthrough */
+.ds-line-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  margin-bottom: 10px;
+}
+
+.ds-line-stepper-info {
+  font-size: 0.82rem;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ds-line-stepper-info strong {
+  color: var(--accent-strong);
+  font-family: 'Cascadia Code', Consolas, monospace;
+}
+
+.ds-line-stepper-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Interactive Clickable Code Lines */
+.ds-codes-ide {
+  margin: 0 0 14px;
+}
+
+.ds-codes-ide .ds-cl {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 2px 14px;
+  cursor: pointer;
+  border-inline-start: 3px solid transparent;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.ds-codes-ide .ds-cl:hover {
+  background: rgba(199, 154, 99, 0.08);
+}
+
+.ds-codes-ide .ds-cl.is-active {
+  background: rgba(199, 154, 99, 0.22);
+  border-inline-start-color: var(--accent);
+}
+
+.ds-codes-ide .ds-cl.is-dim {
+  opacity: 0.45;
+}
+
+.ds-codes-ide .ds-cl-num {
+  min-width: 24px;
+  text-align: right;
+  font-size: 0.78rem;
+  color: #64748b;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.ds-codes-ide .ds-cl-txt {
+  white-space: pre;
+  flex: 1 1 auto;
+}
+
+.ds-copy-code-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+html[data-theme="light"] .ds-copy-code-btn,
+html[data-theme="reading"] .ds-copy-code-btn {
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.18);
+  background: rgba(15, 23, 42, 0.05);
+}
+
+.ds-copy-code-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.ds-copy-code-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Line-by-Line Explanation Cards */
+.ds-lbl-box {
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.ds-lbl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 15px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2, rgba(255, 255, 255, 0.03));
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.ds-lbl-head-hint {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.ds-lbl-list {
+  list-style: none;
+  margin: 0;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ds-lbl-item {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease, opacity 0.16s ease;
+}
+
+.ds-lbl-item:hover {
+  border-color: var(--accent-border);
+}
+
+.ds-lbl-item.is-active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, var(--surface));
+  box-shadow: 0 0 0 1px var(--accent-border);
+}
+
+.ds-lbl-item.is-dim {
+  opacity: 0.42;
+}
+
+.ds-lbl-idx {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-strong);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.76rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.ds-lbl-content {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ds-lbl-code {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #121215;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #e4e4e7;
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: calc(0.84rem * var(--cg-font-scale, 1));
+  direction: ltr;
+  text-align: left;
+  white-space: pre-wrap;
+  word-break: break-word;
+  align-self: flex-start;
+}
+
+html[data-theme="light"] .ds-lbl-code,
+html[data-theme="reading"] .ds-lbl-code {
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+}
+
+.ds-lbl-desc {
+  margin: 0;
+  font-size: calc(0.92rem * var(--cg-font-scale, 1));
+  line-height: 1.78;
+  color: var(--ink);
+}
+
+/* Inline code inside Arabic text */
+.ds-inline-code {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-strong);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.86em;
+  direction: ltr;
+}
+
+/* Empty Filter State */
+.ds-codes-empty {
+  padding: 38px 20px;
+  text-align: center;
+  border-radius: 16px;
+  border: 1px dashed var(--line);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.ds-codes-empty h3 {
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+
+/* Expanded Pre-Code Conceptual Steps */
+.ds-idea-lead {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ds-idea-steps-wrap {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+
+.ds-idea-subhead {
+  font-size: calc(0.88rem * var(--cg-font-scale, 1));
+  font-weight: 800;
+  color: var(--accent-strong);
+  margin-bottom: 7px;
+}
+
+.ds-idea-steps,
+.ds-idea-points {
+  margin: 0;
+  padding-inline-start: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ds-idea-steps li,
+.ds-idea-points li {
+  font-size: calc(0.91rem * var(--cg-font-scale, 1));
+  line-height: 1.78;
+  color: var(--ink);
+}
+
+/* Interactive Tree & Graph SVG Diagrams */
+.ds-svg-card {
+  border-radius: 15px;
+  border: 1px solid var(--accent-border);
+  background: var(--bg);
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+}
+
+.ds-svg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 15px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.ds-svg-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.ds-svg-title svg {
+  width: 17px;
+  height: 17px;
+  color: var(--accent-strong);
+  flex-shrink: 0;
+}
+
+.ds-svg-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ds-svg-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 7px;
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-strong);
+}
+
+.ds-svg-stage {
+  padding: 14px 12px 10px;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+}
+
+.ds-svg-canvas {
+  width: 100%;
+  max-width: 620px;
+  height: auto;
+  display: block;
+}
+
+/* Dual Graph + Adjacency List Layout */
+.ds-graph-dual {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px;
+}
+
+.ds-graph-panel {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ds-graph-panel-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--accent-strong);
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+/* SVG Primitives — Theme Aware */
+.svg-pill-accent {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.svg-txt-pill {
+  fill: var(--accent-strong);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.svg-box-bg {
+  fill: var(--surface);
+  stroke: var(--line-strong, rgba(148, 163, 184, 0.4));
+  stroke-width: 1.6;
+}
+
+.svg-box-bg.is-accent {
+  stroke: var(--accent);
+  fill: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+.svg-box-div {
+  stroke: var(--line-strong, rgba(148, 163, 184, 0.35));
+  stroke-width: 1.3;
+}
+
+.svg-edge-accent {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+
+.svg-txt-main {
+  fill: var(--ink);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.svg-txt-sub {
+  fill: var(--accent-strong);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.svg-txt-null {
+  fill: var(--muted);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.svg-label-ar,
+.svg-caption {
+  fill: var(--muted);
+  font-family: 'Alexandria', 'Cairo', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.svg-tree-edge,
+.svg-graph-edge {
+  stroke: var(--muted);
+  stroke-width: 2.2;
+  opacity: 0.72;
+  transition: stroke 0.2s ease, opacity 0.2s ease, stroke-width 0.2s ease;
+}
+
+.svg-tree-edge.is-good {
+  stroke: #10b981;
+  stroke-width: 3.2;
+  opacity: 1;
+}
+
+.svg-tree-edge.is-bad {
+  stroke: #ef4444;
+  stroke-width: 2.4;
+  stroke-dasharray: 5 4;
+  opacity: 0.9;
+}
+
+.svg-graph-edge.is-active {
+  stroke: #10b981;
+  stroke-width: 3.4;
+  opacity: 1;
+}
+
+.svg-graph-edge.is-dim {
+  opacity: 0.2;
+}
+
+.svg-edge-lbl {
+  fill: var(--muted);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.svg-tree-node {
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.svg-tree-node.is-static {
+  cursor: default;
+}
+
+.svg-tree-node.is-dim,
+.svg-adj-row.is-dim {
+  opacity: 0.3;
+}
+
+.svg-tree-circle {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  transition: fill 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease;
+}
+
+.svg-tree-circle.is-accent-ring {
+  fill: var(--accent-soft);
+  stroke-width: 3.2;
+}
+
+.svg-tree-circle.is-good {
+  fill: rgba(16, 185, 129, 0.16);
+  stroke: #10b981;
+  stroke-width: 2.8;
+}
+
+.svg-tree-circle.is-hit {
+  fill: #10b981;
+  stroke: #059669;
+  stroke-width: 3.2;
+}
+
+.svg-tree-circle.is-bad {
+  fill: rgba(239, 68, 68, 0.14);
+  stroke: #ef4444;
+  stroke-dasharray: 4 3;
+}
+
+.svg-tree-node.is-active .svg-tree-circle {
+  fill: var(--accent);
+  stroke: var(--accent-strong);
+  stroke-width: 3.4;
+}
+
+.svg-tree-node.is-active .svg-tree-txt {
+  fill: #111827;
+}
+
+.svg-tree-node.is-visited .svg-tree-circle {
+  fill: rgba(16, 185, 129, 0.18);
+  stroke: #10b981;
+  stroke-width: 2.8;
+}
+
+.svg-tree-txt {
+  fill: var(--ink);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 16px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.svg-order-badge {
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
+.svg-tree-node.is-visited .svg-order-badge {
+  fill: #10b981;
+}
+
+.svg-order-num {
+  fill: #111827;
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 900;
+  pointer-events: none;
+}
+
+.svg-ret-pill {
+  fill: var(--accent-soft);
+  stroke: var(--accent-border);
+  stroke-width: 1.2;
+}
+
+.svg-ret-txt {
+  fill: var(--accent-strong);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.svg-adj-row {
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.svg-adj-row.is-active .svg-box-bg {
+  stroke: #10b981;
+  stroke-width: 2.6;
+}
+
+.svg-good-lbl {
+  fill: #10b981;
+  font-family: 'Alexandria', 'Cairo', sans-serif;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.svg-bad-lbl {
+  fill: #ef4444;
+  font-family: 'Alexandria', 'Cairo', sans-serif;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.ds-svg-readout {
+  padding: 11px 15px 13px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ds-svg-output-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ds-svg-out-label {
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-inline-end: 4px;
+}
+
+.ds-svg-out-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.ds-svg-out-chip.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #111827;
+}
+
+.ds-svg-out-chip.is-visited {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.14);
+  color: #10b981;
+}
+
+.ds-svg-note {
+  margin: 0;
+  font-size: calc(0.88rem * var(--cg-font-scale, 1));
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+/* Mobile polish */
+@media (max-width: 780px) {
+  .ds-graph-dual {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .ds-codes-main {
+    padding: 14px 12px 60px;
+  }
+  .ds-codes-hero {
+    padding: 16px;
+  }
+  .ds-code-entry-head,
+  .ds-code-entry-body {
+    padding: 14px;
+  }
+  .ds-lbl-item {
+    grid-template-columns: 26px minmax(0, 1fr);
+    padding: 9px 10px;
+  }
+}
+
+/* Print Styles */
+@media print {
+  .cg-topbar,
+  .ds-codes-lec-tabs,
+  .ds-codes-toolbar,
+  .ds-codes-toc,
+  .ds-line-stepper,
+  .ds-codes-trace-controls,
+  .ds-copy-code-btn,
+  .ds-code-slide-link,
+  .ds-codes-hero-actions,
+  #ds-codes-footer-nav {
+    display: none !important;
+  }
+  .ds-code-entry {
+    break-inside: avoid;
+    box-shadow: none;
+    margin-bottom: 18px;
+  }
+}
+
+/* ============================================================================
+   Sequential Chapter Theory + Code Guide Enhancements
+   ============================================================================ */
+.ds-chap-toc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ds-chap-toc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 700;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.ds-chap-toc-row:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.ds-chap-toc-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-strong);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.ds-chap-toc-name {
+  flex: 1 1 240px;
+  min-width: 0;
+  line-height: 1.5;
+}
+
+.ds-chap-toc-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ds-toc-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.ds-toc-chip.is-theory {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.32);
+  background: rgba(56, 189, 248, 0.08);
+}
+
+html[data-theme="light"] .ds-toc-chip.is-theory,
+html[data-theme="reading"] .ds-toc-chip.is-theory {
+  color: #0369a1;
+  background: rgba(14, 165, 233, 0.1);
+}
+
+.ds-toc-chip.is-code {
+  color: #10b981;
+  border-color: rgba(16, 185, 129, 0.34);
+  background: rgba(16, 185, 129, 0.09);
+}
+
+html[data-theme="light"] .ds-toc-chip.is-code,
+html[data-theme="reading"] .ds-toc-chip.is-code {
+  color: #047857;
+  background: rgba(16, 185, 129, 0.11);
+}
+
+/* Sequential Chapter Section Container */
+.ds-chap-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scroll-margin-top: 84px;
+}
+
+.ds-chap-sec-head {
+  padding: 18px 22px;
+  border-radius: 18px;
+  border: 1px solid var(--accent-border);
+  border-inline-start: 4px solid var(--accent);
+  background: linear-gradient(135deg, var(--accent-soft) 0%, var(--surface) 75%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ds-chap-sec-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ds-chap-sec-num {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink, #17100a);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.ds-chap-sec-counts {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ds-chap-sec-head h3 {
+  margin: 0;
+  font-size: calc(1.18rem * var(--cg-font-scale, 1));
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.ds-chap-sec-intro {
+  margin: 0;
+  font-size: calc(0.92rem * var(--cg-font-scale, 1));
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.ds-chap-sec-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Theory Concept Card */
+.ds-theory-card {
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow: hidden;
+  scroll-margin-top: 84px;
+}
+
+.ds-theory-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, #38bdf8 5%, var(--surface));
+}
+
+.ds-theory-head-right {
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.ds-theory-head h4,
+.ds-code-entry-titles h4 {
+  margin: 0;
+  font-size: calc(1.06rem * var(--cg-font-scale, 1));
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.ds-code-badge.is-theory {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.35);
+  background: rgba(56, 189, 248, 0.1);
+}
+
+html[data-theme="light"] .ds-code-badge.is-theory,
+html[data-theme="reading"] .ds-code-badge.is-theory {
+  color: #0369a1;
+}
+
+.ds-code-badge.is-code-tag {
+  color: #10b981;
+  border-color: rgba(16, 185, 129, 0.38);
+  background: rgba(16, 185, 129, 0.11);
+}
+
+html[data-theme="light"] .ds-code-badge.is-code-tag,
+html[data-theme="reading"] .ds-code-badge.is-code-tag {
+  color: #047857;
+}
+
+.ds-theory-body {
+  padding: 16px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.ds-theory-prose p {
+  margin: 0 0 9px;
+  font-size: calc(0.95rem * var(--cg-font-scale, 1));
+  line-height: 1.88;
+  color: var(--ink);
+}
+
+.ds-theory-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.ds-theory-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 9px;
+}
+
+.ds-theory-points li {
+  padding: 10px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ds-theory-pt-term {
+  font-size: calc(0.88rem * var(--cg-font-scale, 1));
+  font-weight: 800;
+  color: var(--accent-strong);
+}
+
+.ds-theory-pt-desc {
+  font-size: calc(0.87rem * var(--cg-font-scale, 1));
+  line-height: 1.72;
+  color: var(--ink);
+}
+
+.ds-theory-guide {
+  padding: 13px 16px;
+  border-radius: 13px;
+  border: 1px solid var(--accent-border);
+  background: color-mix(in srgb, var(--accent) 6%, var(--bg));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ds-theory-guide-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: calc(0.9rem * var(--cg-font-scale, 1));
+  font-weight: 800;
+  color: var(--accent-strong);
+}
+
+.ds-theory-guide-head svg {
+  width: 15px;
+  height: 15px;
+}
+
+.ds-theory-guide p {
+  margin: 0;
+  font-size: calc(0.9rem * var(--cg-font-scale, 1));
+  line-height: 1.8;
+  color: var(--ink);
+}
+
+/* Matrix Grid inside Theory Blocks */
+.ds-theory-matrix {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ds-theory-mat-label {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.ds-theory-mat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.ds-theory-mat-part {
+  flex: 1 1 220px;
+}
+
+.ds-theory-mat-cap {
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.ds-theory-mat-grid {
+  display: grid;
+  gap: 5px;
+}
+
+.ds-theory-mat-cell {
+  padding: 7px 6px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.ds-theory-mat-cell.is-hl {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.ds-theory-mat-note {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.ds-theory-takeaway {
+  padding: 9px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 0.87rem;
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+/* Non-interactive static code lines & line-by-line items */
+.ds-codes-ide .ds-cl.is-static,
+.ds-lbl-item.is-static {
+  cursor: default;
+}
+
+.ds-codes-ide .ds-cl.is-static:hover {
+  background: transparent;
+}
+
+@media (max-width: 640px) {
+  .ds-chap-sec-head {
+    padding: 14px 15px;
+  }
+
+  .ds-theory-head,
+  .ds-theory-body {
+    padding-inline: 14px;
+  }
+
+  .ds-theory-points {
+    grid-template-columns: 1fr;
+  }
+}

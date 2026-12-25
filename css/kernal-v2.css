@@ -4,35 +4,35 @@
    Zero legacy boxed UI. Supports Light / Dark / Reading with WCAG AA contrast.
    ============================================================================ */
 
-/* 1. Softened Burnished Copper 3-Theme Tokens */
+/* 1. Softened Burnished Copper (Dark & Reading) + Crisp Blue (Light) */
 html[data-theme="light"],
 body.studio[data-page="home"],
 body.studio[data-page="subject"] {
-  --bg: #ede7dd;
-  --paper: #fcfaf6;
-  --surface-2: #e3dbce;
-  --glass-bg: rgba(252, 250, 246, 0.88);
-  --ink: #1e1915;
-  --muted: #5c5248;
-  --dim: #74695f;
-  --accent: #945d3b;
+  --bg: #f1f5f9;
+  --paper: #ffffff;
+  --surface-2: #f8fafc;
+  --glass-bg: rgba(255, 255, 255, 0.9);
+  --ink: #0f172a;
+  --muted: #475569;
+  --dim: #64748b;
+  --accent: #0284c7;
   --accent-ink: #ffffff;
-  --accent-2: #2f6855;
-  --accent-2-soft: rgba(47, 104, 85, 0.105);
-  --soft: rgba(148, 93, 59, 0.11);
-  --line: rgba(45, 34, 24, 0.13);
-  --line-strong: rgba(45, 34, 24, 0.24);
-  --focus: #945d3b;
-  --positive: #2b684e;
-  --warning: #925b14;
-  --negative: #a93244;
-  --glow-1: rgba(172, 108, 66, 0.155);
-  --glow-2: rgba(51, 107, 88, 0.10);
-  --grid-dot: rgba(45, 34, 24, 0.082);
-  --grid-line: rgba(45, 34, 24, 0.032);
-  --grad-word: linear-gradient(125deg, #7c4c2e 0%, #b37853 100%);
-  --shadow-card: 0 18px 42px rgba(45, 34, 24, 0.085), 0 1px 3px rgba(45, 34, 24, 0.05);
-  --shadow-subtle: 0 4px 16px rgba(45, 34, 24, 0.055);
+  --accent-2: #059669;
+  --accent-2-soft: rgba(5, 150, 105, 0.10);
+  --soft: rgba(2, 132, 199, 0.09);
+  --line: rgba(15, 23, 42, 0.10);
+  --line-strong: rgba(15, 23, 42, 0.18);
+  --focus: #0284c7;
+  --positive: #059669;
+  --warning: #b45309;
+  --negative: #be123c;
+  --glow-1: rgba(2, 132, 199, 0.10);
+  --glow-2: rgba(5, 150, 105, 0.08);
+  --grid-dot: rgba(15, 23, 42, 0.06);
+  --grid-line: rgba(15, 23, 42, 0.03);
+  --grad-word: linear-gradient(125deg, #0369a1 0%, #0284c7 100%);
+  --shadow-card: 0 14px 36px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-subtle: 0 4px 14px rgba(15, 23, 42, 0.045);
   --bg-main: var(--bg);
   --bg-surface: var(--paper);
   --bg-card: var(--paper);
@@ -2436,6 +2436,80 @@ body.studio[data-page="subject"] main {
 
   .kernal-video-card .kernal-video-cta {
     width: 100%;
+  }
+}
+
+/* Split Video Row: Right half = Main Video, Left half = Alternative Video(s) */
+.kernal-video-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  align-items: stretch;
+}
+
+.kernal-video-split-half {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  min-width: 0;
+}
+
+.kernal-video-split-half.is-alt {
+  border-inline-start: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+
+.kernal-video-split-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.kernal-video-split-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.kernal-video-split-actions .kernal-video-cta {
+  width: auto;
+  min-width: 112px;
+  height: 36px;
+  font-size: 0.84rem;
+  padding: 0 14px;
+}
+
+.kernal-video-split-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.kernal-video-split-badge.is-main {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+@media (max-width: 780px) {
+  .kernal-video-split {
+    grid-template-columns: 1fr;
+  }
+
+  .kernal-video-split-half.is-alt {
+    border-inline-start: none;
+    border-top: 1px solid var(--line);
   }
 }
 

@@ -20,7 +20,7 @@ const EXCLUDED_RUNTIME_FILES = new Set([
 ]);
 
 const TEXT_FILE_RE = /(?:\.(?:html|js|css|svg|json|webmanifest|txt|cpp)|LICENSE)$/i;
-const MINIFY_JS_RE = /^(?:js\/(?!vendor\/).+\.js|study\/ds\/question-bank(?:-data)?\.js|study\/cg\/(?:chapter-[123]|lesson|summary|quiz|line-mastery|circle-mastery|transform-2d-lab|transform-2d-mastery|transform-3d-lab|transform-3d-mastery)\.js|study\/cg\/data\/.+\.js|education-preview\/os\/(?:(?:lesson-data|lesson-loader|lesson|course-catalog|visuals)\.js|units\/os-\d\d\.js))$/;
+const MINIFY_JS_RE = /^(?:js\/(?!vendor\/).+\.js|study\/ds\/(?:question-bank(?:-data)?|lesson|codes|codes-diagrams|quiz|quiz-data-adapter|quiz-data-extra|quiz-diagrams)\.js|study\/ds\/data\/.+\.js|study\/cg\/(?:chapter-[123]|lesson|summary|quiz|line-mastery|circle-mastery|transform-2d-lab|transform-2d-mastery|transform-3d-lab|transform-3d-mastery)\.js|study\/cg\/data\/.+\.js|education-preview\/os\/(?:(?:lesson-data|lesson-loader|lesson|course-catalog|visuals)\.js|units\/os-\d\d\.js))$/;
 const MINIFY_CSS_RE = /^(?:css\/(?!vendor\/|fonts\/).+\.css|study\/.+\.css|education-preview\/os\/style\.css)$/;
 
 const BUNDLED_PAGES = [
