@@ -516,6 +516,69 @@
       });
     }
 
+    // Apply URL query parameters so quiz/exam cards open directly filtered
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramLec = urlParams.get('lec');
+      const paramSource = urlParams.get('source');
+      const paramType = urlParams.get('type');
+      const paramQuery = urlParams.get('q');
+      const paramBookmarks = urlParams.get('bookmarks');
+
+      if (paramLec) {
+        const targetTab = lectureTabs.find(function (t) { return t.dataset.lec === paramLec; });
+        if (targetTab) {
+          lectureTabs.forEach(function (tab) {
+            const selected = tab === targetTab;
+            tab.classList.toggle('active', selected);
+            tab.setAttribute('aria-selected', String(selected));
+            tab.tabIndex = selected ? 0 : -1;
+          });
+          lecturePanel.setAttribute('aria-labelledby', targetTab.id);
+          currentLecture = paramLec;
+        }
+      }
+
+      if (paramSource) {
+        const sourceChips = [...document.querySelectorAll('#sourceFilters .filter-chip')];
+        const targetChip = sourceChips.find(function (c) { return c.getAttribute('data-source') === paramSource; });
+        if (targetChip) {
+          sourceChips.forEach(function (c) {
+            const selected = c === targetChip;
+            c.classList.toggle('active', selected);
+            c.setAttribute('aria-pressed', String(selected));
+          });
+          currentSource = paramSource;
+        }
+      }
+
+      if (paramType) {
+        const typeChips = [...document.querySelectorAll('#typeFilters [data-type]')];
+        const targetChip = typeChips.find(function (c) { return c.getAttribute('data-type') === paramType; });
+        if (targetChip) {
+          typeChips.forEach(function (c) {
+            const selected = c === targetChip;
+            c.classList.toggle('active', selected);
+            c.setAttribute('aria-pressed', String(selected));
+          });
+          currentType = paramType;
+        }
+      }
+
+      if (paramQuery && searchInput) {
+        searchInput.value = paramQuery;
+        searchQuery = paramQuery.trim().toLowerCase();
+      }
+
+      if (paramBookmarks === '1' && bookmarkFilterBtn) {
+        bookmarksOnly = true;
+        bookmarkFilterBtn.classList.add('active');
+        bookmarkFilterBtn.setAttribute('aria-pressed', 'true');
+      }
+    } catch (_) {
+      // Ignore malformed URLs and fall back to default unfiltered view
+    }
+
     // Initial counter update & render
     updateCounters(questions);
     render();

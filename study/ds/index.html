@@ -17,7 +17,7 @@
       --bg-main: #0b0f19;
       --bg-card: rgba(17, 24, 39, 0.75);
       --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-highlight: rgba(245, 158, 11, 0.3);
+      --border-highlight: rgba(199, 154, 99, 0.4);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
     }
@@ -27,7 +27,7 @@
       font-family: 'Cairo', sans-serif;
       min-height: 100vh;
       background-image:
-        radial-gradient(at 0% 0%, rgba(245, 158, 11, 0.12) 0px, transparent 50%),
+        radial-gradient(at 0% 0%, rgba(199, 154, 99, 0.12) 0px, transparent 50%),
         radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.1) 0px, transparent 50%),
         radial-gradient(at 50% 50%, rgba(139, 92, 246, 0.06) 0px, transparent 60%);
       background-attachment: fixed;
@@ -41,14 +41,14 @@
     .glass-card:hover {
       border-color: var(--border-highlight);
       transform: translateY(-4px);
-      box-shadow: 0 16px 36px -10px rgba(245, 158, 11, 0.15);
+      box-shadow: 0 16px 36px -10px rgba(199, 154, 99, 0.18);
     }
     .btn-gradient {
-      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      background: linear-gradient(135deg, #c79a63 0%, #9a5b1e 100%);
       transition: all 0.25s ease;
     }
     .btn-gradient:hover {
-      box-shadow: 0 8px 24px -4px rgba(245, 158, 11, 0.4);
+      box-shadow: 0 8px 24px -4px rgba(199, 154, 99, 0.4);
       transform: translateY(-2px);
     }
   </style>
@@ -58,9 +58,8 @@
 </head>
 <body class="p-4 sm:p-6 lg:p-10 flex flex-col justify-between min-h-screen">
 
-  <!-- Main Container -->
   <div class="max-w-5xl mx-auto w-full space-y-8">
-    
+
     <!-- Top Navigation Bar -->
     <nav class="flex flex-wrap items-center justify-between gap-4 py-3 px-5 rounded-2xl glass-card border">
       <div class="flex items-center gap-3">
@@ -68,7 +67,7 @@
           DS
         </div>
         <div>
-          <span class="text-xs text-amber-400 font-bold block">منصة الشرح التفاعلي الذكي</span>
+          <span class="text-xs text-amber-400 font-bold block">منصة الشرح الموحدة · Kernal</span>
           <h2 class="text-sm sm:text-base font-extrabold text-white">هياكل البيانات والخوارزميات (CS213)</h2>
         </div>
       </div>
@@ -91,8 +90,8 @@
 
       <div class="relative z-10 max-w-3xl space-y-4">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
-          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-          <span>شروحات تفاعلية مستقلة مع تتبع الذاكرة والكويزات</span>
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span>منصة البورتال الرسمية — سلايد بسلايد + أكواد المحاضرات سطر بسطر</span>
         </div>
 
         <h1 class="text-2xl sm:text-4xl font-black text-white leading-tight">
@@ -100,26 +99,25 @@
         </h1>
 
         <p class="text-sm sm:text-base text-slate-300 leading-relaxed font-medium">
-          شرح تفاعلي كامل ومفصل لكل محاضرة على حدة بالعامية المصرية الممتعة ممزوجة بالمصطلحات الأكاديمية الرسمية؛ يتضمن تفكيك الـ RAM سطراً بسطر، رسومات توضيحية للعقد والروابط، أوضاع قراءة مريحة للعين، وكويزات فورية على كل جزء.
+          شرح سلايد بسلايد مبني على منهج المحاضرات الأصلي مع ملخص الكشكول، كود C++ ملوّن ومتفسّر سطر بسطر، جداول تتبع (Trace)، ومواضع وأسئلة الامتحان بنفس ثيم البورتال (ليلي / قراءة / نهاري).
         </p>
 
-        <!-- Quick Stats -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-white/10">
           <div class="p-3 rounded-xl bg-white/5 border border-white/5">
-            <span class="text-lg font-black text-amber-400 block font-mono">5</span>
-            <span class="text-xs text-slate-400">محاضرات مشروحة</span>
+            <span class="text-lg font-black text-amber-400 block font-mono">9</span>
+            <span class="text-xs text-slate-400">محاضرات متاحة</span>
           </div>
           <div class="p-3 rounded-xl bg-white/5 border border-white/5">
             <span class="text-lg font-black text-sky-400 block font-mono">100%</span>
-            <span class="text-xs text-slate-400">تغطية للسلايدات</span>
+            <span class="text-xs text-slate-400">ملتزم بالسلايدات</span>
           </div>
           <div class="p-3 rounded-xl bg-white/5 border border-white/5">
-            <span class="text-lg font-black text-emerald-400 block font-mono">160+</span>
-            <span class="text-xs text-slate-400">سؤال كويز وتدريب</span>
+            <span class="text-lg font-black text-emerald-400 block font-mono">103</span>
+            <span class="text-xs text-slate-400">سؤال بنك امتحانات</span>
           </div>
           <div class="p-3 rounded-xl bg-white/5 border border-white/5">
-            <span class="text-lg font-black text-purple-400 block font-mono">4</span>
-            <span class="text-xs text-slate-400">أوضاع لراحة العين</span>
+            <span class="text-lg font-black text-purple-400 block font-mono">3</span>
+            <span class="text-xs text-slate-400">ثيمات (ليلي/قراءة/نهاري)</span>
           </div>
         </div>
       </div>
@@ -130,279 +128,246 @@
       <div class="flex items-center justify-between">
         <h3 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
           <span>📖</span>
-          <span>فهرس المحاضرات والشروحات التفاعلية</span>
+          <span>فهرس المحاضرات (سلايد بسلايد)</span>
         </h3>
-        <span class="text-xs text-slate-400 font-mono">5 Chapters Available</span>
+        <span class="text-xs text-slate-400 font-mono">9 Chapters Available</span>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 
-        <!-- Card: Lecture 1 -->
+        <!-- L1 -->
         <article class="glass-card rounded-3xl p-6 flex flex-col justify-between space-y-5 border relative overflow-hidden group">
           <div class="space-y-4">
             <div class="flex items-center justify-between">
-              <span class="w-12 h-12 rounded-2xl bg-blue-600 text-white font-mono font-black text-lg flex items-center justify-center shadow-lg shadow-blue-500/20">
-                L1
-              </span>
-              <span class="text-[11px] px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 font-bold">
-                وضع القراءة المريح
-              </span>
+              <span class="w-12 h-12 rounded-2xl bg-blue-600 text-white font-mono font-black text-lg flex items-center justify-center">L1</span>
+              <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold">جاهزة · 53 سلايد</span>
             </div>
-
             <div>
-              <span class="text-xs font-mono text-slate-400 block mb-1">Lecture 1</span>
-              <h4 class="text-base sm:text-lg font-black text-white group-hover:text-amber-300 transition-colors">
-                المحاضرة الأولى: هياكل البيانات والمصفوفات والقوالب
-              </h4>
-              <p class="text-xs text-slate-400 mt-1 font-mono">Data Structures, Arrays & Templates</p>
+              <span class="text-xs font-mono text-slate-400 block mb-1">Lecture 1 · 53 slides</span>
+              <h4 class="text-base sm:text-lg font-black text-white group-hover:text-amber-300 transition-colors">المقدمة، المصفوفات، والقوالب</h4>
+              <p class="text-xs text-slate-400 mt-1 font-mono">Intro, Arrays (1D/2D/3D) &amp; Templates</p>
             </div>
-
-            <p class="text-xs text-slate-300 leading-relaxed">
-              تأسيس مفهوم الـ Data Structure والـ ADTs، مقارنة الأنواع الأولية وغير الأولية، المصفوفات أحادية وثنائية الأبعاد (Row-Major)، والقوالب (Function & Class Templates).
-            </p>
-
-            <div class="space-y-1.5 pt-2 border-t border-white/10 text-[11px] text-slate-400">
-              <div class="flex items-center gap-1.5">
-                <span class="text-emerald-400">✓</span>
-                <span>تفكيك الكود سطر بسطر وكلمة بكلمة</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-emerald-400">✓</span>
-                <span>تمثيل الذاكرة والـ RAM الحقيقي</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-emerald-400">✓</span>
-                <span>كويز فوري بـ 16 سؤالاً تفاعلياً</span>
-              </div>
-            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">DS vs ADT، المصفوفات 1D و2D وتخزين Row-Major، جمع الكل والصف والعمود، 3D/4D، وقوالب C++ مع أهم أسئلة الامتحان.</p>
           </div>
-
-          <a href="lecture-1.html" class="btn-gradient w-full py-3 px-4 rounded-2xl text-white font-black text-xs text-center flex items-center justify-center gap-2 shadow-lg">
-            <span>فتح الشرح التفاعلي (L1)</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-          </a>
+          <div class="flex flex-col gap-2">
+            <a href="lesson.html?lecture=1" class="btn-gradient w-full py-2.5 px-4 rounded-2xl text-white font-black text-xs text-center flex items-center justify-center gap-2 shadow-lg">
+              <span>فتح الشرح سلايد بسلايد (L1)</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            </a>
+            <a href="codes.html?lecture=1" class="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 font-bold text-[11px] text-center transition">أكواد المحاضرة (سطر بسطر)</a>
+          </div>
         </article>
 
-        <!-- Card: Lecture 2 -->
+        <!-- L2 -->
         <article class="glass-card rounded-3xl p-6 flex flex-col justify-between space-y-5 border relative overflow-hidden group">
           <div class="space-y-4">
             <div class="flex items-center justify-between">
-              <span class="w-12 h-12 rounded-2xl bg-emerald-600 text-white font-mono font-black text-lg flex items-center justify-center shadow-lg shadow-emerald-500/20">
-                L2
-              </span>
-              <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">
-                الأجزاء الستة كاملة
-              </span>
+              <span class="w-12 h-12 rounded-2xl bg-emerald-600 text-white font-mono font-black text-lg flex items-center justify-center">L2</span>
+              <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold">جاهزة · 40 سلايد</span>
             </div>
-
             <div>
-              <span class="text-xs font-mono text-slate-400 block mb-1">Lecture 2</span>
-              <h4 class="text-base sm:text-lg font-black text-white group-hover:text-amber-300 transition-colors">
-                المحاضرة الثانية: القوائم المتصلة (Linked Lists)
-              </h4>
-              <p class="text-xs text-slate-400 mt-1 font-mono">Singly, Doubly, Circular Linked Lists</p>
+              <span class="text-xs font-mono text-slate-400 block mb-1">Lecture 2 · 40 slides</span>
+              <h4 class="text-base sm:text-lg font-black text-white group-hover:text-amber-300 transition-colors">القوائم المتصلة (Linked Lists)</h4>
+              <p class="text-xs text-slate-400 mt-1 font-mono">SLL · DLL · CLL · Reverse</p>
             </div>
-
-            <p class="text-xs text-slate-300 leading-relaxed">
-              الدليل الشامل للقوائم المتصلة من الصفر: تشريح العقد (Nodes)، ربط المؤشرات، عمليات الإضافة (First, Last, At Pos)، الحذف وتجنب تسريب الذاكرة (Memory Leak)، والقوائم الدائرية والمزدوجة.
-            </p>
-
-            <div class="space-y-1.5 pt-2 border-t border-white/10 text-[11px] text-slate-400">
-              <div class="flex items-center gap-1.5">
-                <span class="text-emerald-400">✓</span>
-                <span>شامل لجميع الأجزاء الستة (Part 1 إلى Part 6)</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-emerald-400">✓</span>
-                <span>فهرس جانبي تفاعلي ذكي سريع للقفز لأي قسم</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-emerald-400">✓</span>
-                <span>رسومات ذهنية للـ Pointer Reassignment</span>
-              </div>
-            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">الإنشاء، 3 إضافات، 3 حذف، المرور، البحث بأسهم، وreverseList — كل عملية بتتبّع مستقل وكود كامل بالكومنتات.</p>
           </div>
-
-          <a href="lecture-2.html" class="btn-gradient w-full py-3 px-4 rounded-2xl text-white font-black text-xs text-center flex items-center justify-center gap-2 shadow-lg">
-            <span>فتح الشرح التفاعلي (L2)</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-          </a>
+          <div class="flex flex-col gap-2">
+            <a href="lesson.html?lecture=2" class="btn-gradient w-full py-2.5 px-4 rounded-2xl text-white font-black text-xs text-center flex items-center justify-center gap-2 shadow-lg">
+              <span>فتح الشرح سلايد بسلايد (L2)</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            </a>
+            <a href="codes.html?lecture=2" class="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 font-bold text-[11px] text-center transition">أكواد المحاضرة (سطر بسطر)</a>
+          </div>
         </article>
 
-        <!-- Card: Lecture 3 -->
+        <!-- L3 -->
         <article class="glass-card rounded-3xl p-6 flex flex-col justify-between space-y-5 border relative overflow-hidden group">
           <div class="space-y-4">
             <div class="flex items-center justify-between">
-              <span class="w-12 h-12 rounded-2xl bg-purple-600 text-white font-mono font-black text-lg flex items-center justify-center shadow-lg shadow-purple-500/20">
-                L3
-              </span>
-              <span class="text-[11px] px-2.5 py-1 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20 font-bold">
-                تشريح مكدس الذاكرة
-              </span>
+              <span class="w-12 h-12 rounded-2xl bg-purple-600 text-white font-mono font-black text-lg flex items-center justify-center">L3</span>
+              <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold">جاهزة · 41 سلايد</span>
             </div>
-
             <div>
-              <span class="text-xs font-mono text-slate-400 block mb-1">Lecture 3</span>
-              <h4 class="text-base sm:text-lg font-black text-white group-hover:text-amber-300 transition-colors">
-                المحاضرة الثالثة: الاستدعاء الذاتي (Recursion)
-              </h4>
-              <p class="text-xs text-slate-400 mt-1 font-mono">Recursion & Call Stack Tracing</p>
+              <span class="text-xs font-mono text-slate-400 block mb-1">Lecture 3 · 41 slides</span>
+              <h4 class="text-base sm:text-lg font-black text-white group-hover:text-amber-300 transition-colors">الاستدعاء الذاتي (Recursion)</h4>
+              <p class="text-xs text-slate-400 mt-1 font-mono">Call Stack, rFibNum &amp; 4-Queens</p>
             </div>
-
-            <p class="text-xs text-slate-300 leading-relaxed">
-              منطق الـ Recursion من الصفر، الركيزتان الإلزاميتان (Base & Recursive Case)، كود المضروب fact(n)، متتالية فيبوناتشي rFibNum، الاستدعاء الذاتي على المصفوفات والقوائم المتصلة.
-            </p>
-
-            <div class="space-y-1.5 pt-2 border-t border-white/10 text-[11px] text-slate-400">
-              <div class="flex items-center gap-1.5">
-                <span class="text-emerald-400">✓</span>
-                <span>تشريح بالرسم لما يحدث في الـ Call Stack</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-emerald-400">✓</span>
-                <span>شجرة استدعاء فيبوناتشي وتتبع القيم خطوة بخطوة</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-emerald-400">✓</span>
-                <span>كويز فوري بـ 12 سؤالاً تفاعلياً شاملاً</span>
-              </div>
-            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">Base &amp; Recursive Cases، تتبع fact(n)، فيبوناتشي، largest، reversePrint، ومشكلة 4-Queens.</p>
           </div>
-
-          <a href="lecture-3.html" class="btn-gradient w-full py-3 px-4 rounded-2xl text-white font-black text-xs text-center flex items-center justify-center gap-2 shadow-lg">
-            <span>فتح الشرح التفاعلي (L3)</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-          </a>
+          <div class="flex flex-col gap-2">
+            <a href="lesson.html?lecture=3" class="btn-gradient w-full py-2.5 px-4 rounded-2xl text-white font-black text-xs text-center flex items-center justify-center gap-2 shadow-lg">
+              <span>فتح الشرح سلايد بسلايد (L3)</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            </a>
+            <a href="codes.html?lecture=3" class="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 font-bold text-[11px] text-center transition">أكواد المحاضرة (سطر بسطر)</a>
+          </div>
         </article>
 
-        <!-- Card: Lecture 4 -->
+        <!-- L4 -->
         <article class="glass-card rounded-3xl p-6 flex flex-col justify-between space-y-5 border relative overflow-hidden group">
           <div class="space-y-4">
             <div class="flex items-center justify-between">
-              <span class="w-12 h-12 rounded-2xl bg-amber-600 text-white font-mono font-black text-lg flex items-center justify-center shadow-lg shadow-amber-500/20">
-                L4
-              </span>
-              <span class="text-[11px] px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 font-bold">
-                محاكي تفاعلي وكويز
-              </span>
+              <span class="w-12 h-12 rounded-2xl bg-amber-600 text-white font-mono font-black text-lg flex items-center justify-center">L4</span>
+              <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold">جاهزة · 36 سلايد</span>
             </div>
-
             <div>
-              <span class="text-xs font-mono text-slate-400 block mb-1">Lecture 4</span>
-              <h4 class="text-base sm:text-lg font-black text-white group-hover:text-amber-300 transition-colors">
-                المحاضرة الرابعة: هيكل المكدس (Stacks)
-              </h4>
-              <p class="text-xs text-slate-400 mt-1 font-mono">Stack ADT, DynamicStack & Applications</p>
+              <span class="text-xs font-mono text-slate-400 block mb-1">Lecture 4 · 36 slides</span>
+              <h4 class="text-base sm:text-lg font-black text-white group-hover:text-amber-300 transition-colors">المكدس (Stacks)</h4>
+              <p class="text-xs text-slate-400 mt-1 font-mono">LIFO · Array &amp; Linked Stack</p>
             </div>
-
-            <p class="text-xs text-slate-300 leading-relaxed">
-              مبدأ LIFO، عمليات push و pop و peek، تطبيق المصفوفات والقوائم المتصلة، معالجة Overflow و Underflow، ومحاكي الـ Stack التفاعلي.
-            </p>
-
-            <div class="space-y-1.5 pt-2 border-t border-white/10 text-[11px] text-slate-400">
-              <div class="flex items-center gap-1.5">
-                <span class="text-emerald-400">✓</span>
-                <span>محاكي Array Stack تفاعلي خطوة بخطوة</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-emerald-400">✓</span>
-                <span>تطبيق عملي كامل بلغة C++ مع الـ Templates</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-emerald-400">✓</span>
-                <span>كويز فوري بـ 10 أسئلة تفاعلية</span>
-              </div>
-            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">عمليات push / pop / peek، Overflow وUnderflow، والتنفيذ بـ Array وبـ Linked List.</p>
           </div>
-
-          <a href="lecture-4.html" class="btn-gradient w-full py-3 px-4 rounded-2xl text-white font-black text-xs text-center flex items-center justify-center gap-2 shadow-lg">
-            <span>فتح الشرح التفاعلي (L4)</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-          </a>
+          <div class="flex flex-col gap-2">
+            <a href="lesson.html?lecture=4" class="btn-gradient w-full py-2.5 px-4 rounded-2xl text-white font-black text-xs text-center flex items-center justify-center gap-2 shadow-lg">
+              <span>فتح الشرح سلايد بسلايد (L4)</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            </a>
+            <a href="codes.html?lecture=4" class="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 font-bold text-[11px] text-center transition">أكواد المحاضرة (سطر بسطر)</a>
+          </div>
         </article>
 
-        <!-- Card: Lecture 7 -->
+        <!-- L5 -->
         <article class="glass-card rounded-3xl p-6 flex flex-col justify-between space-y-5 border relative overflow-hidden group">
           <div class="space-y-4">
             <div class="flex items-center justify-between">
-              <span class="w-12 h-12 rounded-2xl bg-teal-600 text-white font-mono font-black text-lg flex items-center justify-center shadow-lg shadow-teal-500/20">
-                L7
-              </span>
-              <span class="text-[11px] px-2.5 py-1 rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20 font-bold">
-                رسومات تفاعلية وكويز
-              </span>
+              <span class="w-12 h-12 rounded-2xl bg-sky-600 text-white font-mono font-black text-lg flex items-center justify-center">L5</span>
+              <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold">جاهزة · 101 سلايد</span>
             </div>
-
             <div>
-              <span class="text-xs font-mono text-slate-400 block mb-1">Lecture 7</span>
-              <h4 class="text-base sm:text-lg font-black text-white group-hover:text-amber-300 transition-colors">
-                المحاضرة السابعة: الأشجار (Trees)
-              </h4>
-              <p class="text-xs text-slate-400 mt-1 font-mono">Trees, Binary Trees & Traversals</p>
+              <span class="text-xs font-mono text-slate-400 block mb-1">Lecture 5 · 101 slides</span>
+              <h4 class="text-base sm:text-lg font-black text-white group-hover:text-amber-300 transition-colors">الطوابير و STL</h4>
+              <p class="text-xs text-slate-400 mt-1 font-mono">Queues, Circular, PQ, Deque &amp; STL</p>
             </div>
-
-            <p class="text-xs text-slate-300 leading-relaxed">
-              مصطلحات الأشجار، تمثيل العقد في الذاكرة، عمليات المرور الأربعة (Preorder, Inorder, Postorder, Level-order) ومعمل C++ كامل.
-            </p>
-
-            <div class="space-y-1.5 pt-2 border-t border-white/10 text-[11px] text-slate-400">
-              <div class="flex items-center gap-1.5">
-                <span class="text-emerald-400">✓</span>
-                <span>تتبع مرئي لجميع أنواع الـ Tree Traversals</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-emerald-400">✓</span>
-                <span>كود برمجي كامل مع تنظيف الذاكرة deleteTree</span>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-emerald-400">✓</span>
-                <span>كويز فوري بـ 16 سؤالاً تفاعلياً</span>
-              </div>
-            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">Simple وCircular Queue، Priority Queue، Deque، حاويات STL، Dynamic Arrays وstd::vector.</p>
           </div>
+          <div class="flex flex-col gap-2">
+            <a href="lesson.html?lecture=5" class="btn-gradient w-full py-2.5 px-4 rounded-2xl text-white font-black text-xs text-center flex items-center justify-center gap-2 shadow-lg">
+              <span>فتح الشرح سلايد بسلايد (L5)</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            </a>
+            <a href="codes.html?lecture=5" class="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 font-bold text-[11px] text-center transition">أكواد المحاضرة (سطر بسطر)</a>
+          </div>
+        </article>
 
-          <a href="lecture-7.html" class="btn-gradient w-full py-3 px-4 rounded-2xl text-white font-black text-xs text-center flex items-center justify-center gap-2 shadow-lg">
-            <span>فتح الشرح التفاعلي (L7)</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-          </a>
+        <!-- L6 -->
+        <article class="glass-card rounded-3xl p-6 flex flex-col justify-between space-y-5 border relative overflow-hidden group">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="w-12 h-12 rounded-2xl bg-teal-600 text-white font-mono font-black text-lg flex items-center justify-center">L6</span>
+              <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold">جاهزة · 68 سلايد</span>
+            </div>
+            <div>
+              <span class="text-xs font-mono text-slate-400 block mb-1">Lecture 6 · 68 slides</span>
+              <h4 class="text-base sm:text-lg font-black text-white group-hover:text-amber-300 transition-colors">الأشجار و BST</h4>
+              <p class="text-xs text-slate-400 mt-1 font-mono">Trees, Traversals &amp; Binary Search Tree</p>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">Pre/In/Post-order، DFS vs BFS، وإضافة وبحث وحذف BST بالحالات التلاتة.</p>
+          </div>
+          <div class="flex flex-col gap-2">
+            <a href="lesson.html?lecture=6" class="btn-gradient w-full py-2.5 px-4 rounded-2xl text-white font-black text-xs text-center flex items-center justify-center gap-2 shadow-lg">
+              <span>فتح الشرح سلايد بسلايد (L6)</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            </a>
+            <a href="codes.html?lecture=6" class="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 font-bold text-[11px] text-center transition">أكواد المحاضرة (سطر بسطر)</a>
+          </div>
+        </article>
+
+        <!-- L7 -->
+        <article class="glass-card rounded-3xl p-6 flex flex-col justify-between space-y-5 border relative overflow-hidden group">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="w-12 h-12 rounded-2xl bg-indigo-600 text-white font-mono font-black text-lg flex items-center justify-center">L7</span>
+              <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold">جاهزة · 34 سلايد</span>
+            </div>
+            <div>
+              <span class="text-xs font-mono text-slate-400 block mb-1">Lecture 7 · 34 slides</span>
+              <h4 class="text-base sm:text-lg font-black text-white group-hover:text-amber-300 transition-colors">الرسوم البيانية (Graphs)</h4>
+              <p class="text-xs text-slate-400 mt-1 font-mono">Degree, Matrix &amp; Adjacency List</p>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">أنواع الـ Graphs، In/Out Degree، Connectivity، وAdjacency Matrix vs List.</p>
+          </div>
+          <div class="flex flex-col gap-2">
+            <a href="lesson.html?lecture=7" class="btn-gradient w-full py-2.5 px-4 rounded-2xl text-white font-black text-xs text-center flex items-center justify-center gap-2 shadow-lg">
+              <span>فتح الشرح سلايد بسلايد (L7)</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            </a>
+            <a href="codes.html?lecture=7" class="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 font-bold text-[11px] text-center transition">أكواد المحاضرة (سطر بسطر)</a>
+          </div>
+        </article>
+
+        <!-- L8 -->
+        <article class="glass-card rounded-3xl p-6 flex flex-col justify-between space-y-5 border relative overflow-hidden group">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="w-12 h-12 rounded-2xl bg-cyan-600 text-white font-mono font-black text-lg flex items-center justify-center">L8</span>
+              <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold">جاهزة · 25 سلايد</span>
+            </div>
+            <div>
+              <span class="text-xs font-mono text-slate-400 block mb-1">Lecture 8 · 25 slides</span>
+              <h4 class="text-base sm:text-lg font-black text-white group-hover:text-amber-300 transition-colors">خوارزميات البحث (Search)</h4>
+              <p class="text-xs text-slate-400 mt-1 font-mono">Sequential, Binary, Interpolation &amp; Jump</p>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">مقارنة طرق البحث كلها مع التتبع ومثال السلايدات.</p>
+          </div>
+          <div class="flex flex-col gap-2">
+            <a href="lesson.html?lecture=8" class="btn-gradient w-full py-2.5 px-4 rounded-2xl text-white font-black text-xs text-center flex items-center justify-center gap-2 shadow-lg">
+              <span>فتح الشرح سلايد بسلايد (L8)</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            </a>
+            <a href="codes.html?lecture=8" class="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 font-bold text-[11px] text-center transition">أكواد المحاضرة (سطر بسطر)</a>
+          </div>
+        </article>
+
+        <!-- L9 -->
+        <article class="glass-card rounded-3xl p-6 flex flex-col justify-between space-y-5 border relative overflow-hidden group">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="w-12 h-12 rounded-2xl bg-rose-600 text-white font-mono font-black text-lg flex items-center justify-center">L9</span>
+              <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold">جاهزة · 52 سلايد</span>
+            </div>
+            <div>
+              <span class="text-xs font-mono text-slate-400 block mb-1">Lecture 9 · 52 slides</span>
+              <h4 class="text-base sm:text-lg font-black text-white group-hover:text-amber-300 transition-colors">خوارزميات الترتيب (Sorting)</h4>
+              <p class="text-xs text-slate-400 mt-1 font-mono">Insertion, Selection, Bubble, Merge, Quick...</p>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">كل خوارزميات الترتيب في المنهج مع جدول مقارنة التعقيد الزمني والمكاني.</p>
+          </div>
+          <div class="flex flex-col gap-2">
+            <a href="lesson.html?lecture=9" class="btn-gradient w-full py-2.5 px-4 rounded-2xl text-white font-black text-xs text-center flex items-center justify-center gap-2 shadow-lg">
+              <span>فتح الشرح سلايد بسلايد (L9)</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            </a>
+            <a href="codes.html?lecture=9" class="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 font-bold text-[11px] text-center transition">أكواد المحاضرة (سطر بسطر)</a>
+          </div>
         </article>
 
       </div>
     </section>
 
     <!-- Question Bank Section -->
-    <section class="glass-card rounded-3xl p-6 sm:p-8 border relative overflow-hidden" style="border-color: rgba(245, 158, 11, 0.3); background: linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(17, 24, 39, 0.8) 100%);">
+    <section class="glass-card rounded-3xl p-6 sm:p-8 border relative overflow-hidden" style="border-color: rgba(199, 154, 99, 0.3); background: linear-gradient(135deg, rgba(199, 154, 99, 0.08) 0%, rgba(17, 24, 39, 0.8) 100%);">
       <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
         <div class="space-y-2 max-w-2xl">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
             <span>🎯 بنك التدريبات الشامل للامتحانات</span>
           </div>
           <h3 class="text-xl sm:text-2xl font-black text-white">
-            بنك أسئلة وتدريبات هياكل البيانات المعتمد (97 سؤالاً)
+            بنك أسئلة وتدريبات هياكل البيانات المعتمد (103 أسئلة)
           </h3>
           <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
             تدريب تفاعلي شامل يغطي أسئلة امتحانات الميدتيرم والفاينل، سلايدات المحاضرات، أسئلة الاختيار من متعدد، أكواد البرمجة، وتتبع الذاكرة مع الحلول والتحليلات بالعامية المصرية.
           </p>
-          <div class="flex flex-wrap gap-4 pt-2 text-xs text-slate-400">
-            <span>✓ 97 سؤالاً موثقاً</span>
-            <span>✓ فلترة حسب المحاضرة ومصدر الامتحان</span>
-            <span>✓ حفظ الإشارات المرجعية (Bookmarks)</span>
-          </div>
         </div>
         <a href="question-bank.html" class="btn-gradient px-6 py-4 rounded-2xl text-white font-black text-sm text-center shrink-0 flex items-center gap-2 shadow-xl">
-          <span>فتح بنك الأسئلة (97Q)</span>
+          <span>فتح بنك الأسئلة (103Q)</span>
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
         </a>
       </div>
     </section>
 
-    <!-- Study Guide Footer / Tips -->
     <footer class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400 border space-y-2">
-      <p class="font-bold text-slate-300">💡 نصيحة للمذاكرة:</p>
-      <p class="max-w-2xl mx-auto leading-relaxed">
-        ابدأ بقراءة كل قسم بتركيز مع تتبع حركة الذاكرة، ثم اكتب الكود بيدك قبل الانتقال للقسم التالي، واختبر استيعابك فورياً عبر أسئلة الكويز في نهاية المحاضرة.
-      </p>
-      <div class="pt-2 border-t border-white/10 flex items-center justify-center gap-4 text-[11px] text-slate-500">
+      <div class="pt-1 flex items-center justify-center gap-4 text-[11px] text-slate-500">
         <span>بوابة الذكاء الاصطناعي — سنة ثانية (الترم الأول) 2026</span>
         <span>•</span>
         <a href="../../subject.html?id=data-structure" class="hover:text-amber-400 transition">العودة إلى صفحة مقرر هياكل البيانات</a>

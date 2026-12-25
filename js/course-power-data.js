@@ -10,23 +10,330 @@
   const COURSE_POWER_DATA = {
     'data-structure': {
       interactiveHub: {
-        mainUrl: 'study/ds/index.html',
-        mainLabel: 'فتح بوابة الشرح التفاعلي لهياكل البيانات',
-        desc: 'شروحات تفاعلية مصممة خصيصاً لتتبع المؤشرات وحجز الذاكرة والـ Call Stack مع أمثلة C++ وكويزات شاملة.',
+        mainUrl: '',
+        mainLabel: '',
+        desc: 'شرح سلايد بسلايد لجميع محاضرات هياكل البيانات (9 محاضرات · 450 سلايد) مع ملخص الكشكول المسطّر وتتبع كود C++ ومواضع الامتحان.',
         items: [
-          { title: 'المحاضرة 1: Arrays, Templates & ADTs', sub: 'شرح تفاعلي + تتبع الذاكرة + كويز 16 سؤال', url: 'study/ds/lecture-1.html' },
-          { title: 'المحاضرة 2: Linked Lists (الأجزاء الـ 6 كاملة)', sub: 'تشريح العقد SLL / DLL / CLL بالإضافة والحذف', url: 'study/ds/lecture-2.html' },
-          { title: 'المحاضرة 3: Recursion & Memory Tracing', sub: 'تتبع الـ Call Stack، المضروب، فيبوناتشي، و 8-Queens', url: 'study/ds/lecture-3.html' },
-          { title: 'المحاضرة 4: Stacks Data Structure', sub: 'شرح تفاعلي + محاكي الـ Stack + كويز 10 أسئلة', url: 'study/ds/lecture-4.html' },
-          { title: 'المحاضرة 7: Trees & Tree Traversals', sub: 'مصطلحات الأشجار وتمثيل العقد وتتبع المرور + كويز 16 سؤال', url: 'study/ds/lecture-7.html' }
+          {
+            title: 'المحاضرة 1: مقدمة هياكل البيانات والمصفوفات والقوالب',
+            sub: '53 سلايد · ADT، الـ Arrays (1D/2D)، و C++ Templates',
+            code: 'LEC 01',
+            tag: 'شرح تفاعلي',
+            url: 'study/ds/lesson.html?lecture=1'
+          },
+          {
+            title: 'المحاضرة 2: القوائم المتصلة (Linked Lists)',
+            sub: '40 سلايد · SLL، DLL، CLL، الإضافة والحذف وتتبع المؤشرات',
+            code: 'LEC 02',
+            tag: 'شرح تفاعلي',
+            url: 'study/ds/lesson.html?lecture=2'
+          },
+          {
+            title: 'المحاضرة 3: الاستدعاء الذاتي (Recursion)',
+            sub: '41 سلايد · Base Case، الـ Call Stack، المضروب، فيبوناتشي، و 8-Queens',
+            code: 'LEC 03',
+            tag: 'شرح تفاعلي',
+            url: 'study/ds/lesson.html?lecture=3'
+          },
+          {
+            title: 'المحاضرة 4: المكدس (Stacks) وتطبيقاته',
+            sub: '36 سلايد · LIFO، تنفيذ بالمصفوفة والقائمة، الأقواس و Postfix',
+            code: 'LEC 04',
+            tag: 'شرح تفاعلي',
+            url: 'study/ds/lesson.html?lecture=4'
+          },
+          {
+            title: 'المحاضرة 5: الطوابير (Queues & PQ) وحاويات STL',
+            sub: '101 سلايد · FIFO، Circular Queue، Priority Queue، و C++ STL',
+            code: 'LEC 05',
+            tag: 'شرح تفاعلي',
+            url: 'study/ds/lesson.html?lecture=5'
+          },
+          {
+            title: 'المحاضرة 6: الأشجار وأشجار البحث الثنائية (Trees & BST)',
+            sub: '68 سلايد · Binary Trees، Traversals، وعمليات BST والحذف',
+            code: 'LEC 06',
+            tag: 'شرح تفاعلي',
+            url: 'study/ds/lesson.html?lecture=6'
+          },
+          {
+            title: 'المحاضرة 7: الرسوم البيانية (Graphs)',
+            sub: '34 سلايد · Adjacency Matrix/List، ومرور BFS و DFS',
+            code: 'LEC 07',
+            tag: 'شرح تفاعلي',
+            url: 'study/ds/lesson.html?lecture=7'
+          },
+          {
+            title: 'المحاضرة 8: خوارزميات البحث (Searching Algorithms)',
+            sub: '25 سلايد · Linear Search، Binary Search وتحليل التعقيد الزمني',
+            code: 'LEC 08',
+            tag: 'شرح تفاعلي',
+            url: 'study/ds/lesson.html?lecture=8'
+          },
+          {
+            title: 'المحاضرة 9: خوارزميات الترتيب (Sorting Algorithms)',
+            sub: '52 سلايد · Selection، Bubble، Insertion، Merge، Quick Sort والمقارنة',
+            code: 'LEC 09',
+            tag: 'شرح تفاعلي',
+            url: 'study/ds/lesson.html?lecture=9'
+          }
+        ],
+        codeItems: [
+          {
+            title: 'الشابتر 1: مقدمة هياكل البيانات، المصفوفات (1D/2D/3D) و C++ Templates',
+            sub: '5 أقسام تسلسلية · النظري الكامل (ADT و Linear/Non-Linear و Row-Major) + 22 كود C++ مشروح سطر بسطر',
+            code: 'CH 01 · GUIDE',
+            tag: '5 أقسام · 22 كود',
+            icon: 'code-2',
+            ctaLabel: 'افتح شرح الشابتر والأكواد',
+            url: 'study/ds/codes.html?lecture=1'
+          },
+          {
+            title: 'الشابتر 2: القوائم المتصلة (Linked Lists) وعملياتها الكاملة',
+            sub: '6 أقسام تسلسلية · نظري SLL/DLL/CLL و Node/Head + كل أكواد الإدراج والحذف والمرور والبحث سطر بسطر',
+            code: 'CH 02 · GUIDE',
+            tag: '6 أقسام · 10 أكواد',
+            icon: 'code-2',
+            ctaLabel: 'افتح شرح الشابتر والأكواد',
+            url: 'study/ds/codes.html?lecture=2'
+          },
+          {
+            title: 'الشابتر 3: الاستدعاء الذاتي (Recursion)، Call Stack، و Backtracking',
+            sub: '6 أقسام تسلسلية · Base/General Case والـ Call Stack وأنواع Recursion و N-Queens + 11 كود مشروح',
+            code: 'CH 03 · GUIDE',
+            tag: '6 أقسام · 11 كود',
+            icon: 'code-2',
+            ctaLabel: 'افتح شرح الشابتر والأكواد',
+            url: 'study/ds/codes.html?lecture=3'
+          },
+          {
+            title: 'الشابتر 4: المكدس (Stack ADT) وتنفيذه بالمصفوفة والقائمة المتصلة',
+            sub: '4 أقسام تسلسلية · مبدأ LIFO والعمليات الستة و Overflow/Underflow + 18 كود لـ Array Stack و Stack<T>',
+            code: 'CH 04 · GUIDE',
+            tag: '4 أقسام · 18 كود',
+            icon: 'code-2',
+            ctaLabel: 'افتح شرح الشابتر والأكواد',
+            url: 'study/ds/codes.html?lecture=4'
+          },
+          {
+            title: 'الشابتر 5: الطوابير (Simple / Circular / PQ) ومكتبة STL و Vector',
+            sub: '7 أقسام تسلسلية · نظري FIFO وأنواع الطوابير و STL و Dynamic Arrays + 44 كود كامل مشروح سطر بسطر',
+            code: 'CH 05 · GUIDE',
+            tag: '7 أقسام · 44 كود',
+            icon: 'code-2',
+            ctaLabel: 'افتح شرح الشابتر والأكواد',
+            url: 'study/ds/codes.html?lecture=5'
+          },
+          {
+            title: 'الشابتر 6: الأشجار الثنائية، التجول، وأشجار البحث الثنائية (Trees & BST)',
+            sub: '5 أقسام تسلسلية · كل مصطلحات الأشجار والرسومات وعمليات BST (بحث/إدراج/حذف) + 5 أكواد Traversals و count',
+            code: 'CH 06 · GUIDE',
+            tag: '5 أقسام · 5 أكواد',
+            icon: 'code-2',
+            ctaLabel: 'افتح شرح الشابتر والأكواد',
+            url: 'study/ds/codes.html?lecture=6'
+          },
+          {
+            title: 'الشابتر 7: الرسوم البيانية (Graphs) والتمثيل بالـ Matrix و Adjacency List',
+            sub: '4 أقسام تسلسلية · كل مصطلحات Graphs و Digraphs و Matrix vs List بالرسومات + كود Adjacency List الكامل',
+            code: 'CH 07 · GUIDE',
+            tag: '4 أقسام · كود شامل',
+            icon: 'code-2',
+            ctaLabel: 'افتح شرح الشابتر والأكواد',
+            url: 'study/ds/codes.html?lecture=7'
+          },
+          {
+            title: 'الشابتر 8: خوارزميات البحث (Linear, Binary, BST, Interpolation, Jump)',
+            sub: '5 أقسام تسلسلية · شرح كل خوارزميات البحث الخمسة والمقارنة الختامية + 3 أكواد مع تصحيح أخطاء السلايد',
+            code: 'CH 08 · GUIDE',
+            tag: '5 أقسام · 3 أكواد',
+            icon: 'code-2',
+            ctaLabel: 'افتح شرح الشابتر والأكواد',
+            url: 'study/ds/codes.html?lecture=8'
+          },
+          {
+            title: 'الشابتر 9: خوارزميات الترتيب (Insertion, Selection, Bubble, Merge, Quick, ...)',
+            sub: '6 أقسام تسلسلية · شرح كل خوارزميات الترتيب الداخلية والخارجية والمقارنة الشاملة + 4 أكواد C++',
+            code: 'CH 09 · GUIDE',
+            tag: '6 أقسام · 4 أكواد',
+            icon: 'code-2',
+            ctaLabel: 'افتح شرح الشابتر والأكواد',
+            url: 'study/ds/codes.html?lecture=9'
+          }
         ],
         practiceBank: {
-          title: 'بنك أسئلة وتدريبات هياكل البيانات الشامل (97 سؤالاً)',
+          title: 'بنك أسئلة وتدريبات هياكل البيانات الشامل (103 سؤالاً)',
           sub: 'تدريب تفاعلي شامل لجميع المحاضرات وأسئلة امتحانات الميدتيرم والفاينل',
           url: 'study/ds/question-bank.html',
           label: 'فتح بنك التدريبات الشامل'
         }
       },
+      chapterQuizzes: [
+        {
+          id: '1',
+          code: 'LEC 01',
+          tag: '38 سؤال',
+          title: 'كويز المحاضرة 1: المقدمة والمصفوفات والقوالب',
+          sub: 'ADT، المصفوفات 1D/2D و Static/Dynamic، المؤشرات، struct/union، و C++ Templates',
+          url: 'study/ds/quiz.html?chapter=1'
+        },
+        {
+          id: '2',
+          code: 'LEC 02',
+          tag: '25 سؤال',
+          title: 'كويز المحاضرة 2: القوائم المتصلة (Linked Lists)',
+          sub: 'SLL، DLL، CLL، CDLL، deleteAtPosition، countNodes، Dummy Node وتتبع المؤشرات',
+          url: 'study/ds/quiz.html?chapter=2'
+        },
+        {
+          id: '3',
+          code: 'LEC 03',
+          tag: '9 أسئلة',
+          title: 'كويز المحاضرة 3: الاستدعاء الذاتي (Recursion)',
+          sub: 'Base Case، Call Stack، ورسوم تتبع fact(4) و fib(4) و fib(5) و sum(4)',
+          url: 'study/ds/quiz.html?chapter=3'
+        },
+        {
+          id: '4',
+          code: 'LEC 04',
+          tag: '17 سؤال',
+          title: 'كويز المحاضرة 4: المكدس (Stacks) وتطبيقاته',
+          sub: 'LIFO، Array/Linked Stack، top و Overflow/Underflow، الأقواس و Postfix',
+          url: 'study/ds/quiz.html?chapter=4'
+        },
+        {
+          id: '5',
+          code: 'LEC 05',
+          tag: '27 سؤال',
+          title: 'كويز المحاضرة 5: الطوابير (Queues & PQ) و STL',
+          sub: 'FIFO، Circular Queue، Deque، LinkedQueue، و Scrambler Ride Case Study',
+          url: 'study/ds/quiz.html?chapter=5'
+        },
+        {
+          id: '6',
+          code: 'LEC 06',
+          tag: '21 سؤال',
+          title: 'كويز المحاضرة 6: الأشجار وأشجار البحث الثنائية (Trees & BST)',
+          sub: 'Binary Trees بالرسم، Traversals، BST Insert/Delete، University BST، AVL و Heap',
+          url: 'study/ds/quiz.html?chapter=6'
+        },
+        {
+          id: '7',
+          code: 'LEC 07',
+          tag: '9 أسئلة',
+          title: 'كويز المحاضرة 7: الرسوم البيانية (Graphs)',
+          sub: 'Matrix vs List، BFS vs DFS، Dijkstra بالرسم وجدول الخطوات، و Strongly Connected',
+          url: 'study/ds/quiz.html?chapter=7'
+        },
+        {
+          id: '8',
+          code: 'LEC 08',
+          tag: '17 سؤال',
+          title: 'كويز المحاضرة 8: خوارزميات البحث والتحليل (Searching & Big-O)',
+          sub: 'Linear & Binary Search، Trace 37، Order of Growth، Time/Space Complexity',
+          url: 'study/ds/quiz.html?chapter=8'
+        },
+        {
+          id: '9',
+          code: 'LEC 09',
+          tag: '10 أسئلة',
+          title: 'كويز المحاضرة 9: خوارزميات الترتيب (Sorting)',
+          sub: 'جداول تتبع Insertion و Selection Sort + مقارنة شاملة مع Bubble/Merge/Quick + كود C++',
+          url: 'study/ds/quiz.html?chapter=9'
+        }
+      ],
+      pastExams: [
+        {
+          id: 'mid-2026-ai',
+          kind: 'midterm',
+          code: 'MID NOV 2026 · AI',
+          tag: '3 أسئلة · 15 درجة',
+          hasEssay: true,
+          title: 'ميدتيرم نوفمبر 2026 — AI & DS (محلول نموذجياً)',
+          sub: 'LinkedQueue (isEmpty/enqueue/dequeue) + C++ Templates swapValues + رسم شجرة fib(4)',
+          url: 'study/ds/quiz.html?exam=mid-2026-ai'
+        },
+        {
+          id: 'mid-2026-gen',
+          kind: 'midterm',
+          code: 'MID NOV 2026 · GEN',
+          tag: '3 أسئلة · 15 درجة',
+          hasEssay: true,
+          title: 'ميدتيرم نوفمبر 2026 — الشعبة العامة (محلول نموذجياً)',
+          sub: 'تتبع sum(4) + Linear vs Circular Queue & Stack Overflow/Underflow + كود Array Stack',
+          url: 'study/ds/quiz.html?exam=mid-2026-gen'
+        },
+        {
+          id: 'mid-2026-ahlya',
+          kind: 'midterm',
+          code: 'MID NOV 2026 · AHLYA',
+          tag: '3 أسئلة · 15 درجة',
+          hasEssay: true,
+          title: 'ميدتيرم جامعة الزقازيق الأهلية — 5 نوفمبر 2026 (AI)',
+          sub: 'Templates & Stack Overflow/Underflow + رسم تتبع fact(4) + كود ورسم deleteAtPosition',
+          url: 'study/ds/quiz.html?exam=mid-2026-ahlya'
+        },
+        {
+          id: 'mid-2025',
+          kind: 'midterm',
+          code: 'MID 2025 · MODEL A',
+          tag: '4 أسئلة · 15 درجة',
+          hasEssay: true,
+          title: 'ميدتيرم 2025 الرسمي كامل (Model A)',
+          sub: 'جدول مقارنة Stack/Queue/PQ + لماذا Linked List + كود countNodes + simulateCustomerService',
+          url: 'study/ds/quiz.html?exam=mid-2025'
+        },
+        {
+          id: 'mid-2024',
+          kind: 'midterm',
+          code: 'MID NOV 2024',
+          tag: '13 سؤال · 15 درجة',
+          hasEssay: true,
+          title: 'ميدتيرم نوفمبر 2024 الرسمي كامل (Q1–Q3)',
+          sub: 'Q1 (8 أكمل) + Q2 (جدولا مقارنة Arrays و Queues) + Q3 (3 دوال C++ كاملة)',
+          url: 'study/ds/quiz.html?exam=mid-2024'
+        },
+        {
+          id: 'final-2025',
+          kind: 'final',
+          code: 'FINAL 2025–2026',
+          tag: '26 سؤال · 60 درجة',
+          hasEssay: true,
+          title: 'فاينل 2025–2026 الرسمي كامل (مرتب Q1–Q5)',
+          sub: 'Q1 (16 MCQ) + Q2 (مقارنات و SLL) + Q3 (Templates ورسم Tree) + Q4 (BST ورسم Dijkstra) + Q5 (Stack)',
+          url: 'study/ds/quiz.html?exam=final-2025'
+        },
+        {
+          id: 'final-2023',
+          kind: 'final',
+          code: 'FINAL DEC 2023 · MODEL 4',
+          tag: '60 سؤال · بدون الملغي',
+          hasEssay: false,
+          title: 'فاينل ديسمبر 2023 الرسمي كامل (Scrambler + BST + MCQ)',
+          sub: 'الورقة الكاملة مرتبة Q1–Q80: دراسة حالة Scrambler Ride + University BST بالرسم + كل أسئلة المنهج',
+          url: 'study/ds/quiz.html?exam=final-2023'
+        },
+        {
+          id: 'final-2022',
+          kind: 'final',
+          code: 'FINAL 2022 · MODEL E',
+          tag: '25 سؤال · MCQ',
+          hasEssay: false,
+          title: 'فاينل 2022 الرسمي كامل (Model E)',
+          sub: 'Stacks + Trees/Heaps/Graphs + مفاهيم ADT والمصفوفات + Structs/Unions و Linked Lists/CDLL',
+          url: 'study/ds/quiz.html?exam=final-2022'
+        },
+        {
+          id: 'expected-2026',
+          kind: 'final',
+          code: 'EXPECTED 2026',
+          tag: '11 سؤال · متوقع',
+          hasEssay: true,
+          title: 'حزمة الأسئلة المتوقعة للفاينل 2026 (مرتبة ومحلولة)',
+          sub: 'Recursion + Graphs (Matrix vs List & BFS/DFS) + جدول تتبع Binary Search + جداول وكود Sorting',
+          url: 'study/ds/quiz.html?exam=expected-2026'
+        }
+      ],
       midtermQuestions: [
         {
           id: 'ds-q1',
