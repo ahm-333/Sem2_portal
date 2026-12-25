@@ -369,7 +369,7 @@
 
     const examHtml = show('exam') ? `
       <section class="cg-hw-sec" data-sum-sec="exam">
-        <h3 class="cg-hw-sec-title">★ خامساً: أسئلة امتحانات مضمونة</h3>
+        <h3 class="cg-hw-sec-title">★ خامساً: ${window.KernalStudyCourse?.id==='data-structure'?'أسئلة ومراجعة تطبيقية':'أسئلة امتحانات مضمونة'}</h3>
         ${sum.examQA.map((q, idx) => `
           <article class="cg-hw-qa">
             <div class="cg-hw-qa-meta">${esc(q.source || `سؤال ${idx + 1}`)}</div>
@@ -435,7 +435,7 @@
             : '<span></span>'}
           ${nextSum
             ? `<button type="button" class="cg-step-btn is-primary" data-sum-lec="${esc(nextId)}"><span>التالي: ${esc(nextSum.shortTab)}</span><i data-lucide="chevron-left" aria-hidden="true"></i></button>`
-            : '<a href="../../subject.html?id=computer-graphics&amp;tab=summaries" class="cg-step-btn is-primary"><span>العودة للملخصات</span><i data-lucide="check-circle-2" aria-hidden="true"></i></a>'}
+            : '<a href="../../subject.html?id=' + encodeURIComponent(window.KernalStudyCourse?.id || 'computer-graphics') + '&amp;tab=summaries" class="cg-step-btn is-primary"><span>العودة للملخصات</span><i data-lucide="check-circle-2" aria-hidden="true"></i></a>'}
         </div>
       </footer>
     `;

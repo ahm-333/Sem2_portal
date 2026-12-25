@@ -167,7 +167,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // 5.2 رندر شروحات ومصادر المادة وقوائم التشغيل (Video Explanations & Playlists)
   const videoList = document.getElementById("video-explanations-list");
   const badgeVideosCount = document.getElementById("badge-videos-count");
-  const videos = course.videoExplanations || [];
+  const videos = (window.COURSE_POWER_DATA?.[course.id]?.videoExplanations) || course.videoExplanations || [];
   if (badgeVideosCount) {
     badgeVideosCount.textContent = `${videos.length} مصادر شرح`;
   }

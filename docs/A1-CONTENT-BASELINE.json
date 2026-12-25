@@ -1,7 +1,7 @@
 {
   "head": "729f29150f95f580f4f12678223fdbfc62a338a6",
   "files": {
-    "js/courses-data.js": "9a4289990600e250d0f61f279b3764ebe92034d3cf301d7d6b333627456dd153",
+    "js/courses-data.js": "aa904f209828928dc16944265c4e6abac1bda387e253e11cddf82db8a4ca8d31",
     "js/schedule-data.js": "47448803fa0f545c33e927f29bcdadf46f84f80da8d408db772b079ec847a619",
     "js/lecture-explanations-data.js": "34faac751e92214171ab5529633922a43b7c90feb2918daa98625a740aec5bb8",
     "tools/pending-schedule.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
@@ -2034,7 +2034,7 @@
     },
     {
       "id": "data-structure",
-      "code": "CS213",
+      "code": "CS200",
       "name": "data structure",
       "arabicName": "هياكل البيانات والخوارزميات",
       "shortDesc": "هياكل البيانات الأساسية: Arrays, Linked Lists, Stacks, Queues, Trees, Graphs وتحليل الكفاءة (Big O).",
@@ -2044,7 +2044,7 @@
       "icon": "network",
       "driveFolderUrl": "https://drive.google.com/drive/folders/1gQrSrTFNGcauZk5Fdf8y3xsDQ466oK84",
       "driveFolderId": "1gQrSrTFNGcauZk5Fdf8y3xsDQ466oK84",
-      "sectionsDriveFolderUrl": "https://drive.google.com/drive/folders/1p1zE6XWM2uYRn7_MnnkN51IL_HWirf-m",
+      "sectionsDriveFolderUrl": "https://drive.google.com/drive/folders/1Vyxr0lArZEGTRyGBshf4SvyQsL3NTpTM",
       "sectionsDriveFolderTitle": "درايف م.م. أحمد حسام",
       "sectionsDriveFolders": [
         {
@@ -2072,7 +2072,7 @@
         "description": "سلايدات المحاضرات الرسمية المعتمدة لجميع دفعات الذكاء الاصطناعي والحاسبات مع شروحات وقوائم تشغيل ممتازة بلغة C++.",
         "status": "متصل بـ Google Drive",
         "features": [
-          "سلايدات رسمية ومحدثة من Lecture 0 إلى Stacks",
+          "ملف تمهيدي وتسع محاضرات حتى خوارزميات الترتيب",
           "شروحات باللغة العربية مع د. محمد الدسوقي وقنوات متخصصة",
           "دورات عالمية باللغة الإنجليزية لهياكل البيانات والخوارزميات"
         ]
@@ -2172,12 +2172,12 @@
           "date": "المحاضرة 1",
           "fileType": "pdf",
           "pages": 53,
-          "size": "Google Drive PDF",
-          "driveId": "1RTyXb8d6VnwPE9L507uJdvfolhn5b5sM",
-          "driveViewUrl": "https://drive.google.com/file/d/1RTyXb8d6VnwPE9L507uJdvfolhn5b5sM/view",
-          "drivePreviewUrl": "https://drive.google.com/file/d/1RTyXb8d6VnwPE9L507uJdvfolhn5b5sM/preview",
-          "driveDownloadUrl": "https://drive.google.com/uc?export=download&id=1RTyXb8d6VnwPE9L507uJdvfolhn5b5sM",
-          "pdfUrl": "https://drive.google.com/file/d/1RTyXb8d6VnwPE9L507uJdvfolhn5b5sM/preview",
+          "size": "1.3 MB",
+          "localFile": "materials/ds/DS_Lec01_Introduction.pdf",
+          "pdfUrl": "materials/ds/DS_Lec01_Introduction.pdf",
+          "drivePreviewUrl": "materials/ds/DS_Lec01_Introduction.pdf",
+          "driveViewUrl": "materials/ds/DS_Lec01_Introduction.pdf",
+          "driveDownloadUrl": "materials/ds/DS_Lec01_Introduction.pdf",
           "topics": [
             "Definition of Data Structure & Operations",
             "Abstract Data Types (ADT) - Stack & Queue",
@@ -2185,7 +2185,7 @@
             "One-Dimensional & Multidimensional Arrays",
             "C++ Function & Class Templates (Box & Pair Examples)"
           ],
-          "notes": "متوفر لها موقع شرح تفاعلي شامل: تأسيس هياكل البيانات، الـ ADTs، المصفوفات والقوالب مع تتبع الذاكرة وكويز تفاعلي 16 سؤالاً"
+          "notes": "ملف المحاضرة الأولى الرسمي مرفوع محلياً للمعاينة والتحميل المباشر مع الشرح التفاعلي"
         },
         {
           "id": 2,
@@ -2198,13 +2198,13 @@
           "week": 3,
           "date": "المحاضرة 2",
           "fileType": "pdf",
-          "pages": 37,
-          "size": "Google Drive PDF",
-          "driveId": "1PrljFyWlMKzTQxR6TGKvqEDmCbMrBfhL",
-          "driveViewUrl": "https://drive.google.com/file/d/1PrljFyWlMKzTQxR6TGKvqEDmCbMrBfhL/view",
-          "drivePreviewUrl": "https://drive.google.com/file/d/1PrljFyWlMKzTQxR6TGKvqEDmCbMrBfhL/preview",
-          "driveDownloadUrl": "https://drive.google.com/uc?export=download&id=1PrljFyWlMKzTQxR6TGKvqEDmCbMrBfhL",
-          "pdfUrl": "https://drive.google.com/file/d/1PrljFyWlMKzTQxR6TGKvqEDmCbMrBfhL/preview",
+          "pages": 40,
+          "size": "1.7 MB",
+          "localFile": "materials/ds/DS_Lec02_Linked_Lists.pdf",
+          "pdfUrl": "materials/ds/DS_Lec02_Linked_Lists.pdf",
+          "drivePreviewUrl": "materials/ds/DS_Lec02_Linked_Lists.pdf",
+          "driveViewUrl": "materials/ds/DS_Lec02_Linked_Lists.pdf",
+          "driveDownloadUrl": "materials/ds/DS_Lec02_Linked_Lists.pdf",
           "topics": [
             "Memory Representation: Arrays vs Linked Lists",
             "Node Structure & Singly Linked List (SLL)",
@@ -2212,7 +2212,7 @@
             "Deletion (First, Last, by Value)",
             "Doubly Linked List (DLL) & Circular Linked List (CLL)"
           ],
-          "notes": "متوفر لها موقع شرح تفاعلي شامل من الصفر للاحتراف: تشريح العقد (Nodes)، عمليات الإضافة والحذف، والقوائم المزدوجة والدائرية"
+          "notes": "ملف المحاضرة الثانية الرسمي مرفوع محلياً للمعاينة والتحميل المباشر مع الشرح التفاعلي"
         },
         {
           "id": 3,
@@ -2226,12 +2226,12 @@
           "date": "المحاضرة 3",
           "fileType": "pdf",
           "pages": 41,
-          "size": "Google Drive PDF",
-          "driveId": "1SDQEwv9AEd9KcWCyPpReo7uUqE53GKs6",
-          "driveViewUrl": "https://drive.google.com/file/d/1SDQEwv9AEd9KcWCyPpReo7uUqE53GKs6/view",
-          "drivePreviewUrl": "https://drive.google.com/file/d/1SDQEwv9AEd9KcWCyPpReo7uUqE53GKs6/preview",
-          "driveDownloadUrl": "https://drive.google.com/uc?export=download&id=1SDQEwv9AEd9KcWCyPpReo7uUqE53GKs6",
-          "pdfUrl": "https://drive.google.com/file/d/1SDQEwv9AEd9KcWCyPpReo7uUqE53GKs6/preview",
+          "size": "1.4 MB",
+          "localFile": "materials/ds/DS_Lec03_Recursion.pdf",
+          "pdfUrl": "materials/ds/DS_Lec03_Recursion.pdf",
+          "drivePreviewUrl": "materials/ds/DS_Lec03_Recursion.pdf",
+          "driveViewUrl": "materials/ds/DS_Lec03_Recursion.pdf",
+          "driveDownloadUrl": "materials/ds/DS_Lec03_Recursion.pdf",
           "topics": [
             "Base Case vs General Case in Recursion",
             "Call Stack Frame & Execution Tracing",
@@ -2239,25 +2239,26 @@
             "Recursion with Data Structures (Reverse Print, Search)",
             "Backtracking Principles & The 8-Queens Puzzle"
           ],
-          "notes": "متوفر لها موقع شرح تفاعلي شامل: منطق الـ Recursion، دالة المضروب، متتالية فيبوناتشي، وتشريح الـ Call Stack مع كويز تدريبي"
+          "notes": "ملف المحاضرة الثالثة الرسمي مرفوع محلياً للمعاينة والتحميل المباشر مع الشرح التفاعلي"
         },
         {
           "id": 4,
           "chapter": "Lecture 4",
           "title": "Stacks Data Structure & Applications",
           "arabicTitle": "المحاضرة 4: هيكل المكدس (Stacks) وتطبيقاته البرمجية",
+          "studyManualUrl": "study/ds/lecture-4.html",
           "doctor": "سلايدات موحدة للدفعة",
           "doctorNote": "B1 • B2 • B3",
           "week": 5,
           "date": "المحاضرة 4",
           "fileType": "pdf",
-          "pages": 45,
-          "size": "Google Drive PDF",
-          "driveId": "13JEkHCpNQXXwGtbQd9KdeIzMKmCaCbDS",
-          "driveViewUrl": "https://drive.google.com/file/d/13JEkHCpNQXXwGtbQd9KdeIzMKmCaCbDS/view",
-          "drivePreviewUrl": "https://drive.google.com/file/d/13JEkHCpNQXXwGtbQd9KdeIzMKmCaCbDS/preview",
-          "driveDownloadUrl": "https://drive.google.com/uc?export=download&id=13JEkHCpNQXXwGtbQd9KdeIzMKmCaCbDS",
-          "pdfUrl": "https://drive.google.com/file/d/13JEkHCpNQXXwGtbQd9KdeIzMKmCaCbDS/preview",
+          "pages": 36,
+          "size": "1.3 MB",
+          "localFile": "materials/ds/DS_Lec04_Stacks.pdf",
+          "pdfUrl": "materials/ds/DS_Lec04_Stacks.pdf",
+          "drivePreviewUrl": "materials/ds/DS_Lec04_Stacks.pdf",
+          "driveViewUrl": "materials/ds/DS_Lec04_Stacks.pdf",
+          "driveDownloadUrl": "materials/ds/DS_Lec04_Stacks.pdf",
           "topics": [
             "LIFO (Last In First Out) Principle",
             "Stack ADT Operations: push(), pop(), top()/peek(), isEmpty()",
@@ -2265,7 +2266,7 @@
             "Linked-list Stack Implementation",
             "Applications: Balanced Parentheses & Infix to Postfix Conversion"
           ],
-          "notes": "سلايدات المحاضرة 4 الرسمية المعتمدة على Google Drive"
+          "notes": "ملف المحاضرة 4 الرسمي مرفوع محلياً للمعاينة والتحميل المباشر"
         },
         {
           "id": 5,
@@ -2277,13 +2278,13 @@
           "week": 6,
           "date": "المحاضرة 5",
           "fileType": "pdf",
-          "pages": 42,
-          "size": "Google Drive PDF",
-          "driveId": "1aZpUpgNq9lYsLJR7JH_r15HtrsEQcDvy",
-          "driveViewUrl": "https://drive.google.com/file/d/1aZpUpgNq9lYsLJR7JH_r15HtrsEQcDvy/view",
-          "drivePreviewUrl": "https://drive.google.com/file/d/1aZpUpgNq9lYsLJR7JH_r15HtrsEQcDvy/preview",
-          "driveDownloadUrl": "https://drive.google.com/uc?export=download&id=1aZpUpgNq9lYsLJR7JH_r15HtrsEQcDvy",
-          "pdfUrl": "https://drive.google.com/file/d/1aZpUpgNq9lYsLJR7JH_r15HtrsEQcDvy/preview",
+          "pages": 101,
+          "size": "2.7 MB",
+          "localFile": "materials/ds/DS_Lec05_Queues_PQ_STL.pdf",
+          "pdfUrl": "materials/ds/DS_Lec05_Queues_PQ_STL.pdf",
+          "drivePreviewUrl": "materials/ds/DS_Lec05_Queues_PQ_STL.pdf",
+          "driveViewUrl": "materials/ds/DS_Lec05_Queues_PQ_STL.pdf",
+          "driveDownloadUrl": "materials/ds/DS_Lec05_Queues_PQ_STL.pdf",
           "topics": [
             "FIFO (First In First Out) Queue Principle",
             "Queue ADT Operations: enqueue(), dequeue(), front()",
@@ -2291,25 +2292,128 @@
             "Linked List Implementation of Queues",
             "Priority Queue ADT & C++ STL std::queue / std::priority_queue"
           ],
-          "notes": "سلايدات المحاضرة الخامسة الرسمية المعتمدة لمادة هياكل البيانات على Google Drive"
+          "notes": "ملف المحاضرة 5 الرسمي مرفوع محلياً للمعاينة والتحميل المباشر"
         },
         {
           "id": 7,
-          "chapter": "Lecture 7",
-          "title": "Lecture 7: Trees",
-          "arabicTitle": "المحاضرة السابعة — الأشجار",
+          "chapter": "Lecture 6",
+          "title": "Lecture 6: Trees & Binary Search Trees (BST)",
+          "arabicTitle": "المحاضرة السادسة — الأشجار وأشجار البحث الثنائية (Trees & BST)",
           "studyManualUrl": "study/ds/lecture-7.html",
+          "doctor": "سلايدات موحدة للدفعة",
+          "doctorNote": "B1 • B2 • B3",
+          "week": 7,
+          "date": "المحاضرة 6",
           "fileType": "pdf",
-          "driveId": "1-rdyskhW9JeX2BoNFqCt4Gcpm1Fk72KH",
-          "driveViewUrl": "https://drive.google.com/file/d/1-rdyskhW9JeX2BoNFqCt4Gcpm1Fk72KH/view",
-          "drivePreviewUrl": "https://drive.google.com/file/d/1-rdyskhW9JeX2BoNFqCt4Gcpm1Fk72KH/preview",
-          "driveDownloadUrl": "https://drive.google.com/uc?export=download&id=1-rdyskhW9JeX2BoNFqCt4Gcpm1Fk72KH",
-          "pdfUrl": "https://drive.google.com/file/d/1-rdyskhW9JeX2BoNFqCt4Gcpm1Fk72KH/preview",
+          "pages": 68,
+          "size": "2.2 MB",
+          "localFile": "materials/ds/DS_Lec06_Trees_BST.pdf",
+          "pdfUrl": "materials/ds/DS_Lec06_Trees_BST.pdf",
+          "drivePreviewUrl": "materials/ds/DS_Lec06_Trees_BST.pdf",
+          "driveViewUrl": "materials/ds/DS_Lec06_Trees_BST.pdf",
+          "driveDownloadUrl": "materials/ds/DS_Lec06_Trees_BST.pdf",
           "topics": [
             "Tree Terminology",
             "Binary Nodes in Memory",
-            "Tree Traversals"
+            "Tree Traversals",
+            "Binary Search Tree (BST)"
           ]
+        },
+        {
+          "id": 8,
+          "chapter": "Lecture 7",
+          "title": "Lecture 7: Graphs Data Structure & Traversals",
+          "arabicTitle": "المحاضرة السابعة — الرسوم البيانية (Graphs) والمرور عليها (BFS & DFS)",
+          "doctor": "سلايدات موحدة للدفعة",
+          "doctorNote": "B1 • B2 • B3",
+          "week": 8,
+          "date": "المحاضرة 7",
+          "fileType": "pdf",
+          "pages": 34,
+          "size": "746 KB",
+          "localFile": "materials/ds/DS_Lec07_Graphs.pdf",
+          "pdfUrl": "materials/ds/DS_Lec07_Graphs.pdf",
+          "drivePreviewUrl": "materials/ds/DS_Lec07_Graphs.pdf",
+          "driveViewUrl": "materials/ds/DS_Lec07_Graphs.pdf",
+          "driveDownloadUrl": "materials/ds/DS_Lec07_Graphs.pdf",
+          "topics": [
+            "Graph Terminology (Directed/Undirected)",
+            "Adjacency Matrix & Adjacency List",
+            "BFS & DFS Traversals"
+          ],
+          "notes": "ملف محاضرة الرسوم البيانية (Lecture 7 Graphs_unif.pdf) مرفوع محلياً"
+        },
+        {
+          "id": 9,
+          "chapter": "Lecture 8",
+          "title": "Lecture 8: Searching Algorithms",
+          "arabicTitle": "المحاضرة الثامنة — خوارزميات البحث (Linear & Binary Search)",
+          "doctor": "سلايدات موحدة للدفعة",
+          "doctorNote": "B1 • B2 • B3",
+          "week": 9,
+          "date": "المحاضرة 8",
+          "fileType": "pdf",
+          "pages": 25,
+          "size": "900 KB",
+          "localFile": "materials/ds/DS_Lec08_Searching.pdf",
+          "pdfUrl": "materials/ds/DS_Lec08_Searching.pdf",
+          "drivePreviewUrl": "materials/ds/DS_Lec08_Searching.pdf",
+          "driveViewUrl": "materials/ds/DS_Lec08_Searching.pdf",
+          "driveDownloadUrl": "materials/ds/DS_Lec08_Searching.pdf",
+          "topics": [
+            "Sequential / Linear Search",
+            "Binary Search (Iterative & Recursive)",
+            "Time Complexity Analysis"
+          ],
+          "notes": "ملف محاضرة خوارزميات البحث (Lecture 8 Searching-Algorithms.pdf) مرفوع محلياً"
+        },
+        {
+          "id": 10,
+          "chapter": "Lecture 9",
+          "title": "Lecture 9: Sorting Algorithms",
+          "arabicTitle": "المحاضرة التاسعة — خوارزميات الترتيب (Selection, Bubble, Insertion, Merge, Quick)",
+          "doctor": "سلايدات موحدة للدفعة",
+          "doctorNote": "B1 • B2 • B3",
+          "week": 10,
+          "date": "المحاضرة 9",
+          "fileType": "pdf",
+          "pages": 52,
+          "size": "2.2 MB",
+          "localFile": "materials/ds/DS_Lec09_Sorting.pdf",
+          "pdfUrl": "materials/ds/DS_Lec09_Sorting.pdf",
+          "drivePreviewUrl": "materials/ds/DS_Lec09_Sorting.pdf",
+          "driveViewUrl": "materials/ds/DS_Lec09_Sorting.pdf",
+          "driveDownloadUrl": "materials/ds/DS_Lec09_Sorting.pdf",
+          "topics": [
+            "Selection, Bubble & Insertion Sort",
+            "Merge Sort & Quick Sort",
+            "Complexity & Stability Comparison"
+          ],
+          "notes": "ملف محاضرة خوارزميات الترتيب (Lecture 9 Sorting-Algorithms.pdf) مرفوع محلياً"
+        },
+        {
+          "id": 11,
+          "supplementary": true,
+          "chapter": "Lecture 10",
+          "title": "Enrichment (outside this final): Hashing & Hash Tables",
+          "arabicTitle": "المحاضرة العاشرة — التجزئة وجداول التجزئة (Hashing & Collision Resolution)",
+          "doctor": "سلايدات موحدة للدفعة",
+          "doctorNote": "B1 • B2 • B3",
+          "week": 11,
+          "date": "المحاضرة 10",
+          "fileType": "pdf",
+          "size": "1.7 MB",
+          "localFile": "materials/ds/DS_Lec10_Hashing.pdf",
+          "pdfUrl": "materials/ds/DS_Lec10_Hashing.pdf",
+          "drivePreviewUrl": "materials/ds/DS_Lec10_Hashing.pdf",
+          "driveViewUrl": "materials/ds/DS_Lec10_Hashing.pdf",
+          "driveDownloadUrl": "materials/ds/DS_Lec10_Hashing.pdf",
+          "topics": [
+            "Hash Functions",
+            "Collision Resolution (Chaining & Open Addressing)",
+            "Linear/Quadratic Probing & Double Hashing"
+          ],
+          "notes": "ملف محاضرة التجزئة (Lecture10 Hashing.pdf) مرفوع محلياً"
         }
       ],
       "sections": [
@@ -2480,7 +2584,7 @@
           "driveId": "1PQnl2IbsX84jcqpRFtOHvbbDNsHQPvz0",
           "driveViewUrl": "https://drive.google.com/drive/folders/1PQnl2IbsX84jcqpRFtOHvbbDNsHQPvz0",
           "drivePreviewUrl": "https://docs.google.com/document/d/1cDO1AmEVzNkkAFW4SJ0L6haLIstZJnFE85HZ4k0yBMw/preview",
-          "driveDownloadUrl": "https://drive.google.com/uc?export=download&id=179XgT0-xgDM2_qyBbxjaORAQmVh11uVx",
+          "driveDownloadUrl": "materials/ds/Stack_DynamicStack.cpp",
           "sheetUrl": "https://drive.google.com/drive/folders/1PQnl2IbsX84jcqpRFtOHvbbDNsHQPvz0",
           "codeUrl": "https://docs.google.com/document/d/1cDO1AmEVzNkkAFW4SJ0L6haLIstZJnFE85HZ4k0yBMw/edit",
           "localFile": "materials/ds/Stack_DynamicStack.cpp",
@@ -2511,7 +2615,7 @@
           "driveId": "1PQnl2IbsX84jcqpRFtOHvbbDNsHQPvz0",
           "driveViewUrl": "https://drive.google.com/drive/folders/1PQnl2IbsX84jcqpRFtOHvbbDNsHQPvz0",
           "drivePreviewUrl": "https://docs.google.com/document/d/1cDO1AmEVzNkkAFW4SJ0L6haLIstZJnFE85HZ4k0yBMw/preview",
-          "driveDownloadUrl": "https://drive.google.com/uc?export=download&id=1acZrDUOvoVtWJyj8zAuO83769jcEg9Kl",
+          "driveDownloadUrl": "materials/ds/Stack_DynamicStack.cpp",
           "sheetUrl": "https://drive.google.com/drive/folders/1PQnl2IbsX84jcqpRFtOHvbbDNsHQPvz0",
           "codeUrl": "https://docs.google.com/document/d/1cDO1AmEVzNkkAFW4SJ0L6haLIstZJnFE85HZ4k0yBMw/edit",
           "localFile": "materials/ds/Stack_DynamicStack.cpp",
@@ -2542,7 +2646,7 @@
           "driveId": "1PQnl2IbsX84jcqpRFtOHvbbDNsHQPvz0",
           "driveViewUrl": "https://drive.google.com/drive/folders/1PQnl2IbsX84jcqpRFtOHvbbDNsHQPvz0",
           "drivePreviewUrl": "https://docs.google.com/document/d/1cDO1AmEVzNkkAFW4SJ0L6haLIstZJnFE85HZ4k0yBMw/preview",
-          "driveDownloadUrl": "https://drive.google.com/uc?export=download&id=1yLjnAw9-1IHLMcjtusVeWbbaIbmOLY0x",
+          "driveDownloadUrl": "materials/ds/Stack_DynamicStack.cpp",
           "sheetUrl": "https://drive.google.com/drive/folders/1PQnl2IbsX84jcqpRFtOHvbbDNsHQPvz0",
           "codeUrl": "https://docs.google.com/document/d/1cDO1AmEVzNkkAFW4SJ0L6haLIstZJnFE85HZ4k0yBMw/edit",
           "localFile": "materials/ds/Stack_DynamicStack.cpp",
@@ -2628,7 +2732,44 @@
           ]
         }
       ],
-      "resources": [],
+      "resources": [
+        {
+          "id": 1,
+          "title": "سلايدات المحاضرة السابعة: الأشجار (Lecture 7: Tree)",
+          "type": "سلايدات المحاضرات",
+          "year": "سلايدات موحدة للدفعة",
+          "fileType": "pdf",
+          "size": "Google Drive PDF",
+          "driveId": "1-rdyskhW9JeX2BoNFqCt4Gcpm1Fk72KH",
+          "fileUrl": "https://drive.google.com/file/d/1-rdyskhW9JeX2BoNFqCt4Gcpm1Fk72KH/view",
+          "notes": "سلايدات المحاضرة السابعة الرسمية لشرح هيكل بيانات الشجرة (Tree Data Structure) والمفاهيم الأساسية",
+          "badge": "سلايدات المحاضرة 7"
+        },
+        {
+          "id": 2,
+          "title": "سلايدات المحاضرة الثامنة: أشجار البحث الثنائية (Lecture 8: Binary Search Trees - BST)",
+          "type": "سلايدات المحاضرات",
+          "year": "سلايدات موحدة للدفعة",
+          "fileType": "pdf",
+          "size": "Google Drive PDF",
+          "driveId": "1Cv2IsVabCYOVXkjNun0gtFPCS1Vc-ngR",
+          "fileUrl": "https://drive.google.com/file/d/1Cv2IsVabCYOVXkjNun0gtFPCS1Vc-ngR/view",
+          "notes": "سلايدات المحاضرة الثامنة الرسمية لشرح أشجار البحث الثنائية (BST) والعمليات عليها (Insert, Search, Delete)",
+          "badge": "سلايدات المحاضرة 8"
+        },
+        {
+          "id": 3,
+          "title": "سلايدات المحاضرة الثامنة (الجزء الثاني): الرسوم البيانية (Lecture 8: Graphs)",
+          "type": "سلايدات المحاضرات",
+          "year": "سلايدات موحدة للدفعة",
+          "fileType": "pdf",
+          "size": "Google Drive PDF",
+          "driveId": "1RXyOzF3VDGQYRS4Un-losVPcxk2QpDO0",
+          "fileUrl": "https://drive.google.com/file/d/1RXyOzF3VDGQYRS4Un-losVPcxk2QpDO0/view",
+          "notes": "سلايدات الرسوم البيانية (Graphs) وطرق التمثيل (Adjacency Matrix & List) وخوارزميات المسح (BFS & DFS)",
+          "badge": "سلايدات الجراف"
+        }
+      ],
       "practicalResources": [
         {
           "id": 1,
@@ -2639,7 +2780,7 @@
           "size": "86 KB",
           "notes": "سلايدات تمهيدية ومراجعة مكثفة لقواعد لغة C++ الأساسية لسكاشن هياكل البيانات",
           "fileUrl": "https://drive.google.com/file/d/1C-7-6sPIecltpupe99XMNw88JQEzIlQp/view",
-          "folderUrl": "https://drive.google.com/drive/folders/1p1zE6XWM2uYRn7_MnnkN51IL_HWirf-m",
+          "folderUrl": "https://drive.google.com/drive/folders/1Vyxr0lArZEGTRyGBshf4SvyQsL3NTpTM",
           "badge": "مراجعة مهمة"
         },
         {
@@ -2651,7 +2792,7 @@
           "size": "77 KB",
           "notes": "شيت الـ 20 مسألة العملية المتدرجة على المصفوفات في C++ (المستويات الأربعة)",
           "fileUrl": "https://drive.google.com/file/d/1rLUdeP0zDuERtcxUG-MUc0ur0LQmCClW/view",
-          "folderUrl": "https://drive.google.com/drive/folders/1p1zE6XWM2uYRn7_MnnkN51IL_HWirf-m",
+          "folderUrl": "https://drive.google.com/drive/folders/1Vyxr0lArZEGTRyGBshf4SvyQsL3NTpTM",
           "badge": "تاسك سكشن 1"
         },
         {
@@ -2665,6 +2806,18 @@
           "fileUrl": "https://docs.google.com/document/d/1cDO1AmEVzNkkAFW4SJ0L6haLIstZJnFE85HZ4k0yBMw/edit",
           "folderUrl": "https://drive.google.com/drive/folders/1PQnl2IbsX84jcqpRFtOHvbbDNsHQPvz0",
           "badge": "كود سكشن الاستاك"
+        },
+        {
+          "id": 4,
+          "title": "مجلد تدريبات وسكاشن م. فاطمة محمود (السكاشن 1 إلى 5)",
+          "type": "سكاشن وشيتات العملي",
+          "year": "م. فاطمة محمود",
+          "ta": "م. فاطمة محمود",
+          "size": "Google Drive Folder",
+          "notes": "مجلد درايف يحتوي على شيتات وسكاشن العملي الخمسة للمصفوفات والقوائم المترابطة والاستاك والطوابير",
+          "fileUrl": "https://drive.google.com/drive/folders/1UlW-FZzAmRVXQS_BZST1b2StD2AShXeV",
+          "folderUrl": "https://drive.google.com/drive/folders/1UlW-FZzAmRVXQS_BZST1b2StD2AShXeV",
+          "badge": "شيتات وسكاشن العملي"
         }
       ]
     },
@@ -3097,5 +3250,5 @@
       "resources": []
     }
   ],
-  "coursesDataSha256": "9a4289990600e250d0f61f279b3764ebe92034d3cf301d7d6b333627456dd153"
+  "coursesDataSha256": "aa904f209828928dc16944265c4e6abac1bda387e253e11cddf82db8a4ca8d31"
 }

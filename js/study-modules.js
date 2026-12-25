@@ -11,7 +11,7 @@
   add('data-structure', 'lecture', 2, 'Data Structures · Lecture 2', 'study/ds/lecture-2.html');
   add('data-structure', 'lecture', 3, 'Data Structures · Lecture 3', 'study/ds/lecture-3.html');
   add('data-structure', 'lecture', 4, 'Data Structures · Lecture 4: Stacks', 'study/ds/lecture-4.html');
-  add('data-structure', 'lecture', 7, 'Data Structures · Lecture 7: Trees', 'study/ds/lecture-7.html');
+  add('data-structure', 'lecture', 7, 'Data Structures · Lecture 6: Trees', 'study/ds/lecture-7.html');
   add('computer-graphics', 'lecture', 1, 'Computer Graphics · Lecture 1: Introduction & Imaging Systems', 'study/cg/lesson.html?lecture=1', ['study/cg/chapter-1.html']);
   add('computer-graphics', 'lecture', 2, 'Computer Graphics · Lecture 2: Basic Concepts, Primitives & Color', 'study/cg/lesson.html?lecture=2', ['study/cg/chapter-2.html']);
   add('computer-graphics', 'lecture', 3, 'Computer Graphics · Lecture 3: Output Primitives & Bresenham Line', 'study/cg/lesson.html?lecture=3', ['study/cg/chapter-3.html']);

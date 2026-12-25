@@ -71,7 +71,8 @@
     const display = window.PortalPresentation ? window.PortalPresentation.course(course) : { name: course.name, icon: 'book-open' };
     // Only courses whose interactive content, videos, summaries, and quizzes are finalized expose all 5 tabs.
     // All other courses intentionally show Doctor Lectures ONLY until their content is added.
-    const FULL_FEATURE_COURSES = new Set(['computer-graphics']);
+    const FULL_FEATURE_COURSES = new Set(['computer-graphics','data-structure']);
+    const isDS = course.id === 'data-structure';
     const isLecturesOnlyCourse = !FULL_FEATURE_COURSES.has(course.id);
     if (isLecturesOnlyCourse) document.body.classList.add('is-lectures-only');
 
@@ -79,14 +80,14 @@
     const hub = powerData?.interactiveHub || null;
     const hasInteractiveHub = Boolean(hub && hub.status !== 'coming-soon' && (hub.items?.length || hub.mainUrl));
 
-    const lectures = Array.isArray(course.lectures) ? course.lectures : [];
-    const videos = isLecturesOnlyCourse ? [] : (Array.isArray(course.videoExplanations) ? course.videoExplanations : []);
-    const summaries = isLecturesOnlyCourse
+    const lectures = (Array.isArray(course.lectures) ? course.lectures : []).filter(l => !isDS || !l.supplementary);
+    const videos = isLecturesOnlyCourse ? [] : (Array.isArray(powerData?.videoExplanations) ? powerData.videoExplanations : (Array.isArray(course.videoExplanations) ? course.videoExplanations : []));
+    const summaries = powerData?.summaries || (isLecturesOnlyCourse
       ? []
       : [
           ...(Array.isArray(course.resources) ? course.resources : []),
           ...(Array.isArray(course.practicalResources) ? course.practicalResources : [])
-        ];
+        ]);
     const interactiveItems = hasInteractiveHub ? (Array.isArray(hub.items) ? hub.items : []) : [];
     const problemGuideItems = interactiveItems.filter((it) => Boolean(it.isCompanion));
     const slideOnlyItems = problemGuideItems.length
@@ -191,6 +192,11 @@
     if (subnavPrintBtn) {
       subnavPrintBtn.addEventListener('click', () => {
         // If student is inside Expected Questions Dashboard, delegate to its complete 3-section booklet printer
+        if (isDS && activeTab === 'quizzes' && quizSubView === 'expected') {
+          const nativeBooklet=document.querySelector('#cg-expected-dashboard-mount [data-ds-print]');
+          if(nativeBooklet)nativeBooklet.click();else window.location.assign('study/ds/source-bank.html?print=1');
+          return;
+        }
         const expPrintBtn = document.getElementById('cg-exp-print-btn');
         if (expPrintBtn && activeTab === 'quizzes' && quizSubView === 'expected') {
           expPrintBtn.click();
@@ -235,7 +241,7 @@
               <div class="kernal-sg-important">
                 <div class="kernal-sg-important-copy">
                   <span class="kernal-sg-important-badge">تركيز مهم جداً</span>
-                  <p><strong>ركّز جداً على الأمثلة المحلولة في المحاضرات</strong> لأنها مهمة جداً جداً وبتيجي في الميدتيرم والفاينل بنفس الأفكار — راجعها كلها كويس قبل الامتحان!</p>
+                  <p>${isDS ? 'راجع أنماط الأسئلة في الأوراق السابقة، وبعدها جرّب مثال جديد من غير الحل. التكرار مش وعد بصيغة الفاينل.' : '<strong>ركّز جداً على الأمثلة المحلولة في المحاضرات</strong> لأنها مهمة جداً جداً وبتيجي في الميدتيرم والفاينل بنفس الأفكار — راجعها كلها كويس قبل الامتحان!'} </p>
                 </div>
               </div>
             </div>
@@ -333,7 +339,7 @@
       const key = lectureKey(lec);
       if (window.PortalStudyProgress && typeof window.PortalStudyProgress.getItemProgress === 'function') {
         const prog = window.PortalStudyProgress.getItemProgress(key);
-        if (prog.isComplete) return true;
+        return Boolean(prog.isComplete);
       }
       const item = window.PortalStudyState?.getItem?.(key);
       return Boolean(item?.manualComplete);
@@ -343,10 +349,8 @@
       const key = lectureKey(lec);
       const next = !isLectureDone(lec);
       if (window.PortalStudyProgress && typeof window.PortalStudyProgress.setManualComplete === 'function') {
-        const res = window.PortalStudyProgress.setManualComplete(key, next);
-        if (!res?.saved && window.PortalStudyState?.updateItem) {
-          window.PortalStudyState.updateItem(key, { manualComplete: next, startedAt: new Date().toISOString() });
-        }
+        // The progress policy may reject a manual override when a full quiz exists.
+        window.PortalStudyProgress.setManualComplete(key, next);
       } else if (window.PortalStudyState?.updateItem) {
         window.PortalStudyState.updateItem(key, { manualComplete: next, startedAt: new Date().toISOString() });
       }
@@ -354,7 +358,7 @@
     }
 
     // STUDY PATHS ROADMAP (Computer Graphics — 3 guided study tracks right on open)
-    const STUDY_PATHS = !isLecturesOnlyCourse ? [
+    const STUDY_PATHS = powerData?.studyPaths || (!isLecturesOnlyCourse ? [
       {
         id: 'interactive',
         icon: 'book-open',
@@ -480,7 +484,7 @@
           }
         ]
       }
-    ] : [];
+    ] : []);
 
     let selectedStudyPathId = 'interactive';
     let studyGuideCollapsed = false;
@@ -493,9 +497,9 @@
     function navigateFromStudyPath(action) {
       if (!action || !action.tab) return;
       if (action.tab === 'interactive' && action.mode) {
-        setInteractiveSubView(action.mode, false);
+        setInteractiveSubView(action.mode, true);
       } else if (action.tab === 'quizzes' && action.view) {
-        setQuizSubView(action.view, false);
+        setQuizSubView(action.view, true);
       }
       selectTab(action.tab, { scrollTab: true });
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -529,7 +533,7 @@
             type="button"
             role="tab"
             class="kernal-sg-path-btn ${p.tone} ${isActive ? 'is-active' : ''}"
-            data-sg-path="${p.id}"
+            data-sg-path="${p.id}" id="kernal-guide-tab-${p.id}" aria-controls="kernal-guide-panel" tabindex="${isActive ? 0 : -1}"
             aria-selected="${isActive}"
           >
             <span class="kernal-sg-path-icon" aria-hidden="true"><i data-lucide="${p.icon}"></i></span>
@@ -584,7 +588,7 @@
             ${tabsHtml}
           </div>
 
-          <div class="kernal-sg-panel" role="tabpanel">
+          <div class="kernal-sg-panel" id="kernal-guide-panel" role="tabpanel" aria-labelledby="kernal-guide-tab-${activePath.id}">
             <p class="kernal-sg-intro">${esc(activePath.intro)}</p>
             <ol class="kernal-sg-steps">${stepsHtml}</ol>
           </div>
@@ -595,7 +599,7 @@
                 <i data-lucide="sparkles" aria-hidden="true"></i>
                 <span>تركيز مهم جداً</span>
               </span>
-              <p><strong>ركّز جداً على الأمثلة المحلولة في المحاضرات</strong> لأنها مهمة جداً جداً وبتيجي في الميدتيرم والفاينل بنفس الأفكار — راجعها كلها كويس قبل الامتحان!</p>
+              <p>${isDS ? 'راجع أنماط الأسئلة في الأوراق السابقة، وبعدها جرّب مثال جديد من غير الحل. التكرار مش وعد بصيغة الفاينل.' : '<strong>ركّز جداً على الأمثلة المحلولة في المحاضرات</strong> لأنها مهمة جداً جداً وبتيجي في الميدتيرم والفاينل بنفس الأفكار — راجعها كلها كويس قبل الامتحان!'} </p>
             </div>
             <button
               type="button"
@@ -603,7 +607,7 @@
               data-sg-go-tab="quizzes"
               data-sg-go-view="expected"
             >
-              <span>مسائل المحاضرات المحلولة</span>
+              <span>${isDS ? 'أولويات المراجعة ومصادرها' : 'مسائل المحاضرات المحلولة'}</span>
               <i data-lucide="arrow-left" aria-hidden="true"></i>
             </button>
           </div>
@@ -621,8 +625,9 @@
 
       const rowsHtml = lectures.length
         ? lectures.map((lec, idx) => {
-            const num = String(idx + 1).padStart(2, '0');
+            const num = String(isDS ? idx : idx + 1).padStart(2, '0');
             const done = isLectureDone(lec);
+            const quizRequired = window.PortalStudyProgress?.getItemProgress?.(lectureKey(lec))?.canManualComplete === false;
             const previewUrl = safeHref(lec.drivePreviewUrl || lec.pdfUrl || lec.localFile);
             const viewUrl = safeHref(lec.driveViewUrl || lec.pdfUrl || lec.localFile);
             const downloadUrl = safeHref(lec.driveDownloadUrl || lec.localFile || lec.pdfUrl);
@@ -639,9 +644,10 @@
                     type="button"
                     class="kernal-file-check ${done ? 'is-done' : ''}"
                     data-toggle-lecture="${idx}"
+                    ${quizRequired ? 'disabled aria-disabled="true"' : ''}
                     aria-pressed="${done ? 'true' : 'false'}"
-                    aria-label="${done ? 'إلغاء اكتمال' : 'تحديد كمكتمل'} ${esc(lec.title)}"
-                    title="${done ? 'مكتمل — اضغط لإلغاء التحديد' : 'تحديد كمكتمل'}"
+                    aria-label="${quizRequired ? 'الاكتمال بنتيجة اختبار الدرس:' : done ? 'إلغاء اكتمال' : 'تحديد كمكتمل'} ${esc(lec.title)}"
+                    title="${quizRequired ? 'الاكتمال مرتبط بإتمام اختبار الدرس' : done ? 'مكتمل — اضغط لإلغاء التحديد' : 'تحديد كمكتمل'}"
                   >
                     ${done ? '<i data-lucide="check" aria-hidden="true"></i>' : `<span>${num}</span>`}
                   </button>
@@ -721,10 +727,17 @@
         <div class="kernal-file-list">${rowsHtml}</div>
       `;
 
-      pane.querySelectorAll('[data-sg-path]').forEach((btn) => {
+      const pathTabs=[...pane.querySelectorAll('[data-sg-path]')];
+      pathTabs.forEach((btn,index) => {
+        btn.addEventListener('keydown',e=>{
+          if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
+          e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?pathTabs.length-1:(index+(e.key==='ArrowLeft'?1:-1)+pathTabs.length)%pathTabs.length;
+          pathTabs[next].click();
+        });
         btn.addEventListener('click', () => {
           selectedStudyPathId = btn.getAttribute('data-sg-path') || 'interactive';
           renderFilesPane();
+          pane.querySelector('[data-sg-path][aria-selected="true"]')?.focus({preventScroll:true});
         });
       });
 
@@ -737,6 +750,7 @@
             // ignore storage errors
           }
           renderFilesPane();
+          pane.querySelector('[data-sg-toggle]')?.focus({preventScroll:true});
         });
       });
 
@@ -840,7 +854,7 @@
                 <span class="kernal-qe-icon is-slides" aria-hidden="true"><i data-lucide="columns-2"></i></span>
                 <span class="kernal-qe-count">${slideOnlyItems.length} محاضرات</span>
               </div>
-              <h3>شرح سلايد بسلايد</h3>
+              <h3>${isDS ? 'دروس ومحاكاة التتبّع' : 'شرح سلايد بسلايد'}</h3>
               <span class="kernal-qe-cta">
                 <span>دخول لشرح السلايدات</span>
                 <i data-lucide="arrow-left" aria-hidden="true"></i>
@@ -964,7 +978,7 @@
             <div>
               ${courseTagHtml}
               <h2>مسائل المادة وأدلة الحل الشاملة</h2>
-              <p>كل أدلة حل المسائل الأساسية (الخط، الدائرة، التحويلات 2D و 3D) في مكان واحد بالقوانين والمصفوفات المرسومة والجداول والحاسبات التفاعلية.</p>
+              <p>${isDS ? 'تتبّع تغيّر حالة البيانات خطوة بخطوة ثم قارن بإجابتك.' : 'كل أدلة حل المسائل الأساسية (الخط، الدائرة، التحويلات 2D و 3D) في مكان واحد بالقوانين والمصفوفات المرسومة والجداول والحاسبات التفاعلية.'}</p>
             </div>
           </div>
           <div class="kernal-lessons-grid">${problemCardsHtml}</div>
@@ -977,7 +991,7 @@
       }
 
       const activeList = isStoryView ? storyItems : slideOnlyItems;
-      const bridgeAfterCode = hasProblemsTab && !isStoryView
+      const bridgeAfterCode = !isDS && hasProblemsTab && !isStoryView
         ? {
             'LEC 03': { topic: 'line', title: 'خلصت شرح سلايدات رسم الخط؟', sub: 'روح لتاب المسائل وافتح دليل حل مسائل الخط (Bresenham) بالجدول والحاسبة.' },
             'LEC 04': { topic: 'circle', title: 'خلصت شرح سلايدات رسم الدائرة؟', sub: 'روح لتاب المسائل وافتح دليل حل مسائل الدائرة (Midpoint Circle) بالجدول والـ 8 نقاط.' },
@@ -1034,10 +1048,10 @@
         `;
       }).join('');
 
-      const headingTitle = isStoryView
+      const headingTitle = isDS ? (isStoryView ? 'ملخصات وأمثلة محلولة' : 'دروس وتتبّع المحاضرات') : isStoryView
         ? 'شرح الشابتر كامل (منجز)'
         : 'الشرح التفاعلي سلايد بسلايد';
-      const headingDesc = isStoryView
+      const headingDesc = isDS ? 'اختار المحاضرة؛ هتلاقي الملف الأصلي، ومثال مستقل وكويز مع التفسير.' : isStoryView
         ? 'شرح مباشر ومتسلسل لكل فصل بالعامية مع الجملة الإنجليزية الأصلية والصور الرسمية.'
         : 'دروس تفاعلية مريحة للعين سلايد أمام شرحها مع ملخص الكشكول وروابط مباشرة لتاب المسائل.';
 
@@ -1051,7 +1065,7 @@
           </div>
           ${hub.mainUrl ? `
             <a ${linkAttrs(hub.mainUrl)} class="kernal-drive-pill">
-              <span>بوابة المادة الكاملة</span>
+              <span>${isDS ? 'خطتي: حدّد المحاضرات اللي ذاكرتها' : 'بوابة المادة الكاملة'}</span>
               <i data-lucide="arrow-up-left" aria-hidden="true"></i>
             </a>
           ` : ''}
@@ -1182,7 +1196,8 @@
     }
 
     // TAB 5: كويزات وامتحانات + داشبورد الأسئلة المتوقعة
-    const hasExpectedDashboard = Boolean(course.id === 'computer-graphics' && window.CGExpectedDashboard);
+    const expectedDashboard = powerData?.reviewDashboard || (course.id === 'computer-graphics' ? window.CGExpectedDashboard : null);
+    const hasExpectedDashboard = Boolean(expectedDashboard);
     const initialQuizViewParam = params.get('view');
     const validQuizViews = hasExpectedDashboard ? ['exams', 'quizzes', 'expected'] : ['exams', 'quizzes'];
     let quizSubView = pastExams.length
@@ -1241,7 +1256,7 @@
 
       // Choice Gate when the course has full Past Exams alongside Chapter Quizzes (& Expected Dashboard)
       if (pastExams.length && quizSubView === 'choose') {
-        const expectedStats = window.CGExpectedDashboard?.stats || { pinnedProblemsCount: 8, examsCount: 12 };
+        const expectedStats = expectedDashboard?.stats || { pinnedProblemsCount: 0, examsCount: 0 };
         pane.innerHTML = `
           <div class="kernal-pane-head">
             <div>
@@ -1280,7 +1295,7 @@
               <button type="button" class="kernal-qe-choice is-expected" data-qe-view="expected">
                 <div class="kernal-qe-choice-top">
                   <span class="kernal-qe-icon is-expected" aria-hidden="true"><i data-lucide="sparkles"></i></span>
-                  <span class="kernal-qe-count">${expectedStats.examsCount} امتحان · ${expectedStats.pinnedProblemsCount} مسائل</span>
+                  <span class="kernal-qe-count">${expectedStats.examsCount} امتحان · ${expectedStats.pinnedProblemsCount} ${isDS ? 'أنماط' : 'مسائل'}</span>
                 </div>
                 <h3>الأسئلة المتوقعة</h3>
                 <span class="kernal-qe-cta">
@@ -1332,7 +1347,7 @@
             <div>
               ${courseTagHtml}
               <h2>داشبورد الأسئلة المتوقعة ومسائل المحاضرات</h2>
-              <p>تحليل مبني على 12 امتحاناً رسمياً (2020–2026) مع تثبيت مسائل المحاضرات المقررة بالخطوات والحل المباشر.</p>
+              <p>${isDS ? 'تحليل لأربع أوراق فاينل، منفصل عن الميدتيرم والكويز والتدريبات المقترحة.' : 'تحليل مبني على 12 امتحاناً رسمياً (2020–2026) مع تثبيت مسائل المحاضرات المقررة بالخطوات والحل المباشر.'}</p>
             </div>
           </div>
           <div id="cg-expected-dashboard-mount"></div>
@@ -1341,7 +1356,7 @@
           btn.addEventListener('click', () => setQuizSubView(btn.dataset.qeView));
         });
         window.PortalUI?.icons(pane);
-        window.CGExpectedDashboard.render(document.getElementById('cg-expected-dashboard-mount'));
+        expectedDashboard.render(document.getElementById('cg-expected-dashboard-mount'));
         return;
       }
 
@@ -1357,8 +1372,8 @@
           <div class="kernal-pane-head">
             <div>
               ${courseTagHtml}
-              <h2>الامتحانات السابقة الكاملة</h2>
-              <p>كل امتحان مفتوح ككويز تفاعلي كامل بالاختياري والصح والغلط والمقالي، مع إمكانية عرض الإجابات وشرح كل إجابة جات منين بالتفصيل.</p>
+              <h2>${isDS ? 'الامتحانات السابقة حسب السنة' : 'الامتحانات السابقة الكاملة'}</h2>
+              <p>${isDS ? 'الأسئلة المقروءة من ٤ فاينلات وميدتيرمين، مرقّمة حسب الورقة بصياغة مراجعة جديدة ومن غير نسخ الاختيارات. اكتب إجابتك وقارنها بالحل المقترح. جزء من أحدث ورقة مقصوص ولم نكمله بالتخمين.' : 'كل امتحان مفتوح ككويز تفاعلي كامل بالاختياري والصح والغلط والمقالي، مع إمكانية عرض الإجابات وشرح كل إجابة جات منين بالتفصيل.'}</p>
             </div>
             <div class="kernal-qe-filters" role="group" aria-label="تصفية الامتحانات">
               <button type="button" class="kernal-qe-filter-btn ${examKindFilter === 'all' ? 'is-active' : ''}" data-exam-filter="all">الكل (${pastExams.length})</button>
@@ -1527,10 +1542,10 @@
           <div>
             ${courseTagHtml}
             <h2>${pastExams.length ? 'كويزات المحاضرات والفصول' : 'كويزات وامتحانات'}</h2>
-            <p>اختبر فهمك بأسئلة مصنّفة على كل فصل أو جهّز امتحان ميدتيرم بوقت حقيقي وتصحيح فوري.</p>
+            <p>${isDS?'لكل محاضرة ٦ أسئلة تدريبية أصلية بتصحيح وتفسير. لو عايز تراجع حسب السنة أو الموضوع، استخدم بنك الامتحانات.':'اختبر فهمك بأسئلة مصنّفة على كل فصل أو جهّز امتحان ميدتيرم بوقت حقيقي وتصحيح فوري.'}</p>
           </div>
         </div>
-        <div class="kernal-midterm-banner">
+        ${isDS ? `<div class="kernal-midterm-banner"><div><h2>محاولة تدريب من بنك الأسئلة</h2><p>فلتر بالموضوع أو السنة، وبعدها اختبر نفسك في ١٠ أسئلة. الإجابة كتابة والتقييم ذاتي بعد المقارنة، من غير وقت إلزامي.</p></div><a class="kernal-btn-solid" href="study/ds/source-bank.html#exam-start"><i data-lucide="sparkles" aria-hidden="true"></i><span>اختار أسئلة المحاولة</span></a></div>` : `<div class="kernal-midterm-banner">
           <div>
             <h2>محاكي امتحان الميدتيرم (مخصص حسب محاضراتك)</h2>
             <p>اختار المحاضرات اللي ذاكرتها وحدّد وقت الامتحان، وامتحن نفسك بتصحيح فوري وتقرير نقاط ضعفك.</p>
@@ -1539,7 +1554,7 @@
             <i data-lucide="sparkles" aria-hidden="true"></i>
             <span>جهّز امتحان الميدتيرم</span>
           </button>
-        </div>
+        </div>`}
         ${cards.length ? `<div class="kernal-quizzes-grid">${cards.join('')}</div>` : ''}
       `;
 
@@ -1571,6 +1586,9 @@
       subnav.querySelectorAll('[data-kernal-tab]').forEach((btn) => {
         const isCurrent = btn.dataset.kernalTab === activeTab;
         btn.setAttribute('aria-selected', String(isCurrent));
+        btn.tabIndex = isCurrent ? 0 : -1;
+        btn.id = 'kernal-tab-' + btn.dataset.kernalTab;
+        btn.setAttribute('aria-controls','kernal-pane-' + btn.dataset.kernalTab);
         if (isCurrent && options.scrollTab) {
           btn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
         }
@@ -1578,16 +1596,32 @@
 
       app.querySelectorAll('[data-kernal-pane]').forEach((el) => {
         el.hidden = el.dataset.kernalPane !== activeTab;
+        el.setAttribute('role','tabpanel');
+        el.setAttribute('aria-labelledby','kernal-tab-' + el.dataset.kernalPane);
       });
 
       if (options.updateUrl !== false) {
         const url = new URL(window.location.href);
         url.searchParams.set('tab', activeTab);
+        if(activeTab !== 'interactive'){url.searchParams.delete('mode');url.searchParams.delete('topic');}
+        if(activeTab !== 'quizzes')url.searchParams.delete('view');
         window.history.replaceState(null, '', url);
       }
     }
 
     subnav.querySelectorAll('[data-kernal-tab]').forEach((btn) => {
+      btn.addEventListener('keydown', event => {
+        const tabs = [...subnav.querySelectorAll('[data-kernal-tab]')];
+        const pos = tabs.indexOf(btn);
+        const rtl = getComputedStyle(subnav).direction === 'rtl';
+        let target;
+        if (event.key === 'Home') target = 0;
+        else if (event.key === 'End') target = tabs.length - 1;
+        else if (event.key === 'ArrowLeft') target = (pos + (rtl ? 1 : -1) + tabs.length) % tabs.length;
+        else if (event.key === 'ArrowRight') target = (pos + (rtl ? -1 : 1) + tabs.length) % tabs.length;
+        else return;
+        event.preventDefault(); tabs[target].focus(); tabs[target].click();
+      });
       btn.addEventListener('click', () => {
         const nextTab = btn.dataset.kernalTab;
         if (nextTab === 'quizzes' && pastExams.length) {

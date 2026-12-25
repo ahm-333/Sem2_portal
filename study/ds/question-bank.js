@@ -364,6 +364,17 @@
 
   // Event Listeners setup
   function initEvents() {
+    // Only accept existing source chips. Shared links never reset saved responses.
+    const requested = new URLSearchParams(window.location.search).get('source');
+    const sourceChips = Array.from(document.querySelectorAll('#sourceFilters [data-source]'));
+    if (sourceChips.some(chip => chip.dataset.source === requested)) {
+      currentSource = requested;
+      sourceChips.forEach(chip => {
+        const selected = chip.dataset.source === requested;
+        chip.classList.toggle('active',selected);
+        chip.setAttribute('aria-pressed',String(selected));
+      });
+    }
     const questions = window.DS_QUESTION_BANK_DATA || [];
 
     const decreaseFont = document.getElementById('bankFontDec');
