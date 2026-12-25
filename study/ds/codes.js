@@ -17,7 +17,7 @@
     '2': { short: 'القوائم المتصلة', full: 'الشابتر 2: القوائم المتصلة (Linked Lists) وعملياتها الكاملة' },
     '3': { short: 'الاستدعاء الذاتي', full: 'الشابتر 3: الاستدعاء الذاتي (Recursion)، Call Stack، و Backtracking' },
     '4': { short: 'المكدس Stacks', full: 'الشابتر 4: المكدس (Stack ADT) وتنفيذه بالمصفوفة والقائمة المتصلة' },
-    '5': { short: 'الطوابير و STL', full: 'الشابتر 5: الطوابير (Simple / Circular / Priority Queue) ومكتبة STL و Vector' },
+    '5': { short: 'الطوابير Queues', full: 'الشابتر 5: الطوابير (Simple / Circular / Priority Queue)' },
     '6': { short: 'الأشجار و BST', full: 'الشابتر 6: الأشجار الثنائية، خوارزميات التجول، وأشجار البحث الثنائية (BST)' },
     '7': { short: 'الرسوم Graphs', full: 'الشابتر 7: الرسوم البيانية (Graphs)، المصطلحات، و Adjacency Matrix / List' },
     '8': { short: 'البحث Search', full: 'الشابتر 8: خوارزميات البحث (Linear, Binary, BST, Interpolation, Jump)' },

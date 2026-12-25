@@ -1091,11 +1091,6 @@
         title: 'تنفيذ طابور الأولوية (Priority Queue)',
         intro: 'الترتيب حسب الأولوية أثناء الإدراج (O(n)) ليبقى السحب فورياً من المقدمة (O(1)) مع كل أكواد التنفيذ.',
         start: 62, end: 73
-      },
-      {
-        title: 'مكتبة القوالب القياسية (C++ STL) والمصفوفات الديناميكية (Dynamic Arrays & Vector)',
-        intro: 'شرح نظري لمكونات STL و new/delete[] والـ Destructor و std::vector، مع جميع الأكواد التطبيقية (forward_list, stack, queue, priority_queue, Min-Heap, Task, Vector).',
-        start: 74, end: 100
       }
     ],
     '6': [

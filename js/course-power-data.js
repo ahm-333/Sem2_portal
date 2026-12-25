@@ -116,10 +116,10 @@
             url: 'study/ds/codes.html?lecture=4'
           },
           {
-            title: 'الشابتر 5: الطوابير (Simple / Circular / PQ) ومكتبة STL و Vector',
-            sub: '7 أقسام تسلسلية · نظري FIFO وأنواع الطوابير و STL و Dynamic Arrays + 44 كود كامل مشروح سطر بسطر',
+            title: 'الشابتر 5: الطوابير (Simple / Circular / Priority Queue)',
+            sub: '6 أقسام تسلسلية · نظري FIFO وأنواع الطوابير (البسيط، الدائري، الأولوية) + 36 كود كامل مشروح سطر بسطر',
             code: 'CH 05 · GUIDE',
-            tag: '7 أقسام · 44 كود',
+            tag: '6 أقسام · 36 كود',
             icon: 'code-2',
             ctaLabel: 'افتح شرح الشابتر والأكواد',
             url: 'study/ds/codes.html?lecture=5'
