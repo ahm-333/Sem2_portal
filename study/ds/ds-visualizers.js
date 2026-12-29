@@ -1,6 +1,6 @@
 /* ============================================================================
    Unified Interactive Visualizers for Data Structures (CS213)
-   Lectures 1 (Arrays & 2D Matrices), 3 (Recursion Call Stack), 4 (Stacks ADT)
+   Every lecture except linked lists, which has its own ll-visualizer.js
    Shares the exact .llv-* design system, clickable step timeline, verbatim
    slide code block, and structured 3-part Arabic explanations (what/why/result).
    ============================================================================ */

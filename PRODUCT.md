@@ -1,4 +1,4 @@
-# Study Hub
+# Kernal
 
 <!-- impeccable:product-schema 1 -->
 
@@ -8,31 +8,31 @@ web
 
 ## Users
 
-Arabic-speaking AI students at Zagazig University using phones and computers to find semester-two course resources and study explanations.
+Arabic-speaking second-year Artificial Intelligence students at Zagazig University, on phones and computers.
 
 ## Product Purpose
 
-Choose a course, find the appropriate lecture or section resource, read an internal explanation, practise with a quiz, and consult the university timetable for the selected group and section.
+One place to study six courses: the doctors' files, explanations slide by slide, videos, summaries, quizzes and past exams, and the timetable of the student's own group and section.
 
 ## Operating Context
 
-Six real courses. Groups B1–B3 and sections 1–12. Arabic interface with English academic terminology. Existing local profile, theme, progress, reader and quiz behavior must continue to work.
+First term of the second year. Groups B1 to B3 and sections 1 to 12. The interface is in Arabic, with the English terms that the lectures and exams use. There are no accounts: progress, answers and settings stay in the student's browser and can be moved with a backup file.
 
 ## Capabilities and Constraints
 
-Static HTML, local CSS/fonts, vanilla JavaScript and Lucide. Preserve course data, scientific content, source URLs, stable content keys and timetable uncertainty notices. External content availability is outside local verification. The automation directory is outside this redesign's scope.
+A static site of HTML, CSS and plain JavaScript, published from the `main` branch with GitHub Pages. Lecture files and videos live on Google Drive and YouTube, so their availability depends on their owners. The WhatsApp automation is a separate project in `automation/`.
 
 ## Brand Commitments
 
-Study Hub name, existing original blue portal mark, Egyptian Arabic voice and creator attribution. The user explicitly delegated a complete experimental redesign on 24 October 2026, including the choice of visual direction and implementation.
+The name Kernal with its K mark, the Egyptian Arabic voice of the explanations, and the names of the people who made it.
 
 ## Evidence on Hand
 
-index.html, subject.html, js/courses-data.js, js/shared/study-state.js, docs/STUDY-HUB-REVIEW.md, existing browser regression tests, education-preview/os/.
+`docs/ARCHITECTURE.md`, `docs/ADDING-CONTENT.md`, `DESIGN.md`, and the tests in `tests/`.
 
 ## Product Principles
 
-- Real course content and working source actions take priority.
-- A student's group controls the relevant timetable and section resources.
-- Reading and quiz controls remain accessible on narrow screens.
-- Never fabricate learning progress, timetable entries or resource availability.
+- Real course content comes first; the interface stays out of its way.
+- Explanations, questions and answers never change by accident.
+- What a student saved is never lost or renamed.
+- Nothing is invented: no progress, date, file or exam that does not exist.

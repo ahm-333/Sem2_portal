@@ -2,17 +2,14 @@
 <html data-study-shell lang="ar" dir="rtl">
 <head>
   <script src="../../js/shared/storage.js"></script>
-  <script src="../../js/theme.js"></script>
+  <script src="../../js/shared/theme.js"></script>
   <meta charset="UTF-8">
-  <!-- Vercel Web Analytics -->
-  <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-  </script>
-  <script defer src="../../js/analytics.js"></script>
+  <script defer src="../../js/shared/analytics.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>المحاضرة الرابعة: المكدّس (Stack)</title>
   <link href="../../css/fonts/study/cb180f1c5ed1.css" rel="stylesheet">
   <link rel="stylesheet" href="../../css/fonts/fonts.css">
+  <link rel="stylesheet" href="../../css/palette.css">
   <link rel="stylesheet" href="../../css/study-shell.css">
   <link rel="stylesheet" href="lecture-4.css">
   <script type="application/json" data-study-tailwind>{"theme":{"extend":{"fontFamily":{"sans":["Tajawal","Cairo","sans-serif"],"heading":["Cairo","sans-serif"],"mono":["JetBrains Mono","monospace"]}}}}</script>
@@ -650,52 +647,36 @@
     }
 
   </style>
+  <link rel="stylesheet" href="../../css/study-theme.css">
+  <script defer src="../../js/shared/mode-button.js"></script>
 </head>
-<body class="theme-sepia">
+<body data-page="reader" data-course="ds" class="theme-sepia">
 
-  <header id="mainReadingHeader" class="compact-header sticky top-0 z-40 backdrop-blur-md bg-[var(--bg-page)]/95 border-b border-[var(--border-color)] shadow-sm">
-    <div class="reading-container px-3 py-1.5 flex items-center justify-between gap-2">
-      <div class="reader-navigation">
-        <a href="../../subject.html?id=data-structure" aria-label="الرجوع إلى مقرر هياكل البيانات" class="reader-button">
-          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-          <span class="hidden sm:inline">الرجوع للمقرر</span>
-        </a>
-        <a href="index.html" title="فهرس شروحات هياكل البيانات" class="reader-button">
-          الفهرس
-        </a>
-        <button id="btn-open-toc" type="button" title="فتح فهرس أجزاء المحاضرة الستة" class="reader-button">
-          الأجزاء
+  <header id="mainReadingHeader" class="reader-toolbar">
+    <div class="reader-top-content">
+      <h1 class="reader-title-text">المكدّس</h1>
+      <div class="reader-inline-actions">
+        <button type="button" id="btn-open-toc" title="فهرس المحاضرة" aria-controls="sidebar-toc" aria-expanded="false">
+          <svg class="paper-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm11 0h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM5 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Zm11 0h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Z"/></svg>
+          <span>الفهرس</span>
         </button>
-        <a href="lecture-3.html" aria-label="المحاضرة السابقة: الاستدعاء الذاتي" class="reader-button">
+        <div class="reader-scale" role="group" aria-label="حجم النص" dir="ltr">
+          <button type="button" id="btnFontDec" aria-label="تصغير النص">A−</button>
+          <span id="fontSizeLabel">100%</span>
+          <button type="button" id="btnFontInc" aria-label="تكبير النص">A+</button>
+        </div>
+        <button type="button" id="btnLineSpacing" title="تغيير تباعد السطور">تباعد: مريح جداً</button>
+      </div>
+      <div class="reader-related">
+        <a href="index.html" title="فهرس شروحات هياكل البيانات">فهرس المادة</a>
+        <a href="lecture-3.html" aria-label="المحاضرة السابقة: الاستدعاء الذاتي">
           <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
           <span class="hidden sm:inline">L3: الاستدعاء الذاتي</span>
           <span class="sm:hidden" dir="ltr">L3</span>
         </a>
-        <h1 class="font-heading font-bold text-sm leading-tight">المكدّس</h1>
-      </div>
-
-      <div class="reader-controls">
-        <div class="reader-control-group" role="group" aria-label="حجم النص" dir="ltr">
-          <button id="btnFontDec" type="button" class="reader-button" aria-label="تصغير النص">A−</button>
-          <span id="fontSizeLabel" class="reader-font-value">100%</span>
-          <button id="btnFontInc" type="button" class="reader-button" aria-label="تكبير النص">A+</button>
-        </div>
-
-        <div class="reader-control-group" role="group" aria-label="المظهر">
-          <button id="btnThemeWhite" type="button" class="reader-button" aria-label="المظهر الفاتح">فاتح</button>
-          <button id="btnThemeDark" type="button" class="reader-button" aria-label="المظهر الداكن">داكن</button>
-          <button id="btnThemeSepia" type="button" class="reader-button" aria-label="وضع القراءة">قراءة</button>
-        </div>
-
-        <button id="btnLineSpacing" type="button" title="تغيير تباعد السطور" class="reader-button">
-          تباعد: مريح جداً
-        </button>
       </div>
     </div>
-
-    <div class="reader-progress" aria-hidden="true">
-      <div id="reading-progress" style="width: 0%"></div>
-    </div>
+    <div class="reader-meter" aria-hidden="true"><div id="reading-progress" style="width: 0%"></div></div>
   </header>
 
   <!-- Slide-Over Table of Contents Backdrop -->
@@ -4021,41 +4002,6 @@ int main() {
         });
       }
 
-      const btnSepia = document.getElementById('btnThemeSepia');
-      if (btnSepia) {
-        btnSepia.addEventListener('click', function () {
-          if (window.PortalTheme && window.PortalTheme.setTheme) {
-            window.PortalTheme.setTheme('reading');
-          } else {
-            document.body.classList.remove('theme-white', 'theme-dark');
-          }
-        });
-      }
-
-      const btnWhite = document.getElementById('btnThemeWhite');
-      if (btnWhite) {
-        btnWhite.addEventListener('click', function () {
-          if (window.PortalTheme && window.PortalTheme.setTheme) {
-            window.PortalTheme.setTheme('light');
-          } else {
-            document.body.classList.remove('theme-dark');
-            document.body.classList.add('theme-white');
-          }
-        });
-      }
-
-      const btnDark = document.getElementById('btnThemeDark');
-      if (btnDark) {
-        btnDark.addEventListener('click', function () {
-          if (window.PortalTheme && window.PortalTheme.setTheme) {
-            window.PortalTheme.setTheme('dark');
-          } else {
-            document.body.classList.remove('theme-white');
-            document.body.classList.add('theme-dark');
-          }
-        });
-      }
-
       // 8. Dynamic Interactive Quiz Section Injection & Logic
       function initInteractiveQuiz() {
         const main = document.querySelector('main');
@@ -4225,9 +4171,9 @@ int main() {
   </script>
 
   <script src="../../js/shared/study-state.js"></script>
-  <script src="../../js/study-modules.js"></script>
-  <script src="../../js/study-session.js"></script>
-  <script src="../../js/study-shell.js"></script>
+  <script src="../../js/data/study-modules.js"></script>
+  <script src="../../js/study/study-session.js"></script>
+  <script src="../../js/study/study-shell.js"></script>
   <script src="../../js/shared/quiz-choices.js"></script>
 </body>
 </html>

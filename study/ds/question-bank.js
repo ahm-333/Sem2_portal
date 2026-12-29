@@ -76,7 +76,7 @@
   let bookmarksOnly = false;
   let searchQuery = '';
   let showAllSolutions = false;
-  let bookmarkedIds = loadInitialBookmarks();
+  const bookmarkedIds = loadInitialBookmarks();
 
   // Escape HTML utility for XSS safety (delegates to shared PortalUI.escapeHtml)
   function escapeHtml(str) {

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2.3051 0 140.61 122" fill="black" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <filter id="soft" x="-80%" y="-180%" width="260%" height="460%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <filter id="contact" x="-90%" y="-175%" width="280%" height="450%">
+      <feGaussianBlur stdDeviation="1.9"/>
+    </filter>
+    <linearGradient id="lid" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0.000" stop-color="#c6dcff"/>
+      <stop offset="0.500" stop-color="#7199ff"/>
+      <stop offset="1.000" stop-color="#5571f5"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0.000" stop-color="#5379ec"/>
+      <stop offset="0.333" stop-color="#2b44c1"/>
+      <stop offset="0.667" stop-color="#1e2c99"/>
+      <stop offset="1.000" stop-color="#4169f1"/>
+    </linearGradient>
+    <linearGradient id="trim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0.000" stop-color="#f2faff"/>
+      <stop offset="0.500" stop-color="#a4bef5"/>
+      <stop offset="1.000" stop-color="#6488ff"/>
+    </linearGradient>
+    <linearGradient id="core" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0.000" stop-color="#405fee"/>
+      <stop offset="1.000" stop-color="#2033b5"/>
+    </linearGradient>
+    <linearGradient id="pins" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0.000" stop-color="#ffc177"/>
+      <stop offset="0.500" stop-color="#e68e22"/>
+      <stop offset="1.000" stop-color="#ffdf92"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="68" cy="101" rx="39" ry="6.8" fill="#2039ab" opacity=".19" filter="url(#soft)"/>
+  <ellipse cx="68" cy="100" rx="29.6" ry="3.5" fill="#2039ab" opacity=".15" filter="url(#contact)"/>
+  <g transform="translate(0 1)">
+    <g stroke="url(#pins)" stroke-width="3.4" fill="none">
+      <path d="M30.0 51l-12 6v6"/>
+      <path d="M106.0 51l12 6v6"/>
+      <path d="M30.0 61l-12 6v7"/>
+      <path d="M106.0 61l12 6v7"/>
+      <path d="M35.75 54l-12 6v6"/>
+      <path d="M100.25 54l12 6v6"/>
+      <path d="M35.75 64l-12 6v7"/>
+      <path d="M100.25 64l12 6v7"/>
+      <path d="M41.5 57l-12 6v6"/>
+      <path d="M94.5 57l12 6v6"/>
+      <path d="M41.5 67l-12 6v7"/>
+      <path d="M94.5 67l12 6v7"/>
+      <path d="M47.25 60l-12 6v6"/>
+      <path d="M88.75 60l12 6v6"/>
+      <path d="M47.25 70l-12 6v7"/>
+      <path d="M88.75 70l12 6v7"/>
+      <path d="M53.0 63l-12 6v6"/>
+      <path d="M83.0 63l12 6v6"/>
+      <path d="M53.0 73l-12 6v7"/>
+      <path d="M83.0 73l12 6v7"/>
+      <path d="M58.75 66l-12 6v6"/>
+      <path d="M77.25 66l12 6v6"/>
+      <path d="M58.75 76l-12 6v7"/>
+      <path d="M77.25 76l12 6v7"/>
+      <path d="M64.5 69l-12 6v6"/>
+      <path d="M71.5 69l12 6v6"/>
+      <path d="M64.5 79l-12 6v7"/>
+      <path d="M71.5 79l12 6v7"/>
+    </g>
+    <path d="M20 50L68 74L116 50V68Q116 71 113 73L72 94Q68 96 64 94L23 73Q20 72 20 68Z" fill="url(#side)"/>
+    <path d="M20 58L68 83L116 58V61L68 86L20 61Z" fill="#9abaff"/>
+    <path d="M20 49L68 73L116 49V55L68 80L20 55Z" fill="url(#side)"/>
+    <path d="M22 47Q18 49 22 51L65 74Q68 75 71 74L114 51Q118 49 114 47L71 25Q68 23 65 25Z" fill="url(#lid)" stroke="#b2d0ff"/>
+    <path d="M33 41L68 59L103 41V48Q103 50 99 52L71 67Q68 68 65 67L36 52Q33 50 33 48Z" fill="url(#side)"/>
+    <path d="M35 39Q31 41 35 43L65 59Q68 61 71 59L101 43Q105 41 101 39L71 23Q68 21 65 23Z" fill="url(#trim)" stroke="#ecfaff" stroke-width="1.3"/>
+    <path d="M39 38L68 23L97 38V42L68 57L39 42Z" fill="#3d58d0"/>
+    <path d="M39 38L68 23L97 38L68 53Z" fill="url(#core)"/>
+    <g stroke="#edf5ff" stroke-width="3.1" fill="none" transform="translate(56 37) matrix(.92 .50 -.92 .5 12 -5)">
+      <path d="M1 0V15M14 0L5 7L14 15"/>
+      <circle cx="14" cy="7.4" r="1.9" fill="#f4c761" stroke="none"/>
+    </g>
+    <path d="M37 70L29 74V80M26 65L17 70V76M49 76L40 81V86M60 81L52 86V92M71 89L63 93V98" fill="none" stroke="#f1ab48" stroke-width="3.5"/>
+    <path d="M101 69L110 74V79M112 64L121 69V75M90 75L99 80V86M79 81L88 86V91" fill="none" stroke="#ffc561" stroke-width="3.5"/>
+  </g>
+  <path transform="translate(106 21) scale(0.700)" d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12Z" fill="#7896ff"/>
+  <circle cx="21" cy="35" r="3" fill="#accbff"/>
+</svg>

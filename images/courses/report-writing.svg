@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2.3051 0 140.61 122" fill="black" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <filter id="soft" x="-80%" y="-180%" width="260%" height="460%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <filter id="contact" x="-90%" y="-175%" width="280%" height="450%">
+      <feGaussianBlur stdDeviation="1.9"/>
+    </filter>
+    <linearGradient id="back" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0.000" stop-color="#ffaeab"/>
+      <stop offset="0.500" stop-color="#ec526a"/>
+      <stop offset="1.000" stop-color="#e8415c"/>
+    </linearGradient>
+    <linearGradient id="sheet" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0.000" stop-color="#fffefb"/>
+      <stop offset="0.500" stop-color="#fff4e9"/>
+      <stop offset="1.000" stop-color="#ffdbd8"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="1" y1="0" x2="0.15" y2="1">
+      <stop offset="0.000" stop-color="#ffbcc3"/>
+      <stop offset="1.000" stop-color="#f17085"/>
+    </linearGradient>
+    <linearGradient id="point" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0.000" stop-color="#ffedb7"/>
+      <stop offset="1.000" stop-color="#e59852"/>
+    </linearGradient>
+    <linearGradient id="pencil" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0.000" stop-color="#ff922d"/>
+      <stop offset="0.333" stop-color="#ffbe41"/>
+      <stop offset="0.667" stop-color="#ffe08d"/>
+      <stop offset="1.000" stop-color="#f28e06"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0.000" stop-color="#aab6db"/>
+      <stop offset="0.500" stop-color="#e4eeff"/>
+      <stop offset="1.000" stop-color="#637fb4"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="68" cy="104" rx="40" ry="6.8" fill="#ac374c" opacity=".19" filter="url(#soft)"/>
+  <ellipse cx="68" cy="103" rx="30.4" ry="3.5" fill="#ac374c" opacity=".15" filter="url(#contact)"/>
+  <g transform="rotate(-11 66 60)">
+    <rect x="27" y="20" width="68" height="84" rx="9" fill="#cb4366"/>
+    <rect x="27" y="16" width="68" height="84" rx="9" fill="url(#back)"/>
+  </g>
+  <g transform="rotate(6 73 58)">
+    <path d="M45 15H81L102 36V90Q102 97 94 97H45Q38 97 38 90V22Q38 15 45 15Z" fill="#e9637b"/>
+    <path d="M45 12H81L102 33V87Q102 94 94 94H45Q38 94 38 87V19Q38 12 45 12Z" fill="url(#sheet)" stroke="#f7b6bd"/>
+    <path d="M81 12V27Q81 34 88 34H102Z" fill="url(#fold)"/>
+    <path d="M51 31H69" stroke="#f16b83" stroke-width="6"/>
+    <path d="M51 46H87 M51 57H81 M51 68H70" stroke="#ee9baa" stroke-width="4.6"/>
+    <path d="M51 79L54 82L62 75" stroke="#e45673" stroke-width="3.5" fill="none"/>
+  </g>
+  <g transform="translate(108 27) rotate(27)">
+    <rect width="15" height="66" rx="5" fill="url(#pencil)"/>
+    <rect width="15" height="15" rx="5" fill="url(#back)"/>
+    <rect y="10" width="15" height="8" fill="url(#metal)"/>
+    <path d="M0 62L7.5 80L15 62Z" fill="url(#point)"/>
+    <path d="M4 72L7.5 80L11 72Z" fill="#383f72"/>
+  </g>
+  <path transform="translate(18 38) scale(0.650)" d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12Z" fill="#ff839c"/>
+  <circle cx="109" cy="18" r="3.4" fill="#ffbf8d"/>
+</svg>

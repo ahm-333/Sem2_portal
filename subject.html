@@ -1,746 +1,106 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark" class="dark">
+<html lang="ar-EG" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <!-- Vercel Web Analytics -->
-  <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-  </script>
-  <script defer src="js/analytics.js"></script>
-  <!-- Publish the completed shell in one paint. With JavaScript disabled the static fallback stays visible. -->
-  <style>html.portal-booting body>main,html.portal-booting body>footer{visibility:hidden}</style>
-  <script>
-    document.documentElement.classList.add('portal-booting');
-    document.addEventListener('DOMContentLoaded', function () {
-      requestAnimationFrame(function () { document.documentElement.classList.remove('portal-booting'); });
-    }, {once:true});
-  </script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>تفاصيل المادة | Kernal</title>
-  <!-- Favicon & App Icons -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>كيرنال | من المحاضرة للامتحان</title>
+  <meta name="description" content="سلايدات الدكتور وشيتات السكاشن، ومعاهم الشرح والكويزات وامتحانات السنين اللي فاتت.">
+  <meta name="theme-color" content="#edf6f3">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
   <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png?v=2">
   <link rel="shortcut icon" href="favicon.ico?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
   <link rel="manifest" href="site.webmanifest?v=2">
   <meta name="apple-mobile-web-app-title" content="Kernal">
+
+  <!-- The display mode is set before the page is painted -->
   <script src="js/shared/storage.js"></script>
-  <script src="js/theme.js?v=1792424832344"></script>
-  
-  <!-- Local A1 font; no required font CDN. -->
+  <script src="js/shared/theme.js"></script>
+
   <link rel="preload" href="css/fonts/alexandria-0.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="css/fonts/alexandria-3.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/fonts/fonts.css">
-  
-  <!-- Prebuilt assets keep layout and icons available without a CDN. -->
-  <link rel="stylesheet" href="css/tailwind.css">
+  <link rel="stylesheet" href="css/palette.css">
+  <link rel="stylesheet" href="css/portal/base.css">
+  <link rel="stylesheet" href="css/portal/frame.css">
+  <link rel="stylesheet" href="css/portal/home.css">
+  <link rel="stylesheet" href="css/portal/study.css">
+  <link rel="stylesheet" href="css/portal/schedule.css">
+  <link rel="stylesheet" href="css/portal/course.css">
+  <link rel="stylesheet" href="css/portal/course-entries.css">
+  <link rel="stylesheet" href="css/portal/dialogs.css">
+  <link rel="stylesheet" href="css/portal/tools.css">
+  <link rel="stylesheet" href="css/portal/expected-questions.css">
+  <link rel="stylesheet" href="css/portal/lesson-reader.css">
+  <link rel="stylesheet" href="css/portal/windows.css">
+
+  <!-- Content -->
+  <script defer src="js/data/courses-data.js"></script>
+  <script defer src="js/data/course-power-data.js"></script>
+  <script defer src="js/data/course-settings.js"></script>
+  <script defer src="js/data/schedule-data.js"></script>
+  <script defer src="js/data/study-modules.js"></script>
+  <script defer src="js/data/generated/study-catalog.js"></script>
+  <script defer src="js/data/file-previews.js"></script>
+  <script defer src="js/data/notifications.js"></script>
+  <script defer src="js/data/study-guide.js"></script>
+
+  <!-- Services -->
+  <script defer src="js/shared/analytics.js"></script>
   <script defer src="js/vendor/lucide.min.js"></script>
-
-  <!-- التنسيقات المخصصة والأوضاع الثلاثة والمسارين -->
-  <link rel="stylesheet" href="css/style.css?v=1792424832344">
-  <link rel="stylesheet" href="css/a1.css">
-  <link rel="stylesheet" href="css/a1-journey.css">
-  <link rel="stylesheet" href="css/studio.css">
-  <link rel="stylesheet" href="css/studio-motion.css">
-  <link rel="stylesheet" href="css/studio-atlas.css">
-  <link rel="stylesheet" href="css/course-power-tools.css">
-  <link rel="stylesheet" href="css/kernal-v2.css">
-</head>
-<body class="a1 studio min-h-screen flex flex-col" data-page="subject">
-  <div class="kernal-scroll-thread" aria-hidden="true"><span class="kernal-scroll-thread-fill" id="kernal-scroll-fill"></span></div>
-  <a class="a1-skip" href="#main-content">تخطّي إلى المحتوى</a>
-
-  <!-- ========================================== -->
-  <!-- 1. شريط التنقل العلوي (Navbar) -->
-  <!-- ========================================== -->
-  <header class="a1-navbar studio-topbar" aria-label="التنقل الرئيسي">
-  <a href="index.html" class="a1-brand"><span class="a1-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 7.5V24.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M22.5 8L12.8 16L22.5 24" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="19.5" y="13.8" width="4.4" height="4.4" rx="1" transform="rotate(45 21.7 16)" fill="var(--accent)"/></svg></span><span><strong lang="en">Kernal</strong><small lang="en">The core of every study</small></span></a>
-  <div class="studio-topbar-title"><i data-lucide="graduation-cap" aria-hidden="true"></i><span>الفرقة الثانية — الترم الأول <span class="studio-dot">/</span> الذكاء الاصطناعي</span></div>
-  <nav class="kernal-top-nav" aria-label="الأقسام الرئيسية">
-    <a href="index.html#top" data-studio-nav="#top"><span>الرئيسية</span></a>
-    <a href="index.html#courses-section" data-studio-nav="#courses-section" aria-current="page"><span>المواد</span></a>
-    <a href="index.html#schedule-section" data-studio-nav="#schedule-section"><span>الجدول</span></a>
-  </nav>
-  <div class="a1-header-actions">
-    <button id="share-btn" type="button" aria-label="نسخ رابط المادة" title="نسخ رابط المادة"><i data-lucide="share-2" aria-hidden="true"></i></button>
-    <button type="button" data-open-profile-modal class="a1-profile" title="تغيير مجموعتك أو سكشنك"><span class="student-profile-badge">B1 · س1</span><i data-lucide="chevron-down" aria-hidden="true"></i></button>
-    <div class="a1-theme-options" role="group" aria-label="وضع العرض"><button type="button" data-theme-btn="light" aria-label="الوضع النهاري" title="الوضع النهاري"><i data-lucide="sun" aria-hidden="true"></i></button><button type="button" data-theme-btn="dark" aria-label="الوضع الليلي" title="الوضع الليلي"><i data-lucide="moon" aria-hidden="true"></i></button><button type="button" data-theme-btn="reading" aria-label="وضع القراءة" title="وضع القراءة"><i data-lucide="book-open" aria-hidden="true"></i></button></div>
-    <button id="cycle-theme-btn" type="button" class="a1-theme-cycle" aria-label="تبديل وضع العرض"><i data-lucide="sun" aria-hidden="true"></i></button>
-  </div>
-</header>
-
-  <!-- ========================================== -->
-  <!-- 2. محتوى صفحة المادة -->
-  <!-- ========================================== -->
-  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full" id="main-content" tabindex="-1">
-    <div id="study-save-status" class="study-save-status" role="status" aria-live="polite" hidden></div>
-    
-    <!-- مسار التنقل (Breadcrumbs) والتبديل السريع بين المواد -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-[var(--border-subtle)] text-xs">
-      <div class="flex items-center gap-2 text-[var(--text-muted)]">
-        <a href="index.html" class="a1-back-home-btn" title="العودة للصفحة الرئيسية للمواد" aria-label="العودة للصفحة الرئيسية للمواد"><i data-lucide="arrow-right" class="w-3.5 h-3.5" aria-hidden="true"></i><span>العودة للرئيسية</span></a>
-        <span>/</span>
-        <span>المواد الدراسية</span>
-        <span>/</span>
-        <span class="text-[var(--text-main)] font-bold" id="crumb-subject-name">---</span>
-      </div>
-
-      <!-- قائمة منسدلة للانتقال السريع لمادة أخرى -->
-      <div class="flex items-center gap-2">
-        <span class="text-[var(--text-dim)]">الانتقال السريع:</span>
-        <select id="quick-course-select" aria-label="الانتقال السريع لمادة أخرى" class="glass-panel text-xs rounded-xl px-3 py-1.5 border text-[var(--text-main)] bg-[var(--bg-surface)] focus:outline-none">
-          <!-- يتم الملء تلقائياً بجميع المواد -->
-        </select>
-      </div>
-    </div>
-
-    <!-- رأس المادة الرئيسي -->
-    <div class="glass-panel rounded-3xl p-6 sm:p-8 border mb-8 relative overflow-hidden shadow-lg">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        
-        <div class="flex items-start gap-4">
-          <div id="subject-icon-box" class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-white shadow-lg flex-shrink-0 icon-box-modern">
-            <i data-lucide="book" class="w-8 h-8" id="subject-main-icon"></i>
-          </div>
-          <div>
-            <div class="flex items-center gap-2 mb-1">
-              <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full border" id="subject-badge-code">---</span>
-              <span class="text-xs text-[var(--text-dim)]" id="subject-category">---</span>
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-[var(--text-main)]" id="subject-title-en">---</h1>
-            <p class="text-sm font-semibold text-indigo-400 mb-2" id="subject-title-ar">---</p>
-            <p class="text-xs text-[var(--text-muted)] max-w-2xl leading-relaxed" id="subject-desc">---</p>
-          </div>
-        </div>
-
-        <!-- ملخص الدكتور والمعيد الخاص ببروفايل الطالب -->
-        <div class="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs space-y-2 min-w-[240px]">
-          <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2 mb-2">
-            <span class="text-[var(--text-dim)] font-medium">هيئة التدريس الخاصة بك:</span>
-            <button type="button" data-open-profile-modal class="text-[10px] text-indigo-400 hover:underline font-bold">تغيير</button>
-          </div>
-          <div class="flex items-center gap-2 text-[var(--text-main)]" id="subject-doctor-info">
-            <i data-lucide="graduation-cap" class="w-4 h-4 text-indigo-400 flex-shrink-0"></i>
-            <span id="subject-doctor" class="font-bold truncate">---</span>
-          </div>
-          <div class="flex items-center gap-2 text-[var(--text-muted)]" id="subject-ta-info">
-            <i data-lucide="user-check" class="w-4 h-4 text-cyan-400 flex-shrink-0"></i>
-            <span id="subject-ta" class="truncate">---</span>
-          </div>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- 3. شريط اختيار المسار (طريق المحاضرة | طريق السكشن) -->
-    <!-- ========================================== -->
-    <div class="mb-8">
-      <div class="text-center mb-3">
-        <span class="text-xs text-[var(--text-dim)] font-semibold">اختر المسار الذي ترغب في مذاكرته الآن:</span>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto p-2 rounded-2xl glass-panel border shadow-lg">
-        
-        <!-- زر طريق المحاضرة -->
-        <button 
-          type="button"
-          data-track="lecture" 
-          class="track-btn active-track-lecture p-4 sm:p-5 rounded-2xl border text-right flex items-center gap-4 transition-all btn-smooth"
-        >
-          <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center flex-shrink-0 shadow-inner icon-box-modern">
-            <i data-lucide="graduation-cap" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <div class="flex items-center gap-2 mb-0.5">
-              <span class="font-extrabold text-sm sm:text-base">طريق المحاضرة النظري</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-bold">Lecture Track</span>
-            </div>
-            <p class="text-xs text-[var(--text-muted)]">موقع الشرح المعتمد • سلايدات الدكاترة • امتحانات الفاينال</p>
-          </div>
-        </button>
-
-        <!-- زر طريق السكشن -->
-        <button 
-          type="button"
-          data-track="section" 
-          class="track-btn p-4 sm:p-5 rounded-2xl border text-right flex items-center gap-4 transition-all border-[var(--border-subtle)] hover:border-cyan-500/40 text-[var(--text-muted)] btn-smooth"
-        >
-          <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center flex-shrink-0 shadow-inner icon-box-modern">
-            <i data-lucide="terminal" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <div class="flex items-center gap-2 mb-0.5">
-              <span class="font-extrabold text-sm sm:text-base">طريق السكشن والعملي</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-bold">Lab Track</span>
-            </div>
-            <p class="text-xs text-[var(--text-muted)]">شيتات المعيدين • الأكواد البرمجية • التكليفات والـ Deadlines</p>
-          </div>
-        </button>
-
-      </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- 4. محتوى مسار المحاضرة (Lecture Track Panel) -->
-    <!-- ========================================== -->
-    <div id="track-panel-lecture" class="track-panel space-y-8">
-      
-      <!-- بانر موعد المحاضرة المعتمد لمجموعة الطالب -->
-      <div id="lecture-time-banner" class="p-4 rounded-2xl glass-panel border border-indigo-500/30 bg-indigo-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center flex-shrink-0 font-bold">
-            <i data-lucide="calendar-clock" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <span class="font-bold text-[var(--text-main)] text-sm">موعد المحاضرة النظرية الرسمي لمجموعتك:</span>
-            <p class="text-[var(--text-muted)] mt-0.5" id="lecture-slot-desc">جارٍ التحميل...</p>
-          </div>
-        </div>
-        <button type="button" data-open-profile-modal class="text-indigo-400 hover:underline font-bold flex items-center gap-1 self-start sm:self-auto">
-          <span>تغيير المجموعة</span>
-          <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
-        </button>
-      </div>
-
-      <!-- البطل الرئيسي: موقع الشرح المعتمد للمادة -->
-      <div class="hero-explanation-card rounded-3xl p-6 sm:p-8 border shadow-xl">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div class="max-w-3xl">
-            <div class="flex items-center gap-2 mb-3">
-              <span class="text-xs font-bold text-indigo-400 flex items-center gap-1.5 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
-                <i data-lucide="sparkles" class="w-4 h-4"></i>
-                موقع الشرح المعتمد للمادة (الأساس)
-              </span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold" id="exp-status">
-                متاح الآن
-              </span>
-            </div>
-
-            <h2 class="text-xl sm:text-2xl font-black text-[var(--text-main)] mb-2" id="exp-title">
-              ---
-            </h2>
-            <p class="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed mb-4" id="exp-desc">
-              ---
-            </p>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-6" id="exp-features">
-              <!-- يتم الملء عبر JS -->
-            </div>
-          </div>
-
-          <div class="flex flex-col sm:flex-row lg:flex-col gap-3 min-w-[220px]">
-            <a 
-              href="#" 
-              id="exp-main-btn" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-600 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-lg hover:shadow-indigo-500/25 transition-all btn-smooth"
-            >
-              <span>فتح موقع الشرح التفاعلي</span>
-              <i data-lucide="external-link" class="w-4 h-4"></i>
-            </a>
-
-            <button 
-              type="button"
-              id="toggle-preview-btn" 
-              class="w-full py-3 px-4 rounded-2xl glass-panel border text-xs sm:text-sm font-medium text-[var(--text-main)] hover:bg-indigo-600 hover:text-white transition-all flex items-center justify-center gap-2 btn-smooth"
-            >
-              <i data-lucide="eye" class="w-4 h-4"></i>
-              <span>معاينة الموقع داخل الصفحة</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- نافذة المعاينة المضمنة Iframe -->
-        <div id="preview-container" class="hidden mt-6 pt-6 border-t border-[var(--border-subtle)]">
-          <div class="flex items-center justify-between mb-3 text-xs text-[var(--text-muted)]">
-            <span class="flex items-center gap-1.5 font-bold">
-              <i data-lucide="monitor" class="w-4 h-4 text-indigo-400"></i>
-              معاينة موقع الشرح مباشرة:
-            </span>
-            <button type="button" id="close-preview-btn" class="hover:text-red-400 flex items-center gap-1 font-bold">
-              <i data-lucide="x" class="w-3.5 h-3.5"></i>
-              إغلاق المعاينة
-            </button>
-          </div>
-          <div class="rounded-2xl overflow-hidden border border-[var(--border-subtle)] h-[600px] bg-black/20">
-            <iframe id="exp-iframe" src="" class="w-full h-full border-0" title="معاينة موقع الشرح"></iframe>
-          </div>
-        </div>
-      </div>
-
-      <!-- سكشن شروحات الفيديو وقوائم التشغيل المعتمدة -->
-      <div class="glass-panel rounded-3xl p-6 sm:p-8 border shadow-lg" id="video-explanations-section">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-[var(--border-subtle)]">
-          <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-red-500/10 text-red-500 flex items-center justify-center flex-shrink-0 border border-red-500/20 shadow-sm">
-              <i data-lucide="monitor-play" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <div class="flex items-center gap-2 mb-0.5">
-                <h3 class="text-lg font-extrabold text-[var(--text-main)]">شروحات ومصادر المادة وقوائم التشغيل</h3>
-                <span class="text-[10px] px-2 py-0.5 rounded-full bg-red-500/10 text-red-400 border border-red-500/20 font-bold">YouTube Playlists</span>
-              </div>
-              <p class="text-xs text-[var(--text-muted)]">أفضل قنوات وشروحات الفيديو وقوائم التشغيل الموصى بها للمادة مرتبة ومنسقة</p>
-            </div>
-          </div>
-          <span class="text-xs px-3 py-1 rounded-full glass-panel border text-red-400 font-mono font-bold self-start sm:self-auto" id="badge-videos-count">0 مصادر شرح</span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="video-explanations-list">
-          <!-- يتم الملء عبر JS -->
-        </div>
-      </div>
-
-      <!-- سجل المحاضرات والسلايدات النظري -->
-      <div class="glass-panel rounded-3xl p-6 sm:p-8 border shadow-lg">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-[var(--border-subtle)]">
-          <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center flex-shrink-0 border border-indigo-500/20 shadow-sm">
-              <i data-lucide="book-open" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <div class="flex items-center gap-2 mb-0.5">
-                <h3 class="text-lg font-extrabold text-[var(--text-main)]">سجل محاضرات وسلايدات المادة</h3>
-                <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-bold">موحدة للدفعة</span>
-              </div>
-              <p class="text-xs text-[var(--text-muted)]">المحاضرات متصلة مباشرة بسحابة Google Drive لجميع المجموعات والدكاترة</p>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2 self-start sm:self-auto">
-            <span class="text-xs px-3 py-1.5 rounded-xl glass-panel border text-indigo-400 font-mono font-bold" id="badge-lectures-count">0 محاضرات</span>
-            <a 
-              id="course-drive-folder-link" 
-              href="#" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-md"
-              title="تصفح مجلد المحاضرات بالكامل على Google Drive"
-            >
-              <i data-lucide="folder-symlink" class="w-3.5 h-3.5"></i>
-              <span>مجلد Google Drive</span>
-            </a>
-          </div>
-        </div>
-
-        <div class="space-y-4" id="lectures-list">
-          <!-- يتم الملء عبر JS -->
-        </div>
-      </div>
-
-      <!-- بنك امتحانات وملخصات النظري -->
-      <div class="glass-panel rounded-3xl p-6 sm:p-8 border shadow-lg">
-        <div class="flex items-center justify-between mb-6 pb-3 border-b border-[var(--border-subtle)]">
-          <div>
-            <h3 class="text-lg font-bold text-[var(--text-main)] flex items-center gap-2">
-              <i data-lucide="archive" class="w-5 h-5 text-indigo-400"></i>
-              ملخصات وامتحانات النظري السابقة
-            </h3>
-            <p class="text-xs text-[var(--text-muted)]">مذكرات المراجعة النهائية، قوانين المادة، وامتحانات الميدترم والفاينال</p>
-          </div>
-          <span class="text-xs px-3 py-1 rounded-full glass-panel border text-indigo-400 font-mono font-bold" id="badge-theory-resources">ملفات PDF</span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="theory-resources-list">
-          <!-- يتم الملء عبر JS -->
-        </div>
-      </div>
-
-    </div>
-
-    <!-- ========================================== -->
-    <!-- 5. محتوى مسار السكشن والعملي (Section Track Panel) -->
-    <!-- ========================================== -->
-    <div id="track-panel-section" class="track-panel hidden space-y-8">
-      
-      <!-- بانر موعد السكشن المعتمد لسكشن الطالب -->
-      <div id="section-time-banner" class="p-4 rounded-2xl glass-panel border border-cyan-500/30 bg-cyan-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center flex-shrink-0 font-bold">
-            <i data-lucide="map-pin" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <span class="font-bold text-[var(--text-main)] text-sm">موعد السكشن العملي والمعمل المخصص لسكشنك:</span>
-            <p class="text-[var(--text-muted)] mt-0.5" id="section-slot-desc">جارٍ التحميل...</p>
-          </div>
-        </div>
-        <button type="button" data-open-profile-modal class="text-cyan-400 hover:underline font-bold flex items-center gap-1 self-start sm:self-auto">
-          <span>تغيير السكشن</span>
-          <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
-        </button>
-      </div>
-
-      <!-- شريط التنقل السريع لمسار السكشن والعملي -->
-      <div class="flex flex-wrap items-center gap-2.5 p-2.5 rounded-2xl glass-panel border">
-        <span class="text-xs font-bold text-[var(--text-dim)] px-2 flex items-center gap-1.5">
-          <i data-lucide="compass" class="w-3.5 h-3.5 text-cyan-400"></i>
-          <span>الأقسام السريعة:</span>
-        </span>
-        <a href="#sections-card" class="px-3 py-1.5 rounded-xl glass-panel border text-xs font-bold text-[var(--text-muted)] hover:text-cyan-400 hover:border-cyan-500/30 transition-all flex items-center gap-1.5">
-          <i data-lucide="code-2" class="w-3.5 h-3.5 text-cyan-400"></i>
-          <span>سكاشن وشيتات العملي</span>
-        </a>
-        <a href="#assignments-section-panel" class="px-3 py-1.5 rounded-xl glass-panel border text-xs font-bold text-[var(--text-muted)] hover:text-amber-400 hover:border-amber-500/30 transition-all flex items-center gap-1.5">
-          <i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span>قسم التكليفات والتاسكات</span>
-          <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono font-bold" id="quick-badge-assignments">0</span>
-        </a>
-        <a href="#practical-resources-panel" class="px-3 py-1.5 rounded-xl glass-panel border text-xs font-bold text-[var(--text-muted)] hover:text-cyan-400 hover:border-cyan-500/30 transition-all flex items-center gap-1.5">
-          <i data-lucide="cpu" class="w-3.5 h-3.5 text-cyan-400"></i>
-          <span>المصادر العملية ونماذج الكويزات</span>
-        </a>
-      </div>
-
-      <!-- سكاشن العملي وشيتات التطبيق والأكواد -->
-      <div class="glass-panel rounded-3xl p-6 sm:p-8 border shadow-lg" id="sections-card">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-3 border-b border-[var(--border-subtle)]">
-          <div>
-            <h3 class="text-lg font-bold text-[var(--text-main)] flex items-center gap-2">
-              <i data-lucide="code-2" class="w-5 h-5 text-cyan-400"></i>
-              سكاشن العملي والشيتات والأكواد
-            </h3>
-            <p class="text-xs text-[var(--text-muted)]">تحميل شيتات وسلايدات المعيدين، أكواد التطبيق العملي، ومصادر الشرح</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2" id="sections-drive-folders-container">
-            <span class="text-xs px-3 py-1 rounded-full glass-panel border text-cyan-400 font-mono font-bold" id="badge-sections-count">0 سكاشن</span>
-            <a 
-              id="sections-drive-folder-link" 
-              href="#" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              class="hidden px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-emerald-600 hover:from-cyan-700 hover:to-emerald-700 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-md btn-smooth"
-              title="تصفح مجلد سكاشن المعيد على Google Drive"
-            >
-              <i data-lucide="folder-symlink" class="w-3.5 h-3.5"></i>
-              <span id="sections-drive-folder-text">مجلد درايف السكاشن</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- أزرار تصفية المعيدات / المعيدين عند تعدد مصادر العملي -->
-        <div id="sections-filter-container" class="mb-5 hidden"></div>
-
-        <div class="space-y-4" id="sections-list">
-          <!-- يتم الملء عبر JS -->
-        </div>
-      </div>
-
-      <!-- التكليفات والمشاريع المطلوبة (Assignments) -->
-      <div class="glass-panel rounded-3xl p-6 sm:p-8 border shadow-lg" id="assignments-section-panel">
-        <div class="flex items-center justify-between mb-6 pb-3 border-b border-[var(--border-subtle)]">
-          <div>
-            <h3 class="text-lg font-bold text-[var(--text-main)] flex items-center gap-2">
-              <i data-lucide="clipboard-check" class="w-5 h-5 text-amber-400"></i>
-              التكليفات والمشاريع والـ Deadlines
-            </h3>
-            <p class="text-xs text-[var(--text-muted)]">متابعة مواعيد التسليم الرسمية وشيتات التكليفات للسكشن</p>
-          </div>
-          <span class="text-xs px-3 py-1 rounded-full glass-panel border text-amber-400 font-mono font-bold" id="badge-assignments-count">0 تكليفات</span>
-        </div>
-
-        <div class="space-y-4" id="assignments-list">
-          <!-- يتم الملء عبر JS -->
-        </div>
-      </div>
-
-      <!-- بنك أسئلة العملي ونماذج الكويزات -->
-      <div class="glass-panel rounded-3xl p-6 sm:p-8 border shadow-lg" id="practical-resources-panel">
-        <div class="flex items-center justify-between mb-6 pb-3 border-b border-[var(--border-subtle)]">
-          <div>
-            <h3 class="text-lg font-bold text-[var(--text-main)] flex items-center gap-2">
-              <i data-lucide="terminal" class="w-5 h-5 text-cyan-400"></i>
-              نماذج اختبارات العملي وكويزات اللاب
-            </h3>
-            <p class="text-xs text-[var(--text-muted)]">أسئلة امتحانات العملي السابقة، أكواد تجريبية، وملفات الإعداد</p>
-          </div>
-          <span class="text-xs px-3 py-1 rounded-full glass-panel border text-cyan-400 font-mono font-bold">بنك العملي</span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="practical-resources-list">
-          <!-- يتم الملء عبر JS -->
-        </div>
-      </div>
-
-    </div>
-
-  </main>
-
-  <!-- تنبيه منبثق (Toast) عند نسخ الرابط -->
-  <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl glass-panel border border-emerald-500/30 text-emerald-400 text-xs font-bold shadow-xl flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-300">
-    <i data-lucide="check-circle" class="w-4 h-4"></i>
-    <span>تم نسخ الرابط بنجاح! يمكنك مشاركته مع زملائك.</span>
-  </div>
-
-  <!-- نافذة منبثقة لمعاينة ملفات الـ PDF -->
-  <div id="pdf-modal" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-sm hidden" role="dialog" aria-modal="true">
-    <div class="relative w-full max-w-5xl h-[92vh] glass-panel rounded-3xl border border-[var(--border-subtle)] shadow-2xl flex flex-col overflow-hidden bg-[var(--bg-card)]">
-      <!-- رأس نافذة الـ PDF -->
-      <div class="p-4 border-b border-[var(--border-subtle)] flex items-center justify-between gap-3 bg-[var(--bg-surface)]">
-        <div class="flex items-center gap-3 overflow-hidden">
-          <div class="w-10 h-10 rounded-2xl bg-red-500/10 text-red-400 flex items-center justify-center flex-shrink-0 font-bold border border-red-500/20">
-            <i data-lucide="file-text" class="w-5 h-5"></i>
-          </div>
-          <div class="truncate">
-            <h3 id="pdf-modal-title" class="text-sm font-bold text-[var(--text-main)] truncate">سلايدات المحاضرة</h3>
-            <p id="pdf-modal-subtitle" class="text-[11px] text-[var(--text-muted)] truncate">معاينة مباشرة للملف</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 flex-shrink-0">
-          <a id="pdf-modal-open-new" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl glass-panel border text-xs font-bold text-[var(--text-main)] hover:bg-indigo-600 hover:text-white transition-all flex items-center gap-1.5 shadow-sm" title="فتح في نافذة كاملة">
-            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">نافذة جديدة</span>
-          </a>
-          <a id="pdf-modal-download" href="#" download class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm" title="تحميل ملف الـ PDF">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">تحميل</span>
-          </a>
-          <button id="pdf-modal-close" type="button" aria-label="إغلاق" class="w-9 h-9 rounded-xl glass-panel border text-[var(--text-muted)] hover:text-red-400 hover:border-red-400/30 flex items-center justify-center transition-all" title="إغلاق">
-            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
-          </button>
-        </div>
-      </div>
-      <!-- محتوى الـ PDF iframe -->
-      <div class="flex-1 w-full h-full bg-black/40 relative">
-        <iframe id="pdf-modal-frame" src="" class="w-full h-full border-0" title="معاينة سلايدات المحاضرة"></iframe>
-      </div>
-    </div>
-  </div>
-
-  <!-- نافذة منبثقة لمعاينة فيديو اليوتيوب -->
-  <div id="video-modal" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-sm hidden" role="dialog" aria-modal="true">
-    <div class="relative w-full max-w-4xl h-[75vh] glass-panel rounded-3xl border border-[var(--border-subtle)] shadow-2xl flex flex-col overflow-hidden bg-[var(--bg-card)]">
-      <!-- رأس نافذة الفيديو -->
-      <div class="p-4 border-b border-[var(--border-subtle)] flex items-center justify-between gap-3 bg-[var(--bg-surface)]">
-        <div class="flex items-center gap-3 overflow-hidden">
-          <div class="w-10 h-10 rounded-2xl bg-red-500/10 text-red-500 flex items-center justify-center flex-shrink-0 font-bold border border-red-500/20">
-            <i data-lucide="monitor-play" class="w-5 h-5"></i>
-          </div>
-          <div class="truncate">
-            <h3 id="video-modal-title" class="text-sm font-bold text-[var(--text-main)] truncate">مشاهدة الشرح</h3>
-            <p id="video-modal-subtitle" class="text-[11px] text-[var(--text-muted)] truncate">مشاهدة مباشرة داخل المنصة</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 flex-shrink-0">
-          <a id="video-modal-open-new" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl glass-panel border text-xs font-bold text-[var(--text-main)] hover:bg-red-600 hover:text-white transition-all flex items-center gap-1.5 shadow-sm">
-            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">فتح في YouTube</span>
-          </a>
-          <button id="video-modal-close" type="button" aria-label="إغلاق" class="w-9 h-9 rounded-xl glass-panel border text-[var(--text-muted)] hover:text-red-400 hover:border-red-400/30 flex items-center justify-center transition-all" title="إغلاق">
-            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
-          </button>
-        </div>
-      </div>
-      <!-- محتوى الفيديو iframe -->
-      <div class="flex-1 w-full h-full bg-black relative">
-        <iframe id="video-modal-frame" src="" class="w-full h-full border-0" title="مشاهدة الشرح بالفيديو" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================== -->
-  <!-- نافذة المذاكرة والشرح الذكي التفاعلي (Smart Reader Modal) -->
-  <!-- ========================================== -->
-  <div id="lecture-study-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-xl flex flex-col justify-end sm:justify-center items-center p-0 sm:p-4 hidden transition-opacity duration-300">
-    <div id="study-modal-container" class="glass-panel w-full max-w-5xl h-[100dvh] sm:h-[94vh] rounded-none sm:rounded-3xl border shadow-2xl flex flex-col overflow-hidden animate-fade-in bg-[var(--bg-main)] transition-all duration-300">
-      
-      <!-- الشريط العلوي المثبت (Sticky Header) -->
-      <div class="a1-reader-header p-3.5 sm:p-4 border-b border-[var(--border-subtle)] flex items-center justify-between gap-3 bg-[var(--bg-surface)] flex-shrink-0">
-        <div class="flex items-center gap-3 overflow-hidden">
-          <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center flex-shrink-0 font-bold shadow-md shadow-purple-500/20 icon-box-modern">
-            <i data-lucide="sparkles" class="w-5 h-5"></i>
-          </div>
-          <div class="truncate">
-            <div class="flex items-center gap-2">
-              <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-500 dark:text-indigo-300 border border-indigo-500/20 font-bold">المذاكرة والشرح الذكي</span>
-              <span id="study-modal-progress-badge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-mono font-bold">30 شريحة</span>
-            </div>
-            <h3 id="study-modal-title" class="text-sm sm:text-base font-extrabold text-[var(--text-main)] truncate mt-0.5">شرح وتفكيك المحاضرة والتريكات</h3>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2 flex-shrink-0">
-          <!-- أزرار تكبير وتصغير حجم الخط للقراءة المريحة -->
-          <div class="a1-reader-zoom flex items-center gap-1 glass-panel px-1.5 py-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
-            <button id="study-font-zoom-out" type="button" aria-label="تصغير حجم الخط" class="w-7 h-7 rounded-lg text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface)] flex items-center justify-center transition-all cursor-pointer" title="تصغير حجم الخط">
-              A-
-            </button>
-            <button id="study-font-zoom-in" type="button" aria-label="تكبير حجم الخط" class="w-7 h-7 rounded-lg text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-surface)] flex items-center justify-center transition-all cursor-pointer" title="تكبير حجم الخط">
-              A+
-            </button>
-          </div>
-
-          <!-- زر وضع ملء الشاشة وتكبير الصفحة -->
-          <button id="study-modal-fullscreen" type="button" aria-label="وضع ملء الشاشة" class="w-9 h-9 rounded-xl glass-panel border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-indigo-500 dark:hover:text-indigo-300 hover:border-indigo-500/30 flex items-center justify-center transition-all cursor-pointer" title="وضع ملء الشاشة (تكبير النافذة)">
-            <i id="fullscreen-icon" data-lucide="maximize-2" class="w-4 h-4" aria-hidden="true"></i>
-          </button>
-
-          <!-- زر إغلاق النافذة -->
-          <button id="study-modal-close" type="button" aria-label="إغلاق" class="w-9 h-9 rounded-xl glass-panel border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-rose-500 hover:border-rose-500/30 flex items-center justify-center transition-all cursor-pointer" title="إغلاق">
-            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- شريط التبديل بين الشرح والكويز الشامل (Tabs Bar) -->
-      <div class="a1-reader-toolbar px-3 sm:px-5 py-2.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-between gap-3 flex-shrink-0">
-        <div class="flex items-center gap-2">
-          <button id="study-tab-btn-slides" type="button" class="study-nav-tab active px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-2 transition-all cursor-pointer">
-            <i data-lucide="book-open" class="w-4 h-4"></i>
-            <span>تفكيك وشرح السلايدات</span>
-          </button>
-          <button id="study-tab-btn-quiz" type="button" class="study-nav-tab px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer">
-            <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-500"></i>
-            <span>كويز شامل على المحاضرة</span>
-            <span id="study-full-quiz-badge" class="text-[10px] px-2 py-0.5 rounded-full font-mono font-bold bg-amber-500/20 text-amber-500 dark:text-amber-300">20 سؤال</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- حاوية تفكيك وشرح السلايدات (Slides Walkthrough View) -->
-      <div id="study-slides-view" class="flex-1 flex flex-col min-h-0 overflow-hidden">
-        <!-- مؤشر تقدم القراءة الأفقي -->
-        <div class="w-full bg-[var(--border-subtle)] h-1 flex-shrink-0">
-          <div id="study-progress-bar" class="h-1 bg-gradient-to-r from-purple-500 via-indigo-500 to-cyan-400 transition-all duration-200" style="width: 0%;"></div>
-        </div>
-
-        <!-- شريط القفز السريع للشرائح (Slide Quick Jump Bar) -->
-        <div id="study-jump-bar" class="py-2 px-4 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center gap-2 overflow-x-auto flex-shrink-0 no-scrollbar">
-          <!-- يتم تعبئة أزرار الشرائح السريعة عبر JS -->
-        </div>
-
-        <!-- المحتوى الرئيسي: التغذية المستمرة للشرائح والشروحات -->
-        <div id="study-slides-feed" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-12 focus:outline-none">
-          <!-- يتم ملء بطاقات الشرائح عبر JS -->
-        </div>
-      </div>
-
-      <!-- حاوية الكويز الشامل على المحاضرة في تاب منفصل (Full Lecture Quiz View) -->
-      <div id="study-full-quiz-view" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 hidden focus:outline-none">
-        <!-- يتم ملء واجهة الكويز الشامل التفاعلية عبر JS -->
-      </div>
-
-    </div>
-  </div>
-
-    <!-- ========================================== -->
-  <!-- تذييل الصفحة (Footer) -->
-  <!-- ========================================== -->
-  <footer class="studio-footer kernal-footer" aria-label="تذييل المنصة">
-    <div class="studio-footer-container">
-      <div class="kernal-footer-grid">
-        <div class="kernal-footer-brand-col">
-          <a href="index.html#top" class="a1-brand">
-            <span class="a1-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 7.5V24.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M22.5 8L12.8 16L22.5 24" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="19.5" y="13.8" width="4.4" height="4.4" rx="1" transform="rotate(45 21.7 16)" fill="var(--accent)"/></svg></span>
-            <span>
-              <strong lang="en">Kernal</strong>
-              <small lang="en">The core of every study</small>
-            </span>
-          </a>
-          <p class="kernal-footer-desc">
-            مساحتك الهادئة لمواد الفرقة التانية؛ محاضرات، شرح تفاعلي، كويزات، وجدولك اليومي في مكان واحد.
-          </p>
-          <div class="kernal-footer-meta-tags">
-            <span class="kernal-footer-faculty">
-              <span class="kernal-footer-dot" aria-hidden="true"></span>
-              كلية الحاسبات والذكاء الاصطناعي — جامعة الزقازيق
-            </span>
-            <span class="studio-footer-motto">من طلاب لطلاب</span>
-          </div>
-        </div>
-
-        <nav class="kernal-footer-nav-col" aria-label="روابط سريعة في التذييل">
-          <span class="kernal-footer-kicker" lang="en">NAVIGATION</span>
-          <ul class="kernal-footer-links">
-            <li><a href="index.html#top">الرئيسية</a></li>
-            <li><a href="index.html#courses-section">المواد الدراسية</a></li>
-            <li><a href="index.html#schedule-section">الجدول الأسبوعي</a></li>
-          </ul>
-        </nav>
-
-        <div class="kernal-footer-creators-col">
-          <div class="kernal-footer-creators-head">
-            <span class="kernal-footer-kicker" lang="en">BUILT BY</span>
-            <span class="kernal-footer-creators-sub">تطوير وبناء المنصة</span>
-          </div>
-          <div class="kernal-creators-grid">
-            <a href="https://github.com/ahm-333" target="_blank" rel="noopener noreferrer" class="kernal-creator-card" aria-label="Ahmed Amir on GitHub">
-              <span class="kernal-creator-avatar" aria-hidden="true" lang="en">AA</span>
-              <span class="kernal-creator-info">
-                <strong lang="en" dir="ltr">Ahmed Amir</strong>
-                <small lang="en" dir="ltr">Developer</small>
-              </span>
-              <i data-lucide="arrow-up-left" class="kernal-creator-arrow" aria-hidden="true"></i>
-            </a>
-            <a href="https://github.com/Eyad-Ahmed-Kamal" target="_blank" rel="noopener noreferrer" class="kernal-creator-card" aria-label="Eyad Ahmed on GitHub">
-              <span class="kernal-creator-avatar" aria-hidden="true" lang="en">EA</span>
-              <span class="kernal-creator-info">
-                <strong lang="en" dir="ltr">Eyad Ahmed</strong>
-                <small lang="en" dir="ltr">Developer</small>
-              </span>
-              <i data-lucide="arrow-up-left" class="kernal-creator-arrow" aria-hidden="true"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <div class="studio-footer-bottom">
-        <span class="kernal-footer-copy">&copy; 2026 <bdi lang="en">Kernal</bdi> · جميع الحقوق محفوظة</span>
-        <div class="kernal-footer-actions">
-          <button type="button" class="studio-footer-backup-btn" data-open-backup-modal>
-            <i data-lucide="archive" class="w-3.5 h-3.5" aria-hidden="true"></i>
-            <span>النسخة الاحتياطية للمذاكرة</span>
-          </button>
-          <a href="#main-content" class="kernal-footer-top-btn" aria-label="العودة لأعلى الصفحة" title="العودة لأعلى الصفحة">
-            <i data-lucide="arrow-up" class="w-3.5 h-3.5" aria-hidden="true"></i>
-            <span>للأعلى</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <!-- ملفات الجافاسكربت -->
-  <script defer src="js/shared/dialog.js"></script>
-  <script defer src="js/shared/media.js"></script>
   <script defer src="js/shared/ui.js"></script>
-  <script defer src="js/courses-data.js?v=1792424832344"></script>
-  <script defer src="js/schedule-data.js?v=1792424832344"></script>
-  <script defer src="js/a1-identity.js"></script>
-
-  <script defer src="js/profile-modal.js?v=1792424832344"></script>
-  <script defer src="js/study-catalog.js"></script>
-  <script defer src="js/study-modules.js"></script>
+  <script defer src="js/shared/media.js"></script>
+  <script defer src="js/shared/quiz-choices.js"></script>
   <script defer src="js/shared/content-catalog.js"></script>
   <script defer src="js/shared/content-links.js"></script>
-  <script defer src="js/content-navigation.js"></script>
+  <script defer src="js/shared/student-profile.js"></script>
+  <script defer src="js/shared/mode-button.js"></script>
   <script defer src="js/shared/study-state.js"></script>
-  <script defer src="js/study-save-status.js"></script>
-  <script defer src="js/study-activity.js"></script>
   <script defer src="js/shared/study-progress.js"></script>
+  <script defer src="js/shared/study-recorder.js"></script>
+  <script defer src="js/shared/study-save-status.js"></script>
+  <script defer src="js/shared/practice-store.js"></script>
   <script defer src="js/shared/study-backup.js"></script>
-  <script defer src="js/study-backup-ui.js"></script>
-  <script defer src="js/study-progress-ui.js"></script>
-  <script defer src="js/study-loader.js"></script>
-  <script defer src="js/shared/quiz-choices.js"></script>
-  <script defer src="js/shared/quiz-attempt.js"></script>
-  <script defer src="js/study-quiz.js"></script>
-  <script defer src="js/study-reader.js"></script>
-  <script defer src="js/subject-content.js"></script>
-  <script defer src="js/subject.js?v=1792424832344"></script>
-  <script defer src="js/a1-journey.js"></script>
-  <script defer src="js/studio.js"></script>
-  <script defer src="js/studio-course.js"></script>
-  <script defer src="js/course-power-data.js"></script>
-  <script defer src="js/question-bank-loader.js"></script>
-  <script defer src="js/power-tools/notifications-feed.js"></script>
-  <script defer src="js/power-tools/study-timer-engine.js"></script>
-  <script defer src="js/power-tools/midterm-engine.js"></script>
-  <script defer src="js/course-power-tools.js"></script>
-  <script defer src="js/kernal-hero-ruler.js"></script>
-  <script defer src="js/cg-expected-dashboard.js"></script>
-  <script defer src="js/kernal-subject.js"></script>
-  <script defer src="js/vendor/gsap/gsap.min.js"></script>
+
+  <!-- The portal, one file for each part -->
+  <script defer src="js/portal/core.js"></script>
+  <script defer src="js/portal/courses.js"></script>
+  <script defer src="js/portal/course-content.js"></script>
+  <script defer src="js/portal/progress.js"></script>
+  <script defer src="js/portal/dialog.js"></script>
+  <script defer src="js/portal/header.js"></script>
+  <script defer src="js/portal/home-page.js"></script>
+  <script defer src="js/portal/schedule-page.js"></script>
+  <script defer src="js/portal/study-page.js"></script>
+  <script defer src="js/portal/course-entries.js"></script>
+  <script defer src="js/portal/lesson-reader.js"></script>
+  <script defer src="js/portal/entry-dialogs.js"></script>
+  <script defer src="js/portal/course-page.js"></script>
+  <script defer src="js/portal/course-dialogs.js"></script>
+  <script defer src="js/portal/profile-dialog.js"></script>
+  <script defer src="js/portal/search.js"></script>
+  <script defer src="js/portal/news.js"></script>
+  <script defer src="js/portal/preview-window.js"></script>
+  <script defer src="js/portal/backup-window.js"></script>
+  <script defer src="js/portal/saved-state.js"></script>
+  <script defer src="js/portal/study-timer.js"></script>
+  <script defer src="js/portal/midterm.js"></script>
+  <script defer src="js/portal/expected-questions.js"></script>
+  <script defer src="js/portal/tools.js"></script>
+  <script defer src="js/portal/router.js"></script>
+  <script defer src="js/portal/start.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">تخطّي إلى المحتوى</a>
+  <header id="topbar"></header>
+  <div id="study-save-status" class="study-save-status" role="status" aria-live="polite" hidden></div>
+  <main id="content" class="wrap" tabindex="-1"></main>
+  <nav id="dock" aria-label="التنقل السريع"></nav>
+  <footer id="credit"></footer>
+  <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+  <div id="snack" role="status" aria-live="polite" hidden></div>
+  <noscript>فعّل جافاسكريبت في المتصفح لفتح المواد والجدول.</noscript>
 </body>
 </html>

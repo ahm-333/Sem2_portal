@@ -1,4 +1,4 @@
-# Study Hub (`Sem2_portal`) — Autonomous Super-Agent System Constitution
+# Kernal (`Sem2_portal`) — Autonomous Super-Agent System Constitution
 
 This repository uses a **GitHub-Native Super-Agent Architecture** modeled on the **DeepSeek Super-Agent Router-Worker design** and **Anthropic/OpenAI Orchestrator-Worker-Evaluator loops**.
 
@@ -45,6 +45,7 @@ Because **Gemini 4 Argon (High)** has a strict quota limit while **Model 3.8 (Fl
 When executing any assigned GitHub Issue `#NUMBER` in `ahm-333/Sem2_portal`:
 
 1. **Read Authority Context First:**
+   - Read `docs/ARCHITECTURE.md` before changing the site and `docs/ADDING-CONTENT.md` before adding course content.
    - Read the live description and comments of Issue `#NUMBER`.
    - Use **Issue `#4`** only as the shared work reference for project rules and dependencies.
    - Use **Issue `#27`** as the parent plan for educational presentation/DB/DS unification tasks.
@@ -52,7 +53,7 @@ When executing any assigned GitHub Issue `#NUMBER` in `ahm-333/Sem2_portal`:
 2. **Dependency & Ownership Pre-Flight:**
    - Check live assignees, native `blocked-by` edges, existing PRs, and open branches first.
    - If an unfinished dependency blocks `#NUMBER`, report the blocker on the issue/chat and stop immediately.
-   - Enforce **strict file-ownership boundaries**: two parallel workers must NEVER modify the same file simultaneously. If two ready issues touch a shared file (e.g., `js/studio.js` or `js/study-session.js`), serialize them sequentially.
+   - Enforce **strict file-ownership boundaries**: two parallel workers must NEVER modify the same file simultaneously. If two ready issues touch a shared file (e.g., `js/data/course-power-data.js` or `study/engine/lesson-page.js`), serialize them sequentially.
 3. **Isolated Workspace & Worktree:**
    - Always use a dedicated Git worktree and branch (`codex/issue-<NUMBER>-<slug>`) branched from the latest accepted `main` (or `Workspace: "share"` when spawning a subagent).
    - Preserve existing dirty checkouts; never switch, reset, or overwrite another session's worktree.
@@ -76,6 +77,7 @@ Every implementation worker runs inside a strict verification loop before report
 2. **Anti-Oracle-Bias Rule (No Test Tampering):**
    - The implementation worker is **strictly forbidden** from deleting, skipping, or weakening existing assertions in `tests/` to make a failing run pass.
    - New tests must follow RED → GREEN vertical slices at public seams (`tdd` skill).
+   - `tests/content-record.json` guards every explanation, question and slide picture. Renew it (`npm run content:accept`) only for a content change that a maintainer asked for.
 3. **Loop Policy (Max 5 Attempts):**
    - If verification fails, use `diagnosing-bugs` and `systematic-debugging` to fix the implementation code and re-run verification.
    - Repeat silently up to **5 attempts**.

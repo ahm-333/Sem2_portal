@@ -2,13 +2,9 @@
 <html data-study-shell lang="ar" dir="rtl">
 <head>
   <script src="../../js/shared/storage.js"></script>
-  <script src="../../js/theme.js"></script>
+  <script src="../../js/shared/theme.js"></script>
   <meta charset="UTF-8">
-  <!-- Vercel Web Analytics -->
-  <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-  </script>
-  <script defer src="../../js/analytics.js"></script>
+  <script defer src="../../js/shared/analytics.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>منصة الشرح التفاعلي — هياكل البيانات والخوارزميات (Data Structures)</title>
   <link href="../../css/fonts/study/2afba70a56f3.css" rel="stylesheet">
@@ -52,41 +48,19 @@
       transform: translateY(-2px);
     }
   </style>
-  <link rel="stylesheet" href="../../css/study/ds-index.css">
+  <link rel="stylesheet" href="../../css/study/course-pages.css">
   <link rel="stylesheet" href="../../css/fonts/fonts.css">
+  <link rel="stylesheet" href="../../css/palette.css">
   <link rel="stylesheet" href="../../css/study-shell.css">
+  <link rel="stylesheet" href="../../css/study-theme.css">
+  <script defer src="../../js/shared/mode-button.js"></script>
 </head>
-<body class="p-4 sm:p-6 lg:p-10 flex flex-col justify-between min-h-screen">
+<body data-page="index" data-course="ds" class="p-4 sm:p-6 lg:p-10 flex flex-col justify-between min-h-screen">
 
   <div class="max-w-5xl mx-auto w-full space-y-8">
 
-    <!-- Top Navigation Bar -->
-    <nav class="flex flex-wrap items-center justify-between gap-4 py-3 px-5 rounded-2xl glass-card border">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-black text-lg border border-amber-500/30">
-          DS
-        </div>
-        <div>
-          <span class="text-xs text-amber-400 font-bold block">منصة الشرح الموحدة · Kernal</span>
-          <h2 class="text-sm sm:text-base font-extrabold text-white">هياكل البيانات والخوارزميات (CS213)</h2>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <a href="../../subject.html?id=data-structure" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition border border-white/10">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-          <span>الرجوع لصفحة المادة</span>
-        </a>
-        <a href="../../index.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/60 hover:bg-slate-800 text-slate-300 font-bold text-xs transition border border-white/5">
-          <span>🏠 الرئيسية</span>
-        </a>
-      </div>
-    </nav>
-
     <!-- Hero Banner -->
     <header class="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
-      <div class="absolute -top-24 -left-24 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-24 -right-24 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
       <div class="relative z-10 max-w-3xl space-y-4">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
@@ -345,27 +319,6 @@
       </div>
     </section>
 
-    <!-- Question Bank Section -->
-    <section class="glass-card rounded-3xl p-6 sm:p-8 border relative overflow-hidden" style="border-color: rgba(199, 154, 99, 0.3); background: linear-gradient(135deg, rgba(199, 154, 99, 0.08) 0%, rgba(17, 24, 39, 0.8) 100%);">
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-        <div class="space-y-2 max-w-2xl">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
-            <span>🎯 بنك التدريبات الشامل للامتحانات</span>
-          </div>
-          <h3 class="text-xl sm:text-2xl font-black text-white">
-            بنك أسئلة وتدريبات هياكل البيانات المعتمد (103 أسئلة)
-          </h3>
-          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            تدريب تفاعلي شامل يغطي أسئلة امتحانات الميدتيرم والفاينل، سلايدات المحاضرات، أسئلة الاختيار من متعدد، أكواد البرمجة، وتتبع الذاكرة مع الحلول والتحليلات بالعامية المصرية.
-          </p>
-        </div>
-        <a href="question-bank.html" class="btn-gradient px-6 py-4 rounded-2xl text-white font-black text-sm text-center shrink-0 flex items-center gap-2 shadow-xl">
-          <span>فتح بنك الأسئلة (103Q)</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-        </a>
-      </div>
-    </section>
-
     <footer class="glass-card rounded-2xl p-5 text-center text-xs text-slate-400 border space-y-2">
       <div class="pt-1 flex items-center justify-center gap-4 text-[11px] text-slate-500">
         <span>بوابة الذكاء الاصطناعي — سنة ثانية (الترم الأول) 2026</span>
@@ -376,9 +329,6 @@
 
   </div>
 
-  <script src="../../js/shared/study-state.js"></script>
-  <script src="../../js/study-modules.js"></script>
-  <script src="../../js/study-session.js"></script>
-  <script src="../../js/study-shell.js"></script>
+  <script src="../../js/study/study-shell.js"></script>
 </body>
 </html>

@@ -3,25 +3,8 @@
   'use strict';
 
   const engine = window.CG_TRANSFORM_3D_ENGINE;
-  const visuals = window.CG_VISUALS || {};
-  const FONT_KEY = 'sem2_cg_slide_font_scale';
-  const PROG_KEY = 'sem2_cg_t3d_mastery_v1';
-
-  const storage = (window.PortalStorage && typeof window.PortalStorage.getItem === 'function')
-    ? window.PortalStorage
-    : {
-        getItem(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
-        setItem(k, v) { try { localStorage.setItem(k, String(v)); } catch (_) {} }
-      };
-
-  function esc(val) {
-    return String(val ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
+  const visuals = window.CG_VISUALS;
+  const esc = window.PortalUI.escapeHtml;
 
   function renderCssMatrix(rows, label, hlMap) {
     const cols = rows[0] ? rows[0].length : 4;
@@ -35,48 +18,6 @@
         <div class="cg-mat-bracket" style="--mat-cols:${cols}" lang="en" dir="ltr">${cells}</div>
       </div>
     `;
-  }
-
-  function refreshIcons(scope) {
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      try { window.lucide.createIcons(scope ? { root: scope } : {}); } catch (_) { window.lucide.createIcons(); }
-    }
-  }
-
-  function loadProgress() {
-    try {
-      const raw = storage.getItem(PROG_KEY);
-      const parsed = raw ? JSON.parse(raw) : null;
-      return {
-        laws: Array.isArray(parsed && parsed.laws) ? parsed.laws : [0],
-        questions: Array.isArray(parsed && parsed.questions) ? parsed.questions : []
-      };
-    } catch (_) {
-      return { laws: [0], questions: [] };
-    }
-  }
-
-  function saveProgress(prog) {
-    try { storage.setItem(PROG_KEY, JSON.stringify(prog)); } catch (_) {}
-  }
-
-  function syncThemeButtons() {
-    const active = document.documentElement.getAttribute('data-theme') || 'dark';
-    document.querySelectorAll('[data-theme-btn]').forEach(btn => {
-      const isCur = btn.dataset.themeBtn === active;
-      btn.classList.toggle('is-active', isCur);
-      btn.setAttribute('aria-pressed', String(isCur));
-    });
-  }
-
-  function setTheme(theme) {
-    if (window.PortalTheme && typeof window.PortalTheme.applyTheme === 'function') {
-      window.PortalTheme.applyTheme(theme);
-    } else {
-      document.documentElement.setAttribute('data-theme', theme);
-      document.documentElement.classList.toggle('dark', theme === 'dark');
-    }
-    syncThemeButtons();
   }
 
   /* ==========================================================================
@@ -170,7 +111,7 @@
       lead: 'أهم نقطة في المحاضرة التاسعة كلها: لما تدور حول محور، إحداثي المحور ده بيفضل ثابت (1 في القطر وأصفار في صفه وعموده)، والاتنين التانيين بيدوروا حسب الترتيب الدوري!',
       zaitona: 'الزيتونة الذهبية: احفظ الدائرة X → Y → Z → X! في Rz و Rx السالب (-sin) فوق يمين، لكن في Ry (لأن Z قبل X) الموجب (+sin) فوق يمين والسالب (-sin) تحت شمال!',
       render: function () {
-        const cycSvg = visuals['3d-cyclic-axes'] ? visuals['3d-cyclic-axes'].svg() : '';
+        const cycSvg = visuals['transform3d-cyclic'].svg();
         const mRz = renderCssMatrix([['cosθ', '-sinθ', '0', '0'], ['sinθ', 'cosθ', '0', '0'], ['0', '0', '1', '0'], ['0', '0', '0', '1']], 'Rz(θ) · Roll (Z Fixed)', { '2,2': 'is-sage', '0,1': 'is-hl', '1,0': 'is-hl' });
         const mRx = renderCssMatrix([['1', '0', '0', '0'], ['0', 'cosθ', '-sinθ', '0'], ['0', 'sinθ', 'cosθ', '0'], ['0', '0', '0', '1']], 'Rx(θ) · Pitch (X Fixed)', { '0,0': 'is-sage', '1,2': 'is-hl', '2,1': 'is-hl' });
         const mRy = renderCssMatrix([['cosθ', '0', '+sinθ', '0'], ['0', '1', '0', '0'], ['-sinθ', '0', 'cosθ', '0'], ['0', '0', '0', '1']], 'Ry(θ) · Yaw (Y Fixed!)', { '1,1': 'is-sage', '0,2': 'is-amber', '2,0': 'is-amber' });
@@ -190,7 +131,7 @@
             <div class="cg-mat-eq">${mRy}</div>
             <div class="cg-formula-box" lang="en">x' = x cos θ + z sin θ ,  y' = y ,  z' = -x sin θ + z cos θ</div>
           </div>
-          ${cycSvg ? `<div class="cg-visual-box"><div class="cg-visual-svg-wrap">${cycSvg}</div></div>` : ''}
+          <div class="cg-visual-box"><div class="cg-visual-svg-wrap">${cycSvg}</div></div>
         `;
       }
     },
@@ -559,131 +500,6 @@
     }
   ];
 
-  const progress = loadProgress();
-  const state = {
-    tab: 'laws',
-    lawIdx: 0,
-    qIdx: 0,
-    examIdx: 0,
-    examAnswers: {},
-    solver: {
-      op: 'ry',
-      px: 1,
-      py: 2,
-      pz: 3,
-      tx: 5,
-      ty: -2,
-      tz: 3,
-      sx: 2,
-      sy: 3,
-      sz: 2,
-      xf: 1,
-      yf: 1,
-      zf: 1,
-      deg: 90,
-      showInverse: true
-    },
-    fontScale: Number(storage.getItem(FONT_KEY)) || 1
-  };
-
-  function markVisited(kind, index) {
-    const arr = kind === 'law' ? progress.laws : progress.questions;
-    if (!arr.includes(index)) { arr.push(index); saveProgress(progress); }
-  }
-
-  function getMasteryStats() {
-    const totalUnits = LAW_LESSONS.length + SOLVED_QUESTIONS.length;
-    const doneUnits = progress.laws.length + progress.questions.length;
-    const pct = Math.min(100, Math.round((doneUnits / totalUnits) * 100));
-    return { doneUnits, totalUnits, pct };
-  }
-
-  function applyFontScale() {
-    state.fontScale = Math.max(0.85, Math.min(1.3, Number(state.fontScale.toFixed(2))));
-    document.documentElement.style.setProperty('--cg-font-scale', String(state.fontScale));
-    storage.setItem(FONT_KEY, state.fontScale);
-  }
-
-  function renderLawsTab() {
-    const idx = Math.max(0, Math.min(LAW_LESSONS.length - 1, state.lawIdx));
-    markVisited('law', idx);
-    const lesson = LAW_LESSONS[idx];
-    const isLast = idx === LAW_LESSONS.length - 1;
-    const subtabs = LAW_LESSONS.map((item, i) => {
-      const visited = progress.laws.includes(i);
-      return `<button type="button" class="cg-subtab-pill ${i === idx ? 'is-active' : ''} ${visited ? 'is-visited' : ''}" data-law-idx="${i}"><span class="cg-subtab-num">${visited && i !== idx ? '✓' : i + 1}</span><span>${esc(item.short)}</span></button>`;
-    }).join('');
-
-    return `
-      <div class="cg-mastery-subbar">
-        <span class="cg-mastery-subbar-label">امشي بالترتيب من خطوة 1 لحد ${LAW_LESSONS.length} (كل قوانين ومصفوفات محاضرتي 9 و 10):</span>
-        <div class="cg-mastery-subtabs">${subtabs}</div>
-      </div>
-      <article class="cg-calm-sheet">
-        <header class="cg-calm-head">
-          <span class="cg-calm-kicker">${esc(lesson.kicker)}</span>
-          <h2 class="cg-calm-title">${esc(lesson.title)}</h2>
-          <p class="cg-calm-lead">${esc(lesson.lead)}</p>
-        </header>
-        ${lesson.render()}
-        <div class="cg-zaitona-box">
-          <span class="cg-zaitona-head">خلاصة الخطوة:</span>
-          <p>${esc(lesson.zaitona)}</p>
-        </div>
-        <footer class="cg-calm-footer">
-          <button type="button" class="cg-step-btn" data-law-delta="-1" ${idx <= 0 ? 'disabled' : ''}>
-            <i data-lucide="chevron-right" aria-hidden="true"></i><span>الخطوة السابقة</span>
-          </button>
-          ${isLast
-            ? '<button type="button" class="cg-step-btn is-primary" data-m-tab="questions"><span>فهمت القوانين! ادخل على المسائل المحلولة</span><i data-lucide="chevron-left" aria-hidden="true"></i></button>'
-            : `<button type="button" class="cg-step-btn is-primary" data-law-delta="1"><span>الخطوة ${idx + 2}: ${esc(LAW_LESSONS[idx + 1].short)}</span><i data-lucide="chevron-left" aria-hidden="true"></i></button>`}
-        </footer>
-      </article>
-    `;
-  }
-
-  function renderQuestionsTab() {
-    const idx = Math.max(0, Math.min(SOLVED_QUESTIONS.length - 1, state.qIdx));
-    markVisited('question', idx);
-    const item = SOLVED_QUESTIONS[idx];
-    const isLast = idx === SOLVED_QUESTIONS.length - 1;
-    const subtabs = SOLVED_QUESTIONS.map((q, i) => {
-      const visited = progress.questions.includes(i);
-      return `<button type="button" class="cg-subtab-pill ${i === idx ? 'is-active' : ''} ${visited ? 'is-visited' : ''}" data-q-idx="${i}"><span class="cg-subtab-num">${visited && i !== idx ? '✓' : 'س' + (i + 1)}</span><span>${esc(q.short)}</span></button>`;
-    }).join('');
-    const givenHtml = (item.given || []).map(g => `<span class="cg-given-chip">معطى: <strong>${esc(g)}</strong></span>`).join('');
-
-    return `
-      <div class="cg-mastery-subbar">
-        <span class="cg-mastery-subbar-label">اختر المسألة المحلولة اللي عايز تذاكرها بالمصفوفات 4×4:</span>
-        <div class="cg-mastery-subtabs">${subtabs}</div>
-      </div>
-      <article class="cg-calm-sheet">
-        <div class="cg-question-banner">
-          <div class="cg-question-banner-top">
-            <span class="cg-question-banner-tag">${esc(item.tag)}</span>
-            <span class="cg-lab-pill" lang="en">3D WORKED PROBLEM</span>
-          </div>
-          <p class="cg-exam-prompt-en" lang="en">${esc(item.examEn)}</p>
-          <p class="cg-exam-prompt-ar">${esc(item.examAr)}</p>
-          <div class="cg-given-strip">
-            ${givenHtml}
-            <span class="cg-given-chip is-find">المطلوب: <span lang="en" dir="ltr">${esc(item.find)}</span></span>
-          </div>
-        </div>
-        ${item.render()}
-        <footer class="cg-calm-footer">
-          <button type="button" class="cg-step-btn" data-q-delta="-1" ${idx <= 0 ? 'disabled' : ''}>
-            <i data-lucide="chevron-right" aria-hidden="true"></i><span>السؤال السابق</span>
-          </button>
-          ${isLast
-            ? '<button type="button" class="cg-step-btn is-primary" data-m-tab="solver"><span>جرّب أي نقطة في حاسبة 4×4</span><i data-lucide="chevron-left" aria-hidden="true"></i></button>'
-            : `<button type="button" class="cg-step-btn is-primary" data-q-delta="1"><span>السؤال التالي: ${esc(SOLVED_QUESTIONS[idx + 1].short)}</span><i data-lucide="chevron-left" aria-hidden="true"></i></button>`}
-        </footer>
-      </article>
-    `;
-  }
-
   function renderSolverFields(s) {
     const op = s.op;
     let extra = '';
@@ -731,333 +547,88 @@
     return extra;
   }
 
-  function renderSolverTab() {
-    const s = state.solver;
-    const res = engine.solveOperation(s.op, s, [s.px, s.py, s.pz]);
-    const ops = [
-      ['translate', 'إزاحة 3D Translation'],
-      ['scale', 'تحجيم 3D Scaling'],
-      ['fixedScale', 'تحجيم 3D حول Fixed Point'],
-      ['rz', 'دوران حول Z (Roll)'],
-      ['rx', 'دوران حول X (Pitch)'],
-      ['ry', 'دوران حول Y (Yaw)'],
-      ['shearX', 'قص 3D في اتجاه X — H_x(θ)'],
-      ['fixedRotZ', 'دوران Z حول نقطة ثابتة'],
-      ['fixedRotX', 'دوران X حول نقطة ثابتة'],
-      ['fixedRotY', 'دوران Y حول نقطة ثابتة'],
-      ['composite', 'تركيب 3D: T → Rz → S']
-    ];
+  const OPERATIONS = [
+    ['translate', 'إزاحة 3D Translation'],
+    ['scale', 'تحجيم 3D Scaling'],
+    ['fixedScale', 'تحجيم 3D حول Fixed Point'],
+    ['rz', 'دوران حول Z (Roll)'],
+    ['rx', 'دوران حول X (Pitch)'],
+    ['ry', 'دوران حول Y (Yaw)'],
+    ['shearX', 'قص 3D في اتجاه X — H_x(θ)'],
+    ['fixedRotZ', 'دوران Z حول نقطة ثابتة'],
+    ['fixedRotX', 'دوران X حول نقطة ثابتة'],
+    ['fixedRotY', 'دوران Y حول نقطة ثابتة'],
+    ['composite', 'تركيب 3D: T → Rz → S']
+  ];
 
-    return `
-      <article class="cg-calm-sheet">
-        <header class="cg-calm-head">
-          <span class="cg-calm-kicker">حاسبة مصفوفات 4×4 والمحاور ثلاثية الأبعاد (محاضرتا 9 و 10)</span>
-          <h2 class="cg-calm-title">أدخل أي نقطة (x, y, z) وشوف ضرب الصفوف في الأعمدة + المصفوفة العكسية + الرسم 3D</h2>
-        </header>
-
-        <div class="cg-preset-bar">
-          <span class="cg-preset-label">أمثلة جاهزة:</span>
-          <button type="button" class="cg-preset-btn" data-m3-preset="ry90">Ry(90°) على (1,2,3)</button>
-          <button type="button" class="cg-preset-btn" data-m3-preset="rx90">Rx(90°) على (2,3,4)</button>
-          <button type="button" class="cg-preset-btn" data-m3-preset="shear45">Hx(45°) قص (2,3,5)</button>
-          <button type="button" class="cg-preset-btn" data-m3-preset="frotZ">Fixed Rz @ (1,1,2)</button>
-          <button type="button" class="cg-preset-btn" data-m3-preset="fscale">Fixed Scale @ (1,1,1)</button>
-          <button type="button" class="cg-preset-btn" data-m3-preset="tr">T(5,-2,3) على (2,3,4)</button>
-          <button type="button" class="cg-chip-toggle" id="cg-m3-toggle-inv" aria-pressed="${s.showInverse ? 'true' : 'false'}" style="margin-right:auto">
-            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
-            <span>${s.showInverse ? 'إخفاء المصفوفة العكسية M⁻¹' : 'إظهار التحقق بـ M⁻¹'}</span>
-          </button>
-        </div>
-
-        <form id="cg-m3-solver-form" class="cg-solver-inputs">
-          <div class="cg-field" style="grid-column: span 2">
-            <label for="cg-m3-op">نوع التحويل (3D Operation)</label>
-            <select id="cg-m3-op" name="op">
-              ${ops.map(([val, lbl]) => `<option value="${val}" ${s.op === val ? 'selected' : ''}>${lbl}</option>`).join('')}
-            </select>
-          </div>
-          <div class="cg-field"><label for="cg-m3-px">x</label><input id="cg-m3-px" name="px" type="number" step="any" value="${esc(s.px)}"></div>
-          <div class="cg-field"><label for="cg-m3-py">y</label><input id="cg-m3-py" name="py" type="number" step="any" value="${esc(s.py)}"></div>
-          <div class="cg-field"><label for="cg-m3-pz">z</label><input id="cg-m3-pz" name="pz" type="number" step="any" value="${esc(s.pz)}"></div>
-          ${renderSolverFields(s)}
-          <button type="submit" class="cg-step-btn is-primary" style="min-height:42px;justify-content:center">
-            <i data-lucide="calculator" aria-hidden="true"></i><span>احسب وارسم 3D</span>
-          </button>
-        </form>
-
-        ${engine.renderSolverResultHtml(res, s.showInverse)}
-      </article>
-    `;
-  }
-
-  function renderExamTab() {
-    const idx = Math.max(0, Math.min(EXAM_BANK.length - 1, state.examIdx));
-    const item = EXAM_BANK[idx];
-    const total = EXAM_BANK.length;
-    const isAns = Object.prototype.hasOwnProperty.call(state.examAnswers, idx);
-    const chosen = state.examAnswers[idx];
-
-    let correctCount = 0;
-    EXAM_BANK.forEach((q, i) => { if (state.examAnswers[i] === q.ans) correctCount += 1; });
-
-    const numDots = EXAM_BANK.map((q, i) => {
-      let cls = '';
-      if (i === idx) cls = 'is-active';
-      else if (Object.prototype.hasOwnProperty.call(state.examAnswers, i)) cls = state.examAnswers[i] === q.ans ? 'is-done' : '';
-      return `<button type="button" class="cg-walk-dot ${cls}" data-exam-idx="${i}">${i + 1}</button>`;
-    }).join('');
-
-    const optsHtml = item.opts.map((opt, oIdx) => {
-      let cls = 'cg-quiz-opt';
-      if (isAns) {
-        if (oIdx === item.ans) cls += ' is-correct';
-        else if (oIdx === chosen) cls += ' is-wrong';
-      }
-      return `<button type="button" class="${cls}" data-exam-q="${idx}" data-exam-opt="${oIdx}" ${isAns ? 'disabled' : ''}>${esc(opt)}</button>`;
-    }).join('');
-
-    const fb = isAns
-      ? `<div class="cg-quiz-feedback ${chosen === item.ans ? 'is-correct' : 'is-wrong'}" role="status">
-          <strong>${chosen === item.ans ? 'إجابة صحيحة — عاش!' : 'إجابة غير دقيقة — راجع التفسير:'}</strong>
-          <div>${esc(item.exp)}</div>
-        </div>`
-      : '';
-
-    return `
-      <div class="cg-mastery-subbar">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-          <span class="cg-mastery-subbar-label">سؤال ${idx + 1} من ${total} — درجتك الحالية: ${correctCount} / ${total}</span>
-          <button type="button" class="cg-preset-btn" id="cg-m3-exam-reset">إعادة الاختبار</button>
-        </div>
-        <div class="cg-walk-dots">${numDots}</div>
-      </div>
-      <article class="cg-calm-sheet">
-        <div class="cg-quiz-card" style="background:var(--surface-2)">
-          <p class="cg-quiz-q" lang="en">${esc(item.q)}</p>
-          <div class="cg-quiz-opts">${optsHtml}</div>
-          ${fb}
-        </div>
-        <footer class="cg-calm-footer">
-          <button type="button" class="cg-step-btn" data-exam-delta="-1" ${idx <= 0 ? 'disabled' : ''}>
-            <i data-lucide="chevron-right" aria-hidden="true"></i><span>السؤال السابق</span>
-          </button>
-          <button type="button" class="cg-step-btn is-primary" data-exam-delta="1" ${idx >= total - 1 ? 'disabled' : ''}>
-            <span>السؤال التالي</span><i data-lucide="chevron-left" aria-hidden="true"></i>
-          </button>
-        </footer>
-      </article>
-    `;
-  }
-
-  function render() {
-    const mount = document.getElementById('cg-t3d-mount');
-    if (!mount || !engine) return;
-    const mainTabs = [
-      ['laws', 'book-open', `1. افهم قوانين 4×4 (${LAW_LESSONS.length} خطوات)`],
-      ['questions', 'list', `2. مسائل محلولة (${SOLVED_QUESTIONS.length} مسائل)`],
-      ['solver', 'calculator', '3. حاسبة ومخطط 3D'],
-      ['exam', 'help-circle', `4. اختبر نفسك (${EXAM_BANK.length} سؤالاً)`]
-    ];
-
-    let body = '';
-    if (state.tab === 'laws') body = renderLawsTab();
-    else if (state.tab === 'questions') body = renderQuestionsTab();
-    else if (state.tab === 'solver') body = renderSolverTab();
-    else body = renderExamTab();
-
-    const stats = getMasteryStats();
-    mount.innerHTML = `
-      <div class="cg-mastery-wrap">
-        <div class="cg-mastery-progress" role="status" aria-live="polite">
-          <span class="cg-mastery-prog-text">
-            <i data-lucide="check" aria-hidden="true"></i>
-            <span>تقدمك في إتقان التحويلات 3D (${stats.doneUnits} / ${stats.totalUnits} خطوة ومسألة)</span>
-          </span>
-          <div class="cg-mastery-prog-bar" aria-hidden="true"><div class="cg-mastery-prog-fill" style="width:${stats.pct}%"></div></div>
-          <span class="cg-mastery-prog-pct" lang="en">${stats.pct}%</span>
-        </div>
-        <nav class="cg-mastery-nav" role="tablist" aria-label="الأقسام الرئيسية لدليل التحويلات 3D">
-          ${mainTabs.map(([id, icon, label]) => `
-            <button type="button" role="tab" class="cg-lab-tab-btn ${state.tab === id ? 'is-active' : ''}" data-m-tab="${id}" aria-selected="${state.tab === id}">
-              <i data-lucide="${icon}" aria-hidden="true"></i><span>${label}</span>
-            </button>
-          `).join('')}
-        </nav>
-        ${body}
-      </div>
-    `;
-    refreshIcons(mount);
-  }
-
-  function init() {
-    applyFontScale();
-    syncThemeButtons();
-
-    function printCompleteBooklet() {
-      const lawsHtml = LAW_LESSONS.map((lesson, i) => `
-        <article class="cg-calm-sheet cg-print-item">
+  window.KernalStudy.startGuide({
+    id: 't3d',
+    laws: LAW_LESSONS,
+    questions: SOLVED_QUESTIONS,
+    exam: EXAM_BANK,
+    labels: {
+      topic: 'التحويلات 3D',
+      unit: 'خطوة ومسألة',
+      tabs: [
+        `1. افهم قوانين 4×4 (${LAW_LESSONS.length} خطوات)`,
+        `2. مسائل محلولة (${SOLVED_QUESTIONS.length} مسائل)`,
+        '3. حاسبة ومخطط 3D',
+        `4. اختبر نفسك (${EXAM_BANK.length} سؤالاً)`
+      ],
+      lawsHint: `امشي بالترتيب من خطوة 1 لحد ${LAW_LESSONS.length} (كل قوانين ومصفوفات محاضرتي 9 و 10):`,
+      nextLaw: (law, number) => `الخطوة ${number}: ${law.short}`,
+      afterLaws: 'فهمت القوانين! ادخل على المسائل المحلولة',
+      questionsHint: 'اختر المسألة المحلولة اللي عايز تذاكرها بالمصفوفات 4×4:',
+      questionKind: '3D WORKED PROBLEM',
+      nextQuestion: question => `السؤال التالي: ${question.short}`,
+      afterQuestions: 'جرّب أي نقطة في حاسبة 4×4',
+      wrongAnswer: 'إجابة غير دقيقة — راجع التفسير:',
+      booklet: 'الدليل الشامل لحل مسائل التحويلات الهندسية 3D',
+      lawsUnit: 'خطوات قوانين ومصفوفات 4×4',
+      questionsUnit: 'مسائل فاينل محلولة',
+      lawsSection: 'جميع القوانين والمصفوفات'
+    },
+    solver: {
+      values: {op: 'ry', px: 1, py: 2, pz: 3, tx: 5, ty: -2, tz: 3, sx: 2, sy: 3, sz: 2, xf: 1, yf: 1, zf: 1, deg: 90, showInverse: true},
+      presets: [
+        {label: 'Ry(90°) على (1,2,3)', values: {op: 'ry', px: 1, py: 2, pz: 3, deg: 90}},
+        {label: 'Rx(90°) على (2,3,4)', values: {op: 'rx', px: 2, py: 3, pz: 4, deg: 90}},
+        {label: 'Hx(45°) قص (2,3,5)', values: {op: 'shearX', px: 2, py: 3, pz: 5, deg: 45}},
+        {label: 'Fixed Rz @ (1,1,2)', values: {op: 'fixedRotZ', px: 3, py: 1, pz: 5, xf: 1, yf: 1, zf: 2, deg: 90}},
+        {label: 'Fixed Scale @ (1,1,1)', values: {op: 'fixedScale', px: 3, py: 2, pz: 4, xf: 1, yf: 1, zf: 1, sx: 2, sy: 3, sz: 2}},
+        {label: 'T(5,-2,3) على (2,3,4)', values: {op: 'translate', px: 2, py: 3, pz: 4, tx: 5, ty: -2, tz: 3}}
+      ],
+      submitLabel: 'احسب وارسم 3D',
+      html: (values, {presetsHtml, submitHtml}) => `
+        <article class="cg-calm-sheet">
           <header class="cg-calm-head">
-            <span class="cg-calm-kicker">${esc(lesson.kicker || `الخطوة ${i + 1}`)}</span>
-            <h3 class="cg-calm-title">${esc(lesson.title)}</h3>
-            ${lesson.lead ? `<p class="cg-calm-lead">${esc(lesson.lead)}</p>` : ''}
+            <span class="cg-calm-kicker">حاسبة مصفوفات 4×4 والمحاور ثلاثية الأبعاد (محاضرتا 9 و 10)</span>
+            <h2 class="cg-calm-title">أدخل أي نقطة (x, y, z) وشوف ضرب الصفوف في الأعمدة + المصفوفة العكسية + الرسم 3D</h2>
           </header>
-          ${lesson.render()}
-          ${lesson.zaitona ? `<div class="cg-zaitona-box"><span class="cg-zaitona-head">خلاصة الخطوة:</span><p>${esc(lesson.zaitona)}</p></div>` : ''}
-        </article>
-      `).join('');
-
-      const probsHtml = SOLVED_QUESTIONS.map((item, i) => {
-        const givenHtml = (item.given || []).map(g => `<span class="cg-given-chip">معطى: <strong>${esc(g)}</strong></span>`).join('');
-        return `
-          <article class="cg-calm-sheet cg-print-item">
-            <div class="cg-question-banner">
-              <div class="cg-question-banner-top">
-                <span class="cg-question-banner-tag">مسألة ${i + 1} · ${esc(item.tag)}</span>
-                <span class="cg-lab-pill" lang="en">REAL EXAM PROBLEM</span>
-              </div>
-              <p class="cg-exam-prompt-en" lang="en">${esc(item.examEn)}</p>
-              <p class="cg-exam-prompt-ar">${esc(item.examAr)}</p>
-              <div class="cg-given-strip">
-                ${givenHtml}
-                ${item.find ? `<span class="cg-given-chip is-find">المطلوب: <span lang="en" dir="ltr">${esc(item.find)}</span></span>` : ''}
-              </div>
+          <div class="cg-preset-bar">
+            <span class="cg-preset-label">أمثلة جاهزة:</span>
+            ${presetsHtml}
+            <button type="button" class="cg-chip-toggle" data-solver-toggle="showInverse" aria-pressed="${values.showInverse}" style="margin-right:auto">
+              <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+              <span>${values.showInverse ? 'إخفاء المصفوفة العكسية M⁻¹' : 'إظهار التحقق بـ M⁻¹'}</span>
+            </button>
+          </div>
+          <form class="cg-solver-inputs">
+            <div class="cg-field" style="grid-column: span 2">
+              <label for="cg-m3-op">نوع التحويل (3D Operation)</label>
+              <select id="cg-m3-op" name="op">
+                ${OPERATIONS.map(([id, label]) => `<option value="${id}" ${values.op === id ? 'selected' : ''}>${label}</option>`).join('')}
+              </select>
             </div>
-            ${item.render()}
-          </article>
-        `;
-      }).join('');
-
-      const examHtml = EXAM_BANK.map((q, i) => `
-        <article class="cg-quiz-card cg-print-exam-card">
-          <div class="cg-print-q-num" lang="en">Q${i + 1} / ${EXAM_BANK.length}</div>
-          <p class="cg-quiz-q" lang="en">${esc(q.q)}</p>
-          <div class="cg-quiz-opts">
-            ${q.opts.map((opt, j) => `<div class="cg-quiz-opt ${j === q.ans ? 'is-correct' : ''}">${j === q.ans ? '✓ ' : ''}${esc(opt)}</div>`).join('')}
-          </div>
-          <div class="cg-quiz-feedback is-correct">
-            <strong>الإجابة الصحيحة والشرح:</strong>
-            <div>${esc(q.exp || q.explain || '')}</div>
-          </div>
+            <div class="cg-field"><label for="cg-m3-px">x</label><input id="cg-m3-px" name="px" type="number" step="any" value="${esc(values.px)}"></div>
+            <div class="cg-field"><label for="cg-m3-py">y</label><input id="cg-m3-py" name="py" type="number" step="any" value="${esc(values.py)}"></div>
+            <div class="cg-field"><label for="cg-m3-pz">z</label><input id="cg-m3-pz" name="pz" type="number" step="any" value="${esc(values.pz)}"></div>
+            ${renderSolverFields(values)}
+            ${submitHtml}
+          </form>
+          ${engine.renderSolverResultHtml(engine.solveOperation(values.op, values, [values.px, values.py, values.pz]), values.showInverse)}
         </article>
-      `).join('');
-
-      document.getElementById('cg-print-booklet')?.remove();
-      const booklet = document.createElement('div');
-      booklet.id = 'cg-print-booklet';
-      booklet.className = 'cg-print-booklet';
-      booklet.innerHTML = `
-        <header class="cg-print-cover">
-          <div class="cg-print-cover-meta" lang="en">KERNAL · CS222 COMPUTER GRAPHICS · MASTERY GUIDE</div>
-          <h1>الدليل الشامل لحل مسائل التحويلات الهندسية 3D</h1>
-          <p>${LAW_LESSONS.length} خطوات قوانين ومصفوفات 4×4 · ${SOLVED_QUESTIONS.length} مسائل فاينل محلولة · ${EXAM_BANK.length} سؤال محلول ومشروح بالكامل.</p>
-        </header>
-        <section class="cg-print-section">
-          <h2 class="cg-print-section-title">القسم الأول: جميع القوانين والمصفوفات (${LAW_LESSONS.length})</h2>
-          ${lawsHtml}
-        </section>
-        <section class="cg-print-section">
-          <h2 class="cg-print-section-title">القسم الثاني: جميع مسائل الامتحان المحلولة (${SOLVED_QUESTIONS.length})</h2>
-          ${probsHtml}
-        </section>
-        <section class="cg-print-section">
-          <h2 class="cg-print-section-title">القسم الثالث: بنك الأسئلة محلول ومشروح بالكامل (${EXAM_BANK.length})</h2>
-          <div class="cg-print-exam-grid">${examHtml}</div>
-        </section>
-      `;
-      document.body.appendChild(booklet);
-      document.body.classList.add('cg-printing-booklet');
-      const cleanup = () => {
-        document.body.classList.remove('cg-printing-booklet');
-        booklet.remove();
-      };
-      window.addEventListener('afterprint', cleanup, { once: true });
-      window.setTimeout(() => window.print(), 100);
+      `
     }
-
-    document.getElementById('cg-mastery-print-btn')?.addEventListener('click', printCompleteBooklet);
-    document.getElementById('cg-font-dec')?.addEventListener('click', () => { state.fontScale -= 0.08; applyFontScale(); });
-    document.getElementById('cg-font-inc')?.addEventListener('click', () => { state.fontScale += 0.08; applyFontScale(); });
-    document.querySelectorAll('[data-theme-btn]').forEach(btn => {
-      btn.addEventListener('click', () => setTheme(btn.dataset.themeBtn));
-    });
-
-    const mount = document.getElementById('cg-t3d-mount');
-    if (!mount) return;
-
-    mount.addEventListener('change', event => {
-      if (event.target && event.target.id === 'cg-m3-op') {
-        state.solver.op = event.target.value;
-        render();
-      }
-    });
-
-    mount.addEventListener('submit', event => {
-      if (event.target && event.target.id === 'cg-m3-solver-form') {
-        event.preventDefault();
-        const fd = new window.FormData(event.target);
-        state.solver.op = String(fd.get('op') || state.solver.op);
-        ['px', 'py', 'pz', 'tx', 'ty', 'tz', 'sx', 'sy', 'sz', 'xf', 'yf', 'zf', 'deg'].forEach(k => {
-          if (fd.has(k)) {
-            const v = Number(fd.get(k));
-            if (Number.isFinite(v)) state.solver[k] = v;
-          }
-        });
-        render();
-      }
-    });
-
-    mount.addEventListener('click', event => {
-      const tabBtn = event.target.closest('[data-m-tab]');
-      if (tabBtn) { state.tab = tabBtn.dataset.mTab; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-      const lawBtn = event.target.closest('[data-law-idx]');
-      if (lawBtn) { state.lawIdx = parseInt(lawBtn.dataset.lawIdx, 10); render(); return; }
-      const lawDelta = event.target.closest('[data-law-delta]');
-      if (lawDelta) { state.lawIdx = Math.max(0, Math.min(LAW_LESSONS.length - 1, state.lawIdx + parseInt(lawDelta.dataset.lawDelta, 10))); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-      const qBtn = event.target.closest('[data-q-idx]');
-      if (qBtn) { state.qIdx = parseInt(qBtn.dataset.qIdx, 10); render(); return; }
-      const qDelta = event.target.closest('[data-q-delta]');
-      if (qDelta) { state.qIdx = Math.max(0, Math.min(SOLVED_QUESTIONS.length - 1, state.qIdx + parseInt(qDelta.dataset.qDelta, 10))); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-
-      if (event.target.closest('#cg-m3-toggle-inv')) {
-        state.solver.showInverse = !state.solver.showInverse;
-        render();
-        return;
-      }
-
-      const preset = event.target.closest('[data-m3-preset]');
-      if (preset) {
-        const id = preset.dataset.m3Preset;
-        if (id === 'ry90') { state.solver.op = 'ry'; state.solver.px = 1; state.solver.py = 2; state.solver.pz = 3; state.solver.deg = 90; }
-        else if (id === 'rx90') { state.solver.op = 'rx'; state.solver.px = 2; state.solver.py = 3; state.solver.pz = 4; state.solver.deg = 90; }
-        else if (id === 'shear45') { state.solver.op = 'shearX'; state.solver.px = 2; state.solver.py = 3; state.solver.pz = 5; state.solver.deg = 45; }
-        else if (id === 'frotZ') { state.solver.op = 'fixedRotZ'; state.solver.px = 3; state.solver.py = 1; state.solver.pz = 5; state.solver.xf = 1; state.solver.yf = 1; state.solver.zf = 2; state.solver.deg = 90; }
-        else if (id === 'tr') { state.solver.op = 'translate'; state.solver.px = 2; state.solver.py = 3; state.solver.pz = 4; state.solver.tx = 5; state.solver.ty = -2; state.solver.tz = 3; }
-        else if (id === 'fscale') { state.solver.op = 'fixedScale'; state.solver.px = 3; state.solver.py = 2; state.solver.pz = 4; state.solver.xf = 1; state.solver.yf = 1; state.solver.zf = 1; state.solver.sx = 2; state.solver.sy = 3; state.solver.sz = 2; }
-        render();
-        return;
-      }
-
-      const exIdx = event.target.closest('[data-exam-idx]');
-      if (exIdx) { state.examIdx = parseInt(exIdx.dataset.examIdx, 10); render(); return; }
-      const exDelta = event.target.closest('[data-exam-delta]');
-      if (exDelta) { state.examIdx = Math.max(0, Math.min(EXAM_BANK.length - 1, state.examIdx + parseInt(exDelta.dataset.examDelta, 10))); render(); return; }
-      if (event.target.closest('#cg-m3-exam-reset')) { state.examAnswers = {}; state.examIdx = 0; render(); return; }
-      const exOpt = event.target.closest('[data-exam-q]');
-      if (exOpt) {
-        const qi = parseInt(exOpt.dataset.examQ, 10);
-        const oi = parseInt(exOpt.dataset.examOpt, 10);
-        if (!Object.prototype.hasOwnProperty.call(state.examAnswers, qi)) { state.examAnswers[qi] = oi; render(); }
-      }
-    });
-
-    const params = new URLSearchParams(window.location.search);
-    const reqTab = params.get('tab');
-    if (reqTab && ['laws', 'questions', 'solver', 'exam'].includes(reqTab)) state.tab = reqTab;
-
-    render();
-    refreshIcons(document.body);
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  });
 })();

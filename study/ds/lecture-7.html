@@ -2,18 +2,15 @@
 <html data-study-shell lang="ar" dir="rtl">
 <head>
   <script src="../../js/shared/storage.js"></script>
-  <script src="../../js/theme.js"></script>
+  <script src="../../js/shared/theme.js"></script>
   <meta charset="UTF-8" />
-  <!-- Vercel Web Analytics -->
-  <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-  </script>
-  <script defer src="../../js/analytics.js"></script>
+  <script defer src="../../js/shared/analytics.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>المحاضرة السابعة — هيكل بيانات الشجرة (Tree Data Structure) | وضع القراءة الذكي</title>
   <link href="../../css/fonts/study/6573cd97ac50.css" rel="stylesheet">
   <link rel="stylesheet" href="lecture-7.css">
   <link rel="stylesheet" href="../../css/fonts/fonts.css">
+  <link rel="stylesheet" href="../../css/palette.css">
   <link rel="stylesheet" href="../../css/study-shell.css">
   <style>
     :root {
@@ -288,8 +285,10 @@
       display: block;
     }
   </style>
+  <link rel="stylesheet" href="../../css/study-theme.css">
+  <script defer src="../../js/shared/mode-button.js"></script>
 </head>
-<body id="trees-lesson" class="p-4 sm:p-6 lg:p-10 flex flex-col justify-between min-h-screen">
+<body data-page="reader" data-course="ds" id="trees-lesson" class="p-4 sm:p-6 lg:p-10 flex flex-col justify-between min-h-screen">
 
   <div id="toc-backdrop" aria-hidden="true"></div>
 
@@ -316,51 +315,30 @@
   <!-- Main Container -->
   <main class="reading-container w-full space-y-6">
 
-    <!-- Top Navigation Bar -->
-    <nav class="flex flex-wrap items-center justify-between gap-3 py-3 px-5 rounded-2xl reading-card !mb-4 border">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-800 flex items-center justify-center font-black text-lg border border-amber-500/30">
-          L7
-        </div>
-        <div>
-          <span class="text-xs text-amber-800 font-bold block">هياكل البيانات والخوارزميات <bdi dir="ltr" lang="en">(CS213)</bdi></span>
-          <h2 class="text-sm sm:text-base font-extrabold text-[var(--text-main)]">المحاضرة السابعة: الأشجار <bdi dir="ltr" lang="en">(Tree Data Structure)</bdi></h2>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-open-toc" type="button" class="reader-button">
-          <span>📑 الفهرس</span>
-        </button>
-        <a href="index.html" class="reader-button">
-          <span>فهرس المادة</span>
-        </a>
-        <a href="../../subject.html?id=data-structure" class="reader-button">
-          <span>بوابة المادة</span>
-        </a>
-      </div>
-    </nav>
-
     <!-- Reading Progress Bar -->
     <div class="w-full bg-slate-200 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden sticky top-2 z-50">
       <div id="readingProgressBar" class="bg-gradient-to-r from-amber-500 to-orange-500 h-full w-0 transition-all duration-150"></div>
     </div>
 
-    <!-- Reading Mode Customization Toolbar -->
-    <header id="mainReadingHeader" class="reading-card reader-toolbar">
-      <div class="reader-control-group" role="group" aria-label="حجم الخط" dir="ltr">
-        <button id="btnFontDec" type="button" class="reader-button" aria-label="تصغير الخط">A−</button>
-        <span id="fontSizeLabel" class="reader-font-value">100%</span>
-        <button id="btnFontInc" type="button" class="reader-button" aria-label="تكبير الخط">A+</button>
+    <header id="mainReadingHeader" class="reader-toolbar">
+      <div class="reader-top-content">
+        <h2 class="reader-title-text">المحاضرة السابعة: الأشجار <bdi dir="ltr" lang="en">(Tree Data Structure)</bdi></h2>
+        <div class="reader-inline-actions">
+          <button type="button" id="btn-open-toc" title="فهرس المحاضرة" aria-controls="sidebar-toc" aria-expanded="false">
+            <svg class="paper-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm11 0h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM5 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Zm11 0h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Z"/></svg>
+            <span>الفهرس</span>
+          </button>
+          <div class="reader-scale" role="group" aria-label="حجم الخط" dir="ltr">
+            <button type="button" id="btnFontDec" aria-label="تصغير الخط">A−</button>
+            <span id="fontSizeLabel">100%</span>
+            <button type="button" id="btnFontInc" aria-label="تكبير الخط">A+</button>
+          </div>
+          <button type="button" id="btnLineSpacing">تباعد: مريح جداً</button>
+        </div>
+        <div class="reader-related">
+          <a href="index.html">فهرس المادة</a>
+        </div>
       </div>
-
-      <div class="reader-control-group" role="group" aria-label="المظهر">
-        <button id="btnThemeWhite" type="button" class="reader-button">فاتح</button>
-        <button id="btnThemeDark" type="button" class="reader-button">داكن</button>
-        <button id="btnThemeSepia" type="button" class="reader-button">قراءة</button>
-      </div>
-
-      <button id="btnLineSpacing" type="button" class="reader-button">تباعد: مريح جداً</button>
     </header>
 
     <!-- Hero Introduction -->
@@ -1437,18 +1415,6 @@ int main() {
       }
     });
 
-    document.getElementById("btnThemeSepia").addEventListener("click", () => {
-      document.body.classList.remove("theme-white", "theme-dark");
-    });
-    document.getElementById("btnThemeWhite").addEventListener("click", () => {
-      document.body.classList.remove("theme-dark");
-      document.body.classList.add("theme-white");
-    });
-    document.getElementById("btnThemeDark").addEventListener("click", () => {
-      document.body.classList.remove("theme-white");
-      document.body.classList.add("theme-dark");
-    });
-
     // Quiz category filters
     document.querySelectorAll(".quiz-filter-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -1478,10 +1444,10 @@ int main() {
     renderQuiz();
   </script>
   <script src="../../js/shared/study-state.js"></script>
-  <script src="../../js/study-modules.js"></script>
-  <script src="../../js/study-session.js"></script>
+  <script src="../../js/data/study-modules.js"></script>
+  <script src="../../js/study/study-session.js"></script>
   <script src="lecture-7.js"></script>
-  <script src="../../js/study-shell.js"></script>
+  <script src="../../js/study/study-shell.js"></script>
   <script src="../../js/shared/quiz-choices.js"></script>
 </body>
 </html>

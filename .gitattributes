@@ -29,7 +29,9 @@
 *.pdf binary
 *.pptx binary
 
-# Preserve upstream renderer bytes; hide generated vendor sources in GitHub's diff.
-js/vendor/three/*.js -text linguist-vendored=true -whitespace
-js/vendor/mermaid/*.js -text linguist-vendored=true -whitespace
+# Generated or third-party files stay out of GitHub's diffs and language statistics.
+js/vendor/** linguist-vendored=true
+js/data/generated/** linguist-generated=true
+css/tailwind.css linguist-generated=true
+css/study/** linguist-generated=true
 css/fonts/study/*-OFL.txt -whitespace

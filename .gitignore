@@ -1,28 +1,24 @@
-# Logs and temp files
+# Dependencies and generated output
+node_modules/
+dist/
+coverage/
+test-results/
+.vercel
 *.log
 *.tmp
-node_modules/
-test-results/
-coverage/
 
-# Generated design captures and local diagnostics (keep the design-system source).
-.impeccable/review*/
-push_err.txt
-push_out.txt
-
-# Generated data dumps
-tools/db_lec2_slides_text.txt
-tools/lecture3_payload.json
-tools/apply_workflow_fix.js
-tools/create_test_drive_wf.js
-
-# Raw presentations (slides images are tracked in materials/slides/)
-materials/*.ppt
-
-.vercel
-dist/
+# Private settings
 .env*
 
-# Local demo videos and marketing assets
+# Separate working copies of this repository
+.worktrees/
+
+# Generated design captures (the design notes themselves are kept)
+.impeccable/review*/
+
+# Original presentations; their slides are tracked as pictures in materials/slides/
+materials/*.ppt
+
+# Local videos and marketing files
 *.mp4
 linkedin-assets/

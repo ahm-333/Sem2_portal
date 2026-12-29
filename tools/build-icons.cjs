@@ -1,36 +1,63 @@
-// Keep Lucide's official SVG renderer and only ship icons used by runtime sources.
+/* Bundles only the Lucide icons that the site can show, as js/vendor/lucide.min.js. */
 const fs = require('node:fs');
 const path = require('node:path');
 const {buildSync} = require('esbuild');
-function sources(dir) {
-  return fs.readdirSync(dir, {withFileTypes: true})
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .flatMap(entry => {
-      if (entry.name === 'vendor') return [];
-      const file = path.join(dir, entry.name);
-      return entry.isDirectory() ? sources(file) : /\.(?:js|html)$/.test(file) ? [file] : [];
-    });
+
+const OUTPUT = 'js/vendor/lucide.min.js';
+
+function filesIn(directory, pattern) {
+  return fs.readdirSync(directory, {withFileTypes: true, recursive: true})
+    .filter(entry => entry.isFile() && pattern.test(entry.name))
+    .map(entry => path.join(entry.parentPath, entry.name));
 }
+
+// A page's scripts, including the files its config names and loads on demand.
+function scriptsOf(page) {
+  const folder = path.dirname(page);
+  const found = new Set();
+  const visit = (text, pattern) => {
+    for (const [, name] of text.matchAll(pattern)) {
+      const file = path.resolve(folder, name);
+      if (found.has(file) || !fs.existsSync(file)) continue;
+      found.add(file);
+      visit(fs.readFileSync(file, 'utf8'), /'([\w./-]+\.js)'/g);
+    }
+  };
+  visit(fs.readFileSync(page, 'utf8'), /<script[^>]*\bsrc="([^"?]+)/g);
+  return [...found];
+}
+
+function iconSources(root) {
+  const pages = [
+    path.join(root, 'index.html'),
+    path.join(root, 'subject.html'),
+    ...filesIn(path.join(root, 'study'), /\.html$/)
+  ].filter(page => fs.readFileSync(page, 'utf8').includes('vendor/lucide.min.js'));
+  return new Set([...pages, ...pages.flatMap(scriptsOf)].filter(file => !/[\\/](?:vendor|generated)[\\/]/.test(file)));
+}
+
 function buildIcons(root) {
   const available = require('lucide').icons;
   const names = new Set();
-  // Include string literals, so dynamically selected course/action icons are covered too.
-  for (const file of ['index.html', 'subject.html', 'study/cg/lesson.html', 'study/cg/lesson.js', 'study/cg/line-mastery.html', 'study/cg/line-mastery.js', 'study/cg/circle-mastery.html', 'study/cg/circle-mastery.js', 'study/cg/transform-2d-lab.js', 'study/cg/transform-2d-mastery.html', 'study/cg/transform-2d-mastery.js', 'study/cg/transform-3d-lab.js', 'study/cg/transform-3d-mastery.html', 'study/cg/transform-3d-mastery.js', 'study/cg/summary.html', 'study/cg/summary.js', 'study/cg/quiz.html', 'study/cg/quiz.js', 'study/ds/lesson.html', 'study/ds/lesson.js', 'study/ds/codes.html', 'study/ds/codes.js', 'study/ds/codes-diagrams.js', 'study/ds/quiz.html', 'study/ds/quiz.js', 'study/ds/quiz-data-adapter.js', 'study/ds/quiz-data-extra.js', 'study/ds/quiz-diagrams.js', ...sources(path.join(root, 'js'))].map(file => path.resolve(root, file)).filter(file => fs.existsSync(file))) {
-    const text = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
-    for (const [name] of text.matchAll(/\b[a-z]+(?:-[a-z0-9]+)*\b/g)) {
-      const exported = name.replace(/(^|-)(\w)/g, (_, prefix, letter) => letter.toUpperCase());
-      if (available[exported]) names.add(exported);
+  // Icon names also travel through data and variables, so every word is compared with the icon list.
+  for (const file of iconSources(root)) {
+    for (const [word] of fs.readFileSync(file, 'utf8').matchAll(/\b[a-z]+(?:-[a-z0-9]+)*\b/g)) {
+      const name = word.replace(/(^|-)(\w)/g, (_, dash, letter) => letter.toUpperCase());
+      if (available[name]) names.add(name);
     }
   }
-  const icons = [...names].sort();
-  const contents = `import {createIcons as render, ${icons.join(',')}} from 'lucide';
-    const icons={${icons.join(',')}};
-    export function createIcons(options={}) {render({icons,...options});}
-    export {icons};`;
-  const outFile = path.join(root, 'js/vendor/lucide.min.js');
-  fs.mkdirSync(path.dirname(outFile), {recursive: true});
+  const icons = [...names].sort().join(',');
+  const outfile = path.join(root, OUTPUT);
+  fs.mkdirSync(path.dirname(outfile), {recursive: true});
   buildSync({
-    stdin: {contents, resolveDir: path.resolve(__dirname, '..'), sourcefile: 'portal-icons.mjs'},
+    stdin: {
+      contents: `import {createIcons as render, ${icons}} from 'lucide';
+        const icons = {${icons}};
+        export function createIcons(options = {}) { render({icons, ...options}); }
+        export {icons};`,
+      resolveDir: path.resolve(__dirname, '..'),
+      sourcefile: 'portal-icons.mjs'
+    },
     bundle: true,
     format: 'iife',
     globalName: 'lucide',
@@ -39,8 +66,9 @@ function buildIcons(root) {
     minify: true,
     charset: 'utf8',
     legalComments: 'eof',
-    outfile: outFile
+    outfile
   });
-  console.log(`Lucide: ${icons.length} runtime icons, ${fs.statSync(outFile).size} bytes`);
+  console.log(`Icons: ${names.size} from Lucide, ${fs.statSync(outfile).size} bytes`);
 }
+
 module.exports = {buildIcons};

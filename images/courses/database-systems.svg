@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2.3051 0 140.61 122" fill="black" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <filter id="soft" x="-80%" y="-180%" width="260%" height="460%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <filter id="contact" x="-90%" y="-175%" width="280%" height="450%">
+      <feGaussianBlur stdDeviation="1.9"/>
+    </filter>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0.000" stop-color="#179489"/>
+      <stop offset="0.250" stop-color="#67ebcf"/>
+      <stop offset="0.500" stop-color="#22bdad"/>
+      <stop offset="0.750" stop-color="#16a39c"/>
+      <stop offset="1.000" stop-color="#04736f"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0.000" stop-color="#c4ffed"/>
+      <stop offset="0.500" stop-color="#62e2c1"/>
+      <stop offset="1.000" stop-color="#39c6af"/>
+    </linearGradient>
+    <linearGradient id="core" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0.000" stop-color="#d6fff9"/>
+      <stop offset="1.000" stop-color="#7ef5d3"/>
+    </linearGradient>
+    <linearGradient id="bottom" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0.000" stop-color="#115958"/>
+      <stop offset="1.000" stop-color="#217e73"/>
+    </linearGradient>
+    <linearGradient id="check" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0.000" stop-color="#fff7be"/>
+      <stop offset="0.500" stop-color="#ffbc4e"/>
+      <stop offset="1.000" stop-color="#ff982e"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="68" cy="103" rx="39" ry="6.8" fill="#138575" opacity=".19" filter="url(#soft)"/>
+  <ellipse cx="68" cy="102" rx="29.6" ry="3.5" fill="#138575" opacity=".15" filter="url(#contact)"/>
+  <g transform="translate(25 69)">
+    <path d="M4 15v8a35 12 0 0 0 70 0v-9Z" fill="url(#bottom)"/>
+    <path d="M0 0V15a39 13 0 0 0 78 0V0Z" fill="url(#wall)"/>
+    <ellipse cx="39" cy="0" rx="39" ry="13" fill="url(#top)" stroke="#acffef" stroke-width="1.3"/>
+    <path d="M9 15Q12 17 20 18" fill="none" stroke="#cafff1" stroke-width="2.7"/>
+    <circle cx="58" cy="18" r="2.1" fill="#ffec8e"/>
+    <circle cx="65" cy="16" r="2.1" fill="#d3ffed"/>
+  </g>
+  <g transform="translate(25 49)">
+    <path d="M4 15v8a35 12 0 0 0 70 0v-9Z" fill="url(#bottom)"/>
+    <path d="M0 0V15a39 13 0 0 0 78 0V0Z" fill="url(#wall)"/>
+    <ellipse cx="39" cy="0" rx="39" ry="13" fill="url(#top)" stroke="#acffef" stroke-width="1.3"/>
+    <path d="M9 15Q12 17 20 18" fill="none" stroke="#cafff1" stroke-width="2.7"/>
+    <circle cx="58" cy="18" r="2.1" fill="#ffec8e"/>
+    <circle cx="65" cy="16" r="2.1" fill="#d3ffed"/>
+  </g>
+  <g transform="translate(25 29)">
+    <path d="M4 15v8a35 12 0 0 0 70 0v-9Z" fill="url(#bottom)"/>
+    <path d="M0 0V15a39 13 0 0 0 78 0V0Z" fill="url(#wall)"/>
+    <ellipse cx="39" cy="0" rx="39" ry="13" fill="url(#top)" stroke="#acffef" stroke-width="1.3"/>
+    <path d="M9 15Q12 17 20 18" fill="none" stroke="#cafff1" stroke-width="2.7"/>
+    <circle cx="58" cy="18" r="2.1" fill="#ffec8e"/>
+    <circle cx="65" cy="16" r="2.1" fill="#d3ffed"/>
+  </g>
+  <ellipse cx="64" cy="29" rx="27" ry="8" fill="none" stroke="#f4fffb" stroke-width="1.4" opacity=".8"/>
+  <ellipse cx="64" cy="29" rx="13" ry="3.6" fill="url(#core)"/>
+  <g transform="rotate(-12 98 85)">
+    <circle cx="97" cy="86" r="19.4" fill="#d87b20"/>
+    <circle cx="99" cy="84" r="19.4" fill="url(#check)" stroke="#ffe795" stroke-width="1.3"/>
+    <path d="M90 84L96 90L108 78" fill="none" stroke="white" stroke-width="4.6"/>
+  </g>
+  <path transform="translate(113 29) scale(0.600)" d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12Z" fill="#58ceb6"/>
+  <circle cx="17" cy="46" r="3" fill="#7fdbcf"/>
+</svg>

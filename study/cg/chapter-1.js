@@ -282,15 +282,6 @@
     }
   }
 
-  function setGraphicsBreadcrumb() {
-    // The shared shell does not register Graphics until the catalog wiring change.
-    const breadcrumb = document.querySelector('.study-portal-bar nav a');
-    if (!breadcrumb) return;
-    document.documentElement.dataset.studyCourse = 'computer-graphics';
-    breadcrumb.href = '../../subject.html?id=computer-graphics&kind=lectures';
-    breadcrumb.textContent = 'الرسم بالحاسوب';
-  }
-
   function initToolbarScrollOffset() {
     const toolbar = document.getElementById('mainReadingHeader');
     if (!toolbar) return;
@@ -303,7 +294,6 @@
 
   // 8. INITIALIZATION
   document.addEventListener('DOMContentLoaded', function () {
-    setGraphicsBreadcrumb();
     initToolbarScrollOffset();
     loadSavedAnswers();
     renderAllQuizzes();

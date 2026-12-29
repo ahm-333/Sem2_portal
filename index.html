@@ -1,319 +1,106 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark" class="dark">
+<html lang="ar-EG" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <!-- Vercel Web Analytics -->
-  <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-  </script>
-  <script defer src="js/analytics.js"></script>
-  <!-- Publish the completed shell in one paint. With JavaScript disabled the static fallback stays visible. -->
-  <style>html.portal-booting body>main,html.portal-booting body>footer{visibility:hidden}</style>
-  <script>
-    document.documentElement.classList.add('portal-booting');
-    document.addEventListener('DOMContentLoaded', function () {
-      requestAnimationFrame(function () { document.documentElement.classList.remove('portal-booting'); });
-    }, {once:true});
-  </script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kernal — The core of every study</title>
-  <!-- Favicon & App Icons -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>كيرنال | من المحاضرة للامتحان</title>
+  <meta name="description" content="سلايدات الدكتور وشيتات السكاشن، ومعاهم الشرح والكويزات وامتحانات السنين اللي فاتت.">
+  <meta name="theme-color" content="#edf6f3">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
   <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png?v=2">
   <link rel="shortcut icon" href="favicon.ico?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
   <link rel="manifest" href="site.webmanifest?v=2">
   <meta name="apple-mobile-web-app-title" content="Kernal">
+
+  <!-- The display mode is set before the page is painted -->
   <script src="js/shared/storage.js"></script>
-  <script src="js/theme.js?v=1792424832344"></script>
-  
-  <!-- Local A1 font; no required font CDN. -->
+  <script src="js/shared/theme.js"></script>
+
   <link rel="preload" href="css/fonts/alexandria-0.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="css/fonts/alexandria-3.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/fonts/fonts.css">
-  
-  <!-- Prebuilt assets keep layout and icons available without a CDN. -->
-  <link rel="stylesheet" href="css/tailwind.css">
+  <link rel="stylesheet" href="css/palette.css">
+  <link rel="stylesheet" href="css/portal/base.css">
+  <link rel="stylesheet" href="css/portal/frame.css">
+  <link rel="stylesheet" href="css/portal/home.css">
+  <link rel="stylesheet" href="css/portal/study.css">
+  <link rel="stylesheet" href="css/portal/schedule.css">
+  <link rel="stylesheet" href="css/portal/course.css">
+  <link rel="stylesheet" href="css/portal/course-entries.css">
+  <link rel="stylesheet" href="css/portal/dialogs.css">
+  <link rel="stylesheet" href="css/portal/tools.css">
+  <link rel="stylesheet" href="css/portal/expected-questions.css">
+  <link rel="stylesheet" href="css/portal/lesson-reader.css">
+  <link rel="stylesheet" href="css/portal/windows.css">
+
+  <!-- Content -->
+  <script defer src="js/data/courses-data.js"></script>
+  <script defer src="js/data/course-power-data.js"></script>
+  <script defer src="js/data/course-settings.js"></script>
+  <script defer src="js/data/schedule-data.js"></script>
+  <script defer src="js/data/study-modules.js"></script>
+  <script defer src="js/data/generated/study-catalog.js"></script>
+  <script defer src="js/data/file-previews.js"></script>
+  <script defer src="js/data/notifications.js"></script>
+  <script defer src="js/data/study-guide.js"></script>
+
+  <!-- Services -->
+  <script defer src="js/shared/analytics.js"></script>
   <script defer src="js/vendor/lucide.min.js"></script>
-
-  <!-- التنسيقات المخصصة والأوضاع الثلاثة -->
-  <link rel="stylesheet" href="css/style.css?v=1792424832344">
-  <link rel="stylesheet" href="css/a1.css">
-  <link rel="stylesheet" href="css/a1-journey.css">
-  <link rel="stylesheet" href="css/studio.css">
-  <link rel="stylesheet" href="css/studio-motion.css">
-  <link rel="stylesheet" href="css/studio-atlas.css">
-  <link rel="stylesheet" href="css/course-power-tools.css">
-  <link rel="stylesheet" href="css/kernal-v2.css">
-</head>
-<body class="a1 studio min-h-screen flex flex-col" data-page="home">
-  <div class="kernal-scroll-thread" aria-hidden="true"><span class="kernal-scroll-thread-fill" id="kernal-scroll-fill"></span></div>
-  <a class="a1-skip" href="#main-content">تخطّي إلى المحتوى</a>
-  <header class="a1-navbar studio-topbar" aria-label="التنقل الرئيسي">
-  <a href="index.html" class="a1-brand"><span class="a1-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 7.5V24.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M22.5 8L12.8 16L22.5 24" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="19.5" y="13.8" width="4.4" height="4.4" rx="1" transform="rotate(45 21.7 16)" fill="var(--accent)"/></svg></span><span><strong lang="en">Kernal</strong><small lang="en">The core of every study</small></span></a>
-  <div class="studio-topbar-title"><i data-lucide="graduation-cap" aria-hidden="true"></i><span>الفرقة الثانية — الترم الأول <span class="studio-dot">/</span> الذكاء الاصطناعي</span></div>
-  <nav class="kernal-top-nav" aria-label="الأقسام الرئيسية">
-    <a href="#top" data-studio-nav="#top" aria-current="page"><span>الرئيسية</span></a>
-    <a href="#courses-section" data-studio-nav="#courses-section"><span>المواد</span></a>
-    <a href="#schedule-section" data-studio-nav="#schedule-section"><span>الجدول</span></a>
-  </nav>
-  <div class="a1-header-actions">
-    <button data-open-profile-modal class="a1-profile" title="تغيير مجموعتك أو سكشنك"><span class="student-profile-badge">B1 · س1</span><i data-lucide="chevron-down" aria-hidden="true"></i></button>
-    <div class="a1-theme-options" role="group" aria-label="وضع العرض"><button data-theme-btn="light" aria-label="الوضع النهاري" title="الوضع النهاري"><i data-lucide="sun" aria-hidden="true"></i></button><button data-theme-btn="dark" aria-label="الوضع الليلي" title="الوضع الليلي"><i data-lucide="moon" aria-hidden="true"></i></button><button data-theme-btn="reading" aria-label="وضع القراءة" title="وضع القراءة"><i data-lucide="book-open" aria-hidden="true"></i></button></div>
-    <button id="cycle-theme-btn" class="a1-theme-cycle" aria-label="تبديل وضع العرض"><i data-lucide="sun" aria-hidden="true"></i></button>
-  </div>
-</header>
-  <main id="main-content" tabindex="-1">
-    <div id="study-save-status" class="study-save-status" role="status" aria-live="polite" hidden></div>
-    <section id="top" class="a1-welcome studio-welcome kernal-welcome">
-      <div class="kernal-hero">
-        <div class="kernal-hero-grid">
-          <div class="kernal-hero-copy">
-            <div class="kernal-eyebrow"><span class="kernal-eyebrow-dot" aria-hidden="true"></span><span>كلية الحاسبات والذكاء الاصطناعي • جامعة الزقازيق</span></div>
-            <h1 class="kernal-hero-title">
-              ابدأ مذاكرتك على طول،<br>
-              <span class="kernal-em">سيب التنظيم علينا.</span>
-            </h1>
-            <p class="kernal-hero-desc">
-              مواد الفرقة التانية كلها قدّامك؛ ملفات الدكاترة، شرح تفاعلي ومسائل، فيديوهات، ملخصات، وكويزات وامتحانات سابقة على قد مادتك ومجموعتك.
-            </p>
-            <a href="#courses-section" class="kernal-hero-cta"><span>ابدأ المذاكرة الآن</span><i data-lucide="arrow-left" aria-hidden="true"></i></a>
-            <div class="kernal-trust-strip" aria-label="مميزات المنصة">
-              <span><i class="kernal-trust-dot" aria-hidden="true"></i>ملفات وسلايدات الدكاترة</span>
-              <span><i class="kernal-trust-dot" aria-hidden="true"></i>شرح تفاعلي وورش مسائل وملخصات</span>
-              <span><i class="kernal-trust-dot" aria-hidden="true"></i>فيديوهات وكويزات وامتحانات سابقة</span>
-            </div>
-          </div>
-
-          <div class="kernal-ruler-col" data-kernal-ruler>
-            <div class="kernal-ruler-stage">
-              <article class="kernal-ruler-card" aria-live="polite">
-                <div class="kernal-ruler-card-top">
-                  <span class="kernal-ruler-tag" data-ruler-tag lang="en">01 · LECTURE FILES</span>
-                  <span class="kernal-ruler-icon" data-ruler-icon aria-hidden="true"><i data-lucide="file-text"></i></span>
-                </div>
-                <h2 data-ruler-title>ملفات الدكتور</h2>
-                <p data-ruler-desc>محاضرات وسلايدات الدكاترة الرسمية مرتّبة حسب مادتك ومجموعتك مع المعاينة والتحميل المباشر.</p>
-                <div class="kernal-ruler-bar" aria-hidden="true"><span class="kernal-ruler-bar-fill" data-ruler-fill style="width:17%"></span></div>
-              </article>
-
-              <div class="kernal-ruler-rail" role="tablist" aria-label="أركان منصة كيرنال">
-                <button type="button" class="kernal-ruler-stop" role="tab" aria-selected="true" tabindex="0" data-ruler-stop="0">
-                  <span class="kernal-ruler-dot" aria-hidden="true"></span>
-                  <span>
-                    <strong class="kernal-stop-label-full">ملفات الدكتور</strong>
-                    <strong class="kernal-stop-label-short">ملفات</strong>
-                    <small class="kernal-stop-num" lang="en">01</small>
-                  </span>
-                </button>
-                <button type="button" class="kernal-ruler-stop" role="tab" aria-selected="false" tabindex="-1" data-ruler-stop="1">
-                  <span class="kernal-ruler-dot" aria-hidden="true"></span>
-                  <span>
-                    <strong class="kernal-stop-label-full">شرح تفاعلي ومسائل</strong>
-                    <strong class="kernal-stop-label-short">شرح</strong>
-                    <small class="kernal-stop-num" lang="en">02</small>
-                  </span>
-                </button>
-                <button type="button" class="kernal-ruler-stop" role="tab" aria-selected="false" tabindex="-1" data-ruler-stop="2">
-                  <span class="kernal-ruler-dot" aria-hidden="true"></span>
-                  <span>
-                    <strong class="kernal-stop-label-full">فيديوهات الشرح</strong>
-                    <strong class="kernal-stop-label-short">فيديو</strong>
-                    <small class="kernal-stop-num" lang="en">03</small>
-                  </span>
-                </button>
-                <button type="button" class="kernal-ruler-stop" role="tab" aria-selected="false" tabindex="-1" data-ruler-stop="3">
-                  <span class="kernal-ruler-dot" aria-hidden="true"></span>
-                  <span>
-                    <strong class="kernal-stop-label-full">ملخصات الفصول</strong>
-                    <strong class="kernal-stop-label-short">ملخصات</strong>
-                    <small class="kernal-stop-num" lang="en">04</small>
-                  </span>
-                </button>
-                <button type="button" class="kernal-ruler-stop" role="tab" aria-selected="false" tabindex="-1" data-ruler-stop="4">
-                  <span class="kernal-ruler-dot" aria-hidden="true"></span>
-                  <span>
-                    <strong class="kernal-stop-label-full">كويزات وامتحانات</strong>
-                    <strong class="kernal-stop-label-short">امتحانات</strong>
-                    <small class="kernal-stop-num" lang="en">05</small>
-                  </span>
-                </button>
-                <button type="button" class="kernal-ruler-stop" role="tab" aria-selected="false" tabindex="-1" data-ruler-stop="5">
-                  <span class="kernal-ruler-dot" aria-hidden="true"></span>
-                  <span>
-                    <strong class="kernal-stop-label-full">جدولك الأسبوعي</strong>
-                    <strong class="kernal-stop-label-short">جدولك</strong>
-                    <small class="kernal-stop-num" lang="en">06</small>
-                  </span>
-                </button>
-              </div>
-            </div>
-
-            <div class="kernal-stepper" aria-label="التنقل بين أركان المنصة">
-              <button type="button" class="kernal-stepper-btn" data-ruler-prev aria-label="الركن السابق"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
-              <span data-ruler-counter>01 / 06</span>
-              <div class="kernal-step-dots" aria-hidden="true">
-                <button type="button" class="kernal-step-dot" data-ruler-dot="0" aria-selected="true" tabindex="-1"></button>
-                <button type="button" class="kernal-step-dot" data-ruler-dot="1" aria-selected="false" tabindex="-1"></button>
-                <button type="button" class="kernal-step-dot" data-ruler-dot="2" aria-selected="false" tabindex="-1"></button>
-                <button type="button" class="kernal-step-dot" data-ruler-dot="3" aria-selected="false" tabindex="-1"></button>
-                <button type="button" class="kernal-step-dot" data-ruler-dot="4" aria-selected="false" tabindex="-1"></button>
-                <button type="button" class="kernal-step-dot" data-ruler-dot="5" aria-selected="false" tabindex="-1"></button>
-              </div>
-              <button type="button" class="kernal-stepper-btn" data-ruler-next aria-label="الركن التالي"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
-            </div>
-          </div>
-        </div>
-
-        <div class="kernal-hero-foot">
-          <a href="#courses-section"><span>استكشف المواد الدراسية</span><i data-lucide="arrow-down" aria-hidden="true"></i></a>
-          <code lang="en">KERNAL · ZAGAZIG UNIVERSITY</code>
-        </div>
-      </div>
-      <div id="studio-resume" hidden></div>
-    </section>
-    <section id="courses-section" class="studio-courses">
-      <div class="studio-section-heading">
-        <div>
-          <span class="kernal-sec-kicker" lang="en">01 · YOUR COURSES</span>
-          <h2>المواد الدراسية</h2>
-          <p>اختار مادتك وادخل مباشرة على المحاضرات أو الشرح التفاعلي أو الكويزات.</p>
-        </div>
-        <span id="results-count" aria-live="polite">6 مواد متاحة</span>
-      </div>
-      <div class="studio-course-tools"><div class="studio-input"><i data-lucide="search" aria-hidden="true"></i><input id="search-input" type="search" placeholder="دور باسم المادة أو الكود…" aria-label="البحث في المواد والمحاضرات"><button id="clear-search" class="hidden" aria-label="مسح البحث"><i data-lucide="x" aria-hidden="true"></i></button></div><div class="studio-course-filters"><button class="filter-chip active-chip" data-filter="all">كل المواد</button><button class="filter-chip" data-filter="CS">علوم حاسب</button><button class="filter-chip" data-filter="IS">نظم معلومات</button><button class="filter-chip" data-filter="General">مهارات عامة</button></div></div>
-      <div id="courses-grid"></div>
-      <div id="no-results" class="hidden studio-empty"><i data-lucide="search-x" aria-hidden="true"></i><h3>مفيش مادة بالاسم ده</h3><p>جرّب اسم المادة بالعربي أو بالإنجليزي، أو كودها.</p><button id="studio-reset-courses" class="studio-button">عرض كل المواد</button></div>
-    </section>
-    <section id="studio-continue" hidden aria-labelledby="continue-title"><div class="studio-page-heading"><h1 id="continue-title">كمّل رحلتك</h1><p>الشرح اللي بدأت فيه، في انتظارك.</p></div><div id="continue-results"></div></section>
-    <section id="schedule-section">
-      <div class="a1-schedule-header">
-        <div>
-          <span class="kernal-sec-kicker" lang="en">02 · WEEKLY SCHEDULE</span>
-          <h2 class="a1-schedule-title">
-            جدول <span id="schedule-target-label">مجموعة B1 • سكشن 1</span>
-          </h2>
-          <p class="a1-schedule-subtitle">أقرب موعد قدّام عينك، وتبديل نظيف بين أيامك الفعلية فقط بدون زحمة الأيام الفاضية.</p>
-        </div>
-
-        <div class="kernal-schedule-actions">
-          <button type="button" id="kernal-print-schedule-btn" class="kernal-print-btn" title="طباعة الجدول الأسبوعي بالألوان أو حفظه PDF" aria-label="طباعة الجدول الأسبوعي بالألوان">
-            <i data-lucide="printer" aria-hidden="true"></i>
-            <span>طباعة الجدول</span>
-          </button>
-          <button type="button" data-open-profile-modal class="a1-schedule-change-btn" title="تغيير المجموعة أو السكشن" aria-label="تغيير المجموعة أو السكشن">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4" aria-hidden="true"></i>
-            <span>تغيير المجموعة أو السكشن</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="glass-panel a1-schedule-shell border relative overflow-hidden">
-        <!-- حاوية الأيام والجدول -->
-        <div id="weekly-schedule-grid" class="kernal-schedule-list">
-          <!-- يتم الملء ديناميكياً بواسطة app.js -->
-        </div>
-      </div>
-    </section>
-  </main>
-  <footer class="studio-footer kernal-footer" aria-label="تذييل المنصة">
-    <div class="studio-footer-container">
-      <div class="kernal-footer-grid">
-        <div class="kernal-footer-brand-col">
-          <a href="index.html#top" class="a1-brand">
-            <span class="a1-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 7.5V24.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M22.5 8L12.8 16L22.5 24" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="19.5" y="13.8" width="4.4" height="4.4" rx="1" transform="rotate(45 21.7 16)" fill="var(--accent)"/></svg></span>
-            <span>
-              <strong lang="en">Kernal</strong>
-              <small lang="en">The core of every study</small>
-            </span>
-          </a>
-          <p class="kernal-footer-desc">
-            مساحتك الهادئة لمواد الفرقة التانية؛ محاضرات، شرح تفاعلي، كويزات، وجدولك اليومي في مكان واحد.
-          </p>
-          <div class="kernal-footer-meta-tags">
-            <span class="kernal-footer-faculty">
-              <span class="kernal-footer-dot" aria-hidden="true"></span>
-              كلية الحاسبات والذكاء الاصطناعي — جامعة الزقازيق
-            </span>
-            <span class="studio-footer-motto">من طلاب لطلاب</span>
-          </div>
-        </div>
-
-        <nav class="kernal-footer-nav-col" aria-label="روابط سريعة في التذييل">
-          <span class="kernal-footer-kicker" lang="en">NAVIGATION</span>
-          <ul class="kernal-footer-links">
-            <li><a href="index.html#top">الرئيسية</a></li>
-            <li><a href="index.html#courses-section">المواد الدراسية</a></li>
-            <li><a href="index.html#schedule-section">الجدول الأسبوعي</a></li>
-          </ul>
-        </nav>
-
-        <div class="kernal-footer-creators-col">
-          <div class="kernal-footer-creators-head">
-            <span class="kernal-footer-kicker" lang="en">BUILT BY</span>
-            <span class="kernal-footer-creators-sub">تطوير وبناء المنصة</span>
-          </div>
-          <div class="kernal-creators-grid">
-            <a href="https://github.com/ahm-333" target="_blank" rel="noopener noreferrer" class="kernal-creator-card" aria-label="Ahmed Amir on GitHub">
-              <span class="kernal-creator-avatar" aria-hidden="true" lang="en">AA</span>
-              <span class="kernal-creator-info">
-                <strong lang="en" dir="ltr">Ahmed Amir</strong>
-                <small lang="en" dir="ltr">Developer</small>
-              </span>
-              <i data-lucide="arrow-up-left" class="kernal-creator-arrow" aria-hidden="true"></i>
-            </a>
-            <a href="https://github.com/Eyad-Ahmed-Kamal" target="_blank" rel="noopener noreferrer" class="kernal-creator-card" aria-label="Eyad Ahmed on GitHub">
-              <span class="kernal-creator-avatar" aria-hidden="true" lang="en">EA</span>
-              <span class="kernal-creator-info">
-                <strong lang="en" dir="ltr">Eyad Ahmed</strong>
-                <small lang="en" dir="ltr">Developer</small>
-              </span>
-              <i data-lucide="arrow-up-left" class="kernal-creator-arrow" aria-hidden="true"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <div class="studio-footer-bottom">
-        <span class="kernal-footer-copy">&copy; 2026 <bdi lang="en">Kernal</bdi> · جميع الحقوق محفوظة</span>
-        <div class="kernal-footer-actions">
-          <button type="button" class="studio-footer-backup-btn" data-open-backup-modal>
-            <i data-lucide="archive" class="w-3.5 h-3.5" aria-hidden="true"></i>
-            <span>النسخة الاحتياطية للمذاكرة</span>
-          </button>
-          <a href="#top" class="kernal-footer-top-btn" aria-label="العودة لأعلى الصفحة" title="العودة لأعلى الصفحة">
-            <i data-lucide="arrow-up" class="w-3.5 h-3.5" aria-hidden="true"></i>
-            <span>للأعلى</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </footer>
-    <script defer src="js/shared/dialog.js"></script>
-  <script defer src="js/shared/media.js"></script>
   <script defer src="js/shared/ui.js"></script>
-  <script defer src="js/courses-data.js?v=1792424832344"></script>
-  <script defer src="js/schedule-data.js?v=1792424832344"></script>
-  <script defer src="js/a1-identity.js"></script>
-  <script defer src="js/a1-ui.js"></script>
-  <script defer src="js/study-catalog.js"></script>
-  <script defer src="js/study-modules.js"></script>
+  <script defer src="js/shared/media.js"></script>
+  <script defer src="js/shared/quiz-choices.js"></script>
   <script defer src="js/shared/content-catalog.js"></script>
   <script defer src="js/shared/content-links.js"></script>
+  <script defer src="js/shared/student-profile.js"></script>
+  <script defer src="js/shared/mode-button.js"></script>
   <script defer src="js/shared/study-state.js"></script>
-  <script defer src="js/study-save-status.js"></script>
   <script defer src="js/shared/study-progress.js"></script>
+  <script defer src="js/shared/study-recorder.js"></script>
+  <script defer src="js/shared/study-save-status.js"></script>
+  <script defer src="js/shared/practice-store.js"></script>
   <script defer src="js/shared/study-backup.js"></script>
-  <script defer src="js/study-backup-ui.js"></script>
-  <script defer src="js/shared/content-search.js"></script>
-  <script defer src="js/profile-modal.js?v=1792424832344"></script>
-  <script defer src="js/app.js?v=1792424832344"></script>
-  <script defer src="js/a1-journey.js"></script>
 
-  <script defer src="js/studio.js"></script>
-  <script defer src="js/kernal-hero-ruler.js"></script>
-  <script defer src="js/vendor/gsap/gsap.min.js"></script>
-  <script defer src="js/power-tools/notifications-feed.js"></script>
-  <script defer src="js/power-tools/study-timer-engine.js"></script>
-  <script defer src="js/course-power-tools.js"></script>
-</body></html>
+  <!-- The portal, one file for each part -->
+  <script defer src="js/portal/core.js"></script>
+  <script defer src="js/portal/courses.js"></script>
+  <script defer src="js/portal/course-content.js"></script>
+  <script defer src="js/portal/progress.js"></script>
+  <script defer src="js/portal/dialog.js"></script>
+  <script defer src="js/portal/header.js"></script>
+  <script defer src="js/portal/home-page.js"></script>
+  <script defer src="js/portal/schedule-page.js"></script>
+  <script defer src="js/portal/study-page.js"></script>
+  <script defer src="js/portal/course-entries.js"></script>
+  <script defer src="js/portal/lesson-reader.js"></script>
+  <script defer src="js/portal/entry-dialogs.js"></script>
+  <script defer src="js/portal/course-page.js"></script>
+  <script defer src="js/portal/course-dialogs.js"></script>
+  <script defer src="js/portal/profile-dialog.js"></script>
+  <script defer src="js/portal/search.js"></script>
+  <script defer src="js/portal/news.js"></script>
+  <script defer src="js/portal/preview-window.js"></script>
+  <script defer src="js/portal/backup-window.js"></script>
+  <script defer src="js/portal/saved-state.js"></script>
+  <script defer src="js/portal/study-timer.js"></script>
+  <script defer src="js/portal/midterm.js"></script>
+  <script defer src="js/portal/expected-questions.js"></script>
+  <script defer src="js/portal/tools.js"></script>
+  <script defer src="js/portal/router.js"></script>
+  <script defer src="js/portal/start.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">تخطّي إلى المحتوى</a>
+  <header id="topbar"></header>
+  <div id="study-save-status" class="study-save-status" role="status" aria-live="polite" hidden></div>
+  <main id="content" class="wrap" tabindex="-1"></main>
+  <nav id="dock" aria-label="التنقل السريع"></nav>
+  <footer id="credit"></footer>
+  <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+  <div id="snack" role="status" aria-live="polite" hidden></div>
+  <noscript>فعّل جافاسكريبت في المتصفح لفتح المواد والجدول.</noscript>
+</body>
+</html>

@@ -1,45 +1,52 @@
-const browserNames = [
-  'window', 'document', 'navigator', 'localStorage', 'sessionStorage', 'Storage',
-  'URL', 'URLSearchParams', 'CustomEvent', 'console', 'alert', 'prompt', 'confirm',
-  'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval',
-  'requestAnimationFrame', 'cancelAnimationFrame',
-  'MutationObserver', 'IntersectionObserver', 'ResizeObserver',
-  'performance', 'fetch', 'AbortController', 'location', 'history',
-  'getComputedStyle', 'matchMedia', 'innerWidth', 'globalThis',
-  'PortalTheme', 'COURSES_DATA', 'SCHEDULE_CONFIG', 'StudentProfile', 'LECTURE_EXPLANATIONS'
-];
-const nodeNames = ['require', 'module', 'exports', 'process', '__dirname', 'Buffer', 'global', 'Infinity'];
+const names = list => Object.fromEntries(list.map(name => [name, 'readonly']));
+
+const browser = names([
+  'window', 'document', 'navigator', 'location', 'history', 'localStorage', 'sessionStorage', 'Storage', 'console',
+  'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance',
+  'URL', 'URLSearchParams', 'fetch', 'AbortController', 'TextDecoder', 'TextEncoder', 'Blob', 'FileReader', 'FormData', 'Image',
+  'Element', 'HTMLElement', 'HTMLDialogElement', 'Node', 'Event', 'CustomEvent', 'DOMException',
+  'MutationObserver', 'IntersectionObserver', 'ResizeObserver', 'getComputedStyle', 'matchMedia', 'innerWidth',
+  'alert', 'prompt', 'confirm'
+]);
+// Browser scripts that the unit tests also load end with "if (typeof module ...) module.exports = ...".
+const shared = names(['module', 'require']);
+const node = names([
+  'require', 'module', 'exports', 'process', '__dirname', '__filename', 'Buffer', 'global', 'console', 'URL', 'URLSearchParams',
+  'fetch', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'performance', 'AbortController'
+]);
+
+const rules = {
+  'no-undef': 'error',
+  'no-unreachable': 'error',
+  'no-dupe-keys': 'error',
+  'no-dupe-args': 'error',
+  'valid-typeof': 'error',
+  'no-var': 'error',
+  'prefer-const': 'error',
+  eqeqeq: ['error', 'always', {null: 'ignore'}],
+  'no-unused-vars': ['error', {args: 'none', caughtErrors: 'none'}]
+};
 
 module.exports = [
+  {ignores: ['node_modules/**', 'dist/**', 'coverage/**', 'test-results/**', '.agents/**', '.worktrees/**', 'automation/**', 'js/vendor/**', 'js/data/generated/**']},
   {
-    ignores: [
-      'node_modules/**',
-      'dist/**',
-      'coverage/**',
-      'test-results/**',
-      'js/vendor/**',
-      'automation/**',
-      'materials/**',
-      // Pre-existing unused-variable errors in out-of-lock files (deferred for lock reconciliation):
-      'tools/simulate_whatsapp_incoming.js',
-      'tools/test_section_filtering.js',
-      'education-preview/os/verify-glossary.cjs'
-    ]
+    files: ['js/**/*.js', 'study/**/*.js', 'education-preview/**/*.js'],
+    languageOptions: {ecmaVersion: 2022, sourceType: 'script', globals: {...browser, ...shared}},
+    rules
   },
   {
-    files: ['**/*.js', '**/*.cjs'],
-    languageOptions: {
-      ecmaVersion: 2022,
-      sourceType: 'script',
-      globals: Object.fromEntries([...browserNames, ...nodeNames].map(name => [name, 'readonly']))
-    },
-    rules: {
-      'no-undef': 'error',
-      'no-unreachable': 'error',
-      'no-dupe-keys': 'error',
-      'no-dupe-args': 'error',
-      'valid-typeof': 'error',
-      'no-unused-vars': ['error', {args: 'none', caughtErrors: 'none', varsIgnorePattern: '^_'}]
-    }
+    // The lessons' text and questions stay exactly as they were written.
+    files: ['study/*/data/**'],
+    rules: {'no-var': 'off'}
+  },
+  {
+    files: ['tools/**/*.js', '**/*.cjs'],
+    languageOptions: {ecmaVersion: 2022, sourceType: 'commonjs', globals: node},
+    rules
+  },
+  {
+    // Functions given to page.evaluate() run inside the browser.
+    files: ['tests/**/*.cjs'],
+    languageOptions: {globals: browser}
   }
 ];

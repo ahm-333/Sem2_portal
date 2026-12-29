@@ -1,16 +1,14 @@
-/**
- * tools/add_material_from_webhook.js
+/* Adds one received material to js/data/courses-data.js, then checks the result with tools/check-data.cjs.
  *
- * Helper script invoked by GitHub Actions (via n8n repository_dispatch)
- * or run manually to safely inject a newly received WhatsApp material
- * into js/courses-data.js and validate the result with tools/check-data.cjs.
+ * GitHub Actions and the local listener run it with the payload in PAYLOAD or in a JSON file:
+ *   node tools/add_material_from_webhook.js payload.json [--dry-run]
  */
 
 const fs = require('node:fs');
 const path = require('node:path');
 const {execFileSync} = require('node:child_process');
 
-const COURSES_DATA_PATH = path.resolve(__dirname, '../js/courses-data.js');
+const COURSES_DATA_PATH = path.resolve(__dirname, '../js/data/courses-data.js');
 
 const ALLOWED_TYPES = new Set(['lecture', 'section', 'assignment', 'task']);
 const ALLOWED_HOSTS = new Set([
@@ -149,6 +147,20 @@ function loadPayload(argv = process.argv, env = process.env) {
   }
 }
 
+// Position of the bracket that closes the list opened right before `start`. Brackets inside text do not count.
+function findListEnd(fileText, start) {
+  const tokens = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\/\/[^\n]*|\/\*[\s\S]*?\*\/|[[\]]/g;
+  tokens.lastIndex = start;
+  let depth = 1;
+  for (let token = tokens.exec(fileText); token; token = tokens.exec(fileText)) {
+    if (token[0] === '[') depth += 1;
+    if (token[0] === ']') depth -= 1;
+    if (depth === 0) return token.index;
+  }
+  throw new Error('The list is not closed.');
+}
+
+// Appends the item, so the course keeps its order: the newest material comes last.
 function insertMaterialIntoCoursesText(fileText, courseId, targetArrayName, formattedItem) {
   if (!COURSE_ID_RE.test(String(courseId))) {
     throw new Error(`Invalid courseId: '${courseId}'`);
@@ -177,13 +189,11 @@ function insertMaterialIntoCoursesText(fileText, courseId, targetArrayName, form
     throw new Error(`Could not find array '${targetArrayName}: [' within course '${courseId}'.`);
   }
 
-  const insertPos = courseStartIndex + arrayMatch.index + arrayMatch[0].length;
-  const itemFormatted = '\n      ' + JSON.stringify(formattedItem, null, 6)
-    .replace(/^\{/, '{\n')
-    .replace(/\n/g, '\n      ')
-    + ',';
-
-  return fileText.slice(0, insertPos) + itemFormatted + fileText.slice(insertPos);
+  const listEnd = findListEnd(fileText, courseStartIndex + arrayMatch.index + arrayMatch[0].length);
+  const head = fileText.slice(0, listEnd).trimEnd();
+  const comma = /[[,]$/.test(head) ? '' : ',';
+  const item = JSON.stringify(formattedItem, null, 2).replace(/^/gm, `${courseIndent}  `);
+  return `${head}${comma}\n${item}\n${courseIndent}${fileText.slice(listEnd)}`;
 }
 
 function buildFormattedItem(course, payload, driveInfo) {
@@ -205,7 +215,7 @@ function buildFormattedItem(course, payload, driveInfo) {
         week: weekNum,
         date: payload.date || `المحاضرة ${weekNum}`,
         fileType: payload.fileType || 'pdf',
-        pages: payload.pages || 40,
+        ...(payload.pages ? {pages: payload.pages} : {}),
         size: payload.size || 'Google Drive PDF',
         driveId: driveInfo.driveId,
         driveViewUrl: driveInfo.driveViewUrl,

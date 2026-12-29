@@ -5,11 +5,11 @@ description: Author and review source-grounded Operating Systems lessons for Sem
 
 # Sem2 OS teaching
 
-Guide version: 1.2.0. The user accepted OS-01 v1.1.0 and on 23 October explicitly extended this same-chat task to the remaining current OS theory slides/lectures. Read `docs/education/OS-COURSE-EXTENSION.md` for the approved unit/visual contract. This guide itself never grants permission for unrelated subjects or external actions.
+Guide version: 1.2.0. The user accepted OS-01 v1.1.0 and on 23 October explicitly extended this same-chat task to the remaining current OS theory slides/lectures. Read [the format of a unit and its drawings](references/unit-format.md). This guide itself never grants permission for unrelated subjects or external actions.
 
-Read [the source and review reference](references/os-01.md) when authoring/reviewing OS-01. The accepted dispatch/design in `docs/education/` govern execution scope when present; do not expose local planning paths as student source links.
+Read [the source and review reference](references/os-01.md) when authoring/reviewing OS-01. Do not expose local planning paths as student source links.
 
-For the approved three-lecture extension, read [the portable current-corpus reference](references/current-course.md) and the unit/visual contract in `docs/education/OS-COURSE-EXTENSION.md`. The reviewed content record is a source/version guard, not a substitute for a fresh review after substantive changes.
+For the approved three-lecture extension, read [the portable current-corpus reference](references/current-course.md) and [the unit format](references/unit-format.md). The reviewed content record is a source/version guard, not a substitute for a fresh review after substantive changes.
 
 - Current course evidence defines eligibility. An old question, textbook chapter, or outline cannot expand the accepted syllabus. Keep source IDs, raw fingerprints and exact slide anchors; preserve originals. Explain a necessary clarification separately from new course content.
 - Define only immediate prerequisite vocabulary. Teach a concrete situation before abstract names. Keep new details within the unit's exact current-source range; a later unit may teach its own scheduling/syscall/process concepts when those are actually in its source.

@@ -2,13 +2,9 @@
 <html data-study-shell lang="ar" dir="rtl">
 <head>
   <script src="../../js/shared/storage.js"></script>
-  <script src="../../js/theme.js"></script>
+  <script src="../../js/shared/theme.js"></script>
   <meta charset="UTF-8">
-  <!-- Vercel Web Analytics -->
-  <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-  </script>
-  <script defer src="../../js/analytics.js"></script>
+  <script defer src="../../js/shared/analytics.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>منصة الشرح التفاعلي — أنظمة قواعد البيانات (Database Systems)</title>
   <link href="../../css/fonts/study/2afba70a56f3.css" rel="stylesheet">
@@ -52,46 +48,23 @@
       transform: translateY(-2px);
     }
   </style>
-  <link rel="stylesheet" href="../../css/study/db-index.css">
+  <link rel="stylesheet" href="../../css/study/course-pages.css">
   <link rel="stylesheet" href="../../css/fonts/fonts.css">
+  <link rel="stylesheet" href="../../css/palette.css">
   <link rel="stylesheet" href="../../css/study-shell.css">
+  <link rel="stylesheet" href="../../css/study-theme.css">
+  <script defer src="../../js/shared/mode-button.js"></script>
 </head>
-<body class="p-4 sm:p-6 lg:p-10 flex flex-col justify-between min-h-screen">
+<body data-page="index" data-course="db" class="p-4 sm:p-6 lg:p-10 flex flex-col justify-between min-h-screen">
 
   <!-- Main Container -->
   <div class="max-w-5xl mx-auto w-full space-y-8">
     
-    <!-- Top Navigation Bar -->
-    <nav class="flex flex-wrap items-center justify-between gap-4 py-3 px-5 rounded-2xl glass-card border">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-black text-lg border border-emerald-500/30">
-          DB
-        </div>
-        <div>
-          <span class="text-xs text-emerald-400 font-bold block">منصة الشرح التفاعلي الذكي</span>
-          <h2 class="text-sm sm:text-base font-extrabold text-white">أنظمة قواعد البيانات (IS211: Database Systems)</h2>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <a href="../../subject.html?id=database-systems" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition border border-white/10">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-          <span>الرجوع لصفحة المادة</span>
-        </a>
-        <a href="../../index.html" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/60 hover:bg-slate-800 text-slate-300 font-bold text-xs transition border border-white/5">
-          <span>🏠 الرئيسية</span>
-        </a>
-      </div>
-    </nav>
-
     <!-- Hero Banner -->
     <header class="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
-      <div class="absolute -top-24 -left-24 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-24 -right-24 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
       <div class="relative z-10 max-w-3xl space-y-4">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span>شروحات تفاعلية شاملة بنظام القراءة المريح وتفكيك السلايدات والكويزات</span>
         </div>
 
@@ -229,9 +202,6 @@
     بوابة نظم المعلومات والحاسبات • الفصل الدراسي الثاني • أنظمة قواعد البيانات IS211
   </footer>
 
-  <script src="../../js/shared/study-state.js"></script>
-  <script src="../../js/study-modules.js"></script>
-  <script src="../../js/study-session.js"></script>
-  <script src="../../js/study-shell.js"></script>
+  <script src="../../js/study/study-shell.js"></script>
 </body>
 </html>

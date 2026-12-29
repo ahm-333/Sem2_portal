@@ -39,13 +39,9 @@
     })();
   </script>
   <script src="../../js/shared/storage.js"></script>
-  <script src="../../js/theme.js"></script>
+  <script src="../../js/shared/theme.js"></script>
   <meta charset="UTF-8">
-  <!-- Vercel Web Analytics -->
-  <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-  </script>
-  <script defer src="../../js/analytics.js"></script>
+  <script defer src="../../js/shared/analytics.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>موسوعة قواعد البيانات — الفصل الثاني: معمارية ومفاهيم نظم قواعد البيانات (وضع القراءة المريح)</title>
   <link href="../../css/fonts/study/cb180f1c5ed1.css" rel="stylesheet">
@@ -247,10 +243,11 @@
       transform: translateY(-2px);
     }
   </style>
-  <link rel="stylesheet" href="../../css/study/db-chapter-2.css">
+  <link rel="stylesheet" href="../../css/study/db-chapters.css">
   <link rel="stylesheet" href="../../css/fonts/fonts.css">
+  <link rel="stylesheet" href="../../css/palette.css">
   <link rel="stylesheet" href="../../css/study-shell.css">
-  <!-- Lecture 3 Presentation Hooks & Contrast Styling (Issue #32) -->
+  <!-- Colours of this lecture in the three modes -->
   <style>
     /* Schema Diagram Island & Legibility across themes */
     .dark-island-surface,
@@ -321,8 +318,10 @@
       }
     });
   </script>
+  <link rel="stylesheet" href="../../css/study-theme.css">
+  <script defer src="../../js/shared/mode-button.js"></script>
 </head>
-<body class="theme-dark min-h-screen pb-24 selection:bg-emerald-500 selection:text-white">
+<body data-page="reader" data-course="db" class="theme-dark min-h-screen pb-24 selection:bg-emerald-500 selection:text-white">
 
   <!-- Top Reading Progress Bar -->
   <div class="fixed top-0 left-0 right-0 h-1.5 z-50 bg-slate-700/30">
@@ -330,47 +329,23 @@
   </div>
 
   <!-- Sticky Compact Reading Mode Control Header -->
-  <header id="mainReadingHeader" class="header-bar compact-header sticky top-0 z-40 backdrop-blur-md border-b transition-all">
-    <div class="reading-container px-3 py-1.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 sm:gap-3">
-        <a href="../../subject.html?id=database-systems" title="الرجوع إلى صفحة مقرر أنظمة قواعد البيانات" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-white hover:bg-emerald-600 font-bold text-xs shadow-sm transition">
-          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-          <span class="hidden sm:inline">الرجوع للمقرر</span>
-        </a>
-        <a href="index.html" title="فهرس شروحات قواعد البيانات" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-500/30 bg-slate-500/10 text-xs font-bold shadow-sm transition hover:bg-slate-500/20">
-          <span>📚 الفهرس</span>
-        </a>
-        <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-heading font-bold text-xs shadow-sm shrink-0">Ch2</span>
-        <div>
-          <h1 class="font-heading font-bold text-xs sm:text-sm leading-tight truncate">الفصل الثاني: معمارية ومفاهيم النظم (Chapter 2)</h1>
+  <header id="mainReadingHeader" class="reader-toolbar">
+    <div class="reader-top-content">
+      <h1 class="reader-title-text">الفصل الثاني: معمارية ومفاهيم النظم (Chapter 2)</h1>
+      <div class="reader-inline-actions">
+        <div class="reader-scale" role="group" aria-label="حجم الخط" dir="ltr">
+          <button type="button" id="btnFontDec" title="تصغير الخط">A-</button>
+          <span id="fontSizeLabel">100%</span>
+          <button type="button" id="btnFontInc" title="تكبير الخط">A+</button>
         </div>
+        <button type="button" id="btnSpacingToggle">تباعد: مريح جداً</button>
       </div>
-
-      <!-- Reading Controls Toolbar -->
-      <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
-        <a href="chapter-1.html" title="الانتقال للفصل السابق: أساسيات النظم والمستخدمين" class="px-2.5 py-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-emerald-400 text-xs font-heading font-bold hover:bg-emerald-500/25 transition inline-flex items-center gap-1">
+      <div class="reader-related">
+        <a href="index.html" title="فهرس شروحات قواعد البيانات">فهرس المادة</a>
+        <a href="chapter-1.html" title="الانتقال للفصل السابق: أساسيات النظم والمستخدمين">
           <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
           <span>Ch1: أساسيات النظم</span>
         </a>
-
-        <!-- Font Size Adjuster -->
-        <div class="flex items-center rounded-lg border border-slate-500/30 bg-slate-500/10 p-0.5">
-          <button id="btnFontDec" type="button" class="px-1.5 py-0.5 rounded text-xs font-bold hover:bg-emerald-500/20 transition" title="تصغير الخط">A-</button>
-          <span id="fontSizeLabel" class="px-1.5 text-[11px] font-semibold opacity-80">100%</span>
-          <button id="btnFontInc" type="button" class="px-1.5 py-0.5 rounded text-xs font-bold hover:bg-emerald-500/20 transition" title="تكبير الخط">A+</button>
-        </div>
-
-        <!-- Line Spacing Adjuster -->
-        <button id="btnSpacingToggle" type="button" class="px-2 py-1 rounded-lg border border-slate-500/30 bg-slate-500/10 text-[11px] font-heading font-bold hover:bg-emerald-500/20 transition">
-          تباعد: مريح جداً
-        </button>
-
-        <!-- Themes: Sepia, White, Dark -->
-        <div class="flex items-center gap-1 rounded-lg border border-slate-500/30 bg-slate-500/10 p-1">
-          <button id="btnThemeSepia" type="button" title="ورقي دافئ لراحة العين" class="w-4 h-4 rounded-full bg-[#fdfaf5] border-2 border-amber-600 shadow-sm"></button>
-          <button id="btnThemeLight" type="button" title="أبيض نقي" class="w-4 h-4 rounded-full bg-white border border-slate-300"></button>
-          <button id="btnThemeDark" type="button" title="ليلي مريح" class="w-4 h-4 rounded-full bg-slate-900 border border-slate-600"></button>
-        </div>
       </div>
     </div>
   </header>
@@ -1460,21 +1435,6 @@
       let fontScale = 100;
       let wideSpacing = false;
 
-      // Theme Elements
-      const body = document.body;
-      const btnDark = document.getElementById('btnThemeDark');
-      const btnSepia = document.getElementById('btnThemeSepia');
-      const btnLight = document.getElementById('btnThemeLight');
-
-      function setActiveTheme(active) {
-        body.classList.remove('theme-dark', 'theme-sepia', 'theme-light');
-        body.classList.add(active);
-      }
-
-      btnDark.addEventListener('click', () => setActiveTheme('theme-dark'));
-      btnSepia.addEventListener('click', () => setActiveTheme('theme-sepia'));
-      btnLight.addEventListener('click', () => setActiveTheme('theme-light'));
-
       // Typography Controls
       const fontSizeLabel = document.getElementById('fontSizeLabel');
       function applyTypography() {
@@ -1638,9 +1598,9 @@
     });
   </script>
   <script src="../../js/shared/study-state.js"></script>
-  <script src="../../js/study-modules.js"></script>
-  <script src="../../js/study-session.js"></script>
-  <script src="../../js/study-shell.js"></script>
+  <script src="../../js/data/study-modules.js"></script>
+  <script src="../../js/study/study-session.js"></script>
+  <script src="../../js/study/study-shell.js"></script>
   <script src="../../js/shared/quiz-choices.js"></script>
 </body>
 </html>

@@ -1,158 +1,129 @@
-// Publish only runtime assets. Repository metadata, automation, research and tests stay private.
+/* npm run package: writes the public site to dist/. Tests, tools and documents stay private. */
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const {transformSync} = require('esbuild');
 
 const root = path.resolve(__dirname, '..');
-const output = path.join(root, 'dist');
-const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+const MARKER = '.portal-build';
 
-const EXCLUDED_RUNTIME_FILES = new Set([
-  'js/vendor/three/three.core.js',
-  'js/vendor/three/three.module.js',
-  'js/vendor/three/LICENSE',
-  'css/tailwind-input.css',
-  'css/rift-intro.css',
-  'css/enhancements.css',
-  'js/rift-intro.js',
-  'js/a1-cursor.js'
-]);
-
-const TEXT_FILE_RE = /(?:\.(?:html|js|css|svg|json|webmanifest|txt|cpp)|LICENSE)$/i;
-const MINIFY_JS_RE = /^(?:js\/(?!vendor\/).+\.js|study\/ds\/(?:question-bank(?:-data)?|lesson|codes|codes-diagrams|quiz|quiz-data-adapter|quiz-data-extra|quiz-diagrams)\.js|study\/ds\/data\/.+\.js|study\/cg\/(?:chapter-[123]|lesson|summary|quiz|line-mastery|circle-mastery|transform-2d-lab|transform-2d-mastery|transform-3d-lab|transform-3d-mastery)\.js|study\/cg\/data\/.+\.js|education-preview\/os\/(?:(?:lesson-data|lesson-loader|lesson|course-catalog|visuals)\.js|units\/os-\d\d\.js))$/;
-const MINIFY_CSS_RE = /^(?:css\/(?!vendor\/|fonts\/).+\.css|study\/.+\.css|education-preview\/os\/style\.css)$/;
-
-const BUNDLED_PAGES = [
-  {page: 'index.html', name: 'home', assetPrefix: ''},
-  {page: 'subject.html', name: 'subject', assetPrefix: ''},
-  {page: 'study/db/lesson.html', name: 'db-lesson', assetPrefix: '../../'}
+// Folder -> the files in it that the site serves.
+const PUBLIC_FILES = [
+  [/^(?:css|js)\//, /(?:\.(?:js|css|woff2)|LICENSE|OFL\.txt)$/],
+  [/^images\//, /\.(?:svg|webp|png)$/],
+  [/^materials\//, /\.(?:pdf|pptx|cpp|png|jpe?g|webp|svg)$/i],
+  [/^study\//, /\.(?:html|css|js|png|jpe?g|webp|svg|woff2)$/i],
+  [/^education-preview\/os\//, /\/(?:index\.html|style\.css|(?:lesson|lesson-data|course-catalog|lesson-loader|visuals)\.js|units\/os-\d\d\.js|sources\/(?:ch\d\/)?slide-\d\d\.png)$/]
 ];
+const ROOT_FILES = [
+  'favicon.svg', 'favicon.ico', 'favicon-96x96.png', 'apple-touch-icon.png', 'site.webmanifest',
+  'web-app-manifest-192x192.png', 'web-app-manifest-512x512.png'
+];
+const BUILD_INPUTS = ['css/tailwind-input.css'];
+const TEXT_FILE = /(?:\.(?:html|js|css|svg|json|webmanifest|txt|cpp)|LICENSE)$/i;
 
-function walk(directory) {
-  return fs.readdirSync(path.join(root, directory), {withFileTypes: true})
+// These pages get one script file and one stylesheet each.
+const BUNDLED_PAGES = {
+  'index.html': 'portal',
+  'subject.html': 'portal',
+  'study/db/lesson.html': 'db-lesson',
+  'study/cg/lesson.html': 'cg-lesson',
+  'study/cg/quiz.html': 'cg-quiz',
+  'study/cg/summary.html': 'cg-summary',
+  'study/ds/lesson.html': 'ds-lesson',
+  'study/ds/quiz.html': 'ds-quiz',
+  'study/ds/codes.html': 'ds-codes',
+  'study/rw/lesson.html': 'rw-lesson'
+};
+
+const hash = text => crypto.createHash('sha256').update(text).digest('hex').slice(0, 12);
+const readLf = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
+const isRuntime = file => !BUILD_INPUTS.includes(file) && PUBLIC_FILES.some(([folder, name]) => folder.test(file) && name.test(file));
+
+function walk(folder) {
+  return fs.readdirSync(path.join(root, folder), {withFileTypes: true})
     .sort((a, b) => a.name.localeCompare(b.name))
+    .filter(entry => !entry.name.startsWith('.'))
     .flatMap(entry => {
-      if (entry.name.startsWith('.')) return [];
-      const file = directory + '/' + entry.name;
-      if (entry.isSymbolicLink()) throw new Error('Linked runtime source: ' + file);
+      const file = `${folder}/${entry.name}`;
+      if (entry.isSymbolicLink()) throw new Error(`Linked runtime source: ${file}`);
       return entry.isDirectory() ? walk(file) : [file];
     });
 }
 
-function runtime(file) {
-  if (EXCLUDED_RUNTIME_FILES.has(file)) return false;
-  return /^(?:css|js)\//.test(file) && /(?:\.(?:js|css|woff2?|ttf|svg)|LICENSE|OFL\.txt|GSAP-NOTICE\.txt)$/.test(file)
-    || /^materials\//.test(file) && /\.(?:pdf|pptx|cpp|png|jpe?g|webp|svg)$/i.test(file)
-    || /^study\//.test(file) && /\.(?:html|css|js|png|jpe?g|webp|svg|woff2?)$/i.test(file)
-    || /^education-preview\/os\/(?:index\.html|style\.css|(?:lesson|lesson-data|course-catalog|lesson-loader|visuals)\.js|units\/os-\d\d\.js|sources\/(?:ch\d\/)?slide-\d\d\.png)$/.test(file);
+const minifyScript = code => transformSync(code, {loader: 'js', target: 'es2020', minify: true, charset: 'utf8', legalComments: 'eof'}).code;
+// Rule merging is left out: it can reorder declarations that the cascade depends on.
+const minifyStyle = css => transformSync(css, {loader: 'css', minifyWhitespace: true, minifyIdentifiers: true, charset: 'utf8', legalComments: 'eof'}).code;
+
+function publicBytes(file) {
+  const isOurs = !file.includes('/vendor/') && !file.startsWith('css/fonts/');
+  if (isOurs && file.endsWith('.js')) return minifyScript(readLf(file));
+  if (isOurs && file.endsWith('.css')) return minifyStyle(readLf(file));
+  return TEXT_FILE.test(file) ? readLf(file) : fs.readFileSync(path.join(root, file));
 }
 
-function readLfText(filePath) {
-  return fs.readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n');
+// A stylesheet's own links are relative to its folder; the bundle lives in assets/.
+function moveToAssets(css, file) {
+  return css.replace(/url\((["']?)(?!data:|https?:|#)([^"')]+)\1\)/g, (_, quote, target) => {
+    const source = path.posix.join(path.posix.dirname(file), target);
+    return `url(${quote}${path.posix.relative('assets', source)}${quote})`;
+  });
 }
 
-function prepareRuntimeBytes(file) {
-  const fullPath = path.join(root, file);
-  if (MINIFY_JS_RE.test(file)) {
-    const code = transformSync(readLfText(fullPath), {
-      loader: 'js',
-      target: 'es2020',
-      minify: true,
-      charset: 'utf8',
-      legalComments: 'eof'
-    }).code.replace(/\r\n/g, '\n');
-    return Buffer.from(code, 'utf8');
-  }
-  if (MINIFY_CSS_RE.test(file)) {
-    const css = transformSync(readLfText(fullPath), {
-      loader: 'css',
-      minifyWhitespace: true,
-      minifyIdentifiers: true,
-      charset: 'utf8',
-      legalComments: 'eof'
-    }).code.replace(/\r\n/g, '\n');
-    return Buffer.from(css, 'utf8');
-  }
-  if (TEXT_FILE_RE.test(file)) {
-    return Buffer.from(readLfText(fullPath), 'utf8');
-  }
-  return fs.readFileSync(fullPath);
+function bundlePage(page, name) {
+  const html = readLf(page);
+  const folder = path.posix.dirname(page);
+  const assets = path.posix.relative(folder, 'assets');
+  const isLocal = href => !/^(?:\/|[a-z][\w+.-]*:)/i.test(href);
+  const sourceOf = href => path.posix.normalize(path.posix.join(folder, href));
+  const linksOf = (pattern, accepts) => [...html.matchAll(pattern)].filter(([, href]) => isLocal(href) && accepts(sourceOf(href)));
+
+  const scripts = linksOf(/<script defer src="([^"?]+)"><\/script>/g, () => true);
+  // Font files keep their own caching, so their stylesheets stay separate.
+  const styles = linksOf(/<link rel="stylesheet" href="([^"?]+)">/g, file => !file.startsWith('css/fonts/'));
+
+  const script = minifyScript(scripts.map(([, href]) => readLf(sourceOf(href))).join('\n;\n'));
+  const style = minifyStyle(styles.map(([, href]) => moveToAssets(readLf(sourceOf(href)), sourceOf(href))).join('\n'));
+  const files = {
+    [`assets/${name}.${hash(script)}.js`]: script,
+    [`assets/${name}.${hash(style)}.css`]: style
+  };
+  const [scriptFile, styleFile] = Object.keys(files).map(file => `${assets}/${path.posix.basename(file)}`);
+
+  let output = html;
+  scripts.forEach(([tag], index) => { output = output.replace(tag, index ? '' : `<script defer src="${scriptFile}"></script>`); });
+  styles.forEach(([tag], index) => { output = output.replace(tag, index ? '' : `<link rel="stylesheet" href="${styleFile}">`); });
+  files[page] = output;
+  console.log(`${page}: ${scripts.length} scripts and ${styles.length} stylesheets in ${Buffer.byteLength(script)} + ${Buffer.byteLength(style)} bytes`);
+  return files;
 }
 
-function write(targetOutput, file, bytes) {
-  const target = path.resolve(targetOutput, file);
-  if (!target.startsWith(targetOutput + path.sep)) throw new Error('Invalid output: ' + file);
-  fs.mkdirSync(path.dirname(target), {recursive: true});
-  fs.writeFileSync(target, bytes);
+// Only a folder this tool created is ever replaced.
+function prepareOutput(output) {
+  if (fs.existsSync(output)) {
+    const isOwned = !fs.lstatSync(output).isSymbolicLink() && fs.existsSync(path.join(output, MARKER));
+    if (!isOwned) throw new Error('Refusing to replace an unowned dist directory');
+    fs.rmSync(output, {recursive: true, force: true});
+  }
+  fs.mkdirSync(output, {recursive: true});
 }
 
-function resolvePageAsset(page, href) {
-  const resolved = path.resolve(path.dirname(path.join(root, page)), href);
-  if (!resolved.startsWith(root + path.sep)) {
-    throw new Error(`Invalid asset reference '${href}' in ${page}`);
+function packageSite({outputDir = path.join(root, 'dist')} = {}) {
+  const output = path.resolve(outputDir);
+  const write = (file, bytes) => {
+    const target = path.join(output, file);
+    fs.mkdirSync(path.dirname(target), {recursive: true});
+    fs.writeFileSync(target, bytes);
+  };
+  prepareOutput(output);
+  write(MARKER, 'sem2-portal static output\n');
+  const files = ['css', 'js', 'images', 'materials', 'study', 'education-preview/os'].flatMap(walk).filter(isRuntime);
+  for (const file of [...files, ...ROOT_FILES]) write(file, publicBytes(file));
+  for (const [page, name] of Object.entries(BUNDLED_PAGES)) {
+    for (const [file, bytes] of Object.entries(bundlePage(page, name))) write(file, bytes);
   }
-  return resolved;
-}
-
-function packageSite(options = {}) {
-  const targetOutput = options.outputDir ? path.resolve(options.outputDir) : output;
-  const targetMarker = path.join(targetOutput, '.portal-build');
-  if (fs.existsSync(targetOutput)) {
-    if (fs.lstatSync(targetOutput).isSymbolicLink() || !fs.existsSync(targetMarker)) {
-      throw new Error('Refusing to replace an unowned dist directory');
-    }
-    // targetOutput is a verified, marker-owned static output directory.
-    fs.rmSync(targetOutput, {recursive: true, force: true});
-  }
-  fs.mkdirSync(targetOutput, {recursive: true});
-  write(targetOutput, '.portal-build', 'sem2-portal static output\n');
-
-  const files = ['css', 'js', 'materials', 'study', 'education-preview/os'].flatMap(walk).filter(runtime);
-  for (const file of files) {
-    write(targetOutput, file, prepareRuntimeBytes(file));
-  }
-
-  for (const file of ['favicon.svg', 'favicon.ico', 'favicon-96x96.png', 'apple-touch-icon.png', 'site.webmanifest', 'web-app-manifest-192x192.png', 'web-app-manifest-512x512.png']) {
-    write(targetOutput, file, TEXT_FILE_RE.test(file) ? Buffer.from(readLfText(path.join(root, file)), 'utf8') : fs.readFileSync(path.join(root, file)));
-  }
-
-  for (const {page, name, assetPrefix} of BUNDLED_PAGES) {
-    let html = readLfText(path.join(root, page));
-    // Only repository-relative scripts belong in our bundle. Platform endpoints
-    // such as /_vercel/insights/script.js must stay as separate script tags.
-    const scripts = [...html.matchAll(/<script defer src="([^"?]+)(?:\?[^"]*)?"><\/script>/g)]
-      .filter(match => !/^(?:\/|[a-z][\w+.-]*:)/i.test(match[1]));
-    const css = [...html.matchAll(/<link rel="stylesheet" href="([^"?]+)(?:\?[^"]*)?">/g)]
-      .filter(match => !/^(?:\/|[a-z][\w+.-]*:)/i.test(match[1]) && !/^(?:\.\.\/)*css\/fonts\//.test(match[1]));
-
-    const javascript = transformSync(
-      scripts.map(match => readLfText(resolvePageAsset(page, match[1]))).join('\n;\n'),
-      {loader: 'js', target: 'es2020', minify: true, charset: 'utf8', legalComments: 'eof'}
-    ).code.replace(/\r\n/g, '\n');
-
-    const stylesheet = transformSync(
-      css.map(match => readLfText(resolvePageAsset(page, match[1]))).join('\n'),
-      {loader: 'css', minify: true, charset: 'utf8', legalComments: 'inline'}
-    ).code.replace(/\r\n/g, '\n');
-
-    const jsFile = `assets/${name}.${hash(javascript)}.js`;
-    // assets/ has the same depth as css/, so existing ../favicon.svg URLs and ../ root-relative loaders retain their meaning.
-    const cssFile = `assets/${name}.${hash(stylesheet)}.css`;
-    write(targetOutput, jsFile, javascript);
-    write(targetOutput, cssFile, stylesheet);
-
-    scripts.forEach((match, index) => {
-      html = html.replace(match[0], index === 0 ? `<script defer src="${assetPrefix}${jsFile}"></script>` : '');
-    });
-    css.forEach((match, index) => {
-      html = html.replace(match[0], index === 0 ? `<link rel="stylesheet" href="${assetPrefix}${cssFile}">` : '');
-    });
-    write(targetOutput, page, html);
-    console.log(`${page}: one deferred JS bundle (${Buffer.byteLength(javascript)} bytes), one style bundle (${Buffer.byteLength(stylesheet)} bytes)`);
-  }
-  console.log(`Static release written to ${targetOutput}`);
+  console.log(`Static release written to ${output}`);
 }
 
 if (require.main === module) packageSite();
-module.exports = {packageSite, runtime, EXCLUDED_RUNTIME_FILES};
+module.exports = {packageSite, isRuntime};

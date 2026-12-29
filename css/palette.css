@@ -1,0 +1,114 @@
+/* The colours of Kernal in its three display modes. The portal and the study pages are both built on them.
+ *
+ * canvas, paper, depth    behind everything; cards; quiet areas inside a card
+ * title, copy, muted      text, from the strongest to the quietest
+ * edge, accent-line       lines around cards; lines around what is marked
+ * main, strong, on-main   links and buttons; the same under the pointer; text on a button
+ * soft, accent            behind and beside what is marked
+ * alt                     the second colour: examples, small signs, the line under the open page
+ * marker, tip             highlighted words; exam warnings
+ * glow, grid, shade       the light behind a page, its dots, and the shadow under a card
+ */
+
+:root {
+  --nk-canvas: #edf6f3;
+  --nk-paper: #fcfffd;
+  --nk-title: #102f34;
+  --nk-copy: #2f5055;
+  --nk-muted: #506d70;
+  --nk-edge: #d3e5e0;
+  --nk-depth: #e8f3f0;
+  --nk-main: #006d69;
+  --nk-strong: #005753;
+  --nk-on-main: #ffffff;
+  --nk-accent: #128783;
+  --nk-soft: #d7f1e9;
+  --nk-accent-line: #a0d5cb;
+  --nk-alt: #805116;
+  --nk-alt-bar: #e7a024;
+  --nk-alt-soft: #fff2d4;
+  --nk-alt-line: #f2d197;
+  --nk-marker: #ffe4a0;
+  --nk-marker-ink: #4b3711;
+  --nk-tip: #fff6df;
+  --nk-tip-ink: #774918;
+  --nk-tip-edge: #daaa4e;
+  --nk-glow-a: #80dfcf71;
+  --nk-glow-b: #ffe1a44f;
+  --nk-glow-c: #b1e3e855;
+  --nk-grid: #2a8f8436;
+  --nk-shade: 0 13px 35px -25px #0f565438;
+}
+
+:root[data-theme="dark"] {
+  --nk-canvas: #18131f;
+  --nk-paper: #251e2f;
+  --nk-title: #fcf6f1;
+  --nk-copy: #e0d5e4;
+  --nk-muted: #beb1c9;
+  --nk-edge: #44364f;
+  --nk-depth: #32283d;
+  --nk-main: #f1b995;
+  --nk-strong: #ffd1b4;
+  --nk-on-main: #341c24;
+  --nk-accent: #d5916f;
+  --nk-soft: #46303a;
+  --nk-accent-line: #77505a;
+  --nk-alt: #d4bff5;
+  --nk-alt-bar: #b897db;
+  --nk-alt-soft: #392b4b;
+  --nk-alt-line: #594369;
+  --nk-marker: #624531;
+  --nk-marker-ink: #ffe2af;
+  --nk-tip: #402f34;
+  --nk-tip-ink: #f6cfa8;
+  --nk-tip-edge: #cb9068;
+  --nk-glow-a: #74438673;
+  --nk-glow-b: #a4534945;
+  --nk-glow-c: #4f346645;
+  --nk-grid: #d4b3ff2b;
+  --nk-shade: 0 16px 32px -22px #0c0715b3;
+}
+
+:root[data-theme="reading"] {
+  --nk-canvas: #f5f0e2;
+  --nk-paper: #fffdf5;
+  --nk-title: #243c30;
+  --nk-copy: #33473a;
+  --nk-muted: #55654e;
+  --nk-edge: #dedcc5;
+  --nk-depth: #f2eedf;
+  --nk-main: #476333;
+  --nk-strong: #334c22;
+  --nk-on-main: #fffef7;
+  --nk-accent: #81984c;
+  --nk-soft: #e8eed7;
+  --nk-accent-line: #bdce9d;
+  --nk-alt: #89512b;
+  --nk-alt-bar: #c18349;
+  --nk-alt-soft: #faecd8;
+  --nk-alt-line: #e9cea1;
+  --nk-marker: #f4d994;
+  --nk-marker-ink: #513b0d;
+  --nk-tip: #fcf2d2;
+  --nk-tip-ink: #755125;
+  --nk-tip-edge: #c6994a;
+  --nk-glow-a: #b7cc8f77;
+  --nk-glow-b: #f2c48966;
+  --nk-glow-c: #cbd6aa54;
+  --nk-grid: #85955e38;
+  --nk-shade: 0 13px 32px -24px #60421642;
+}
+
+/* Areas that fade from one colour into another: a marked box, an example, a bar, the dots, and the whole page */
+
+:root[data-theme] {
+  --nk-wash: linear-gradient(112deg, var(--nk-soft), color-mix(in srgb, var(--nk-soft) 37%, var(--nk-paper)));
+  --nk-note: linear-gradient(108deg, color-mix(in srgb, var(--nk-alt-soft) 44%, var(--nk-paper)), var(--nk-alt-soft));
+  --nk-margin: linear-gradient(105deg, var(--nk-accent), var(--nk-alt-bar));
+  --nk-speckle: radial-gradient(circle, var(--nk-grid) 1px, transparent 1.3px);
+  --nk-field:
+    radial-gradient(ellipse 68% 410px at 100% -140px, var(--nk-glow-a), transparent 94%),
+    radial-gradient(ellipse 48% 470px at 0 -120px, var(--nk-glow-b), transparent 93%),
+    radial-gradient(ellipse 52% 600px at 15% 620px, var(--nk-glow-c), transparent 95%);
+}

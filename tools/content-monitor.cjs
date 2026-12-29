@@ -12,12 +12,6 @@ const UPSTREAM_REPO = 'ahm-333/Sem2_portal';
 const FORK_REPO = 'Eyad-Ahmed-Kamal/Sem2_portal';
 const MAINTAINERS = ['Eyad-Ahmed-Kamal', 'ahm-333'];
 
-const _DRIVE_FOLDERS = [
-  { name: 'ZU-FCI Batch Archive', id: '11q-xu1rb5IoIE-lL1pMjHXqfut9Tq2hU' },
-  { name: 'FCI_ZU_Second_General_2.1', id: '1MxVs9lG3padasbAwGsN1md-VmIf4NrdX' },
-  { name: 'ZU-FCI Sections', id: '1QLwePQh_D3P7XXZ9J7Dbzo0WvsVcY3nB' }
-];
-
 function getGhToken() {
   if (process.env.GH_TOKEN) return process.env.GH_TOKEN;
   if (process.env.GITHUB_TOKEN_FILE && fs.existsSync(process.env.GITHUB_TOKEN_FILE)) {
@@ -95,7 +89,7 @@ async function checkOpenDiscoveryIssues() {
 }
 
 function scanLocalTrackedMaterials() {
-  const code = fs.readFileSync(path.join(__dirname, '../js/courses-data.js'), 'utf-8');
+  const code = fs.readFileSync(path.join(__dirname, '../js/data/courses-data.js'), 'utf-8');
   const window = {};
   const fn = new Function('window', code + '; return { COURSES_DATA };');
   const { COURSES_DATA } = fn(window);
@@ -132,7 +126,7 @@ async function runCycle() {
 
   // Step 2: Check local tracked materials
   const tracked = scanLocalTrackedMaterials();
-  console.log(`\n[Mode C] Scanned tracked courses: ${tracked.size} courses in js/courses-data.js`);
+  console.log(`\n[Mode C] Scanned tracked courses: ${tracked.size} courses in js/data/courses-data.js`);
 
   console.log(`[Mode C Cycle] Completed successfully.\n`);
   return { discoveryIssues, pendingActions, tracked };

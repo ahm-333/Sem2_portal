@@ -1,6 +1,7 @@
 /* Complete study backup coverage, validation, preview, and atomic restore.
- * Covers sem2_study_v1 (journal), sem2_standalone_v1 (bridges), and sem2_standalone_check_v1 (checks).
- * Excludes student profile, themes, display prefs, power-tool runtime timers/exams, and legacy quiz/bookmark keys.
+ * Covers sem2_study_v1 (journal), sem2_standalone_v1 (bridges), sem2_standalone_check_v1 (checks)
+ * and the lesson, quiz, exam and guide records listed in practice-store.js.
+ * Excludes student profile, themes, display prefs, power-tool runtime timers/exams, and retired quiz keys.
  */
 (function (root, factory) {
   'use strict';
@@ -13,7 +14,9 @@
   'use strict';
 
   const PROJECT_ID = 'sem2-portal-study';
-  const FORMAT_VERSION = 1;
+  const FORMAT_VERSION = 2;
+  // Version 1 files were made before quiz and lesson records joined the backup.
+  const READABLE_FORMATS = [1, 2];
   const SCHEMA_VERSION = 1;
   const STANDALONE_VERSION = 1;
   const MAX_BYTES = 1048576; // 1 MiB strict pre-parse limit
@@ -49,13 +52,13 @@
     excluded: [
       {
         id: 'student-profile',
-        label: 'الشعبة والسكشن وإعداد الزيارة الأولى',
-        keys: ['sem2_student_profile', 'sem2_first_visit_configured']
+        label: 'المجموعة والسكشن',
+        keys: ['sem2_student_profile']
       },
       {
         id: 'themes-display',
-        label: 'الثيم وتكبير الخط وتباعد الأسطر ورسائل التعريف',
-        keys: ['sem2_portal_theme', 'study-arch-theme', 'sem2_theme', 'sem2_cg_font_scale', 'sem2_cg_line_spacing', 'sem2-*-intro-*']
+        label: 'الثيم وتكبير الخط وتباعد الأسطر ولون الورقة',
+        keys: ['sem2_portal_theme', 'sem2_theme', 'study-arch-theme', 'sem2_*_font_scale', 'sem2_*_line_spacing', 'sem2_*_dim_slide', 'sem2_*_paper_tone']
       },
       {
         id: 'power-tools-runtime',
@@ -69,8 +72,8 @@
       },
       {
         id: 'legacy-standalone',
-        label: 'إشارات وبنك الأسئلة القديم خارج السجل الموحد',
-        keys: ['sem2_ds_question_bank_bookmarks', 'sem2_cg_chapter*_answers_v1']
+        label: 'إجابات صفحات الشرح القديمة',
+        keys: ['sem2_cg_chapter*_answers_v1']
       },
       {
         id: 'authored-content',
@@ -195,23 +198,7 @@
     return false;
   }
 
-  function utf8ByteLength(text) {
-    if (typeof globalThis.TextEncoder === 'function') {
-      return new globalThis.TextEncoder().encode(text).byteLength;
-    }
-    let bytes = 0;
-    for (let i = 0; i < text.length; i++) {
-      const code = text.charCodeAt(i);
-      if (code < 0x80) bytes += 1;
-      else if (code < 0x800) bytes += 2;
-      else if (code >= 0xd800 && code <= 0xdbff) {
-        const next = text.charCodeAt(i + 1);
-        if (next >= 0xdc00 && next <= 0xdfff) { bytes += 4; i++; }
-        else bytes += 3;
-      } else bytes += 3;
-    }
-    return bytes;
-  }
+  const utf8ByteLength = text => new TextEncoder().encode(text).byteLength;
 
   function decodeRawInput(rawInput) {
     if (typeof rawInput === 'string') {
@@ -226,9 +213,7 @@
     if (view.byteLength === 0) return { ok: false, reason: 'empty' };
     if (view.byteLength > MAX_BYTES) return { ok: false, reason: 'file_too_large' };
     try {
-      const text = typeof globalThis.TextDecoder === 'function'
-        ? new globalThis.TextDecoder('utf-8', { fatal: true }).decode(view)
-        : Buffer.from(view).toString('utf8');
+      const text = new TextDecoder('utf-8', { fatal: true }).decode(view);
       if (!text.trim()) return { ok: false, reason: 'empty' };
       return { ok: true, text };
     } catch {
@@ -381,38 +366,13 @@
     return { ok: true, check: { version: STANDALONE_VERSION, checked: rawCheck.checked } };
   }
 
-  function isCompletedStudyItem(key, item, catalog) {
-    const entry = catalog && typeof catalog.get === 'function' ? catalog.get(key) : null;
-    if (entry && entry.study && entry.study.hasFullQuiz) {
-      const qv = entry.study.quizVersion;
-      const quiz = item?.quiz;
-      if (!quiz || !qv) return false;
-      if (Array.isArray(quiz.completedVersions) && quiz.completedVersions.includes(qv)) return true;
-      if (quiz.lastCompleted && quiz.lastCompleted.version === qv) return true;
-      const qIds = entry.study.questionIds;
-      const optCounts = entry.study.optionCounts;
-      const qCount = entry.study.questionCount || 0;
-      return Boolean(
-        quiz.version === qv && quiz.answers && qCount > 0 &&
-        Array.isArray(qIds) && Array.isArray(optCounts) &&
-        qIds.length === qCount && optCounts.length === qCount &&
-        qIds.every((id, idx) => {
-          const choice = quiz.answers[String(id)];
-          return Number.isInteger(choice) && choice >= 0 && choice < optCounts[idx];
-        })
-      );
-    }
-    if (item?.manualComplete === true) return true;
-    return !entry && Array.isArray(item?.quiz?.completedVersions) && item.quiz.completedVersions.length > 0;
-  }
-
-  function summarizeBundle(studyState, standalone, catalog, extra = {}) {
+  function summarizeBundle(studyState, standalone, {catalog, progress, practice, records = {}, staleQuizCount = 0}) {
     const items = studyState?.items || {};
     const bridges = standalone?.bridges || {};
     const checks = standalone?.checks || {};
     let completedCount = 0;
     let readerCount = 0;
-    let quizCount = 0;
+    let quizCount = practice.countQuizzes(records);
     let startedCount = 0;
     const orphanKeys = new Set();
     const isOrphan = k => Boolean(catalog && typeof catalog.get === 'function' && !catalog.get(k));
@@ -423,7 +383,7 @@
       }
       if (it?.reader) readerCount++;
       if (it?.quiz) quizCount++;
-      if (isCompletedStudyItem(k, it, catalog)) completedCount++;
+      if (progress.getStatus(k, it) === 'completed') completedCount++;
       if (isOrphan(k)) orphanKeys.add(k);
     }
     for (const k of Object.keys(bridges)) {
@@ -444,8 +404,7 @@
       bridgeCount: Object.keys(bridges).length,
       checkCount,
       orphanCount: orphanKeys.size,
-      staleQuizCount: extra.staleQuizCount || 0,
-      hasLastUsed: Boolean(studyState?.lastUsed)
+      staleQuizCount
     };
   }
 
@@ -456,10 +415,17 @@
     };
     const state = getDep('state', 'PortalStudyState');
     const catalog = getDep('catalog', 'PortalCatalog');
+    const progress = getDep('progress', 'PortalStudyProgress');
+    const practice = getDep('practice', 'PortalPracticeStore');
     const now = typeof options.now === 'function' ? options.now : () => new Date().toISOString();
 
+    const summarize = (studyState, standalone, records, staleQuizCount) =>
+      summarizeBundle(studyState, standalone, {catalog, progress, practice, records, staleQuizCount});
+
     function getCoverageManifest() {
-      return clone(COVERAGE_MANIFEST);
+      const manifest = clone(COVERAGE_MANIFEST);
+      manifest.included.push(...practice.kinds);
+      return manifest;
     }
 
     function readBackingHealth() {
@@ -498,7 +464,7 @@
         journalStatus: health.journalStatus,
         standaloneStatus: health.standaloneStatus,
         revisionToken: typeof state.getRevisionToken === 'function' ? state.getRevisionToken() : '',
-        summary: summarizeBundle(snap, standalone, catalog)
+        summary: summarize(snap, standalone, practice.read())
       };
     }
 
@@ -529,6 +495,7 @@
         }
       }
 
+      const records = practice.read();
       const exportedAt = String(now());
       const envelope = {
         project: PROJECT_ID,
@@ -537,7 +504,8 @@
         exportedAt,
         payload: {
           studyState: snap,
-          standalone: { bridges, checks }
+          standalone: { bridges, checks },
+          practice: records
         }
       };
 
@@ -557,7 +525,7 @@
         bytes,
         json,
         envelope,
-        summary: summarizeBundle(snap, envelope.payload.standalone, catalog)
+        summary: summarize(snap, envelope.payload.standalone, records)
       };
     }
 
@@ -577,14 +545,17 @@
         return makeFailure('invalid_format');
       }
       if (parsed.project !== PROJECT_ID) return makeFailure('invalid_format');
-      if (parsed.formatVersion !== FORMAT_VERSION) {
+      if (!READABLE_FORMATS.includes(parsed.formatVersion)) {
         return makeFailure(Number.isSafeInteger(parsed.formatVersion) ? 'unsupported_version' : 'invalid_format');
       }
       if (parsed.schemaVersion !== SCHEMA_VERSION) {
         return makeFailure(Number.isSafeInteger(parsed.schemaVersion) ? 'unsupported_version' : 'invalid_format');
       }
       if (!isIsoDate(parsed.exportedAt)) return makeFailure('invalid_format');
-      if (!hasExactAllowedKeys(parsed.payload, ['studyState', 'standalone'])) return makeFailure('invalid_format');
+      const sections = parsed.formatVersion === 1 ? ['studyState', 'standalone'] : ['studyState', 'standalone', 'practice'];
+      if (!hasExactAllowedKeys(parsed.payload, sections)) return makeFailure('invalid_format');
+      const records = parsed.payload.practice || null;
+      if (records && !practice.check(records)) return makeFailure('invalid_format');
 
       const rawState = parsed.payload.studyState;
       if (!hasExactAllowedKeys(rawState, ['schemaVersion', 'items', 'lastUsed'], ['schemaVersion', 'items'])) {
@@ -646,7 +617,7 @@
       }
 
       const normalizedStandalone = { bridges, checks };
-      const incoming = summarizeBundle(studyState, normalizedStandalone, catalog, { staleQuizCount });
+      const incoming = summarize(studyState, normalizedStandalone, records || {}, staleQuizCount);
 
       const currentStatus = getStatusSummary();
       const preview = {
@@ -667,7 +638,8 @@
         preview,
         normalized: {
           studyState,
-          standalone: normalizedStandalone
+          standalone: normalizedStandalone,
+          practice: records
         }
       };
     }
@@ -685,6 +657,11 @@
         return { restored: false, ...makeFailure(health.reason, { scope: health.scope }), preview: inspected.preview };
       }
 
+      // Quiz and lesson records are written first and put back if the study journal refuses the restore.
+      const records = inspected.normalized.practice;
+      const undoRecords = records ? practice.replace(clone(records)) : () => {};
+      if (!undoRecords) return { restored: false, ...makeFailure('quota') };
+
       const result = state.replaceBundle({
         studyState: inspected.normalized.studyState,
         standalone: inspected.normalized.standalone,
@@ -692,6 +669,7 @@
       });
 
       if (!result.saved) {
+        undoRecords();
         if (result.reason === 'concurrent_change') {
           const refreshed = inspectBackup(rawInput);
           return {

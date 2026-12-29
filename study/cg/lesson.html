@@ -8,15 +8,18 @@
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2">
   <link rel="shortcut icon" href="../../favicon.ico?v=2">
   <script src="../../js/shared/storage.js"></script>
-  <script src="../../js/theme.js"></script>
+  <script src="../../js/shared/theme.js"></script>
   <link rel="preload" href="../../css/fonts/alexandria-0.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../css/fonts/alexandria-3.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../css/fonts/fonts.css">
+  <link rel="stylesheet" href="../../css/palette.css">
   <link rel="stylesheet" href="../../css/fonts/notebook.css">
-  <link rel="stylesheet" href="lesson.css">
+  <link rel="stylesheet" href="../engine/lesson.css">
   <script defer src="../../js/vendor/lucide.min.js"></script>
+  <script defer src="../../js/shared/mode-button.js"></script>
+  <link rel="stylesheet" href="../../css/study-theme.css">
 </head>
-<body class="cg-lesson-body">
+<body data-page="lesson" data-course="cg" class="cg-lesson-body">
   <a class="cg-skip-link" href="#cg-lesson-main">تخطّي إلى محتوى المحاضرة</a>
 
   <!-- Top Reading & Navigation Header -->
@@ -27,74 +30,58 @@
           <i data-lucide="arrow-right" aria-hidden="true"></i>
           <span>العودة للمادة</span>
         </a>
-        <div class="cg-topbar-divider" aria-hidden="true"></div>
         <div class="cg-topbar-meta">
-          <span class="cg-course-pill" lang="en" id="cg-course-code">CS222 · LEC 01</span>
           <h1 class="cg-topbar-title" id="cg-topbar-title">جاري تحميل المحاضرة...</h1>
         </div>
       </div>
 
       <div class="cg-topbar-actions">
-        <!-- View Mode Switcher -->
-        <div class="cg-mode-switch" role="tablist" aria-label="أسلوب عرض المحاضرة">
-          <button type="button" role="tab" class="cg-mode-btn is-active" data-view-mode="single" aria-selected="true">
-            <i data-lucide="columns-2" aria-hidden="true"></i>
-            <span>سلايد بسلايد</span>
-          </button>
-          <button type="button" role="tab" class="cg-mode-btn" data-view-mode="all" aria-selected="false">
-            <i data-lucide="rows-3" aria-hidden="true"></i>
-            <span>عرض الكل</span>
-          </button>
-          <button type="button" role="tab" class="cg-mode-btn" data-view-mode="notebook" aria-selected="false">
-            <i data-lucide="notebook-pen" aria-hidden="true"></i>
-            <span>كشكول الملخص</span>
-          </button>
-          <button type="button" role="tab" class="cg-mode-btn" data-view-mode="problems" id="cg-mode-problems-btn" aria-selected="false" hidden>
-            <i data-lucide="calculator" aria-hidden="true"></i>
-            <span>ورشة المسائل</span>
-          </button>
-        </div>
-
-        <!-- Smart Full-Color Print Menu -->
         <div class="cg-print-wrap">
           <button type="button" class="cg-print-btn" id="cg-lesson-print-toggle" aria-expanded="false" aria-controls="cg-lesson-print-menu" title="طباعة الشرح بالألوان أو حفظه PDF">
             <i data-lucide="printer" aria-hidden="true"></i>
             <span>طباعة</span>
           </button>
           <div class="cg-print-menu" id="cg-lesson-print-menu" role="menu" hidden>
-            <button type="button" class="cg-print-opt" role="menuitem" data-cg-print="all">
+            <button type="button" class="cg-print-opt" role="menuitem" data-print="all">
               <i data-lucide="layers" aria-hidden="true"></i>
               <span>طباعة المحاضرة كاملة محلولة بالألوان<small>كل السلايدات + الشرح + الكشكول + أسئلة محلولة</small></span>
             </button>
-            <button type="button" class="cg-print-opt" role="menuitem" data-cg-print="notebook">
+            <button type="button" class="cg-print-opt" role="menuitem" data-print="notebook">
               <i data-lucide="notebook-pen" aria-hidden="true"></i>
               <span>طباعة كشكول المحاضرة كامل بالألوان<small>كل نقط الكشكول المسطّر + مواضع الامتحان</small></span>
             </button>
-            <button type="button" class="cg-print-opt" role="menuitem" data-cg-print="current">
+            <button type="button" class="cg-print-opt" role="menuitem" data-print="current">
               <i data-lucide="file-text" aria-hidden="true"></i>
               <span>طباعة العرض الحالي محلولاً بالألوان<small>الشريحة المفتوحة حالياً بالكامل</small></span>
             </button>
           </div>
         </div>
 
-        <!-- Font Size Controls -->
         <div class="cg-font-group" role="group" aria-label="التحكم في حجم الخط">
           <button type="button" class="cg-icon-btn" id="cg-font-dec" aria-label="تصغير الخط" title="تصغير الخط">A-</button>
           <button type="button" class="cg-icon-btn" id="cg-font-inc" aria-label="تكبير الخط" title="تكبير الخط">A+</button>
         </div>
 
-        <!-- Theme Switcher -->
-        <div class="cg-theme-group" role="group" aria-label="وضع العرض">
-          <button type="button" class="cg-icon-btn" data-theme-btn="dark" aria-label="الوضع الليلي" title="الوضع الليلي">
-            <i data-lucide="moon" aria-hidden="true"></i>
-          </button>
-          <button type="button" class="cg-icon-btn" data-theme-btn="light" aria-label="الوضع النهاري" title="الوضع النهاري">
-            <i data-lucide="sun" aria-hidden="true"></i>
-          </button>
-          <button type="button" class="cg-icon-btn" data-theme-btn="reading" aria-label="وضع القراءة" title="وضع القراءة">
-            <i data-lucide="book-open" aria-hidden="true"></i>
-          </button>
-        </div>
+        <button type="button" class="mode-button" data-next-mode></button>
+      </div>
+
+      <div class="cg-mode-switch" role="tablist" aria-label="أسلوب عرض المحاضرة">
+        <button type="button" role="tab" class="cg-mode-btn is-active" data-view-mode="single" aria-selected="true">
+          <i data-lucide="columns-2" aria-hidden="true"></i>
+          <span>سلايد بسلايد</span>
+        </button>
+        <button type="button" role="tab" class="cg-mode-btn" data-view-mode="all" aria-selected="false">
+          <i data-lucide="rows-3" aria-hidden="true"></i>
+          <span>عرض الكل</span>
+        </button>
+        <button type="button" role="tab" class="cg-mode-btn" data-view-mode="notebook" aria-selected="false">
+          <i data-lucide="notebook-pen" aria-hidden="true"></i>
+          <span>كشكول الملخص</span>
+        </button>
+        <button type="button" role="tab" class="cg-mode-btn" data-view-mode="problems" id="cg-mode-problems-btn" aria-selected="false" hidden>
+          <i data-lucide="calculator" aria-hidden="true"></i>
+          <span>ورشة المسائل</span>
+        </button>
       </div>
     </div>
 
@@ -128,7 +115,7 @@
         <div class="cg-stepper-tools">
           <a id="cg-mastery-link" class="cg-step-btn" href="#" hidden>
             <i data-lucide="calculator" aria-hidden="true"></i>
-            <span id="cg-mastery-link-label">دليل حل المسائل</span>
+            <span>روح شوف هتحل المسألة إزاي</span>
           </a>
           <label class="cg-jump-select-wrap" for="cg-slide-select">
             <span class="sr-only">الانتقال إلى سلايد محددة</span>
@@ -199,21 +186,15 @@
     </div>
   </div>
 
-  <!-- Lecture Dataset Loader, Problems Labs & Unified Engine -->
-  <script src="data/lec-1.js"></script>
-  <script src="data/lec-2.js"></script>
-  <script src="data/lec-3.js"></script>
-  <script src="data/lec-4.js"></script>
-  <script src="data/lec-6.js"></script>
-  <script src="data/lec-7.js"></script>
-  <script src="data/lec-11.js"></script>
-  <script src="data/lec-12.js"></script>
-  <script src="data/lec-13.js"></script>
-  <script src="data/lec-8.js"></script>
-  <script src="data/lec-9.js"></script>
-  <script src="data/lec-10.js"></script>
-  <script src="transform-2d-lab.js"></script>
-  <script src="transform-3d-lab.js"></script>
-  <script src="lesson.js"></script>
+  <script defer src="../../js/shared/ui.js"></script>
+  <script defer src="../../js/shared/study-state.js"></script>
+  <script defer src="../../js/data/study-modules.js"></script>
+  <script defer src="../../js/shared/study-recorder.js"></script>
+  <script defer src="../engine/rich-text.js"></script>
+  <script defer src="../engine/page-tools.js"></script>
+  <script defer src="../engine/lesson-notebook.js"></script>
+  <script defer src="../engine/lesson-cards.js"></script>
+  <script defer src="../engine/lesson-page.js"></script>
+  <script defer src="lesson-config.js"></script>
 </body>
 </html>

@@ -50,7 +50,8 @@
       }
     }
 
-    return 0;
+    // No option matches the written answer: the build refuses to publish the question.
+    return -1;
   }
 
   function mapExamKind(source) {

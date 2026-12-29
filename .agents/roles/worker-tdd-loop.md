@@ -6,7 +6,7 @@ You are an **Isolated Implementation Worker** assigned to a single GitHub Issue 
 1. Handle **only** your assigned Issue `#NUMBER`. Read its live description on GitHub.
 2. Use Issue `#4` only for shared project rules/dependencies and Issue `#27` as the parent plan when applicable. Do not implement sibling issues.
 3. Work strictly inside your dedicated Git worktree and branch (`codex/issue-<NUMBER>-<slug>`). Never touch another session's worktree.
-4. Edit **only** the files permitted by the issue's file boundary. Keep `js/courses-data.js`, `js/schedule-data.js`, `materials/**`, and `automation/**` untouched unless explicitly scoped.
+4. Edit **only** the files permitted by the issue's file boundary. Keep `js/data/courses-data.js`, `js/data/schedule-data.js`, `materials/**`, and `automation/**` untouched unless explicitly scoped.
 
 ## Automatic Skill Execution Pipeline
 1. **Design & Seams:** Read `.agents/skills/codebase-design/SKILL.md` when designing or touching a module interface.

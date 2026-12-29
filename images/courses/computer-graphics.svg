@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2.3051 0 140.61 122" fill="black" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <filter id="soft" x="-80%" y="-180%" width="260%" height="460%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <filter id="contact" x="-90%" y="-175%" width="280%" height="450%">
+      <feGaussianBlur stdDeviation="1.9"/>
+    </filter>
+    <radialGradient id="ball" cx=".3" cy=".24" r=".76">
+      <stop offset="0.000" stop-color="#fff0fd"/>
+      <stop offset="0.333" stop-color="#e393f5"/>
+      <stop offset="0.667" stop-color="#8948df"/>
+      <stop offset="1.000" stop-color="#5e30ae"/>
+    </radialGradient>
+    <linearGradient id="cone" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0.000" stop-color="#feb259"/>
+      <stop offset="0.333" stop-color="#ffe797"/>
+      <stop offset="0.667" stop-color="#ffb74b"/>
+      <stop offset="1.000" stop-color="#f17b30"/>
+    </linearGradient>
+    <linearGradient id="base" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0.000" stop-color="#eee0ff"/>
+      <stop offset="1.000" stop-color="#c5b1fc"/>
+    </linearGradient>
+    <linearGradient id="cube" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0.000" stop-color="#cca5ff"/>
+      <stop offset="1.000" stop-color="#915bf4"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.000" stop-color="#9654ed"/>
+      <stop offset="1.000" stop-color="#6233be"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0.000" stop-color="#99f0f0"/>
+      <stop offset="0.500" stop-color="#35c3cf"/>
+      <stop offset="1.000" stop-color="#358ace"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="68" cy="103" rx="40" ry="6.8" fill="#7536ce" opacity=".19" filter="url(#soft)"/>
+  <ellipse cx="68" cy="102" rx="30.4" ry="3.5" fill="#7536ce" opacity=".15" filter="url(#contact)"/>
+  <path d="M26 64V38L53 24L80 38V68L53 83Z" fill="url(#cube)"/>
+  <path d="M53 55V83L80 68V38Z" fill="url(#face)"/>
+  <path d="M26 38L53 24L80 38L53 54Z" fill="url(#base)"/>
+  <path d="M26 39L53 54L80 39M53 54V81" stroke="#e6dbff" fill="none" opacity=".7"/>
+  <path d="M70 83L95 26Q96 24 98 27L120 83C115 99 76 100 70 83Z" fill="url(#cone)"/>
+  <ellipse cx="61" cy="96" rx="28" ry="7" fill="#733bcf" filter="url(#soft)" opacity=".28"/>
+  <circle cx="57" cy="73" r="26" fill="url(#ball)"/>
+  <g fill="none" transform="rotate(-31 57 76)">
+    <path d="M27 68C13 75 22 90 61 91Q106 91 96 71" stroke="#337aac" stroke-width="6"/>
+    <path d="M27 66C13 73 22 88 61 89Q106 89 96 69" stroke="url(#ring)" stroke-width="5.5"/>
+  </g>
+  <path transform="translate(83 15) scale(0.660)" d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12Z" fill="#9868ed"/>
+  <circle cx="23" cy="27" r="3.5" fill="#ffbc6a"/>
+  <circle cx="118" cy="51" r="2.7" fill="#d4b2ff"/>
+</svg>

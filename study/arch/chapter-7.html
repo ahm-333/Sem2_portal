@@ -2,13 +2,9 @@
 <html data-study-shell lang="ar" dir="rtl">
 <head>
   <script src="../../js/shared/storage.js"></script>
-  <script src="../../js/theme.js"></script>
+  <script src="../../js/shared/theme.js"></script>
     <meta charset="UTF-8">
-    <!-- Vercel Web Analytics -->
-    <script>
-      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-    </script>
-    <script defer src="../../js/analytics.js"></script>
+    <script defer src="../../js/shared/analytics.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>الفصل السابع: معمارية الإدخال والإخراج (Chapter 7: I/O) - وضع القراءة</title>
     <!-- خط القاهرة و تجوال لقراءة عربية مريحة جداً، وخط Inter للإنجليزية -->
@@ -180,61 +176,31 @@
         }
 
     </style>
-  <link rel="stylesheet" href="../../css/study/arch-chapter-7.css">
+  <link rel="stylesheet" href="../../css/study/course-pages.css">
   <link rel="stylesheet" href="../../css/fonts/fonts.css">
+  <link rel="stylesheet" href="../../css/palette.css">
   <link rel="stylesheet" href="../../css/study-shell.css">
+  <link rel="stylesheet" href="../../css/study-theme.css">
+  <script defer src="../../js/shared/mode-button.js"></script>
 </head>
-<body class="antialiased selection:bg-teal-100 selection:text-teal-900">
+<body data-page="reader" data-course="arch" class="antialiased selection:bg-teal-100 selection:text-teal-900">
 
     <!-- شريط القراءة العلوي الثابت -->
-    <header class="sticky top-0 z-50 bg-[#faf8f5]/95 backdrop-blur-md border-b border-slate-200/80 transition-all">
-        <!-- شريط التقدم في القراءة -->
-        <div class="w-full h-1 bg-slate-200">
-            <div id="reading-progress" class="h-full bg-teal-600 transition-all duration-150" style="width: 0%"></div>
+    <header class="reader-toolbar">
+      <div class="reader-top-content">
+        <h1 class="reader-title-text">معمارية الإدخال والإخراج (I/O Architecture)</h1>
+        <div class="reader-inline-actions">
+          <div class="reader-scale" role="group" aria-label="حجم الخط" dir="ltr">
+            <button type="button" onclick="changeFontSize(-1)" title="تصغير الخط">A-</button>
+            <button type="button" onclick="changeFontSize(0)" title="الحجم الافتراضي">افتراضي</button>
+            <button type="button" onclick="changeFontSize(1)" title="تكبير الخط">A+</button>
+          </div>
         </div>
-
-        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <span class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm">
-                    Ch7
-                </span>
-                <div>
-                    <h1 class="font-heading font-bold text-slate-900 text-base sm:text-lg">معمارية الإدخال والإخراج (I/O Architecture)</h1>
-                    <p class="text-xs text-slate-500 font-medium">وضع القراءة المريحة • شرح كامل + رسومات هندسية + كويز الـ 25 سؤال</p>
-                </div>
-            </div>
-
-            <!-- التحكم في حجم الخط أثناء القراءة -->
-            
-            <!-- أزرار التنقل والرجوع للموقع -->
-            <div class="flex items-center gap-2">
-                <a href="../../subject.html?id=computer-architecture" class="flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-300 bg-white/80 hover:bg-slate-100 text-slate-700 text-xs font-heading font-bold transition shadow-sm" title="العودة لصفحة مادة المعمارية">
-                    <span>←</span>
-                    <span class="hidden sm:inline">صفحة المادة</span>
-                </a>
-                <a href="index.html" class="flex items-center gap-1 px-3 py-1.5 rounded-xl border border-teal-300 bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-heading font-bold transition shadow-sm" title="فهرس فصول المعمارية">
-                    <span>📚</span>
-                    <span class="hidden sm:inline">فهرس الفصول</span>
-                </a>
-            </div>
-
-            <!-- تبديل الثيم (سيبيا / فاتح / داكن) -->
-            <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
-                <button onclick="setTheme('sepia')" id="btn-theme-sepia" class="px-2 py-1 rounded-lg text-xs font-heading font-bold transition bg-amber-100/70 text-amber-900" title="وضع سيبيا مريح">سيبيا</button>
-                <button onclick="setTheme('light')" id="btn-theme-light" class="px-2 py-1 rounded-lg text-xs font-heading font-bold transition text-slate-600 hover:bg-slate-100" title="وضع فاتح">فاتح</button>
-                <button onclick="setTheme('dark')" id="btn-theme-dark" class="px-2 py-1 rounded-lg text-xs font-heading font-bold transition text-slate-600 hover:bg-slate-100" title="وضع داكن ليلي">داكن</button>
-            </div>
-
-            <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
-                <span class="text-xs text-slate-500 px-2 font-heading">حجم الخط:</span>
-                <button onclick="changeFontSize(-1)" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center transition" title="تصغير الخط">A-</button>
-                <button onclick="changeFontSize(0)" class="px-2 h-8 rounded-lg hover:bg-slate-100 text-slate-600 text-xs font-heading flex items-center justify-center transition" title="الحجم الافتراضي">افتراضي</button>
-                <button onclick="changeFontSize(1)" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-700 font-bold text-base flex items-center justify-center transition" title="تكبير الخط">A+</button>
-            </div>
+        <div class="reader-related">
+          <a href="index.html" title="فهرس فصول المعمارية">فهرس المادة</a>
         </div>
-
-        <!-- التبويبات السريعة للتنقل -->
-        <nav class="max-w-5xl mx-auto px-4 pb-3 pt-1 overflow-x-auto">
+      </div>
+      <nav class="reader-section-tabs">
             <div class="flex items-center gap-2 min-w-max">
                 <button onclick="switchSection('lesson1')" id="tab-lesson1" class="nav-tab active px-4 py-2 rounded-xl font-heading font-bold text-sm border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition flex items-center gap-2">
                     <span>📖</span> 1. الدرس الأول: الـ I/O Module
@@ -250,6 +216,7 @@
                 </button>
             </div>
         </nav>
+      <div class="reader-meter" aria-hidden="true"><div id="reading-progress" style="width: 0%"></div></div>
     </header>
 
     <!-- المحتوى الرئيسي لوضع القراءة -->
@@ -2257,49 +2224,15 @@
 
         // تشغيل الكويز عند تحميل الصفحة
         
-        // إدارة أوضاع القراءة والألوان (سيبيا / فاتح / داكن)
-        function setTheme(theme) {
-            document.body.classList.remove('theme-sepia', 'theme-light', 'theme-dark');
-            document.body.classList.add('theme-' + theme);
-
-            const buttons = {
-                sepia: document.getElementById('btn-theme-sepia'),
-                light: document.getElementById('btn-theme-light'),
-                dark: document.getElementById('btn-theme-dark')
-            };
-
-            Object.keys(buttons).forEach(k => {
-                if (!buttons[k]) return;
-                if (k === theme) {
-                    buttons[k].className = 'px-2 py-1 rounded-lg text-xs font-heading font-bold transition bg-teal-700 text-white shadow-sm';
-                } else {
-                    buttons[k].className = 'px-2 py-1 rounded-lg text-xs font-heading font-bold transition text-slate-600 hover:bg-slate-100';
-                }
-            });
-
-            try {
-                localStorage.setItem('study-arch-theme', theme);
-            } catch(e) {}
-        }
-
-        // استرجاع الثيم المفضل عند التحميل
-        (function() {
-            try {
-                const saved = localStorage.getItem('study-arch-theme') || 'sepia';
-                setTheme(saved);
-            } catch(e) {
-                setTheme('sepia');
-            }
-        })();
 
         document.addEventListener('DOMContentLoaded', () => {
             renderQuiz();
         });
     </script>
   <script src="../../js/shared/study-state.js"></script>
-  <script src="../../js/study-modules.js"></script>
-  <script src="../../js/study-session.js"></script>
-  <script src="../../js/study-shell.js"></script>
+  <script src="../../js/data/study-modules.js"></script>
+  <script src="../../js/study/study-session.js"></script>
+  <script src="../../js/study/study-shell.js"></script>
   <script src="../../js/shared/quiz-choices.js"></script>
 </body>
 </html>

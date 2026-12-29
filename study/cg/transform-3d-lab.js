@@ -430,8 +430,7 @@
       pointIn: vIn,
       pointOut: vOut,
       pointBack: vBack,
-      dotRows: buildDotProductRows(M, vIn, ["x'", "y'", "z'", '1']),
-      invDotRows: buildDotProductRows(MInv, vOut, ['x', 'y', 'z', '1'])
+      dotRows: buildDotProductRows(M, vIn, ["x'", "y'", "z'", '1'])
     };
   }
 

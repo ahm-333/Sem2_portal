@@ -803,14 +803,6 @@
 
   // 5. EVENT LISTENERS & INITIALIZATION
   document.addEventListener('DOMContentLoaded', function() {
-    // Correct the shared shell's fallback until it supports Computer Graphics.
-    const courseLink = document.querySelector('.study-portal-bar nav a');
-    if (courseLink) {
-      document.documentElement.dataset.studyCourse = 'computer-graphics';
-      courseLink.href = document.getElementById('cgCourseLink').href;
-      courseLink.textContent = 'رسوميات الحاسب';
-    }
-
     document.querySelectorAll('.tab-btn[data-target], [data-section-link]').forEach(function(btn) {
       btn.addEventListener('click', function() {
         const target = btn.dataset.target || btn.dataset.sectionLink;
@@ -850,32 +842,6 @@
       const bar = document.getElementById('readingProgressBar');
       if (bar) bar.style.width = Math.min(100, Math.max(0, scrolled)) + '%';
     });
-
-    // Theme buttons (light/dark/reading)
-    function applyTheme(theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-      document.body.classList.remove('theme-white', 'theme-dark', 'theme-sepia', 'theme-light', 'theme-reading');
-      if (theme === 'dark') {
-        document.body.classList.add('theme-dark');
-      } else if (theme === 'reading') {
-        document.body.classList.add('theme-sepia', 'theme-reading');
-      } else {
-        document.body.classList.add('theme-white', 'theme-light');
-      }
-      try {
-        if (window.PortalTheme && typeof window.PortalTheme.setTheme === 'function') {
-          window.PortalTheme.setTheme(theme);
-        }
-      } catch (e) {}
-    }
-
-    const btnLight = document.getElementById('btnThemeWhite') || document.getElementById('btnLightMode');
-    const btnDark = document.getElementById('btnThemeDark') || document.getElementById('btnDarkMode');
-    const btnReading = document.getElementById('btnThemeSepia') || document.getElementById('btnReadingMode');
-
-    if (btnLight) btnLight.addEventListener('click', function() { applyTheme('light'); });
-    if (btnDark) btnDark.addEventListener('click', function() { applyTheme('dark'); });
-    if (btnReading) btnReading.addEventListener('click', function() { applyTheme('reading'); });
 
     // Initial render
     renderAllQuizzes();

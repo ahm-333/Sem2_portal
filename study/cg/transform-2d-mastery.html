@@ -8,14 +8,17 @@
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=2">
   <link rel="shortcut icon" href="../../favicon.ico?v=2">
   <script src="../../js/shared/storage.js"></script>
-  <script src="../../js/theme.js"></script>
+  <script src="../../js/shared/theme.js"></script>
   <link rel="preload" href="../../css/fonts/alexandria-0.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../css/fonts/alexandria-3.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../css/fonts/fonts.css">
-  <link rel="stylesheet" href="lesson.css">
+  <link rel="stylesheet" href="../../css/palette.css">
+  <link rel="stylesheet" href="../engine/lesson.css">
   <script defer src="../../js/vendor/lucide.min.js"></script>
+  <script defer src="../../js/shared/mode-button.js"></script>
+  <link rel="stylesheet" href="../../css/study-theme.css">
 </head>
-<body class="cg-lesson-body">
+<body data-page="workshop" data-course="cg" class="cg-lesson-body">
   <a class="cg-skip-link" href="#cg-t2d-main">تخطّي إلى محتوى دليل مسائل التحويلات 2D</a>
 
   <header class="cg-topbar" aria-label="شريط التنقل لدليل مسائل التحويلات ثنائية الأبعاد">
@@ -29,10 +32,9 @@
           <i data-lucide="columns-2" aria-hidden="true"></i>
           <span>شرح السلايدات</span>
         </a>
-        <div class="cg-topbar-divider" aria-hidden="true"></div>
         <div class="cg-topbar-meta">
           <span class="cg-course-pill" lang="en">CS222 · 2D TRANSFORMS LAB</span>
-          <h1 class="cg-topbar-title">الدليل الشامل لحل أي مسألة على التحويلات 2D</h1>
+          <h1 class="cg-topbar-title" title="الدليل الشامل لحل أي مسألة على التحويلات 2D">الدليل الشامل لحل أي مسألة على التحويلات 2D</h1>
         </div>
       </div>
 
@@ -47,26 +49,20 @@
           <button type="button" class="cg-icon-btn" id="cg-font-inc" aria-label="تكبير الخط" title="تكبير الخط">A+</button>
         </div>
 
-        <div class="cg-theme-group" role="group" aria-label="وضع العرض">
-          <button type="button" class="cg-icon-btn" data-theme-btn="dark" aria-label="الوضع الليلي" title="الوضع الليلي">
-            <i data-lucide="moon" aria-hidden="true"></i>
-          </button>
-          <button type="button" class="cg-icon-btn" data-theme-btn="light" aria-label="الوضع النهاري" title="الوضع النهاري">
-            <i data-lucide="sun" aria-hidden="true"></i>
-          </button>
-          <button type="button" class="cg-icon-btn" data-theme-btn="reading" aria-label="وضع القراءة" title="وضع القراءة">
-            <i data-lucide="book-open" aria-hidden="true"></i>
-          </button>
-        </div>
+        <button type="button" class="mode-button" data-next-mode></button>
       </div>
     </div>
   </header>
 
   <main id="cg-t2d-main" class="cg-main" tabindex="-1">
-    <div id="cg-t2d-mount" class="cg-problems-stage"></div>
+    <div id="cg-guide-mount" class="cg-problems-stage"></div>
   </main>
 
-  <script src="transform-2d-lab.js"></script>
-  <script src="transform-2d-mastery.js"></script>
+  <script defer src="../../js/shared/ui.js"></script>
+  <script defer src="../engine/rich-text.js"></script>
+  <script defer src="../engine/page-tools.js"></script>
+  <script defer src="../engine/guide-page.js"></script>
+  <script defer src="transform-2d-lab.js"></script>
+  <script defer src="transform-2d-mastery.js"></script>
 </body>
 </html>

@@ -1,33 +1,46 @@
-/* Study-only persistence: validate in memory, publish one immutable operation atomically.
- * Legacy v1 fields remain read-only input. No preference keys or old bytes are rewritten.
+/* What the student did: started and finished lectures, the last place in each, quiz answers and the last lesson used.
+ *
+ * Every change is saved as one operation under its own name, which no other tab ever overwrites; the state is the
+ * result of all operations in order. An operation that cannot be saved is kept until the page closes. Data that is
+ * damaged or was written by a newer version is left exactly as it is, and nothing is saved over it.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.PortalStudyState = factory().createStudyState();
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
+
   const SCHEMA_VERSION = 1;
   const STANDALONE_VERSION = 1;
   const PREFIX = 'sem2_study_v1:';
-  const OPS = PREFIX + 'op:';
-  const STANDALONE_BRIDGE_PREFIX = 'sem2_standalone_v1:';
-  const STANDALONE_CHECK_PREFIX = 'sem2_standalone_check_v1:';
-  const BRIDGE_ANCHOR_RE = /^[\w.-]*$/;
-  const CHECK_ID_RE = /^[\w-]+$/;
-  const TYPES = ['lecture', 'section', 'assignment', 'video', 'theory-resource', 'practical-resource', 'explanation-site'];
+  const META = `${PREFIX}meta`;
+  const OPS = `${PREFIX}op:`;
+  // The older lesson pages keep the open section and the finished sections beside the state.
+  const BRIDGE_PREFIX = 'sem2_standalone_v1:';
+  const CHECK_PREFIX = 'sem2_standalone_check_v1:';
+  const KINDS = ['lecture', 'section', 'assignment', 'video', 'theory-resource', 'practical-resource', 'explanation-site'];
+
+  /* What a valid value looks like */
+
   const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
   const clone = value => JSON.parse(JSON.stringify(value));
   const text = value => typeof value === 'string' && value.length > 0;
   const integer = value => Number.isSafeInteger(value) && value >= 0;
   const forbidden = key => ['__proto__', 'constructor', 'prototype'].includes(key);
-  const object = value => {
+  const listOf = valid => value => Array.isArray(value) && value.every(entry => valid(entry));
+
+  function object(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
     const proto = Object.getPrototypeOf(value);
     return proto === null || Object.getPrototypeOf(proto) === null;
-  };
+  }
+
   const fields = (value, names) => object(value) && Object.keys(value).every(key => names.includes(key));
   const optional = (value, key, valid) => !own(value, key) || valid(value[key]);
+  const entriesOf = (value, valid) => object(value) && Object.entries(value).every(([key, entry]) => valid(key, entry));
   const date = value => text(value) && /^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
+
+  // Plain data only: no cycles, hidden fields, getters or objects that decide how they are saved.
   function safeTree(value, seen = new Set()) {
     if (value === null || ['string', 'boolean'].includes(typeof value)) return true;
     if (typeof value === 'number') return Number.isFinite(value);
@@ -35,466 +48,577 @@
     for (let proto = value; proto; proto = Object.getPrototypeOf(proto)) {
       if (Object.getOwnPropertyDescriptor(proto, 'toJSON')) return false;
     }
-    const descriptors = Object.getOwnPropertyDescriptors(value);
-    if (Object.getOwnPropertySymbols(value).length || Object.entries(descriptors).some(([key, descriptor]) => key !== 'length' && (!descriptor.enumerable || !own(descriptor, 'value')))) return false;
-    if (Array.isArray(value) && (Object.keys(value).length !== value.length || !Object.keys(value).every((key, i) => key === String(i)))) return false;
+    if (Object.getOwnPropertySymbols(value).length) return false;
+    const isPlainField = ([key, descriptor]) => key === 'length' || (descriptor.enumerable && own(descriptor, 'value'));
+    if (!Object.entries(Object.getOwnPropertyDescriptors(value)).every(isPlainField)) return false;
+    const keys = Object.keys(value);
+    if (Array.isArray(value) && (keys.length !== value.length || !keys.every((key, index) => key === String(index)))) return false;
     seen.add(value);
-    const safe = Object.keys(value).every(key => !forbidden(key) && safeTree(value[key], seen));
+    const isSafe = keys.every(key => !forbidden(key) && safeTree(value[key], seen));
     seen.delete(value);
-    return safe;
+    return isSafe;
   }
-  function stage(value, valid) {
+
+  // A copy of the value as it would be saved, or null when it is not valid.
+  function prepare(value, valid) {
     try {
       if (!safeTree(value) || !valid(value)) return null;
-      const normalized = clone(value);
-      return safeTree(normalized) && valid(normalized) ? normalized : null;
-    } catch { return null; }
+      const copy = clone(value);
+      return safeTree(copy) && valid(copy) ? copy : null;
+    } catch {
+      return null;
+    }
   }
+
+  // The name of a lesson: ["course","kind","id"].
   function canonical(key) {
     if (!text(key)) return false;
     try {
       const parts = JSON.parse(key);
-      return Array.isArray(parts) && parts.length === 3 && parts.every(text) && TYPES.includes(parts[1]) && JSON.stringify(parts) === key;
-    } catch { return false; }
-  }
-  function result(value) {
-    return fields(value, ['version', 'score', 'total', 'completedAt']) && text(value.version) && integer(value.score) && integer(value.total) && value.score <= value.total && date(value.completedAt);
-  }
-  function reader(value) {
-    return fields(value, ['slideId', 'tab', 'updatedAt']) && (integer(value.slideId) || (text(value.slideId) && /^\d+$/.test(value.slideId))) && ['explanation', 'original', 'quiz'].includes(value.tab) && date(value.updatedAt);
-  }
-  function quiz(value) {
-    return fields(value, ['version', 'answers', 'activeQuestionId', 'completedVersions', 'lastCompleted', 'bestCompleted', 'archivedResults']) &&
-      text(value.version) && object(value.answers) && Object.entries(value.answers).every(([id, choice]) => text(id) && integer(choice)) &&
-      optional(value, 'activeQuestionId', id => text(id) || integer(id)) &&
-      optional(value, 'completedVersions', xs => Array.isArray(xs) && xs.every(text)) &&
-      optional(value, 'lastCompleted', result) && optional(value, 'bestCompleted', result) &&
-      optional(value, 'archivedResults', xs => Array.isArray(xs) && xs.every(result));
-  }
-  function item(value) {
-    return fields(value, ['startedAt', 'manualComplete', 'reader', 'quiz']) &&
-      optional(value, 'startedAt', date) && optional(value, 'manualComplete', x => typeof x === 'boolean') &&
-      optional(value, 'reader', reader) && optional(value, 'quiz', quiz);
-  }
-  function lastUsed(value) {
-    return fields(value, ['key', 'actionId', 'updatedAt']) && canonical(value.key) && text(value.actionId) && date(value.updatedAt);
-  }
-  function snapshot(value) {
-    return fields(value, ['schemaVersion', 'items', 'lastUsed']) && value.schemaVersion === SCHEMA_VERSION &&
-      object(value.items) && Object.entries(value.items).every(([key, state]) => canonical(key) && item(state)) &&
-      optional(value, 'lastUsed', x => x === null || lastUsed(x));
-  }
-  const checkKeyPair = (lessonKey, checkId) => JSON.stringify([lessonKey, checkId]);
-  const validCheckId = id => text(id) && CHECK_ID_RE.test(id) && !forbidden(id);
-  const standaloneDate = value => typeof value === 'string' && (value === '' || date(value) || (/^\d{4}-\d{2}-\d{2}T/.test(value) && Number.isFinite(Date.parse(value))));
-  function standaloneBridge(value) {
-    return fields(value, ['version', 'anchor', 'updatedAt', 'checks']) && value.version === STANDALONE_VERSION &&
-      optional(value, 'anchor', a => typeof a === 'string' && BRIDGE_ANCHOR_RE.test(a)) &&
-      optional(value, 'updatedAt', standaloneDate) &&
-      optional(value, 'checks', cs => Array.isArray(cs) && cs.every(id => validCheckId(id)));
-  }
-  function standaloneCheck(value) {
-    return fields(value, ['version', 'checked']) && value.version === STANDALONE_VERSION && typeof value.checked === 'boolean';
-  }
-  function standaloneBundle(value, allowBaseline = true) {
-    return fields(value, allowBaseline ? ['bridges', 'checks', 'baseline'] : ['bridges', 'checks']) &&
-      object(value.bridges) && Object.entries(value.bridges).every(([key, entry]) => canonical(key) && standaloneBridge(entry)) &&
-      object(value.checks) && Object.entries(value.checks).every(([key, group]) => canonical(key) && object(group) &&
-        Object.entries(group).every(([checkId, entry]) => validCheckId(checkId) && standaloneCheck(entry))) &&
-      (!allowBaseline || optional(value, 'baseline', base => object(base) && Object.entries(base).every(([pk, sig]) =>
-        text(pk) && (pk.startsWith(STANDALONE_BRIDGE_PREFIX) || pk.startsWith(STANDALONE_CHECK_PREFIX)) && text(sig))));
-  }
-  function fnvDigest(raw) {
-    let hash = 2166136261;
-    for (let i = 0; i < raw.length; i++) {
-      hash ^= raw.charCodeAt(i);
-      hash = Math.imul(hash, 16777619);
+      return Array.isArray(parts) && parts.length === 3 && parts.every(text) && KINDS.includes(parts[1]) && JSON.stringify(parts) === key;
+    } catch {
+      return false;
     }
-    return raw.length + ':' + (hash >>> 0).toString(16);
   }
-  function operation(value, id) {
-    if (!object(value) || !own(value, 'schemaVersion') || value.schemaVersion !== SCHEMA_VERSION || !Number.isSafeInteger(value.clock) || value.clock < 1 || value.id !== id) return false;
-    if (value.kind === 'replace-bundle') return fields(value, ['schemaVersion', 'clock', 'id', 'kind', 'value', 'standalone']) && snapshot(value.value) && standaloneBundle(value.standalone, true);
-    if (value.kind === 'standalone-bridge') return fields(value, ['schemaVersion', 'clock', 'id', 'kind', 'key', 'value']) && canonical(value.key) && standaloneBridge(value.value);
-    if (value.kind === 'standalone-check') return fields(value, ['schemaVersion', 'clock', 'id', 'kind', 'key', 'checkId', 'value']) && canonical(value.key) && validCheckId(value.checkId) && standaloneCheck(value.value);
-    if (!fields(value, ['schemaVersion', 'clock', 'id', 'kind', 'key', 'patch', 'value'])) return false;
-    if (value.kind === 'update') return canonical(value.key) && item(value.patch) && !own(value, 'value');
-    if (value.kind === 'lastUsed') return lastUsed(value.value) && !own(value, 'key') && !own(value, 'patch');
-    return value.kind === 'replace' && snapshot(value.value) && !own(value, 'key') && !own(value, 'patch');
+
+  const result = value => fields(value, ['version', 'score', 'total', 'completedAt'])
+    && text(value.version)
+    && integer(value.score)
+    && integer(value.total)
+    && value.score <= value.total
+    && date(value.completedAt);
+
+  const reader = value => fields(value, ['slideId', 'tab', 'updatedAt'])
+    && (integer(value.slideId) || (text(value.slideId) && /^\d+$/.test(value.slideId)))
+    && ['explanation', 'original', 'quiz'].includes(value.tab)
+    && date(value.updatedAt);
+
+  const quiz = value => fields(value, ['version', 'answers', 'activeQuestionId', 'completedVersions', 'lastCompleted', 'bestCompleted', 'archivedResults'])
+    && text(value.version)
+    && entriesOf(value.answers, (id, choice) => text(id) && integer(choice))
+    && optional(value, 'activeQuestionId', id => text(id) || integer(id))
+    && optional(value, 'completedVersions', listOf(text))
+    && optional(value, 'lastCompleted', result)
+    && optional(value, 'bestCompleted', result)
+    && optional(value, 'archivedResults', listOf(result));
+
+  const item = value => fields(value, ['startedAt', 'manualComplete', 'reader', 'quiz'])
+    && optional(value, 'startedAt', date)
+    && optional(value, 'manualComplete', flag => typeof flag === 'boolean')
+    && optional(value, 'reader', reader)
+    && optional(value, 'quiz', quiz);
+
+  const lastUsed = value => fields(value, ['key', 'actionId', 'updatedAt'])
+    && canonical(value.key)
+    && text(value.actionId)
+    && date(value.updatedAt);
+
+  const snapshot = value => fields(value, ['schemaVersion', 'items', 'lastUsed'])
+    && value.schemaVersion === SCHEMA_VERSION
+    && entriesOf(value.items, (key, entry) => canonical(key) && item(entry))
+    && optional(value, 'lastUsed', last => last === null || lastUsed(last));
+
+  const checkId = id => text(id) && /^[\w-]+$/.test(id) && !forbidden(id);
+  const checkPair = (key, id) => JSON.stringify([key, id]);
+  // The older pages also saved an empty date, and dates without a time zone.
+  const bridgeDate = value => value === '' || date(value)
+    || (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value) && Number.isFinite(Date.parse(value)));
+
+  const bridge = value => fields(value, ['version', 'anchor', 'updatedAt', 'checks'])
+    && value.version === STANDALONE_VERSION
+    && optional(value, 'anchor', anchor => typeof anchor === 'string' && /^[\w.-]*$/.test(anchor))
+    && optional(value, 'updatedAt', bridgeDate)
+    && optional(value, 'checks', listOf(checkId));
+
+  const check = value => fields(value, ['version', 'checked'])
+    && value.version === STANDALONE_VERSION
+    && typeof value.checked === 'boolean';
+
+  const isBesideTheState = name => name.startsWith(BRIDGE_PREFIX) || name.startsWith(CHECK_PREFIX);
+
+  const bundle = (value, names = ['bridges', 'checks']) => fields(value, names)
+    && entriesOf(value.bridges, (key, entry) => canonical(key) && bridge(entry))
+    && entriesOf(value.checks, (key, group) => canonical(key) && entriesOf(group, (id, entry) => checkId(id) && check(entry)))
+    && optional(value, 'baseline', baseline => entriesOf(baseline, (name, digest) => isBesideTheState(name) && text(digest)));
+
+  const OPERATIONS = {
+    update: op => canonical(op.key) && item(op.patch) && !own(op, 'value'),
+    lastUsed: op => lastUsed(op.value) && !own(op, 'key') && !own(op, 'patch'),
+    replace: op => snapshot(op.value) && !own(op, 'key') && !own(op, 'patch'),
+    'replace-bundle': op => snapshot(op.value) && bundle(op.standalone, ['bridges', 'checks', 'baseline']),
+    'standalone-bridge': op => canonical(op.key) && bridge(op.value),
+    'standalone-check': op => canonical(op.key) && checkId(op.checkId) && check(op.value)
+  };
+  const OPERATION_FIELDS = {
+    'replace-bundle': ['value', 'standalone'],
+    'standalone-bridge': ['key', 'value'],
+    'standalone-check': ['key', 'checkId', 'value']
+  };
+
+  function operation(op, id) {
+    if (!object(op) || op.schemaVersion !== SCHEMA_VERSION || op.id !== id || !own(OPERATIONS, op.kind)) return false;
+    if (!Number.isSafeInteger(op.clock) || op.clock < 1) return false;
+    const names = OPERATION_FIELDS[op.kind] || ['key', 'patch', 'value'];
+    return fields(op, ['schemaVersion', 'clock', 'id', 'kind', ...names]) && OPERATIONS[op.kind](op);
   }
-  function apply(state, op) {
-    if (op.kind === 'replace' || op.kind === 'replace-bundle') return clone(op.value);
-    if (op.kind === 'lastUsed') state.lastUsed = clone(op.value);
-    else if (op.kind === 'update') state.items[op.key] = {...state.items[op.key], ...clone(op.patch)};
+
+  /* The state after an operation. Operations are never changed, so they may lend their parts to the state. */
+
+  const emptyState = () => ({schemaVersion: SCHEMA_VERSION, items: {}});
+  const emptyStandalone = () => ({bridges: {}, checks: {}, baseline: null, resolvedBridges: new Set(), resolvedChecks: new Set()});
+
+  function applyToState(state, op) {
+    if (op.kind === 'replace' || op.kind === 'replace-bundle') return {...op.value, items: {...op.value.items}};
+    if (op.kind === 'lastUsed') state.lastUsed = op.value;
+    else if (op.kind === 'update') state.items[op.key] = {...state.items[op.key], ...op.patch};
     return state;
   }
-  function applyStandalone(standaloneState, op) {
+
+  function applyToStandalone(standalone, op) {
     if (op.kind === 'replace-bundle') {
-      return {
-        bridges: clone(op.standalone.bridges),
-        checks: clone(op.standalone.checks),
-        baseline: op.standalone.baseline ? clone(op.standalone.baseline) : {},
-        resolvedBridges: new Set(),
-        resolvedChecks: new Set()
-      };
+      const {bridges, checks, baseline} = op.standalone;
+      return {...emptyStandalone(), bridges: {...bridges}, checks: clone(checks), baseline: baseline || {}};
     }
     if (op.kind === 'standalone-bridge') {
-      standaloneState.bridges[op.key] = clone(op.value);
-      standaloneState.resolvedBridges.add(op.key);
+      standalone.bridges[op.key] = op.value;
+      standalone.resolvedBridges.add(op.key);
     } else if (op.kind === 'standalone-check') {
-      if (!own(standaloneState.checks, op.key)) standaloneState.checks[op.key] = {};
-      standaloneState.checks[op.key][op.checkId] = clone(op.value);
-      standaloneState.resolvedChecks.add(checkKeyPair(op.key, op.checkId));
+      standalone.checks[op.key] = {...standalone.checks[op.key], [op.checkId]: op.value};
+      standalone.resolvedChecks.add(checkPair(op.key, op.checkId));
     }
-    return standaloneState;
+    return standalone;
   }
+
+  function digestOf(raw) {
+    let hash = 2166136261;
+    for (let index = 0; index < raw.length; index++) {
+      hash ^= raw.charCodeAt(index);
+      hash = Math.imul(hash, 16777619);
+    }
+    return `${raw.length}:${(hash >>> 0).toString(16)}`;
+  }
+
+  // Thrown while reading: "corrupt" or "unsupported-version".
+  class ReadProblem extends Error {}
+  const isProtected = status => status === 'corrupt' || status === 'unsupported-version';
+
+  function parseEntry(raw, valid) {
+    let value;
+    try {
+      value = JSON.parse(raw);
+    } catch {
+      throw new ReadProblem('corrupt');
+    }
+    if (!object(value) || !safeTree(value)) throw new ReadProblem('corrupt');
+    if (own(value, 'version') && value.version !== STANDALONE_VERSION) throw new ReadProblem('unsupported-version');
+    if (!valid(value)) throw new ReadProblem('corrupt');
+    return value;
+  }
+
+  function decodeName(name) {
+    try {
+      return decodeURIComponent(name);
+    } catch {
+      return '';
+    }
+  }
+
+  function browserStorage() {
+    try {
+      return typeof window === 'undefined' ? null : window.localStorage;
+    } catch {
+      return null;
+    }
+  }
+
   function createStudyState(options = {}) {
-    let storage = options.storage;
-    if (!storage) {
-      try { storage = typeof window !== 'undefined' ? window.localStorage : null; }
-      catch { storage = null; }
-    }
-    const writer = globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
-    let sequence = 0, clock = 0, status = 'persistent', standaloneStatus = 'persistent', sessionOnly = false;
-    let committed = {schemaVersion: SCHEMA_VERSION, items: {}}, pending = [];
-    let standaloneCommitted = {bridges: {}, checks: {}}, physDigests = {};
-    let bridgeKeyStatuses = new Map(), checkKeyStatuses = new Map();
-    let maxCommittedClock = 0, lastCommittedOpId = '';
+    const storage = options.storage || browserStorage();
+    const writer = globalThis.crypto?.randomUUID?.() || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
     const subscribers = new Set();
+    // Operations never change once they are saved, so each one is parsed and checked a single time.
+    const knownOperations = new Map();
+    let sequence = 0;
+    let clock = 0;
+    let status = 'persistent';
+    let standaloneStatus = 'persistent';
+    let sessionOnly = false;
+    let committed = emptyState();
+    let standaloneCommitted = {bridges: {}, checks: {}};
+    let beside = null;
+    let maxCommittedClock = 0;
+    let lastCommittedId = '';
+    let pending = [];
 
-    function readPhysicalStandalone() {
-      const empty = (readStatus) => ({
-        status: readStatus,
-        bridges: {},
-        checks: {},
-        digests: {},
-        bridgeKeyStatuses: new Map(),
-        checkKeyStatuses: new Map()
-      });
-      if (!storage) return empty('session');
-      try {
-        let readStatus = 'persistent';
-        const bridges = {}, checks = {}, digests = {};
-        const bridgeStatuses = new Map(), checkStatuses = new Map();
-        const elevate = next => {
-          if (next === 'corrupt' || readStatus === 'persistent') readStatus = next;
-        };
-        for (let i = 0; i < storage.length; i++) {
-          const physical = storage.key(i);
-          if (!physical) continue;
-          if (physical.startsWith(STANDALONE_BRIDGE_PREFIX)) {
-            const raw = storage.getItem(physical);
-            if (raw === null) continue;
-            let lessonKey;
-            try { lessonKey = decodeURIComponent(physical.slice(STANDALONE_BRIDGE_PREFIX.length)); }
-            catch { elevate('corrupt'); continue; }
-            if (!canonical(lessonKey)) { elevate('corrupt'); continue; }
-            let parsed;
-            try { parsed = JSON.parse(raw); }
-            catch { bridgeStatuses.set(lessonKey, 'corrupt'); elevate('corrupt'); continue; }
-            if (!object(parsed) || !safeTree(parsed)) { bridgeStatuses.set(lessonKey, 'corrupt'); elevate('corrupt'); continue; }
-            if (own(parsed, 'version') && parsed.version !== STANDALONE_VERSION) {
-              bridgeStatuses.set(lessonKey, 'unsupported-version'); elevate('unsupported-version'); continue;
-            }
-            if (!standaloneBridge(parsed)) { bridgeStatuses.set(lessonKey, 'corrupt'); elevate('corrupt'); continue; }
-            const digest = fnvDigest(raw);
-            bridges[lessonKey] = {physicalKey: physical, digest, value: clone(parsed)};
-            digests[physical] = digest;
-            bridgeStatuses.set(lessonKey, 'ok');
-          } else if (physical.startsWith(STANDALONE_CHECK_PREFIX)) {
-            const raw = storage.getItem(physical);
-            if (raw === null) continue;
-            const rest = physical.slice(STANDALONE_CHECK_PREFIX.length);
-            const sep = rest.indexOf(':');
-            if (sep <= 0) { elevate('corrupt'); continue; }
-            let lessonKey, checkId;
-            try {
-              lessonKey = decodeURIComponent(rest.slice(0, sep));
-              checkId = decodeURIComponent(rest.slice(sep + 1));
-            } catch { elevate('corrupt'); continue; }
-            if (!canonical(lessonKey) || !validCheckId(checkId)) { elevate('corrupt'); continue; }
-            const pair = checkKeyPair(lessonKey, checkId);
-            let parsed;
-            try { parsed = JSON.parse(raw); }
-            catch { checkStatuses.set(pair, 'corrupt'); elevate('corrupt'); continue; }
-            if (!object(parsed) || !safeTree(parsed)) { checkStatuses.set(pair, 'corrupt'); elevate('corrupt'); continue; }
-            if (own(parsed, 'version') && parsed.version !== STANDALONE_VERSION) {
-              checkStatuses.set(pair, 'unsupported-version'); elevate('unsupported-version'); continue;
-            }
-            if (!standaloneCheck(parsed)) { checkStatuses.set(pair, 'corrupt'); elevate('corrupt'); continue; }
-            const digest = fnvDigest(raw);
-            if (!own(checks, lessonKey)) checks[lessonKey] = {};
-            checks[lessonKey][checkId] = {physicalKey: physical, digest, value: clone(parsed)};
-            digests[physical] = digest;
-            checkStatuses.set(pair, 'ok');
-          }
-        }
-        return {status: readStatus, bridges, checks, digests, bridgeKeyStatuses: bridgeStatuses, checkKeyStatuses: checkStatuses};
-      } catch {
-        return empty('session');
-      }
+    /* Reading */
+
+    function storedNames() {
+      return Array.from({length: storage.length}, (_, index) => storage.key(index)).filter(Boolean);
     }
 
-    function mergePhysicalStandalone(standaloneState, phys) {
-      for (const [lessonKey, entry] of Object.entries(phys.bridges)) {
-        if (standaloneState.resolvedBridges.has(lessonKey)) continue;
-        if (standaloneState.baseline === null || standaloneState.baseline[entry.physicalKey] !== entry.digest) {
-          standaloneState.bridges[lessonKey] = clone(entry.value);
+    // The entries of the older pages, with a status for each: damage in one leaves the others usable.
+    function readBeside(names) {
+      const read = {status: 'persistent', bridges: {}, checks: {}, digests: {}, bridgeStatuses: new Map(), checkStatuses: new Map()};
+      const report = problem => {
+        if (problem === 'corrupt' || read.status === 'persistent') read.status = problem;
+      };
+      const readEntry = (name, valid, statuses, id, keep) => {
+        const raw = storage.getItem(name);
+        if (raw === null) return;
+        try {
+          const value = parseEntry(raw, valid);
+          const digest = digestOf(raw);
+          read.digests[name] = digest;
+          statuses.set(id, 'ok');
+          keep({name, digest, value});
+        } catch (error) {
+          if (!(error instanceof ReadProblem)) throw error;
+          statuses.set(id, error.message);
+          report(error.message);
+        }
+      };
+      for (const name of names) {
+        if (name.startsWith(BRIDGE_PREFIX)) {
+          const key = decodeName(name.slice(BRIDGE_PREFIX.length));
+          if (!canonical(key)) report('corrupt');
+          else readEntry(name, bridge, read.bridgeStatuses, key, entry => {
+            read.bridges[key] = entry;
+          });
+        } else if (name.startsWith(CHECK_PREFIX)) {
+          const parts = name.slice(CHECK_PREFIX.length).split(':');
+          const [key, id] = [parts[0], parts.slice(1).join(':')].map(decodeName);
+          if (parts.length < 2 || !canonical(key) || !checkId(id)) report('corrupt');
+          else readEntry(name, check, read.checkStatuses, checkPair(key, id), entry => {
+            read.checks[key] = {...read.checks[key], [id]: entry};
+          });
         }
       }
-      for (const [lessonKey, group] of Object.entries(phys.checks)) {
-        for (const [checkId, entry] of Object.entries(group)) {
-          if (standaloneState.resolvedChecks.has(checkKeyPair(lessonKey, checkId))) continue;
-          if (standaloneState.baseline === null || standaloneState.baseline[entry.physicalKey] !== entry.digest) {
-            if (!own(standaloneState.checks, lessonKey)) standaloneState.checks[lessonKey] = {};
-            standaloneState.checks[lessonKey][checkId] = clone(entry.value);
-          }
+      return read;
+    }
+
+    // An entry beside the state counts, unless an operation set it or a restored backup already covers it.
+    function mergeBeside(standalone, read) {
+      const isNews = ({name, digest}) => standalone.baseline === null || standalone.baseline[name] !== digest;
+      for (const [key, entry] of Object.entries(read.bridges)) {
+        if (!standalone.resolvedBridges.has(key) && isNews(entry)) standalone.bridges[key] = entry.value;
+      }
+      for (const [key, group] of Object.entries(read.checks)) {
+        for (const [id, entry] of Object.entries(group)) {
+          if (standalone.resolvedChecks.has(checkPair(key, id)) || !isNews(entry)) continue;
+          standalone.checks[key] = {...standalone.checks[key], [id]: entry.value};
         }
       }
     }
 
-    function readCommitted() {
-      const phys = readPhysicalStandalone();
-      if (!storage) return {status: 'session', standaloneStatus: phys.status, phys};
+    function readOperation(name, raw) {
+      const known = knownOperations.get(name);
+      if (known?.raw === raw) return known.op;
+      const op = JSON.parse(raw);
+      if (!safeTree(op)) throw new ReadProblem('corrupt');
+      if (object(op) && own(op, 'schemaVersion') && op.schemaVersion !== SCHEMA_VERSION) throw new ReadProblem('unsupported-version');
+      if (!operation(op, name.slice(OPS.length))) throw new ReadProblem('corrupt');
+      knownOperations.set(name, {raw, op});
+      return op;
+    }
+
+    // The first version of the site saved each part of a lecture under its own name. Those entries are only read.
+    function readFirstVersion(name, raw) {
+      const value = JSON.parse(raw);
+      const [, encodedKey, part] = name.match(/^sem2_study_v1:item:(.+):(base|reader|quiz)$/) || [];
+      const key = encodedKey && decodeURIComponent(encodedKey);
+      const patch = part === 'base' ? value : {[part]: value};
+      const isValid = safeTree(value) && canonical(key) && item(patch) && (part !== 'base' || fields(value, ['startedAt', 'manualComplete']));
+      if (!isValid) throw new ReadProblem('corrupt');
+      return {key, patch};
+    }
+
+    function readMeta() {
+      const raw = storage.getItem(META);
+      if (raw === null) return {};
+      const meta = JSON.parse(raw);
+      if (!object(meta) || !safeTree(meta)) throw new ReadProblem('corrupt');
+      if (meta.schemaVersion !== SCHEMA_VERSION) throw new ReadProblem('unsupported-version');
+      if (!fields(meta, ['schemaVersion', 'lastUsed']) || !optional(meta, 'lastUsed', last => last === null || lastUsed(last))) throw new ReadProblem('corrupt');
+      return meta.lastUsed ? {lastUsed: meta.lastUsed} : {};
+    }
+
+    function readStorage() {
+      let read = {status: 'session', standaloneStatus: 'session', beside: null};
+      if (!storage) return read;
       try {
-        const rawMeta = storage.getItem(PREFIX + 'meta');
-        let state = {schemaVersion: SCHEMA_VERSION, items: {}};
-        let standaloneState = {bridges: {}, checks: {}, baseline: null, resolvedBridges: new Set(), resolvedChecks: new Set()};
-        const ops = [], legacy = [];
-        let maxClock = 0;
-        if (rawMeta !== null) {
-          const meta = JSON.parse(rawMeta);
-          if (!object(meta) || !safeTree(meta)) return {status: 'corrupt', standaloneStatus: phys.status, phys};
-          if (meta.schemaVersion !== SCHEMA_VERSION) return {status: 'unsupported-version', standaloneStatus: phys.status, phys};
-          if (!fields(meta, ['schemaVersion', 'lastUsed']) || !optional(meta, 'lastUsed', x => x === null || lastUsed(x))) return {status: 'corrupt', standaloneStatus: phys.status, phys};
-          if (meta.lastUsed) state.lastUsed = clone(meta.lastUsed);
-        }
-        for (let i = 0; i < storage.length; i++) {
-          const physical = storage.key(i);
-          if (!physical?.startsWith(PREFIX) || physical === PREFIX + 'meta') continue;
-          const raw = storage.getItem(physical);
+        const names = storedNames();
+        const besideRead = readBeside(names);
+        read = {status: 'session', standaloneStatus: besideRead.status, beside: besideRead};
+        let state = {...emptyState(), ...readMeta()};
+        let standalone = emptyStandalone();
+        const ops = [];
+        for (const name of names) {
+          if (!name.startsWith(PREFIX) || name === META) continue;
+          const raw = storage.getItem(name);
           if (raw === null) continue;
-          const value = JSON.parse(raw);
-          if (!safeTree(value)) return {status: 'corrupt', standaloneStatus: phys.status, phys};
-          if (physical.startsWith(OPS)) {
-            if (object(value) && own(value, 'schemaVersion') && value.schemaVersion !== SCHEMA_VERSION) return {status: 'unsupported-version', standaloneStatus: phys.status, phys};
-            if (!operation(value, physical.slice(OPS.length))) return {status: 'corrupt', standaloneStatus: phys.status, phys};
-            ops.push(value); maxClock = Math.max(maxClock, value.clock);
+          if (name.startsWith(OPS)) {
+            ops.push(readOperation(name, raw));
           } else {
-            const match = physical.match(/^sem2_study_v1:item:(.+):(base|reader|quiz)$/);
-            if (!match) return {status: 'corrupt', standaloneStatus: phys.status, phys};
-            const key = decodeURIComponent(match[1]);
-            if (!canonical(key)) return {status: 'corrupt', standaloneStatus: phys.status, phys};
-            const part = match[2] === 'base' ? value : {[match[2]]: value};
-            if (!item(part) || (match[2] === 'base' && Object.keys(part).some(k => !['startedAt', 'manualComplete'].includes(k)))) return {status: 'corrupt', standaloneStatus: phys.status, phys};
-            legacy.push({key, part});
+            const {key, patch} = readFirstVersion(name, raw);
+            state.items[key] = {...state.items[key], ...patch};
           }
         }
-        for (const {key, part} of legacy) state.items[key] = {...state.items[key], ...part};
         ops.sort((a, b) => a.clock - b.clock || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
         for (const op of ops) {
-          state = apply(state, op);
-          standaloneState = applyStandalone(standaloneState, op);
+          state = applyToState(state, op);
+          standalone = applyToStandalone(standalone, op);
         }
-        mergePhysicalStandalone(standaloneState, phys);
-        const lastOpId = ops.length ? ops[ops.length - 1].id : '';
+        mergeBeside(standalone, besideRead);
         return {
+          ...read,
           status: 'persistent',
-          standaloneStatus: phys.status,
           state,
-          standalone: {bridges: standaloneState.bridges, checks: standaloneState.checks},
-          maxClock,
-          lastOpId,
-          phys
+          standalone: {bridges: standalone.bridges, checks: standalone.checks},
+          maxClock: ops.at(-1)?.clock || 0,
+          lastId: ops.at(-1)?.id || ''
         };
       } catch (error) {
-        return {status: error instanceof SyntaxError || error instanceof URIError ? 'corrupt' : 'session', standaloneStatus: phys.status, phys};
+        if (error instanceof ReadProblem) return {...read, status: error.message};
+        const isDamaged = error instanceof SyntaxError || error instanceof URIError;
+        return {...read, status: isDamaged ? 'corrupt' : 'session'};
       }
     }
+
     function refresh() {
-      const read = readCommitted();
-      if (read.state) { committed = read.state; clock = Math.max(clock, read.maxClock); maxCommittedClock = read.maxClock; lastCommittedOpId = read.lastOpId || ''; }
-      if (read.standalone) standaloneCommitted = read.standalone;
-      if (read.phys) {
-        physDigests = read.phys.digests;
-        bridgeKeyStatuses = read.phys.bridgeKeyStatuses;
-        checkKeyStatuses = read.phys.checkKeyStatuses;
+      const read = readStorage();
+      if (read.state) {
+        committed = read.state;
+        standaloneCommitted = read.standalone;
+        maxCommittedClock = read.maxClock;
+        lastCommittedId = read.lastId;
+        clock = Math.max(clock, read.maxClock);
       }
+      beside = read.beside;
       status = read.status === 'persistent' && sessionOnly ? 'session' : read.status;
       standaloneStatus = read.standaloneStatus === 'persistent' && sessionOnly ? 'session' : read.standaloneStatus;
       return read;
     }
+
     function current() {
-      let state = clone(committed);
-      for (const op of pending) state = apply(state, op);
-      return state;
+      const start = {...committed, items: {...committed.items}};
+      return clone(pending.reduce(applyToState, start));
     }
+
     function currentStandalone() {
-      let state = {bridges: clone(standaloneCommitted.bridges), checks: clone(standaloneCommitted.checks), baseline: null, resolvedBridges: new Set(), resolvedChecks: new Set()};
-      for (const op of pending) state = applyStandalone(state, op);
-      return {bridges: state.bridges, checks: state.checks};
+      const {bridges, checks} = standaloneCommitted;
+      const state = pending.reduce(applyToStandalone, {...emptyStandalone(), bridges: {...bridges}, checks: {...checks}});
+      return clone({bridges: state.bridges, checks: state.checks});
     }
-    function computeRevision(read) {
-      const sortedDigests = Object.entries(read?.phys?.digests || physDigests).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
-      return fnvDigest(JSON.stringify([
-        read ? read.status : status,
-        read ? read.standaloneStatus : standaloneStatus,
-        read?.maxClock ?? maxCommittedClock,
-        read?.lastOpId ?? lastCommittedOpId,
-        read?.state || committed,
-        read?.standalone || standaloneCommitted,
-        sortedDigests
+
+    // Changes with every change in the storage; a backup is only restored over the state that the student saw.
+    function revisionOf(read) {
+      const digests = Object.entries(read.beside?.digests || {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+      return digestOf(JSON.stringify([
+        read.status,
+        read.standaloneStatus,
+        read.maxClock ?? maxCommittedClock,
+        read.lastId ?? lastCommittedId,
+        read.state || committed,
+        read.standalone || standaloneCommitted,
+        digests
       ]));
     }
-    function getRevisionToken() {
-      const read = refresh();
-      return computeRevision(read);
+
+    function getSnapshot() {
+      refresh();
+      return current();
     }
-    function getSnapshot() { refresh(); return current(); }
-    function getStandaloneSnapshot() { refresh(); return currentStandalone(); }
+
+    function getStandaloneSnapshot() {
+      refresh();
+      return currentStandalone();
+    }
+
     function getItem(key) {
       if (!canonical(key)) return null;
-      const state = getSnapshot();
-      return own(state.items, key) ? state.items[key] : null;
+      const {items} = getSnapshot();
+      return own(items, key) ? items[key] : null;
     }
-    function getStatus() { refresh(); return status; }
-    function getStandaloneStatus() { refresh(); return standaloneStatus; }
+
+    function getStatus() {
+      refresh();
+      return status;
+    }
+
+    function getStandaloneStatus() {
+      refresh();
+      return standaloneStatus;
+    }
+
     function getStandaloneBridgeState(key) {
-      refresh();
       if (!canonical(key)) return {status: 'invalid', bridge: null};
-      const keyStatus = bridgeKeyStatuses.get(key);
-      if (keyStatus === 'corrupt' || keyStatus === 'unsupported-version') return {status: keyStatus, bridge: null};
-      const bridges = currentStandalone().bridges;
-      return own(bridges, key) ? {status: 'ok', bridge: clone(bridges[key])} : {status: 'missing', bridge: null};
+      const {bridges} = getStandaloneSnapshot();
+      const saved = beside?.bridgeStatuses.get(key);
+      if (isProtected(saved)) return {status: saved, bridge: null};
+      return own(bridges, key) ? {status: 'ok', bridge: bridges[key]} : {status: 'missing', bridge: null};
     }
-    function getStandaloneBridge(key) { return getStandaloneBridgeState(key).bridge; }
-    function getStandaloneCheckState(key, checkId) {
-      refresh();
-      if (!canonical(key) || !validCheckId(checkId)) return {status: 'invalid', check: null};
-      const pair = checkKeyPair(key, checkId);
-      const keyStatus = checkKeyStatuses.get(pair);
-      if (keyStatus === 'corrupt' || keyStatus === 'unsupported-version') return {status: keyStatus, check: null};
-      const checks = currentStandalone().checks;
-      const value = own(checks, key) && own(checks[key], checkId) ? checks[key][checkId] : null;
-      return value ? {status: 'ok', check: clone(value)} : {status: 'missing', check: null};
+
+    function getStandaloneCheckState(key, id) {
+      if (!canonical(key) || !checkId(id)) return {status: 'invalid', check: null};
+      const {checks} = getStandaloneSnapshot();
+      const saved = beside?.checkStatuses.get(checkPair(key, id));
+      if (isProtected(saved)) return {status: saved, check: null};
+      const isKnown = own(checks, key) && own(checks[key], id);
+      return isKnown ? {status: 'ok', check: checks[key][id]} : {status: 'missing', check: null};
     }
-    function getStandaloneCheck(key, checkId) { return getStandaloneCheckState(key, checkId).check; }
+
+    /* Writing */
+
     function notify() {
       const value = current();
       for (const listener of subscribers) {
-        try { listener({snapshot: clone(value), status}); }
-        catch (error) { console.error('PortalStudyState subscriber error:', error); }
-      }
-    }
-    function publish(kind, payload, replace = false, expectedRevision) {
-      const liveRead = refresh();
-      if (replace && expectedRevision !== undefined && expectedRevision !== computeRevision(liveRead)) {
-        return {saved: false, reason: 'concurrent_change'};
-      }
-      const op = {schemaVersion: SCHEMA_VERSION, clock: ++clock, id: writer + '.' + (++sequence), kind, ...payload};
-      let raw;
-      try {
-        raw = JSON.stringify(op);
-        const serialized = JSON.parse(raw);
-        if (!safeTree(serialized) || !operation(serialized, op.id)) return {saved: false, reason: 'invalid_candidate'};
-      } catch { return {saved: false, reason: 'invalid_candidate'}; }
-      if (liveRead.status === 'corrupt' || liveRead.status === 'unsupported-version') {
-        if (!replace) pending.push(op);
-        notify(); return {saved: false, reason: liveRead.status, scope: 'journal'};
-      }
-      if (kind === 'replace-bundle' && (liveRead.standaloneStatus === 'corrupt' || liveRead.standaloneStatus === 'unsupported-version')) {
-        return {saved: false, reason: liveRead.standaloneStatus, scope: 'standalone'};
-      }
-      if (storage && (!sessionOnly || replace) && liveRead.status === 'persistent') {
         try {
-          // The sole publication point: a failed setItem leaves all active bytes intact.
-          storage.setItem(OPS + op.id, raw);
-          if (replace) {pending = []; sessionOnly = false;}
-          refresh(); notify(); return {saved: true};
+          listener({snapshot: clone(value), status});
         } catch (error) {
-          if (!replace) pending.push(op);
-          if (kind !== 'replace-bundle') {sessionOnly = true; status = 'session';}
-          notify(); return {saved: false, reason: error?.name === 'QuotaExceededError' ? 'quota' : 'session'};
+          console.error('PortalStudyState subscriber error:', error);
         }
       }
-      if (!replace) pending.push(op);
-      if (kind !== 'replace-bundle') {sessionOnly = true; status = 'session';}
-      notify();
-      return {saved: false, reason: 'session'};
     }
+
+    const refused = (reason, scope) => ({saved: false, reason, ...(scope ? {scope} : {})});
+
+    function saveOperation(kind, content, {replaces = false, expectedRevision} = {}) {
+      const read = refresh();
+      if (expectedRevision !== undefined && expectedRevision !== revisionOf(read)) return refused('concurrent_change');
+      const op = {schemaVersion: SCHEMA_VERSION, clock: ++clock, id: `${writer}.${++sequence}`, kind, ...content};
+      const raw = JSON.stringify(op);
+      // The older pages' entries have a store of their own: trouble there stops a whole replacement, not a single step.
+      const isBundle = kind === 'replace-bundle';
+      if (!operation(JSON.parse(raw), op.id)) return refused('invalid_candidate');
+      const keepForThisPage = () => {
+        if (!replaces) pending.push(op);
+        if (!isBundle && !isProtected(read.status)) {
+          sessionOnly = true;
+          status = 'session';
+        }
+        notify();
+      };
+      if (isProtected(read.status)) {
+        keepForThisPage();
+        return refused(read.status, 'journal');
+      }
+      if (isBundle && isProtected(read.standaloneStatus)) return refused(read.standaloneStatus, 'standalone');
+      if (!storage || read.status !== 'persistent' || (sessionOnly && !replaces)) {
+        keepForThisPage();
+        return refused('session');
+      }
+      try {
+        // The only place that saves the state: it either succeeds as a whole or changes nothing.
+        storage.setItem(OPS + op.id, raw);
+      } catch (error) {
+        keepForThisPage();
+        return refused(error?.name === 'QuotaExceededError' ? 'quota' : 'session');
+      }
+      if (replaces) {
+        pending = [];
+        sessionOnly = false;
+      }
+      refresh();
+      notify();
+      return {saved: true};
+    }
+
+    // The older pages also read these entries directly. The operation is already saved, so a failure here loses nothing.
+    function mirror(name, value) {
+      try {
+        storage.setItem(name, JSON.stringify(value));
+        refresh();
+      } catch {
+        // The operation stands.
+      }
+    }
+
     function updateItem(key, patch) {
       if (key === null || key === undefined) throw new TypeError('PortalStudyState.updateItem: key is required');
-      const prepared = stage(patch, item);
-      if (!canonical(key) || !prepared) return {saved: false, reason: 'invalid_item'};
-      return publish('update', {key, patch: prepared});
+      const prepared = prepare(patch, item);
+      if (!canonical(key) || !prepared) return refused('invalid_item');
+      return saveOperation('update', {key, patch: prepared});
     }
+
     function setLastUsed(value) {
-      const prepared = stage(value, v => fields(v, ['key', 'actionId', 'updatedAt']) && canonical(v.key) && text(v.actionId) && optional(v, 'updatedAt', date));
-      if (!prepared) return {saved: false, reason: 'invalid_last_used'};
-      const next = {...prepared, updatedAt: prepared.updatedAt || new Date().toISOString()};
-      if (!lastUsed(next)) return {saved: false, reason: 'invalid_last_used'};
-      return publish('lastUsed', {value: next});
+      const prepared = prepare(value, last => lastUsed({updatedAt: new Date().toISOString(), ...last}));
+      if (!prepared) return refused('invalid_last_used');
+      return saveOperation('lastUsed', {value: {...prepared, updatedAt: prepared.updatedAt || new Date().toISOString()}});
     }
-    function setStandaloneBridge(key, bridgeData) {
-      const prepared = stage(bridgeData, standaloneBridge);
-      if (!canonical(key) || !prepared) return {saved: false, reason: 'invalid_bridge'};
+
+    function setStandaloneBridge(key, value) {
+      const prepared = prepare(value, bridge);
+      if (!canonical(key) || !prepared) return refused('invalid_bridge');
       const existing = getStandaloneBridgeState(key);
-      if (existing.status === 'corrupt' || existing.status === 'unsupported-version') return {saved: false, reason: existing.status};
-      const res = publish('standalone-bridge', {key, value: prepared});
-      if (res.saved && storage) {
-        try { storage.setItem(STANDALONE_BRIDGE_PREFIX + encodeURIComponent(key), JSON.stringify(prepared)); refresh(); } catch { /* Committed op log already persisted atomically. */ }
-      }
-      return res;
+      if (isProtected(existing.status)) return refused(existing.status);
+      const saved = saveOperation('standalone-bridge', {key, value: prepared});
+      if (saved.saved) mirror(BRIDGE_PREFIX + encodeURIComponent(key), prepared);
+      return saved;
     }
-    function setStandaloneCheck(key, checkId, value) {
-      const normalized = typeof value === 'boolean' ? {version: STANDALONE_VERSION, checked: value} : value;
-      const prepared = stage(normalized, standaloneCheck);
-      if (!canonical(key) || !validCheckId(checkId) || !prepared) return {saved: false, reason: 'invalid_check'};
-      const existing = getStandaloneCheckState(key, checkId);
-      if (existing.status === 'corrupt' || existing.status === 'unsupported-version') return {saved: false, reason: existing.status};
-      const res = publish('standalone-check', {key, checkId, value: prepared});
-      if (res.saved && storage) {
-        try { storage.setItem(STANDALONE_CHECK_PREFIX + encodeURIComponent(key) + ':' + encodeURIComponent(checkId), JSON.stringify(prepared)); refresh(); } catch { /* Committed op log already persisted atomically. */ }
-      }
-      return res;
+
+    function setStandaloneCheck(key, id, value) {
+      const prepared = prepare(typeof value === 'boolean' ? {version: STANDALONE_VERSION, checked: value} : value, check);
+      if (!canonical(key) || !checkId(id) || !prepared) return refused('invalid_check');
+      const existing = getStandaloneCheckState(key, id);
+      if (isProtected(existing.status)) return refused(existing.status);
+      const saved = saveOperation('standalone-check', {key, checkId: id, value: prepared});
+      if (saved.saved) mirror(`${CHECK_PREFIX}${encodeURIComponent(key)}:${encodeURIComponent(id)}`, prepared);
+      return saved;
     }
+
     function replaceAll(candidate) {
-      const prepared = stage(candidate, snapshot);
-      if (!prepared) return {saved: false, reason: 'invalid_candidate'};
-      return publish('replace', {value: prepared}, true);
+      const prepared = prepare(candidate, snapshot);
+      return prepared ? saveOperation('replace', {value: prepared}, {replaces: true}) : refused('invalid_candidate');
     }
+
+    // A backup: the state together with what the older pages keep beside it.
     function replaceBundle(candidate) {
-      if (!object(candidate) || !safeTree(candidate)) return {saved: false, reason: 'invalid_candidate'};
-      const preparedStudy = stage(candidate.studyState, snapshot);
-      const preparedStandalone = stage(candidate.standalone || {bridges: {}, checks: {}}, x => standaloneBundle(x, false));
-      if (!preparedStudy || !preparedStandalone) return {saved: false, reason: 'invalid_candidate'};
-      const liveRead = refresh();
-      if (liveRead.status === 'corrupt' || liveRead.status === 'unsupported-version') {
-        return {saved: false, reason: liveRead.status, scope: 'journal'};
-      }
-      if (liveRead.standaloneStatus === 'corrupt' || liveRead.standaloneStatus === 'unsupported-version') {
-        return {saved: false, reason: liveRead.standaloneStatus, scope: 'standalone'};
-      }
-      const standalonePayload = {bridges: preparedStandalone.bridges, checks: preparedStandalone.checks, baseline: clone(physDigests)};
-      return publish('replace-bundle', {value: preparedStudy, standalone: standalonePayload}, true, candidate.expectedRevision);
+      if (!object(candidate) || !safeTree(candidate)) return refused('invalid_candidate');
+      const value = prepare(candidate.studyState, snapshot);
+      const standalone = prepare(candidate.standalone || {bridges: {}, checks: {}}, bundle);
+      if (!value || !standalone) return refused('invalid_candidate');
+      const read = refresh();
+      if (isProtected(read.status)) return refused(read.status, 'journal');
+      if (isProtected(read.standaloneStatus)) return refused(read.standaloneStatus, 'standalone');
+      const {bridges, checks} = standalone;
+      const content = {value, standalone: {bridges, checks, baseline: {...read.beside?.digests}}};
+      return saveOperation('replace-bundle', content, {replaces: true, expectedRevision: candidate.expectedRevision});
     }
+
     function subscribe(listener) {
       if (typeof listener !== 'function') throw new TypeError('PortalStudyState.subscribe requires a function');
-      subscribers.add(listener); return () => subscribers.delete(listener);
+      subscribers.add(listener);
+      return () => subscribers.delete(listener);
     }
+
     refresh();
     if (typeof window !== 'undefined' && window.addEventListener) {
-      window.addEventListener('storage', event => {
-        if (event.key === null || event.key?.startsWith(PREFIX) || event.key?.startsWith(STANDALONE_BRIDGE_PREFIX) || event.key?.startsWith(STANDALONE_CHECK_PREFIX)) {
-          refresh(); notify();
-        }
+      window.addEventListener('storage', ({key}) => {
+        if (key !== null && !key?.startsWith(PREFIX) && !isBesideTheState(key || '')) return;
+        refresh();
+        notify();
       });
     }
+
     return {
-      getSnapshot, getItem, getStatus, updateItem, setLastUsed, replaceAll, subscribe,
-      getStandaloneSnapshot, getStandaloneStatus, getStandaloneBridgeState, getStandaloneBridge, setStandaloneBridge,
-      getStandaloneCheckState, getStandaloneCheck, setStandaloneCheck, getRevisionToken, replaceBundle
+      getSnapshot,
+      getItem,
+      getStatus,
+      updateItem,
+      setLastUsed,
+      replaceAll,
+      replaceBundle,
+      subscribe,
+      getRevisionToken: () => revisionOf(refresh()),
+      getStandaloneSnapshot,
+      getStandaloneStatus,
+      getStandaloneBridgeState,
+      getStandaloneBridge: key => getStandaloneBridgeState(key).bridge,
+      setStandaloneBridge,
+      getStandaloneCheckState,
+      getStandaloneCheck: (key, id) => getStandaloneCheckState(key, id).check,
+      setStandaloneCheck
     };
   }
+
   return {createStudyState, SCHEMA_VERSION};
 });

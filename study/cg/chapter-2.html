@@ -2,55 +2,34 @@
 <html data-study-shell lang="ar" dir="rtl">
 <head>
   <script src="../../js/shared/storage.js"></script>
-  <script src="../../js/theme.js"></script>
+  <script src="../../js/shared/theme.js"></script>
   <meta charset="UTF-8" />
-  <!-- Vercel Web Analytics -->
-  <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-  </script>
-  <script defer src="../../js/analytics.js"></script>
+  <script defer src="../../js/shared/analytics.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>الفصل الثاني: برمجة الرسوميات، الكيانات، ونماذج الألوان | وضع القراءة</title>
   <link rel="stylesheet" href="../../css/fonts/fonts.css">
+  <link rel="stylesheet" href="../../css/palette.css">
   <link href="../../css/fonts/study/6573cd97ac50.css" rel="stylesheet">
   <link rel="stylesheet" href="../../css/study-shell.css">
   <link rel="stylesheet" href="chapter-2.css">
+  <link rel="stylesheet" href="../../css/study-theme.css">
+  <script defer src="../../js/shared/mode-button.js"></script>
 </head>
-<body class="theme-white">
+<body data-page="reader" data-course="cg" class="theme-white">
 
   <!-- هيدر القراءة وأدوات التحكم الموحدة للمنصة -->
-  <header id="mainReadingHeader" class="compact-header sticky top-0 z-40 backdrop-blur-md border-b">
-    <div class="reading-container px-3 py-1.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 sm:gap-3">
-        <a id="cgCourseLink" href="../../subject.html?id=computer-graphics&amp;kind=lectures" aria-label="الرجوع إلى صفحة مقرر رسوميات الحاسب" class="course-back">
-          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-        </a>
-        <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-heading font-bold text-xs shadow-sm shrink-0">CG2</span>
-        <div>
-          <h1 class="font-heading font-bold text-xs sm:text-sm leading-tight truncate">الفصل الثاني: برمجة الرسوميات، الكيانات، ونماذج الألوان <bdi dir="ltr" lang="en">(Chapter 2)</bdi></h1>
-        </div>
-      </div>
-
-      <!-- أدوات القراءة والمظهر -->
-      <div class="reader-controls">
-        <div class="reader-control-group" role="group" aria-label="حجم النص" dir="ltr">
-          <button id="btnFontDec" type="button" class="reader-control" aria-label="تصغير النص">A−</button>
-          <span id="fontSizeLabel" class="reader-font-value">100%</span>
-          <button id="btnFontInc" type="button" class="reader-control" aria-label="تكبير النص">A+</button>
-        </div>
-
-        <div class="reader-control-group" role="group" aria-label="المظهر">
-          <button id="btnThemeWhite" type="button" class="reader-control" aria-label="المظهر الفاتح">فاتح</button>
-          <button id="btnThemeDark" type="button" class="reader-control" aria-label="المظهر الداكن">داكن</button>
-          <button id="btnThemeSepia" type="button" class="reader-control" aria-label="وضع القراءة">قراءة</button>
+  <header id="mainReadingHeader" class="reader-toolbar">
+    <div class="reader-top-content">
+      <h1 class="reader-title-text">الفصل الثاني: برمجة الرسوميات، الكيانات، ونماذج الألوان <bdi dir="ltr" lang="en">(Chapter 2)</bdi></h1>
+      <div class="reader-inline-actions">
+        <div class="reader-scale" role="group" aria-label="حجم النص" dir="ltr">
+          <button type="button" id="btnFontDec" aria-label="تصغير النص">A−</button>
+          <span id="fontSizeLabel">100%</span>
+          <button type="button" id="btnFontInc" aria-label="تكبير النص">A+</button>
         </div>
       </div>
     </div>
-
-    <!-- شريط تقدم القراءة العلوي -->
-    <div class="reading-progress" aria-hidden="true">
-      <div id="readingProgressBar" style="width: 0%;"></div>
-    </div>
+    <div class="reader-meter" aria-hidden="true"><div id="readingProgressBar" style="width: 0%;"></div></div>
   </header>
 
   <!-- الحاوية الرئيسية للمحتوى -->
@@ -725,9 +704,9 @@
   <div id="quizAnswerStatus" class="quiz-answer-status" role="status" aria-atomic="true"></div>
 
   <script src="../../js/shared/study-state.js"></script>
-  <script src="../../js/study-modules.js"></script>
-  <script src="../../js/study-session.js"></script>
-  <script src="../../js/study-shell.js"></script>
+  <script src="../../js/data/study-modules.js"></script>
+  <script src="../../js/study/study-session.js"></script>
+  <script src="../../js/study/study-shell.js"></script>
   <script src="../../js/shared/quiz-choices.js"></script>
   <script src="chapter-2.js"></script>
 </body>

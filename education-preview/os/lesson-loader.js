@@ -1,16 +1,78 @@
-(function(){
- 'use strict';
- const catalog=window.OSCourseCatalog;
- const requested=new URLSearchParams(location.search).get('unit')||'os-01';
- const selected=catalog.units.find(u=>u.id===requested);
- const failure=()=>{const box=document.createElement('p');box.id='lesson-load-error';box.className='notice';box.setAttribute('role','alert');box.textContent='الدرس ده مش متاح دلوقتي. ';const a=document.createElement('a');a.href='?unit=os-01';a.textContent='ارجع للدرس الأول';box.append(a);document.getElementById('lesson-content').replaceChildren(box);};
- const index=document.getElementById('course-index');
- for(const chapter of [1,2,3]){const section=document.createElement('section');const h=document.createElement('h3');h.textContent=`Chapter ${chapter}`;h.lang='en';section.append(h);const list=document.createElement('ol');for(const unit of catalog.units.filter(u=>u.chapter===chapter)){const li=document.createElement('li');const a=document.createElement(unit.reviewed?'a':'span');if(unit.reviewed)a.href=`?unit=${unit.id}`;else a.setAttribute('aria-disabled','true');a.textContent=`${unit.id.toUpperCase()} · ${unit.title}${unit.reviewed?'':' · قيد المراجعة'}`;a.lang='en';if(unit.id===requested)a.setAttribute('aria-current','page');li.append(a);list.append(li);}section.append(list);index.append(section);}
- if(!selected){failure();return;}
- window.OSSelectedUnit=selected;
- const script=document.createElement('script');script.src=selected.file;script.onerror=failure;script.onload=()=>{
-  if(window.OSPilotLesson?.id!==selected.id){failure();return;}
-  const runtime=document.createElement('script');runtime.src='lesson.js';runtime.onerror=failure;document.head.append(runtime);
- };
- document.head.append(script);
+/* Lists the units of the course, then loads the unit named in the address and the script that shows it.
+ * Without a unit in the address, the course opens at the unit that was read last. */
+(function () {
+  'use strict';
+
+  const {units} = window.OSCourseCatalog;
+  const address = new URL(window.location.href);
+
+  function lastUnit() {
+    const lastRead = ({id}) => window.PortalStudyState
+      .getStandaloneBridge(JSON.stringify(['operating-system', 'theory-resource', id]))?.updatedAt || '';
+    return units.reduce((last, unit) => (lastRead(unit) > lastRead(last) ? unit : last));
+  }
+  if (!address.searchParams.has('unit') && lastUnit() !== units[0]) {
+    address.searchParams.set('unit', lastUnit().id);
+    window.location.replace(address);
+    return;
+  }
+
+  const requested = address.searchParams.get('unit') || units[0].id;
+  const selected = units.find(unit => unit.id === requested);
+
+  function showFailure() {
+    const message = document.createElement('p');
+    message.id = 'lesson-load-error';
+    message.className = 'notice';
+    message.setAttribute('role', 'alert');
+    message.textContent = 'الدرس ده مش متاح دلوقتي. ';
+    const link = document.createElement('a');
+    link.href = '?unit=os-01';
+    link.textContent = 'ارجع للدرس الأول';
+    message.append(link);
+    document.getElementById('lesson-content').replaceChildren(message);
+  }
+
+  function unitEntry(unit) {
+    const link = document.createElement(unit.reviewed ? 'a' : 'span');
+    if (unit.reviewed) link.href = `?unit=${unit.id}`;
+    else link.setAttribute('aria-disabled', 'true');
+    link.textContent = `${unit.id.toUpperCase()} · ${unit.title}${unit.reviewed ? '' : ' · قيد المراجعة'}`;
+    link.lang = 'en';
+    if (unit.id === requested) link.setAttribute('aria-current', 'page');
+    const entry = document.createElement('li');
+    entry.append(link);
+    return entry;
+  }
+
+  function chapterSection(chapter) {
+    const heading = document.createElement('h3');
+    heading.textContent = `Chapter ${chapter}`;
+    heading.lang = 'en';
+    const list = document.createElement('ol');
+    list.append(...units.filter(unit => unit.chapter === chapter).map(unitEntry));
+    const section = document.createElement('section');
+    section.append(heading, list);
+    return section;
+  }
+
+  function loadScript(source, onLoad) {
+    const script = document.createElement('script');
+    script.src = source;
+    script.onload = onLoad;
+    script.onerror = showFailure;
+    document.head.append(script);
+  }
+
+  const chapters = [...new Set(units.map(unit => unit.chapter))];
+  document.getElementById('course-index').append(...chapters.map(chapterSection));
+  if (!selected) {
+    showFailure();
+    return;
+  }
+  window.OSSelectedUnit = selected;
+  loadScript(selected.file, () => {
+    if (window.OSPilotLesson?.id === selected.id) loadScript('lesson.js', null);
+    else showFailure();
+  });
 })();

@@ -2,18 +2,18 @@
 <html data-study-shell lang="ar" dir="rtl">
 <head>
   <script src="../../js/shared/storage.js"></script>
-  <script src="../../js/theme.js"></script>
+  <script src="../../js/shared/theme.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="مساحة المذاكرة الموحدة لمقرر نظم قواعد البيانات — تجمع شرح الموضوعات، تفكيك السلايدات والرسوم، وأسئلة الامتحان.">
   <title>مساحة المذاكرة الموحدة | Database Systems</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../../css/fonts/fonts.css">
+  <link rel="stylesheet" href="../../css/palette.css">
   <link rel="stylesheet" href="../../css/fonts/study/86c695552f55.css">
   <link rel="stylesheet" href="../../css/tailwind.css">
   <script type="application/json" data-study-tailwind>{"darkMode":"class","theme":{"extend":{"fontFamily":{"cairo":["Cairo","sans-serif"],"tajawal":["Tajawal","sans-serif"],"mono":["JetBrains Mono","monospace"]}}}}</script>
   <link rel="stylesheet" href="../../css/study/db-lesson.css">
-  <link rel="stylesheet" href="../../css/style.css">
   <link rel="stylesheet" href="../../css/study-shell.css">
   <link rel="stylesheet" href="../../css/lesson-workspace.css">
 
@@ -21,22 +21,23 @@
   <script defer src="../../js/shared/media.js"></script>
   <script defer src="../../js/shared/ui.js"></script>
   <script defer src="../../js/shared/dialog.js"></script>
-  <script defer src="../../js/study-catalog.js"></script>
-  <script defer src="../../js/study-modules.js"></script>
+  <script defer src="../../js/data/generated/study-catalog.js"></script>
+  <script defer src="../../js/data/study-modules.js"></script>
   <script defer src="../../js/shared/content-catalog.js"></script>
-  <script defer src="../../js/shared/content-links.js"></script>
   <script defer src="../../js/shared/study-state.js"></script>
-  <script defer src="../../js/study-save-status.js"></script>
-  <script defer src="../../js/study-loader.js"></script>
+  <script defer src="../../js/shared/study-save-status.js"></script>
+  <script defer src="../../js/lesson/explanations-loader.js"></script>
   <script defer src="../../js/shared/quiz-choices.js"></script>
-  <script defer src="../../js/shared/lesson-location.js"></script>
-  <script defer src="../../js/shared/db-lesson-map.js"></script>
-  <script defer src="../../js/shared/lesson-source.js"></script>
-  <script defer src="../../js/lesson-slide-view.js"></script>
-  <script defer src="../../js/lesson-workspace.js"></script>
-  <script defer src="../../js/study-shell.js"></script>
+  <script defer src="../../js/lesson/lesson-location.js"></script>
+  <script defer src="../../js/lesson/db-lesson-map.js"></script>
+  <script defer src="../../js/lesson/lesson-source.js"></script>
+  <script defer src="../../js/lesson/lesson-slide-view.js"></script>
+  <script defer src="../../js/lesson/lesson-workspace.js"></script>
+  <script defer src="../../js/shared/mode-button.js"></script>
+  <script defer src="../../js/study/study-shell.js"></script>
+  <link rel="stylesheet" href="../../css/study-theme.css">
 </head>
-<body>
+<body data-page="workspace" data-course="db">
   <a class="skip" href="#main">تخطّى للمحتوى</a>
 
   <main id="main" class="workspace-page" tabindex="-1">
@@ -89,6 +90,11 @@
     </div>
 
     <!-- Main Workspace Layout: Outline + Reading Surface -->
+    <button type="button" class="outline-mobile-button" id="workspace-outline-toggle" aria-controls="workspace-outline" aria-expanded="false">
+      <i data-lucide="layout-grid" class="paper-icon" aria-hidden="true"></i>
+      <span>فهرس الدرس</span>
+      <i data-lucide="chevron-down" class="paper-icon" aria-hidden="true"></i>
+    </button>
     <div id="workspace-container" class="lesson-layout">
       <!-- Unified Outline -->
       <aside id="workspace-outline" class="lesson-index" aria-label="خريطة الدرس"></aside>

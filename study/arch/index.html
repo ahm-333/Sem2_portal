@@ -2,13 +2,9 @@
 <html data-study-shell lang="ar" dir="rtl">
 <head>
   <script src="../../js/shared/storage.js"></script>
-  <script src="../../js/theme.js"></script>
+  <script src="../../js/shared/theme.js"></script>
   <meta charset="UTF-8">
-  <!-- Vercel Web Analytics -->
-  <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-  </script>
-  <script defer src="../../js/analytics.js"></script>
+  <script defer src="../../js/shared/analytics.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>منصة الشرح التفاعلي — معمارية وتنظيم الحاسب (Computer Architecture)</title>
   <link href="../../css/fonts/study/2afba70a56f3.css" rel="stylesheet">
@@ -60,41 +56,14 @@
       border: 1px solid rgba(244, 63, 94, 0.35);
     }
   </style>
-  <link rel="stylesheet" href="../../css/study/arch-index.css">
+  <link rel="stylesheet" href="../../css/study/course-pages.css">
   <link rel="stylesheet" href="../../css/fonts/fonts.css">
+  <link rel="stylesheet" href="../../css/palette.css">
   <link rel="stylesheet" href="../../css/study-shell.css">
+  <link rel="stylesheet" href="../../css/study-theme.css">
+  <script defer src="../../js/shared/mode-button.js"></script>
 </head>
-<body class="selection:bg-cyan-500/30 selection:text-cyan-200">
-
-  <!-- Navigation Bar -->
-  <header class="sticky top-0 z-50 backdrop-blur-xl bg-[#060b18]/85 border-b border-white/10 transition-all">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-      <div class="flex items-center gap-3 sm:gap-4">
-        <a href="../../subject.html?id=computer-architecture" class="flex items-center justify-center w-11 h-11 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-cyan-400 transition hover:scale-105 active:scale-95" title="العودة لصفحة المادة الرئيسية">
-          <svg class="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-        </a>
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-500 flex items-center justify-center font-black text-white text-lg shadow-lg shadow-cyan-500/20">
-            CA
-          </div>
-          <div>
-            <h1 class="text-base sm:text-lg font-bold text-white tracking-wide flex items-center gap-2">
-              معمارية وتنظيم الحاسوب
-              <span class="text-xs px-2 py-0.5 rounded-full font-mono font-normal bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">CS221</span>
-            </h1>
-            <p class="text-xs text-slate-400 font-sans">بوابة الشرح التفاعلي • كلية الحاسبات والمعلومات • قسم الذكاء الاصطناعي</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 sm:gap-3">
-        <a href="../../subject.html?id=computer-architecture" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-300 transition">
-          <span>صفحة المقرر بالمنصة</span>
-          <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-        </a>
-      </div>
-    </div>
-  </header>
+<body data-page="index" data-course="arch" class="selection:bg-cyan-500/30 selection:text-cyan-200">
 
   <main class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-12">
 
@@ -102,12 +71,11 @@
     <div class="relative overflow-hidden rounded-3xl p-6 sm:p-10 border border-cyan-500/20 bg-gradient-to-r from-blue-950/60 via-slate-900/60 to-indigo-950/60 shadow-2xl">
       <div class="relative z-10 max-w-3xl">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 mb-4">
-          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
           المنهج الدراسي المعتمد لدفعة AI
         </div>
-        <h2 class="text-2xl sm:text-4xl font-extrabold text-white mb-4 leading-tight">
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-white mb-4 leading-tight">
           دليل فصول معمارية الحاسوب والشرح التفاعلي
-        </h2>
+        </h1>
         <p class="text-sm sm:text-base text-slate-300 leading-relaxed font-sans font-normal mb-6">
           دليل دراسي شامل ومفصل يوضح لك بالتحديد الفصول المقررة والملغية، مع توفير مواقع الشرح التفاعلية التي تم بناؤها خصيصاً لتغطية كل جزء تم شرحه بنظام القراءة المريحة للعين، والرسومات الهندسية، وبنوك الأسئلة والكويزات.
         </p>
@@ -371,9 +339,6 @@
     </div>
   </footer>
 
-  <script src="../../js/shared/study-state.js"></script>
-  <script src="../../js/study-modules.js"></script>
-  <script src="../../js/study-session.js"></script>
-  <script src="../../js/study-shell.js"></script>
+  <script src="../../js/study/study-shell.js"></script>
 </body>
 </html>

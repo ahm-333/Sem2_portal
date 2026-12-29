@@ -1,6 +1,6 @@
 ---
 name: sem2-superagent-workflow
-description: "Master GitHub-native Super-Agent workflow for Sem2_portal (Study Hub). Enforces the DeepSeek Router-Worker hierarchy, 3.8 vs Argon/ChatGPT GitHub handoffs, isolated worktrees, 5-attempt verification loop, and Google Drive content approval via GitHub Issues."
+description: "Master GitHub-native Super-Agent workflow for Sem2_portal (Kernal). Enforces the DeepSeek Router-Worker hierarchy, 3.8 vs Argon/ChatGPT GitHub handoffs, isolated worktrees, 5-attempt verification loop, and Google Drive content approval via GitHub Issues."
 ---
 
 # Sem2_portal Super-Agent Workflow Skill

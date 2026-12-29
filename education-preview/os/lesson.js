@@ -1,167 +1,415 @@
-(function(){
+/* Shows one unit of the Operating Systems course: explanation, drawings, questions, slides, sources and terms. */
+(function () {
   'use strict';
-  const data=window.OSPilotLesson;
-  const unit=window.OSSelectedUnit||{id:'os-01',chapter:1,pages:[4,5,6,7,8],sourceDirectory:'sources'};
-  const answers=new Map();
-  function updateScore(){
-    const right=[...answers.values()].filter(Boolean).length;
-    document.getElementById('session-score').textContent=`جاوبت ${right} صح من ${answers.size} سؤال راجعتهم. الدرس فيه ${data.questions.length} أسئلة.`;
-  }
-  const el=(tag,attrs={},text)=>{const e=document.createElement(tag);for(const [k,v]of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;return e;};
-  const paragraph=(text,className)=>{
-    const p=el('p',className?{class:className}:{});
-    if(className==='fingerprint'){p.setAttribute('lang','en');p.textContent=text;return p;}
-    // Isolate English terms without interpreting author text as HTML.
-    const runs=String(text).split(/([A-Za-z][A-Za-z0-9]*(?:[ /.-][A-Za-z0-9]+)*)/g);
-    for(const run of runs)p.append(/^[A-Za-z]/.test(run)?el('bdi',{lang:'en',dir:'ltr'},run):document.createTextNode(run));
-    return p;
+
+  const lesson = window.OSPilotLesson;
+  const unit = window.OSSelectedUnit;
+  const byId = id => document.getElementById(id);
+  const isArabic = text => /[\u0600-\u06ff]/.test(text);
+  const slideName = number => `slide-${String(number).padStart(2, '0')}.png`;
+
+  // The titles written on the slides of the first unit; the other units name their chapter.
+  const FIRST_UNIT_SLIDES = {
+    4: 'Four components of a computer system',
+    5: 'Computer system structure',
+    6: 'What is an operating system?',
+    7: 'What operating systems do',
+    8: 'Operating system definition'
   };
-  const rich=text=>{const p=el('p');p.innerHTML=text;return p;}; // Only versioned, local author text.
-  function anchors(refs){
-    const row=el('div',{class:'source-anchors'});row.append(el('span',{},'من المصدر:'));
-    for(const ref of refs){
-      if(/^current-ch[1-3]$/.test(ref.sourceId)&&Array.isArray(ref.slides)) for(const n of ref.slides)row.append(el('a',{href:`#source-${n}`},`سلايد ${n}`));
-      else row.append(el('a',{href:data.sources.find(s=>s.id===ref.sourceId).url,target:'_blank',rel:'noopener'},`الورقة الأصلية · سؤال ${ref.item}`));
-    }return row;
+
+  function create(tag, attributes = {}, text) {
+    const element = document.createElement(tag);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    if (text !== undefined) element.textContent = text;
+    return element;
   }
-  function definitionGrid(terms){
-    const dl=el('dl',{class:'term-grid'});
-    for(const t of terms){const d=el('div');const dt=el('dt');dt.append(el('bdi',{lang:'en'},t.term));d.append(dt,el('dd',{},t.text));dl.append(d);}return dl;
-  }
-  function diagram(){
-    const d=data.diagram;const fig=el('figure',{class:'role-figure',id:d.id});
-    fig.append(el('figcaption',{},'مين بيعمل إيه؟'),paragraph('اضغط على أي دور لو عايز توضيح أكتر.','figure-note'));
-    const stack=el('div',{class:'role-stack'}),detail=paragraph(d.actors[0].detail,'role-detail');detail.id='role-detail';detail.setAttribute('role','status');
-    d.actors.forEach((a,i)=>{
-      const node=el('div',{class:'role-node'});const button=el('button',{type:'button',lang:'en',dir:'ltr','aria-pressed':String(i===0),'aria-controls':'role-detail'},a.label);
-      button.addEventListener('click',()=>{for(const b of stack.querySelectorAll('button'))b.setAttribute('aria-pressed','false');button.setAttribute('aria-pressed','true');detail.textContent=a.detail;});
-      node.append(button,el('span',{class:'role-number','aria-hidden':'true'},String(i+1)),paragraph(a.example));stack.append(node);
-      if(i<d.actors.length-1)stack.append(el('div',{class:'role-arrow','aria-hidden':'true'},'↓'));
-    });
-    fig.append(stack,detail,paragraph(d.arrowMeaning,'figure-note'),paragraph(d.boundary,'figure-note'));return fig;
-  }
-  function story(){
-    const s=data.scenario,box=el('div',{class:'story'});box.append(el('h3',{},s.title));const ol=el('ol');
-    for(const step of s.steps){const li=el('li');li.append(el('h4',{lang:'en',dir:'ltr'},step.title),paragraph(step.text));ol.append(li);}
-    box.append(ol,paragraph(s.limit,'figure-note'));return box;
-  }
-  function originalBlock(item){
-    const box=el('div',{class:'original-reference'});box.append(el('p',{lang:'en',dir:'ltr'},item.originalPrompt));
-    for(const option of item.originalOptions||[])box.append(el('p',{lang:'en',dir:'ltr'},option));
-    box.append(paragraph(item.note,'small'));return box;
-  }
-  function optionText(option,type){
-    const text=el('span',{lang:'en',dir:'ltr'});
-    if(type==='true-false'){
-      const [english,arabic]=option.text.split(' · ');
-      text.append(el('bdi',{lang:'en'},english),document.createTextNode(' · '),el('bdi',{lang:'ar'},arabic));
-    }else text.textContent=option.text;
-    return text;
-  }
-  function question(q){
-    const box=el('div',{class:'question','data-question':q.id});
-    const meta=el('div',{class:'question-meta'});meta.append(el('span',{},q.type==='mcq'?'اختيار من متعدد':'صح أو غلط'));
-    const label=q.provenance.kind==='original'?'من الورقة القديمة · نص أصلي':q.provenance.kind==='adapted'?'مقتبس من سؤال قديم':'سؤال تدريبي جديد';
-    meta.append(el('span',{class:'provenance-label'},label));box.append(meta);
-    const form=el('form'),fieldset=el('fieldset');fieldset.append(el('legend',{lang:'en',dir:'ltr'},q.prompt));
-    for(const option of q.options){const label=el('label');label.append(el('input',{type:'radio',name:q.id,value:option.id,id:`${q.id}-${option.id}`}),optionText(option,q.type));fieldset.append(label);}
-    const submit=el('button',{type:'submit'},'راجع الإجابة');
-    const validation=paragraph('اختار إجابة الأول، وبعدها راجع السبب.','validation-message');validation.hidden=true;validation.setAttribute('role','alert');
-    form.append(fieldset,submit,validation);box.append(form);
-    const feedback=el('div',{class:'feedback',role:'status','aria-live':'polite',tabindex:'-1',hidden:''});box.append(feedback);
-    box.append(anchors(q.sourceRefs));
-    if(q.provenance.kind!=='new'){
-      const details=el('details');details.append(el('summary',{},'أصل السؤال ونوع الإجابة'),originalBlock(data.historicalItems.find(x=>x.id===q.provenance.originalId)));
-      if(q.provenance.changes)details.append(paragraph(q.provenance.changes));box.append(details);
+
+  // English terms keep their own direction inside an Arabic sentence. The text is never read as HTML.
+  function paragraph(text, className) {
+    const element = create('p', className ? {class: className} : {});
+    for (const part of String(text).split(/([A-Za-z][A-Za-z0-9]*(?:[ /.-][A-Za-z0-9]+)*)/g)) {
+      element.append(/^[A-Za-z]/.test(part) ? create('bdi', {lang: 'en', dir: 'ltr'}, part) : part);
     }
-    form.addEventListener('submit',e=>{
-      e.preventDefault();if(answers.has(q.id))return;
-      const selected=form.querySelector('input:checked');
-      if(!selected){validation.hidden=false;return;}
-      validation.hidden=true;
-      const correct=selected.value===q.correctOptionId;answers.set(q.id,correct);
-      feedback.classList.toggle('correct',correct);feedback.replaceChildren(el('strong',{},correct?'إجابة صحيحة':'إجابة محتاجة تصحيح'),paragraph(q.feedback[selected.value]));
-      if(!correct){const p=paragraph('الإجابة الصحيحة: ');p.append(optionText(q.options.find(o=>o.id===q.correctOptionId),q.type));feedback.append(p,paragraph(q.feedback[q.correctOptionId]));}
-      feedback.hidden=false;
-      if(document.activeElement===submit||fieldset.contains(document.activeElement)){feedback.focus({preventScroll:true});}
-      fieldset.disabled=true;submit.disabled=true;updateScore();
+    return element;
+  }
+
+  // Only for the explanations in this folder, which are written with tags.
+  function markedParagraph(html) {
+    const element = create('p');
+    element.innerHTML = html;
+    return element;
+  }
+
+  // Where the lecture says it: a slide further down the page, or an older sheet on Drive.
+  function sourceLinks(references) {
+    const row = create('div', {class: 'source-anchors'});
+    row.append(create('span', {}, 'من المصدر:'));
+    for (const {sourceId, slides, item} of references) {
+      if (/^current-ch\d$/.test(sourceId) && Array.isArray(slides)) {
+        for (const number of slides) row.append(create('a', {href: `#source-${number}`}, `سلايد ${number}`));
+      } else {
+        const {url} = lesson.sources.find(source => source.id === sourceId);
+        row.append(create('a', {href: url, target: '_blank', rel: 'noopener'}, `الورقة الأصلية · سؤال ${item}`));
+      }
+    }
+    return row;
+  }
+
+  /* Explanation */
+
+  function termList(terms) {
+    const list = create('dl', {class: 'term-grid'});
+    for (const {term, text} of terms) {
+      const name = create('dt');
+      name.append(create('bdi', {lang: 'en'}, term));
+      const entry = create('div');
+      entry.append(name, create('dd', {}, text));
+      list.append(entry);
+    }
+    return list;
+  }
+
+  function roleList(roles) {
+    const row = create('div', {class: 'role-purposes'});
+    for (const {term, title, text} of roles) {
+      const name = create('h3');
+      name.append(create('bdi', {lang: 'en'}, term), title);
+      const entry = create('div', {class: 'role-purpose'});
+      entry.append(name, paragraph(text));
+      row.append(entry);
+    }
+    return row;
+  }
+
+  // Who does what inside the computer; pressing a role explains it.
+  function roleMap({id, actors, arrowMeaning, boundary}) {
+    const stack = create('div', {class: 'role-stack'});
+    const detail = paragraph(actors[0].detail, 'role-detail');
+    detail.id = 'role-detail';
+    detail.setAttribute('role', 'status');
+    actors.forEach((actor, index) => {
+      const button = create('button', {
+        type: 'button',
+        lang: 'en',
+        dir: 'ltr',
+        'aria-pressed': String(index === 0),
+        'aria-controls': 'role-detail'
+      }, actor.label);
+      button.addEventListener('click', () => {
+        for (const other of stack.querySelectorAll('button')) other.setAttribute('aria-pressed', String(other === button));
+        detail.textContent = actor.detail;
+      });
+      const role = create('div', {class: 'role-node'});
+      role.append(button, create('span', {class: 'role-number', 'aria-hidden': 'true'}, String(index + 1)), paragraph(actor.example));
+      if (index) stack.append(create('div', {class: 'role-arrow', 'aria-hidden': 'true'}, '↓'));
+      stack.append(role);
     });
+    const figure = create('figure', {class: 'role-figure', id});
+    figure.append(
+      create('figcaption', {}, 'مين بيعمل إيه؟'),
+      paragraph('اضغط على أي دور لو عايز توضيح أكتر.', 'figure-note'),
+      stack,
+      detail,
+      paragraph(arrowMeaning, 'figure-note'),
+      paragraph(boundary, 'figure-note')
+    );
+    return figure;
+  }
+
+  function story({title, steps, limit}) {
+    const list = create('ol');
+    for (const step of steps) {
+      const entry = create('li');
+      entry.append(create('h4', {lang: 'en', dir: 'ltr'}, step.title), paragraph(step.text));
+      list.append(entry);
+    }
+    const box = create('div', {class: 'story'});
+    box.append(create('h3', {}, title), list, paragraph(limit, 'figure-note'));
     return box;
   }
-  const content=document.getElementById('lesson-content');
-  const heading=document.querySelector('.intro h1');heading.textContent=data.title;heading.setAttribute('lang',/[\u0600-\u06ff]/.test(data.title)?'ar':'en');heading.setAttribute('dir',/[\u0600-\u06ff]/.test(data.title)?'rtl':'ltr');
-  document.querySelector('.intro .lead').replaceWith(paragraph(data.subtitle,'lead'));
-  document.querySelector('.lesson-label bdi').textContent=unit.id.toUpperCase();
-  document.querySelector('.intro .primary').href='#'+data.concepts[0].id;
-  document.getElementById('review-status').textContent=unit.reviewed?'راجعه وكيل ذكاء اصطناعي مستقل مع الرجوع للمصادر؛ دي مش مراجعة مُحاضر':'نسخة شغل لسه قيد المراجعة؛ متتعاملش معاها كمحتوى معتمد.';
-  const chapterLabel=document.querySelector('.lesson-label span');chapterLabel.textContent=`Chapter ${unit.chapter}`;chapterLabel.setAttribute('lang','en');chapterLabel.setAttribute('dir','ltr');
-  document.querySelector('.scope').textContent=`Chapter ${unit.chapter} · Slides ${unit.pages[0]}–${unit.pages.at(-1)} · ${unit.id==='os-01'?'ابدأ هنا حتى لو لسه ما حضرتش المحاضرة.':'راجع الدرس اللي قبله لو المصطلحات لسه جديدة عليك.'}`;
-  document.title=`${unit.id.toUpperCase()} · ${data.title} | Study Hub`;
-  const lessonNav=document.querySelector('.lesson-index nav');lessonNav.replaceChildren();
-  for(const c of data.concepts)lessonNav.append(el('a',{href:`#${c.id}`,lang:'en'},c.title));
-  if(data.questions.some(q=>q.placement==='mixed'))lessonNav.append(el('a',{href:'#mixed'},'جرّب بنفسك'));else document.getElementById('mixed').hidden=true;
-  lessonNav.append(el('a',{href:'#sources'},'السلايدات والمصادر'),el('a',{href:'#glossary'},'كل المصطلحات'));
-  const unitList=window.OSCourseCatalog?.units||[],position=unitList.findIndex(u=>u.id===unit.id),pagination=document.getElementById('unit-pagination');
-  for(const [offset,label]of [[-1,'الدرس اللي فات'],[1,'الدرس اللي بعده']]){const target=unitList[position+offset];if(target?.reviewed)pagination.append(el('a',{href:`?unit=${target.id}`},`${label} · ${target.id.toUpperCase()}`));}
-  for(const c of data.concepts){
-    const section=el('section',{id:c.id,class:'lesson-section','aria-labelledby':`${c.id}-title`});
-    section.append(paragraph(c.eyebrow,'eyebrow'),el('h2',{id:`${c.id}-title`,lang:'en',dir:'ltr'},c.title));
-    if(c.summary)section.append(el('p',{class:'concept-summary',lang:'en',dir:'ltr'},c.summary));
-    for(const p of c.paragraphs)section.append(rich(p));
-    if(c.terms)section.append(definitionGrid(c.terms));
-    if(c.roles){const row=el('div',{class:'role-purposes'});for(const role of c.roles){const item=el('div',{class:'role-purpose'}),h=el('h3');h.append(el('bdi',{lang:'en'},role.term),document.createTextNode(role.title));item.append(h,paragraph(role.text));row.append(item);}section.append(row);}
-    if(c.comparison)section.append(paragraph(c.comparison,'notice'));
-    if(c.clarification)section.append(paragraph(c.clarification,'notice'));
-    if(c.clarificationSource)section.append(el('a',{class:'text-link small',href:c.clarificationSource.url,target:'_blank',rel:'noopener'},c.clarificationSource.title));
-    section.append(anchors(c.sourceRefs));
-    if(c.id==='roles'&&data.diagram&&data.scenario)section.append(diagram(),story());
-    for(const visual of (data.visualizations||[]).filter(v=>v.conceptId===c.id))section.append(window.OSVisuals.render(visual),anchors(visual.sourceRefs));
-    for(const q of data.questions.filter(q=>q.placement===c.id))section.append(question(q));content.append(section);
+
+  function conceptSection(concept) {
+    const section = create('section', {id: concept.id, class: 'lesson-section', 'aria-labelledby': `${concept.id}-title`});
+    section.append(
+      paragraph(concept.eyebrow, 'eyebrow'),
+      create('h2', {id: `${concept.id}-title`, lang: 'en', dir: 'ltr'}, concept.title)
+    );
+    if (concept.summary) section.append(create('p', {class: 'concept-summary', lang: 'en', dir: 'ltr'}, concept.summary));
+    section.append(...concept.paragraphs.map(markedParagraph));
+    if (concept.terms) section.append(termList(concept.terms));
+    if (concept.roles) section.append(roleList(concept.roles));
+    if (concept.comparison) section.append(paragraph(concept.comparison, 'notice'));
+    if (concept.clarification) section.append(paragraph(concept.clarification, 'notice'));
+    if (concept.clarificationSource) {
+      const {url, title} = concept.clarificationSource;
+      section.append(create('a', {class: 'text-link small', href: url, target: '_blank', rel: 'noopener'}, title));
+    }
+    section.append(sourceLinks(concept.sourceRefs));
+    if (concept.id === 'roles' && lesson.diagram && lesson.scenario) section.append(roleMap(lesson.diagram), story(lesson.scenario));
+    for (const visual of lesson.visualizations || []) {
+      if (visual.conceptId === concept.id) section.append(window.OSVisuals.render(visual), sourceLinks(visual.sourceRefs));
+    }
+    section.append(...lesson.questions.filter(question => question.placement === concept.id).map(questionCard));
+    return section;
   }
-  for(const q of data.questions.filter(q=>q.placement==='mixed'))document.getElementById('mixed-questions').append(question(q));
-  if(!data.essayReferences?.length)document.getElementById('essay').hidden=true;
-  for(const reference of data.essayReferences||[]){
-    const item=(data.historicalItems||[]).find(i=>i.id===reference.originalId),box=item?originalBlock(item):el('div',{class:'original-reference'});
-    if(!item)box.append(el('p',{lang:'en',dir:'ltr'},reference.prompt));
-    box.append(paragraph('إجابة للمذاكرة · حل مستقل','small'),el('p',{class:'answer',lang:'en',dir:'ltr'},reference.answer));
-    if(reference.explanation)box.append(paragraph(reference.explanation,'answer-explanation'));
-    box.append(anchors(reference.sourceRefs));document.getElementById('essay-content').append(box);
+
+  /* Questions */
+
+  const answers = new Map();
+
+  function updateScore() {
+    const right = [...answers.values()].filter(Boolean).length;
+    byId('session-score').textContent = `جاوبت ${right} صح من ${answers.size} سؤال راجعتهم. الدرس فيه ${lesson.questions.length} أسئلة.`;
   }
-  const slideNames={4:'Four components of a computer system',5:'Computer system structure',6:'What is an operating system?',7:'What operating systems do',8:'Operating system definition'};
-  document.getElementById('original-source-link').href=data.sources[0].url;
-  for(const n of unit.pages){
-    const details=el('details',{class:'source-slide',id:`source-${n}`});
-    const slideTitle=unit.id==='os-01'?slideNames[n]:`Chapter ${unit.chapter}`;
-    const summary=el('summary');summary.append(document.createTextNode(`سلايد ${n} · `),el('bdi',{lang:'en',dir:'ltr'},slideTitle));details.append(summary);
-    const file=`${unit.sourceDirectory}/slide-${String(n).padStart(2,'0')}.png`;
-    details.append(el('img',{src:file,width:'1600',height:'1200',loading:'lazy',alt:`سلايد ${n} من المحاضرة الأصلية: ${slideTitle}. شرح الفكرة موجود فوق.`}));
-    const cap=el('div',{class:'caption'});cap.append(el('a',{href:file,target:'_blank',rel:'noopener'},`افتح صورة سلايد ${n} بالحجم الكامل`));details.append(cap);document.getElementById('source-slides').append(details);
+
+  // "True · صح" is written in both languages.
+  function optionText({text}, type) {
+    const element = create('span', {lang: 'en', dir: 'ltr'});
+    if (type === 'true-false') {
+      const [english, arabic] = text.split(' · ');
+      element.append(create('bdi', {lang: 'en'}, english), ' · ', create('bdi', {lang: 'ar'}, arabic));
+    } else {
+      element.textContent = text;
+    }
+    return element;
   }
-  const provenance=el('div',{class:'provenance'});provenance.append(paragraph(data.sources[0].credit||`Original course source · Chapter ${unit.chapter}`));
-  provenance.append(paragraph('صور السلايدات من نسخة محوّلة لملف المحاضرة. تقدر تفتح الأصل وتقارنه بالشرح.'));
-  for(const source of data.sources.slice(1))provenance.append(el('a',{href:source.url,target:'_blank',rel:'noopener'},source.title),paragraph(source.note||'مصدر إضافي مرتبط بالدرس.'));
-  const fingerprint=el('details');fingerprint.append(el('summary',{},'هوية المصادر ونسخة الدرس'));
-  for(const s of data.sources)fingerprint.append(paragraph(s.title),paragraph(`SHA-256: ${s.sha256}`,'fingerprint'));
-  fingerprint.append(paragraph(`نسخة الدرس ${data.version} · دليل التأليف ${data.guideVersion}`));provenance.append(fingerprint);document.getElementById('provenance').append(provenance);
-  for(const term of data.glossary){
-    const card=el('article',{class:'glossary-entry','aria-labelledby':`term-${term.id}`});
-    const translation=paragraph(term.translation,'term-translation'),explanation=paragraph(term.explanation,'term-explanation');translation.setAttribute('lang','ar');explanation.setAttribute('lang','ar');
-    card.append(el('h3',{id:`term-${term.id}`,lang:'en',dir:'ltr'},term.term),translation,el('p',{class:'term-definition',lang:'en',dir:'ltr'},term.definition),explanation);
-    document.getElementById('glossary-content').append(card);
+
+  function originalQuestion({originalPrompt, originalOptions = [], note}) {
+    const box = create('div', {class: 'original-reference'});
+    for (const text of [originalPrompt, ...originalOptions]) box.append(create('p', {lang: 'en', dir: 'ltr'}, text));
+    box.append(paragraph(note, 'small'));
+    return box;
   }
-  function openSourceAnchor(hash=window.location.hash){const details=document.getElementById(hash.slice(1));if(/^#source-\d+$/.test(hash)&&details?.tagName==='DETAILS')details.open=true;}
-  window.addEventListener('hashchange',()=>openSourceAnchor());
-  document.addEventListener('click',event=>{
-    const link=event.target.closest('a[href^="#source-"]');
-    if(link)openSourceAnchor(link.getAttribute('href'));
-  });
-  openSourceAnchor();
-  document.getElementById('reset').addEventListener('click',()=>{
+
+  function questionLabels({type, provenance}) {
+    const origins = {original: 'من الورقة القديمة · نص أصلي', adapted: 'مقتبس من سؤال قديم'};
+    const row = create('div', {class: 'question-meta'});
+    row.append(
+      create('span', {}, type === 'mcq' ? 'اختيار من متعدد' : 'صح أو غلط'),
+      create('span', {class: 'provenance-label'}, origins[provenance.kind] || 'سؤال تدريبي جديد')
+    );
+    return row;
+  }
+
+  function questionOrigin({provenance}) {
+    const details = create('details');
+    details.append(
+      create('summary', {}, 'أصل السؤال ونوع الإجابة'),
+      originalQuestion(lesson.historicalItems.find(item => item.id === provenance.originalId))
+    );
+    if (provenance.changes) details.append(paragraph(provenance.changes));
+    return details;
+  }
+
+  function verdict(question, chosen) {
+    const isRight = chosen === question.correctOptionId;
+    const parts = [create('strong', {}, isRight ? 'إجابة صحيحة' : 'إجابة محتاجة تصحيح'), paragraph(question.feedback[chosen])];
+    if (!isRight) {
+      const right = question.options.find(option => option.id === question.correctOptionId);
+      const answer = paragraph('الإجابة الصحيحة: ');
+      answer.append(optionText(right, question.type));
+      parts.push(answer, paragraph(question.feedback[right.id]));
+    }
+    return parts;
+  }
+
+  function questionCard(question) {
+    const options = create('fieldset');
+    options.append(create('legend', {lang: 'en', dir: 'ltr'}, question.prompt));
+    for (const option of question.options) {
+      const label = create('label');
+      label.append(
+        create('input', {type: 'radio', name: question.id, value: option.id, id: `${question.id}-${option.id}`}),
+        optionText(option, question.type)
+      );
+      options.append(label);
+    }
+    const submit = create('button', {type: 'submit'}, 'راجع الإجابة');
+    const reminder = paragraph('اختار إجابة الأول، وبعدها راجع السبب.', 'validation-message');
+    reminder.hidden = true;
+    reminder.setAttribute('role', 'alert');
+    const form = create('form');
+    form.append(options, submit, reminder);
+    const feedback = create('div', {class: 'feedback', role: 'status', 'aria-live': 'polite', tabindex: '-1', hidden: ''});
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (answers.has(question.id)) return;
+      const chosen = form.querySelector('input:checked')?.value;
+      reminder.hidden = Boolean(chosen);
+      if (!chosen) return;
+      const isRight = chosen === question.correctOptionId;
+      answers.set(question.id, isRight);
+      feedback.classList.toggle('correct', isRight);
+      feedback.replaceChildren(...verdict(question, chosen));
+      feedback.hidden = false;
+      // The pressed button is about to be disabled, so the keyboard continues from the explanation.
+      if (form.contains(document.activeElement)) feedback.focus({preventScroll: true});
+      options.disabled = true;
+      submit.disabled = true;
+      updateScore();
+    });
+
+    const card = create('div', {class: 'question', 'data-question': question.id});
+    card.append(questionLabels(question), form, feedback, sourceLinks(question.sourceRefs));
+    if (question.provenance.kind !== 'new') card.append(questionOrigin(question));
+    return card;
+  }
+
+  function startAgain() {
     answers.clear();
-    for(const box of document.querySelectorAll('.question')){
-      box.querySelector('form').reset();box.querySelector('fieldset').disabled=false;box.querySelector('button').disabled=false;
-      const feedback=box.querySelector('.feedback');feedback.hidden=true;feedback.replaceChildren();box.querySelector('.validation-message').hidden=true;
-    }updateScore();
-  });
+    for (const card of document.querySelectorAll('.question')) {
+      card.querySelector('form').reset();
+      card.querySelector('fieldset').disabled = false;
+      card.querySelector('button').disabled = false;
+      card.querySelector('.validation-message').hidden = true;
+      const feedback = card.querySelector('.feedback');
+      feedback.hidden = true;
+      feedback.replaceChildren();
+    }
+    updateScore();
+  }
+
+  // Questions of older exams with a model answer to read.
+  function essayCard(essay) {
+    const original = (lesson.historicalItems || []).find(item => item.id === essay.originalId);
+    const card = original ? originalQuestion(original) : create('div', {class: 'original-reference'});
+    if (!original) card.append(create('p', {lang: 'en', dir: 'ltr'}, essay.prompt));
+    card.append(paragraph('إجابة للمذاكرة · حل مستقل', 'small'), create('p', {class: 'answer', lang: 'en', dir: 'ltr'}, essay.answer));
+    if (essay.explanation) card.append(paragraph(essay.explanation, 'answer-explanation'));
+    card.append(sourceLinks(essay.sourceRefs));
+    return card;
+  }
+
+  /* Slides, sources and terms */
+
+  function slideCard(number) {
+    const title = FIRST_UNIT_SLIDES[number] && unit.id === 'os-01' ? FIRST_UNIT_SLIDES[number] : `Chapter ${unit.chapter}`;
+    const file = `${unit.sourceDirectory}/${slideName(number)}`;
+    const summary = create('summary');
+    summary.append(`سلايد ${number} · `, create('bdi', {lang: 'en', dir: 'ltr'}, title));
+    const caption = create('div', {class: 'caption'});
+    caption.append(create('a', {href: file, target: '_blank', rel: 'noopener'}, `افتح صورة سلايد ${number} بالحجم الكامل`));
+    const card = create('details', {class: 'source-slide', id: `source-${number}`});
+    card.append(
+      summary,
+      create('img', {
+        src: file,
+        width: '1600',
+        height: '1200',
+        loading: 'lazy',
+        alt: `سلايد ${number} من المحاضرة الأصلية: ${title}. شرح الفكرة موجود فوق.`
+      }),
+      caption
+    );
+    return card;
+  }
+
+  // A closed slide opens when a link leads to it, also when the address already names it.
+  function openSlide(hash) {
+    const slide = /^#source-\d+$/.test(hash) ? byId(hash.slice(1)) : null;
+    if (slide) slide.open = true;
+  }
+
+  function sourceNotes() {
+    const [lecture, ...others] = lesson.sources;
+    const box = create('div', {class: 'provenance'});
+    box.append(
+      paragraph(lecture.credit || `Original course source · Chapter ${unit.chapter}`),
+      paragraph('صور السلايدات من نسخة محوّلة لملف المحاضرة. تقدر تفتح الأصل وتقارنه بالشرح.')
+    );
+    for (const source of others) {
+      box.append(
+        create('a', {href: source.url, target: '_blank', rel: 'noopener'}, source.title),
+        paragraph(source.note || 'مصدر إضافي مرتبط بالدرس.')
+      );
+    }
+    const versions = create('details');
+    versions.append(create('summary', {}, 'هوية المصادر ونسخة الدرس'));
+    for (const source of lesson.sources) {
+      versions.append(paragraph(source.title), create('p', {class: 'fingerprint', lang: 'en'}, `SHA-256: ${source.sha256}`));
+    }
+    versions.append(paragraph(`نسخة الدرس ${lesson.version} · دليل التأليف ${lesson.guideVersion}`));
+    box.append(versions);
+    return box;
+  }
+
+  function termCard({id, term, translation, definition, explanation}) {
+    const inArabic = (text, className) => {
+      const element = paragraph(text, className);
+      element.setAttribute('lang', 'ar');
+      return element;
+    };
+    const card = create('article', {class: 'glossary-entry', 'aria-labelledby': `term-${id}`});
+    card.append(
+      create('h3', {id: `term-${id}`, lang: 'en', dir: 'ltr'}, term),
+      inArabic(translation, 'term-translation'),
+      create('p', {class: 'term-definition', lang: 'en', dir: 'ltr'}, definition),
+      inArabic(explanation, 'term-explanation')
+    );
+    return card;
+  }
+
+  /* Page */
+
+  function showIntroduction() {
+    const {title, subtitle, concepts} = lesson;
+    const heading = document.querySelector('.intro h1');
+    heading.textContent = title;
+    heading.setAttribute('lang', isArabic(title) ? 'ar' : 'en');
+    heading.setAttribute('dir', isArabic(title) ? 'rtl' : 'ltr');
+    document.querySelector('.intro .lead').replaceWith(paragraph(subtitle, 'lead'));
+    document.querySelector('.intro .primary').href = `#${concepts[0].id}`;
+    document.querySelector('.lesson-label bdi').textContent = unit.id.toUpperCase();
+    const chapter = document.querySelector('.lesson-label span');
+    chapter.textContent = `Chapter ${unit.chapter}`;
+    chapter.setAttribute('lang', 'en');
+    chapter.setAttribute('dir', 'ltr');
+    const advice = unit.id === 'os-01'
+      ? 'ابدأ هنا حتى لو لسه ما حضرتش المحاضرة.'
+      : 'راجع الدرس اللي قبله لو المصطلحات لسه جديدة عليك.';
+    document.querySelector('.scope').textContent = `Chapter ${unit.chapter} · Slides ${unit.pages[0]}–${unit.pages.at(-1)} · ${advice}`;
+    document.title = `${unit.id.toUpperCase()} · ${title} | Kernal`;
+    byId('review-status').textContent = unit.reviewed
+      ? 'راجعه وكيل ذكاء اصطناعي مستقل مع الرجوع للمصادر؛ دي مش مراجعة مُحاضر'
+      : 'نسخة شغل لسه قيد المراجعة؛ متتعاملش معاها كمحتوى معتمد.';
+  }
+
+  function showNavigation(hasMixedQuestions) {
+    const contents = lesson.concepts.map(concept => create('a', {href: `#${concept.id}`, lang: 'en'}, concept.title));
+    if (hasMixedQuestions) contents.push(create('a', {href: '#mixed'}, 'جرّب بنفسك'));
+    contents.push(create('a', {href: '#sources'}, 'السلايدات والمصادر'), create('a', {href: '#glossary'}, 'كل المصطلحات'));
+    document.querySelector('.lesson-index nav').replaceChildren(...contents);
+
+    const {units} = window.OSCourseCatalog;
+    const position = units.findIndex(other => other.id === unit.id);
+    for (const [neighbour, label] of [[units[position - 1], 'الدرس اللي فات'], [units[position + 1], 'الدرس اللي بعده']]) {
+      if (neighbour?.reviewed) {
+        byId('unit-pagination').append(create('a', {href: `?unit=${neighbour.id}`}, `${label} · ${neighbour.id.toUpperCase()}`));
+      }
+    }
+  }
+
+  const mixedQuestions = lesson.questions.filter(question => question.placement === 'mixed');
+  const essays = lesson.essayReferences || [];
+  showIntroduction();
+  showNavigation(mixedQuestions.length > 0);
+  byId('lesson-content').append(...lesson.concepts.map(conceptSection));
+  byId('mixed').hidden = !mixedQuestions.length;
+  byId('mixed-questions').append(...mixedQuestions.map(questionCard));
+  byId('essay').hidden = !essays.length;
+  byId('essay-content').append(...essays.map(essayCard));
+  byId('original-source-link').href = lesson.sources[0].url;
+  byId('source-slides').append(...unit.pages.map(slideCard));
+  byId('provenance').append(sourceNotes());
+  byId('glossary-content').append(...lesson.glossary.map(termCard));
+  byId('reset').addEventListener('click', startAgain);
   updateScore();
+
+  window.addEventListener('hashchange', () => openSlide(window.location.hash));
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#source-"]');
+    if (link) openSlide(link.getAttribute('href'));
+  });
+  openSlide(window.location.hash);
 })();
