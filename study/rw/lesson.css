@@ -293,11 +293,25 @@ mark.is-shown { filter: none; }
 :is(.rw-option, .rw-choice).is-other { color: var(--k-muted); }
 .is-right > .rw-letter { background: var(--k-good); color: var(--k-paper); }
 .is-wrong > .rw-letter { background: var(--k-bad); color: var(--k-paper); }
-.rw-main .rw-explanation { margin-top: 11px; padding: 11px 14px; border-radius: 12px; font-size: .91em; }
-.rw-explanation.is-right { background: var(--k-green-bg); }
-.rw-explanation.is-wrong { background: var(--k-red-bg); }
-.rw-explanation.is-right strong { color: var(--k-good); }
-.rw-explanation.is-wrong strong { color: var(--k-bad); }
+.rw-main .rw-explanation { margin-top: 11px; font-size: .91em; }
+.rw-explanation p + p { margin-top: 7px; }
+:is(p.rw-explanation, .rw-explanation p) { padding: 11px 14px; border-radius: 12px; }
+:is(p.rw-explanation, .rw-explanation p).is-right { background: var(--k-green-bg); }
+:is(p.rw-explanation, .rw-explanation p).is-wrong { background: var(--k-red-bg); }
+:is(p.rw-explanation, .rw-explanation p).is-right strong { color: var(--k-good); }
+:is(p.rw-explanation, .rw-explanation p).is-wrong strong { color: var(--k-bad); }
+.rw-feedback, .rw-alternatives { scroll-margin-block-end: 12px; }
+.rw-alternatives { margin-top: 5px; font-size: .91em; }
+.rw-alternatives summary {
+  width: fit-content;
+  min-height: 40px;
+  padding: 7px 4px;
+  color: var(--k-accent);
+  font-weight: 620;
+  cursor: pointer;
+}
+.rw-alternatives ul { display: grid; gap: 6px; padding: 10px 14px; border-radius: 12px; background: var(--k-well); }
+.rw-alternatives bdi { color: var(--k-accent); font-weight: 640; }
 .rw-rule, .rw-question { outline: 0; }
 .rw-rule > header {
   display: flex;
@@ -441,4 +455,6 @@ mark.is-shown { filter: none; }
   .rw-main, #rw-mount { display: block; max-width: none; padding: 0; }
   .rw-card, .rw-part, .rw-rule, .rw-question { margin-bottom: 12px; break-inside: avoid; }
   .has-hidden-marks mark { filter: none; }
+  .rw-alternatives::details-content { content-visibility: visible; }
+  .rw-alternatives summary { list-style: none; }
 }
