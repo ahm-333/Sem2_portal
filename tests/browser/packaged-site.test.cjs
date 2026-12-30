@@ -18,10 +18,18 @@ const publishedHeaders = pathname => Object.fromEntries(rules
   .filter(({source}) => new RegExp(`^${source}$`).test(pathname))
   .flatMap(({headers}) => headers.map(({key, value}) => [key.toLowerCase(), value])));
 
+async function assertTabIcons(page, folder = '') {
+  const paths = await page.locator('head link[rel~="icon"]').evaluateAll(links => links.map(link => new URL(link.href).pathname));
+  for (const name of ['favicon.svg', 'favicon.ico']) {
+    assert.ok(paths.includes(`/${folder}${name}`), `${page.url()} should use /${folder}${name}`);
+  }
+}
+
 // GitHub Pages serves the site from a folder, Vercel from the top of its address.
 for (const folder of ['', 'Sem2_portal/']) {
   scenario(`home, courses and lessons open from "/${folder}"`, async ({page, open}) => {
     await open(`${folder}index.html`);
+    await assertTabIcons(page, folder);
     assert.equal(await page.locator('script[src*="assets/portal."]').count(), 1, 'the scripts of the portal are one file');
     await page.locator('[data-index-subject="data-structure"]').click();
     await page.waitForURL(`**/${folder}subject.html?id=data-structure&tab=files`);
@@ -44,6 +52,7 @@ for (const folder of ['', 'Sem2_portal/']) {
 
     await open(`${folder}study/rw/lesson.html?lecture=2`);
     await page.locator('.rw-part').first().waitFor();
+    await assertTabIcons(page, folder);
     await assertSoundPage(page, 'report writing');
   });
 }
@@ -53,6 +62,7 @@ scenario('every published page opens with its heading and icons', async ({page, 
   for (const address of PAGES) {
     await open(address);
     await page.locator('h1').first().waitFor();
+    await assertTabIcons(page);
     await assertSoundPage(page, address);
   }
 });
