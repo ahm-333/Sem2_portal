@@ -177,6 +177,40 @@ scenario("the doctor's file has a place of its own above the quizzes, with its q
   assert.equal(await page.locator('.rw-question').count(), 0);
 });
 
+scenario("the doctor's quiz explains the chosen option and the answer, then lets the student compare the rest", async ({page, open}) => {
+  await open(lesson('doctor'));
+  const chart = question(page, 'DR1-6');
+  const research = question(page, 'DR1-30');
+  const feedback = chart.getByRole('status');
+  const otherReasons = chart.locator('details li');
+  assert.equal(await page.locator('.rw-explanation, .rw-question details').count(), 0);
+
+  await chart.scrollIntoViewIfNeeded();
+  await chart.locator('[data-option="0"]').press('Enter');
+  assert.equal(await isFocused(chart), true);
+  assert.match(await feedback.innerText(), /إجابة غلط.*\(A\).*توزيع/);
+  assert.match(await feedback.innerText(), /الصح \(C\).*مخطط الانسياب/);
+  const bounds = await feedback.boundingBox();
+  assert.ok(bounds.y + bounds.height <= page.viewportSize().height, 'both reasons are in view after answering');
+  assert.equal(await otherReasons.first().isVisible(), false);
+  await chart.locator('summary').press('Enter');
+  const reasons = await otherReasons.allInnerTexts();
+  assert.equal(reasons.length, 2);
+  assert.match(reasons[0], /\(B\).*نسب/);
+  assert.match(reasons[1], /\(D\).*متغيرين/);
+  await assertSoundPage(page, 'comparing all four chart types');
+
+  await research.locator('[data-option="3"]').click();
+  assert.match(await research.getByRole('status').innerText(), /إجابة صحيحة \(D\).*بحث أولي/);
+  await research.locator('summary').click();
+  assert.equal(await research.locator('details li:visible').count(), 3);
+  await page.reload();
+  assert.match(await feedback.innerText(), /\(A\).*توزيع/);
+  assert.match(await page.locator('#rw-score').innerText(), /^1 \/ 30/);
+  await page.locator('[data-reset]').click();
+  assert.equal(await page.locator('.rw-explanation, .rw-question details').count(), 0);
+}, {phone: true});
+
 scenario('the menu changes the lecture, and an unknown one opens the first', async ({page, open}) => {
   await open(lesson('1', 'cards'));
   await page.locator('[data-menu="lecture"]').selectOption('4');

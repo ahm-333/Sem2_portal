@@ -194,7 +194,8 @@ python tools/build-previews.py materials/ds/DS_Lec10_Hash_Tables.pdf
 
 1. حط الـ PDF في `materials/rw/`.
 2. اكتب أسئلته وإجاباته زي ما هي في `study/rw/data/doctor-file.js`، واسم الملف في `file`. كل سؤال ياخد `id` جديد (`DR2-1`)، علشان إجابات الملف القديم متظهرش عليه.
-3. حدّث الكارت في `doctorFiles` في `js/data/course-power-data.js`: عدد الأسئلة في `tag` والملف في `sourceFile`.
+3. اكتب سبب الإجابة الصح في `explanation` من غير حرف الاختيار، وسبب استبعاد كل اختيار غلط في `whyNot` تحت حرفه في الملف. مثلًا لو الصح `B`، اكتب أسباب `A` و`C` و`D`. الصفحة بتعرض الحروف من ترتيب الاختيارات، والشرح ده للمذاكرة مش جزء من الملف الأصلي.
+4. حدّث الكارت في `doctorFiles` في `js/data/course-power-data.js`: عدد الأسئلة في `tag` والملف في `sourceFile`.
 
 ## 7. التابات والمواد الجديدة
 

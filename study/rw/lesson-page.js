@@ -13,6 +13,7 @@
  *   questions      [{id, tag, text, options, answer, explanation}]; the tag says where a question comes from
  *
  * data/doctor-file.js registers the doctor's file as window.RW_LESSONS.doctor: name, title, file (the PDF) and questions.
+ * Each question also has whyNot: reasons keyed by the letters of the incorrect options in the PDF.
  */
 (function () {
   'use strict';
@@ -58,7 +59,33 @@
 
   const letter = index => String.fromCharCode(65 + index);
 
-  function optionsHtml(kind, {id, options, answer, explanation}) {
+  function explanationHtml({answer, explanation, whyNot}, chosen) {
+    const isRight = chosen === answer;
+    const verdict = isRight ? 'إجابة صحيحة' : 'إجابة غلط';
+    if (!whyNot) {
+      return `<p class="rw-explanation ${isRight ? 'is-right' : 'is-wrong'}" role="status"><strong>${verdict}</strong> ${esc(explanation)}</p>`;
+    }
+
+    const picked = letter(chosen);
+    const marker = key => `<bdi lang="en" dir="ltr">(${esc(key)})</bdi>`;
+    const others = Object.entries(whyNot)
+      .filter(([key]) => key !== picked)
+      .map(([key, reason]) => `<li>${marker(key)} ${esc(reason)}</li>`);
+    return `
+      <div class="rw-feedback">
+        <div class="rw-explanation" role="status">
+          ${isRight ? '' : `<p class="is-wrong"><strong>${verdict} ${marker(picked)}:</strong> ${esc(whyNot[picked])}</p>`}
+          <p class="is-right"><strong>${isRight ? verdict : 'الصح'} ${marker(letter(answer))}:</strong> ${esc(explanation)}</p>
+        </div>
+        <details class="rw-alternatives">
+          <summary>ليه باقي الاختيارات غلط؟</summary>
+          <ul>${others.join('')}</ul>
+        </details>
+      </div>`;
+  }
+
+  function optionsHtml(kind, question) {
+    const {id, options, answer} = question;
     const chosen = answers[kind][id];
     const isAnswered = chosen !== undefined;
     const buttons = options.map((option, index) => {
@@ -67,9 +94,8 @@
         <span class="rw-letter">${letter(index)}</span><span>${esc(option)}</span>
       </button>`;
     });
-    const isRight = chosen === answer;
     return `<div class="rw-options" lang="en" dir="ltr">${buttons.join('')}</div>
-      ${isAnswered ? `<p class="rw-explanation ${isRight ? 'is-right' : 'is-wrong'}" role="status"><strong>${isRight ? 'إجابة صحيحة' : 'إجابة غلط'}</strong> ${esc(explanation)}</p>` : ''}`;
+      ${isAnswered ? explanationHtml(question, chosen) : ''}`;
   }
 
   /* The explanation */
@@ -328,7 +354,7 @@
     const lectures = LECTURES.map(id => ({value: id, text: id === '6' ? 'المحاضرة 6 و7' : `المحاضرة ${id}`, isSelected: id === lectureId}));
     const counts = isLecture
       ? [[lesson.parts.length, 'جزء بصمجة'], [lesson.rules.length, 'قاعدة لو شوفت دي'], [lesson.cards.length, 'فلاش كارد'], [lesson.questions.length, 'سؤال']]
-      : [[lesson.questions.length, isExam ? 'سؤال من كل المحاضرات' : 'سؤال بإجابات الدكتور']];
+      : [[lesson.questions.length, isExam ? 'سؤال من كل المحاضرات' : 'سؤال بإجابات الدكتور وشرح لكل اختيار']];
     byId('rw-heading').innerHTML = page.menuHtml({
       name: 'lecture',
       icon: 'file-text',
@@ -356,7 +382,9 @@
     page.icons(tabs);
   }
 
-  // Only the answered card is drawn again, so the page stays where the student reads.
+  // Move only as far as necessary to show new feedback, never when restoring saved answers.
+  const reveal = element => element.scrollIntoView({block: 'nearest', behavior: 'instant'});
+
   function redrawCard(html, selector) {
     const card = byId('rw-mount').querySelector(selector);
     card.outerHTML = html;
@@ -364,6 +392,8 @@
     page.icons(drawn);
     drawn.tabIndex = -1;
     drawn.focus({preventScroll: true});
+    const feedback = drawn.querySelector('.rw-feedback');
+    if (feedback) reveal(feedback);
   }
 
   function answer({answer: kind, question: id, option}) {
@@ -462,6 +492,9 @@
       if (match) match[1](match[0]);
     });
     document.addEventListener('keydown', onKeydown);
+    byId('rw-mount').addEventListener('toggle', ({target}) => {
+      if (target.open && target.matches('.rw-alternatives')) reveal(target);
+    }, true);
     byId('rw-heading').addEventListener('change', ({target}) => window.location.assign(`lesson.html?lecture=${target.value}`));
     byId('rw-mount').addEventListener('input', ({target}) => {
       if (target.id === 'rw-search') search(target.value);

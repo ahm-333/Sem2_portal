@@ -25,6 +25,20 @@ test('the cards of Report Writing say how many questions wait behind them', () =
   assert.equal(doctor.questions.length, 30);
 });
 
+test("each option in the doctor's file has its own Arabic explanation", () => {
+  const {doctor} = readSiteData(root).reportLessons;
+  for (const {id, answer, options, explanation, whyNot} of doctor.questions) {
+    const letters = Array.from(options, (_, index) => 'ABCD'[index]);
+    assert.deepEqual(Object.keys(whyNot ?? {}).sort(), letters.filter((_, index) => index !== answer), id);
+    const reasons = [explanation, ...Object.values(whyNot)];
+    assert.equal(new Set(reasons).size, options.length, id);
+    for (const reason of reasons) {
+      assert.match(reason, /\p{Script=Arabic}/u, id);
+      assert.doesNotMatch(reason, /زي ما هي في ملف الدكتور/, id);
+    }
+  }
+});
+
 // What a mistake looks like, and the message that has to name it.
 const MISTAKES = {
   'a course written twice': [data => data.courses.push({...data.courses[0]}), /Repeated course: computer-architecture/],
