@@ -68,7 +68,7 @@ p { margin-bottom: 18px; }
   width: 28px;
   height: 28px;
   background-color: transparent;
-  background-image: url("../../favicon.svg");
+  background-image: url("../../favicon.svg?v=3");
   background-position: center;
   background-size: contain;
   background-repeat: no-repeat;
