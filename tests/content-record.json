@@ -20,6 +20,13 @@
   "education-preview/os/units/os-19.js": "daf589c6e42147e4fa32",
   "js/data/lecture-explanations-data.js": "34faac751e92214171ab",
   "study/arch/chapter-7.html": "431c26db79148adf2d67",
+  "study/arch/data/assigned-chapters.js": "1617340ddf60ee66183f",
+  "study/arch/data/lec-1.js": "b87ef8d18969c28a26d9",
+  "study/arch/data/lec-2.js": "b8a32242e7157366ef22",
+  "study/arch/data/past-exams.js": "604516fa4ac58999cd82",
+  "study/arch/data/quizzes.js": "903160281e432d9c2f30",
+  "study/arch/data/summaries.js": "a470cc578c7b74657ab3",
+  "study/arch/data/summary-exam-status.js": "6adde0aaa055615ce52f",
   "study/cg/chapter-1.html": "6f7bfd08b4d4c1cf36b2",
   "study/cg/chapter-2.html": "fad18d89c2ea27315742",
   "study/cg/chapter-3.html": "405f80d7716facb147b1",
@@ -93,5 +100,8 @@
   "materials/slides/ds-lec6": "1b13c2a498f965c750d5",
   "materials/slides/ds-lec7": "fb3000e328a697b51331",
   "materials/slides/ds-lec8": "0972f30c23c38cb3e8d6",
-  "materials/slides/ds-lec9": "dc311301cd900d1ae71b"
+  "materials/slides/ds-lec9": "dc311301cd900d1ae71b",
+  "study/arch/data/question-supplement.js": "1cd9c338741d908f1655",
+  "study/arch/data/lec-8.js": "be9d3e6170d26ac585c6",
+  "study/arch/data/scoped-practice.js": "421b7c5b0b9b0f59d947"
 }

@@ -490,3 +490,22 @@ dialog[data-kind="finder"] .dialog-body { padding-bottom: 10px; }
 @media (prefers-reduced-motion: no-preference) {
   .resource-detail { animation: gentleEntry .2s var(--ease); }
 }
+
+/* Timetable settings: the two choices stay prominent, tools are secondary. */
+#modal[data-kind="profile"] { width: min(31rem, calc(100% - 24px)); max-height: 92dvh; overscroll-behavior: contain; }
+#modal[data-kind="profile"] .dialog-head { border-block-start: 4px solid var(--accent); }
+.profile-intro { display: flex; align-items: center; gap: 14px; padding: 14px; background: var(--accent-tint); border-radius: 14px; }
+.profile-intro small, .profile-step { color: var(--accent); font-weight: 700; font-size: 10px; letter-spacing: .08em; }
+.profile-intro p { margin: 2px 0 0; }
+.profile-emblem { display: grid; place-items: center; border-radius: 12px; width: 40px; height: 40px; flex: none; background: var(--surface); color: var(--accent); }
+.profile-step { display: inline-block; padding-inline-end: .45rem; }
+#student .select-grid label { position: relative; }
+#student input:checked + span { font-weight: 750; box-shadow: inset 0 0 0 1px currentColor; }
+#student input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.profile-shortcuts summary { display: flex; align-items: center; gap: 8px; }
+.profile-shortcuts summary svg { width: 16px; height: 16px; }
+.profile-shortcuts { border-block-start: 1px solid var(--line); margin-block-start: 16px; }
+.profile-shortcuts summary { cursor: pointer; min-height: 44px; font-size: 13px; font-weight: 650; }
+.profile-shortcuts summary::after { content: '+'; margin-inline-start: auto; font-size: 18px; }
+.profile-shortcuts[open] summary::after { content: '−'; }
+.profile-shortcuts .profile-tools { margin: 0; padding-top: 5px; border: 0; }

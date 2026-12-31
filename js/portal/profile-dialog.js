@@ -21,17 +21,22 @@
   function show() {
     const {group, section} = profile.get();
     dialog.open('profile', 'مجموعتك وسكشنك', `<form id="student">
-      <p>اختار مجموعتك وسكشنك عشان يظهر لك جدولك الصح.</p>
-      <fieldset><legend>المجموعة</legend><div class="select-grid">
+      <div class="profile-intro">
+        <span class="profile-emblem" aria-hidden="true">${icon('calendar-days')}</span>
+        <div><small lang="en" dir="ltr">KERNAL · TIMETABLE</small>
+          <p>اختار مجموعتك، وبعدها السكشن. هنظبط جدولك على اختيارك.</p></div>
+      </div>
+      <fieldset><legend><bdi class="profile-step">01</bdi> المجموعة</legend><div class="select-grid">
         ${Object.keys(groups).map(name => radio('group', name, name === group)).join('')}
       </div></fieldset>
-      <fieldset><legend>السكشن</legend><div class="select-grid sections">
+      <fieldset><legend><bdi class="profile-step">02</bdi> السكشن</legend><div class="select-grid sections">
         ${sectionRadios(group, section)}
       </div></fieldset>
       <div class="dialog-footer">
         <button type="submit" class="btn primary">${icon('check')}حفظ الاختيار</button>
         <button type="button" data-action="close" class="btn quiet">إلغاء</button>
       </div>
+      <details class="profile-shortcuts"><summary>${icon('layout-grid')} أدوات المنصّة</summary>
       <div class="profile-tools" aria-label="أدوات المنصة">
         <button type="button" data-action="notifications">${icon('bell')}آخر الإضافات<span data-notif-unread-badge></span></button>
         <button type="button" data-action="timer">${icon('timer')}مؤقّت المذاكرة</button>
@@ -39,14 +44,17 @@
         <button type="button" data-action="finder">${icon('search')}بحث في المحتوى</button>
         ${view.course ? `<button type="button" data-action="course-tools">${icon('book-open')}أدوات المادة</button>` : ''}
         <button type="button" data-action="print">${icon('printer')}طباعة الصفحة</button>
-      </div>
+      </div></details>
     </form>`);
     portal.news.showUnreadCount();
   }
   portal.onClick('[data-action="profile"]', show);
 
   dialog.element.addEventListener('change', ({target}) => {
-    if (target.name === 'group') one('.sections', dialog.element).innerHTML = sectionRadios(target.value, profile.get().section);
+    if (target.name === 'group') {
+      const current = Number(one('input[name="section"]:checked', dialog.element)?.value);
+      one('.sections', dialog.element).innerHTML = sectionRadios(target.value, current);
+    }
   });
 
   dialog.element.addEventListener('submit', event => {

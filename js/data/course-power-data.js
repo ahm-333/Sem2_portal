@@ -520,20 +520,213 @@
 
     'computer-architecture': {
       interactiveHub: {
-        mainUrl: 'study/arch/index.html',
-        mainLabel: 'فتح بوابة الشرح التفاعلي لمعمارية الحاسوب',
-        desc: 'دليل فصول معمارية الحاسوب المقررة والشرح التفاعلي الشامل (I/O, Cache, IAS) مع الرسوم الهندسية وبنوك الأسئلة.',
-        items: [
-          { title: 'الفصل السابع (المحاضرة 5): Input / Output & DMA', sub: 'شرح تفاعلي كامل لـ Programmed I/O، المقاطعات، والـ DMA + 25 سؤال MCQ', url: 'study/arch/chapter-7.html' },
-          { title: 'بوابة خريطة المنهج والفصول المقررة والملغية', sub: 'توضيح الأجزاء المقررة والملغية في فصول المعمارية بالتفصيل', url: 'study/arch/index.html' },
-          { title: 'منصة الشرح التفاعلي الشامل للمادة', sub: 'الدليل التفاعلي لفصول المعمارية (Cache, Multicore, ISA)', url: 'https://ahm-333.github.io/computer-architecture-study/' }
-        ]
+        mainUrl: 'study/arch/lesson.html?lecture=1', mainLabel: 'شرح الفصول', items: [
+  {
+    "title": "Chapter 1 · Basic Concepts and Computer Evolution",
+    "lectureId": 1,
+    "code": "CH 01",
+    "tag": "شرح الفصل",
+    "sub": "الفصل الأول كامل من 1.1 لحد 1.8.",
+    "url": "study/arch/lesson.html?lecture=1"
+  },
+  {
+    "title": "Chapter 3 · Computer Function and Interconnection",
+    "lectureId": 2,
+    "code": "CH 03",
+    "tag": "شرح الفصل",
+    "sub": "المقرر هو 3.1 لحد آخر 3.4 بس: سلايدات الشرح لحد سلايد 28، وفي الكتاب لحد ما يبدأ عنوان 3.5 في صفحة 102. الـPoint-to-Point وQPI وPCIe مش ضمن الشرح.",
+    "url": "study/arch/lesson.html?lecture=2"
+  },
+  {
+    "title": "Chapter 4 · Cache Memory",
+    "lectureId": 3,
+    "code": "CH 04",
+    "tag": "شرح الفصل",
+    "sub": "من أول 4.1 لآخر 4.3. نقف قبل Pentium 4 Cache Organization في 4.4. سلايدات الدكتور لحد 52 مرتبطة بالمقرر.",
+    "url": "study/arch/lesson.html?lecture=3"
+  },
+  {
+    "title": "Chapter 5 · Internal Memory",
+    "lectureId": 4,
+    "code": "CH 05",
+    "tag": "شرح الفصل",
+    "sub": "المقرر 5.1 بس، بما فيه شكل 5.3 والـChip Packaging والـInterleaving. بنقف قبل Error Correction. مش هندخل على DDR أو تفاصيل Flash في 5.4.",
+    "url": "study/arch/lesson.html?lecture=4"
+  },
+  {
+    "title": "Chapter 7 · Input/Output",
+    "lectureId": 5,
+    "code": "CH 07",
+    "tag": "شرح الفصل",
+    "sub": "من External Devices لحد نهاية DMA في 7.5، بما فيه مثال 8237A. بنقف قبل 7.6 Direct Cache Access؛ السلايدات 1–31 هي نطاق الشرح.",
+    "url": "study/arch/lesson.html?lecture=5"
+  },
+  {
+    "title": "Chapter 10 · Computer Arithmetic",
+    "code": "CH 10 · §10.4 + Nov 7",
+    "lectureId": 8,
+    "tag": "شرح الفصل",
+    "url": "study/arch/lesson.html?lecture=8",
+    "sub": "10.4 Only، ومعاه بالقدر المطلوب سؤالا 10.10 و10.11 من تعليق محاضرة 7 نوفمبر. ملف ص350–360 فيه سياق إضافي، ومش كله مقرر."
+  },
+  {
+    "title": "Chapter 14 · Processor Structure and Function",
+    "lectureId": 6,
+    "code": "CH 14",
+    "tag": "شرح الفصل",
+    "sub": "اقرأ من صفحة 489 لحد 514 من الجزء المرفق. أسئلة شيت 14 كلها موجودة، بما فيها طرق التعامل مع الـBranch ومسألة 14.7. مش بنفتح باقي الفصل كأنه مقرر.",
+    "url": "study/arch/lesson.html?lecture=6"
+  },
+  {
+    "title": "Chapter 20 · Control Unit Operation",
+    "lectureId": 7,
+    "code": "CH 20",
+    "tag": "شرح الفصل",
+    "sub": "المقرر من صفحة 708 لحد 720. أضفنا تعريف Hardwired Control المطلوب صراحة في شيت 20.8؛ ده مش معناه إن بقية الفصل كلها مطلوبة.",
+    "url": "study/arch/lesson.html?lecture=7"
+  }
+]
       },
+      chapterQuizzes: [
+  {
+    "title": "Chapter 1 · Basic Concepts and Computer Evolution",
+    "lectureId": 1,
+    "code": "CH 01",
+    "sub": "شيت الدكتور، مراجعة المفاهيم، وتدريب مرتبط بالمقرر.",
+    "url": "study/arch/quiz.html?chapter=1&set=doctor"
+  },
+  {
+    "title": "Chapter 3 · Computer Function and Interconnection",
+    "lectureId": 2,
+    "code": "CH 03",
+    "sub": "شيت الدكتور، مراجعة المفاهيم، وتدريب مرتبط بالمقرر.",
+    "url": "study/arch/quiz.html?chapter=3&set=doctor"
+  },
+  {
+    "title": "Chapter 4 · Cache Memory",
+    "lectureId": 3,
+    "code": "CH 04",
+    "sub": "شيت الدكتور، مراجعة المفاهيم، وتدريب مرتبط بالمقرر.",
+    "url": "study/arch/quiz.html?chapter=4&set=doctor"
+  },
+  {
+    "title": "Chapter 5 · Internal Memory",
+    "lectureId": 4,
+    "code": "CH 05",
+    "sub": "شيت الدكتور، مراجعة المفاهيم، وتدريب مرتبط بالمقرر.",
+    "url": "study/arch/quiz.html?chapter=5&set=doctor"
+  },
+  {
+    "title": "Chapter 7 · Input/Output",
+    "lectureId": 5,
+    "code": "CH 07",
+    "sub": "شيت الدكتور، مراجعة المفاهيم، وتدريب مرتبط بالمقرر.",
+    "url": "study/arch/quiz.html?chapter=7&set=doctor"
+  },
+  {
+    "title": "Chapter 10 · Computer Arithmetic",
+    "code": "CH 10 · §10.4 + Nov 7",
+    "lectureId": 8,
+    "tag": "كويز الفصل",
+    "url": "study/arch/quiz.html?chapter=10&set=doctor",
+    "sub": "أسئلة الدكتور الخمسة من تعليق 7 نوفمبر، مع أسئلة الامتحانات والتدريب في النطاق."
+  },
+  {
+    "title": "Chapter 14 · Processor Structure and Function",
+    "lectureId": 6,
+    "code": "CH 14",
+    "sub": "شيت الدكتور، مراجعة المفاهيم، وتدريب مرتبط بالمقرر.",
+    "url": "study/arch/quiz.html?chapter=14&set=doctor"
+  },
+  {
+    "title": "Chapter 20 · Control Unit Operation",
+    "lectureId": 7,
+    "code": "CH 20",
+    "sub": "شيت الدكتور، مراجعة المفاهيم، وتدريب مرتبط بالمقرر.",
+    "url": "study/arch/quiz.html?chapter=20&set=doctor"
+  }
+],
+      pastExams: [
+        {"title": "Midterm · November 2026", "kind": "midterm", "archivePaper": true, "tag": "كويز محلول", "sub": "15 بند تدريب · نفس ترتيب الورقة، مع تفسير الاختيارات وإجابات إنجليزية مقترحة. صور الأصل متاحة جوّه الكويز.", "url": "study/arch/quiz.html?exam=mid-2026"},
+        {"title": "Final · 31 December 2025", "kind": "final", "archivePaper": true, "tag": "كويز محلول", "sub": "31 بند تدريب · نفس ترتيب الورقة، مع تفسير الاختيارات وإجابات إنجليزية مقترحة. صور الأصل متاحة جوّه الكويز.", "url": "study/arch/quiz.html?exam=final-dec-2025"},
+        {
+          "title": "Final 2025",
+          "kind": "final",
+          "year": "2025",
+          "url": "materials/arch/COA_Past_Papers.pdf#page=1",
+          "sub": "الورقة الأصلية · صفحات 1–5 في الأرشيف. مش كل أسئلة السنين اللي فاتت داخلة في مقرر السنة دي؛ الحلّ المشروح لسه مش منشور.",
+          "archivePaper": true
+        },
+        {
+          "title": "Mid 2024",
+          "kind": "midterm",
+          "year": "2024",
+          "url": "materials/arch/COA_Past_Papers.pdf#page=6",
+          "sub": "الورقة الأصلية · صفحات 6–6 في الأرشيف. مش كل أسئلة السنين اللي فاتت داخلة في مقرر السنة دي؛ الحلّ المشروح لسه مش منشور.",
+          "archivePaper": true
+        },
+        {
+          "title": "Final 2024",
+          "kind": "final",
+          "year": "2024",
+          "url": "materials/arch/COA_Past_Papers.pdf#page=7",
+          "sub": "الورقة الأصلية · صفحات 7–10 في الأرشيف. مش كل أسئلة السنين اللي فاتت داخلة في مقرر السنة دي؛ الحلّ المشروح لسه مش منشور.",
+          "archivePaper": true
+        },
+        {
+          "title": "Mid 2023",
+          "kind": "midterm",
+          "year": "2023",
+          "url": "materials/arch/COA_Past_Papers.pdf#page=11",
+          "sub": "الورقة الأصلية · صفحات 11–12 في الأرشيف. مش كل أسئلة السنين اللي فاتت داخلة في مقرر السنة دي؛ الحلّ المشروح لسه مش منشور.",
+          "archivePaper": true
+        },
+        {
+          "title": "Final 2023",
+          "kind": "final",
+          "year": "2023",
+          "url": "materials/arch/COA_Past_Papers.pdf#page=13",
+          "sub": "الورقة الأصلية · صفحات 13–16 في الأرشيف. مش كل أسئلة السنين اللي فاتت داخلة في مقرر السنة دي؛ الحلّ المشروح لسه مش منشور.",
+          "archivePaper": true
+        },
+        {
+          "title": "Mid 2022",
+          "kind": "midterm",
+          "year": "2022",
+          "url": "materials/arch/COA_Past_Papers.pdf#page=17",
+          "sub": "الورقة الأصلية · صفحات 17–18 في الأرشيف. مش كل أسئلة السنين اللي فاتت داخلة في مقرر السنة دي؛ الحلّ المشروح لسه مش منشور.",
+          "archivePaper": true
+        },
+        {
+          "title": "Final 2022",
+          "kind": "final",
+          "year": "2022",
+          "url": "materials/arch/COA_Past_Papers.pdf#page=19",
+          "sub": "الورقة الأصلية · صفحات 19–22 في الأرشيف. مش كل أسئلة السنين اللي فاتت داخلة في مقرر السنة دي؛ الحلّ المشروح لسه مش منشور.",
+          "archivePaper": true
+        },
+        {
+          "title": "Final 2021 - Model 5",
+          "kind": "final",
+          "year": "2021",
+          "url": "materials/arch/COA_Past_Papers.pdf#page=23",
+          "sub": "الورقة الأصلية · صفحات 23–26 في الأرشيف. مش كل أسئلة السنين اللي فاتت داخلة في مقرر السنة دي؛ الحلّ المشروح لسه مش منشور.",
+          "archivePaper": true
+        },
+        {
+          "title": "Final 2021 - Model 3",
+          "kind": "final",
+          "year": "2021",
+          "url": "materials/arch/COA_Past_Papers.pdf#page=27",
+          "sub": "الورقة الأصلية · صفحات 27–30 في الأرشيف. مش كل أسئلة السنين اللي فاتت داخلة في مقرر السنة دي؛ الحلّ المشروح لسه مش منشور.",
+          "archivePaper": true
+        }
+      ],
       midtermQuestions: [
         {
           id: 'arch-q1',
           lectureId: '1',
-          lectureLabel: 'المحاضرة 1: Basic Concepts & IAS',
+          lectureLabel: 'Chapter 1 · Basic Concepts and Computer Evolution',
           topic: 'Architecture vs Organization',
           question: 'Which of the following is considered an attribute of Computer Architecture rather than Computer Organization?',
           options: [
@@ -548,7 +741,7 @@
         {
           id: 'arch-q2',
           lectureId: '1',
-          lectureLabel: 'المحاضرة 1: Basic Concepts & IAS',
+          lectureLabel: 'Chapter 1 · Basic Concepts and Computer Evolution',
           topic: 'IAS Computer Registers',
           question: 'In the von Neumann IAS computer, which register holds the address of the next instruction pair to be fetched from memory?',
           options: [
@@ -563,7 +756,7 @@
         {
           id: 'arch-q3',
           lectureId: '2',
-          lectureLabel: 'المحاضرة 2: Instruction Cycle & Buses',
+          lectureLabel: 'Chapter 3 · Computer Function and Interconnection',
           topic: 'System Bus Lines',
           question: 'If a system has a 16-bit address bus and each addressable memory location holds 1 byte, what is the maximum addressable memory capacity?',
           options: [
@@ -578,7 +771,7 @@
         {
           id: 'arch-q4',
           lectureId: '2',
-          lectureLabel: 'المحاضرة 2: Instruction Cycle & Buses',
+          lectureLabel: 'Chapter 3 · Computer Function and Interconnection',
           topic: 'Interrupts',
           question: 'At what point during the instruction cycle does the processor check for pending interrupts?',
           options: [
@@ -593,7 +786,7 @@
         {
           id: 'arch-q5',
           lectureId: '3',
-          lectureLabel: 'المحاضرة 3: Cache Memory',
+          lectureLabel: 'Chapter 4 · Cache Memory',
           topic: 'Direct Mapping Address Split',
           question: 'A system has 16 MB of byte-addressable main memory (24-bit address), a 64 KB direct-mapped cache, and a block size of 16 bytes. How many bits are in the Tag, Line, and Word fields respectively?',
           options: [
@@ -608,7 +801,7 @@
         {
           id: 'arch-q6',
           lectureId: '3',
-          lectureLabel: 'المحاضرة 3: Cache Memory',
+          lectureLabel: 'Chapter 4 · Cache Memory',
           topic: 'Cache Replacement Algorithms',
           question: 'In which cache mapping technique is a replacement algorithm (such as LRU) NOT needed because each block has only one fixed line it can occupy?',
           options: [
@@ -623,7 +816,7 @@
         {
           id: 'arch-q7',
           lectureId: '3',
-          lectureLabel: 'المحاضرة 3: Cache Memory',
+          lectureLabel: 'Chapter 4 · Cache Memory',
           topic: 'Cache Write Policies',
           question: 'Which cache write policy updates main memory only when a modified ("dirty") cache block is being replaced?',
           options: [
@@ -638,7 +831,7 @@
         {
           id: 'arch-q8',
           lectureId: '4',
-          lectureLabel: 'المحاضرة 4: Internal Memory',
+          lectureLabel: 'Chapter 5 · Internal Memory',
           topic: 'SRAM vs DRAM',
           question: 'Which statement accurately compares SRAM and DRAM?',
           options: [
@@ -653,7 +846,7 @@
         {
           id: 'arch-q9',
           lectureId: '5',
-          lectureLabel: 'المحاضرة 5: External Memory & I/O',
+          lectureLabel: 'Chapter 7 · Input/Output',
           topic: 'Direct Memory Access (DMA)',
           question: 'What is the main advantage of Direct Memory Access (DMA) over Interrupt-Driven I/O for transferring large blocks of data?',
           options: [
@@ -668,7 +861,7 @@
         {
           id: 'arch-q10',
           lectureId: '5',
-          lectureLabel: 'المحاضرة 5: External Memory & I/O',
+          lectureLabel: 'Chapter 7 · Input/Output',
           topic: 'RAID Levels',
           question: 'Which RAID level provides data striping without any redundancy or parity (meaning a single disk failure loses data)?',
           options: [

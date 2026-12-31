@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>كويزات فصول معمارية الحاسب | Kernal</title>
+  <meta name="description" content="أسئلة الشيت والميد وأسئلة من الورق القديم، وكل سؤال عليه مصدره.">
+  <link rel="shortcut icon" href="../../favicon.ico?v=3" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="../../favicon.svg?v=3">
+  <script src="../../js/shared/storage.js"></script>
+  <script src="../../js/shared/theme.js"></script>
+  <link rel="preload" href="../../css/fonts/alexandria-0.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../css/fonts/alexandria-3.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/fonts/fonts.css">
+  <link rel="stylesheet" href="../../css/palette.css">
+  <link rel="stylesheet" href="../engine/lesson.css">
+  <link rel="stylesheet" href="../engine/summary.css">
+  <link rel="stylesheet" href="../engine/quiz.css">
+  <script defer src="../../js/vendor/lucide.min.js"></script>
+  <script defer src="../../js/shared/mode-button.js"></script>
+  <link rel="stylesheet" href="../../css/study-theme.css">
+  <link rel="stylesheet" href="chapter.css">
+  <link rel="stylesheet" href="workbook.css">
+</head>
+<body data-page="quiz" data-course="arch" class="cg-lesson-body cg-summary-body">
+  <a class="cg-skip-link" href="#cg-quiz-main">تخطّي إلى أسئلة الكويز</a>
+
+  <header class="cg-topbar" aria-label="شريط التنقل العلوي للكويزات والامتحانات">
+    <div class="cg-topbar-inner">
+      <div class="cg-topbar-right">
+        <a href="../../subject.html?id=computer-architecture&amp;tab=quizzes" id="cg-quiz-back-link" class="cg-back-btn" aria-label="العودة إلى كويزات وامتحانات المادة">
+          <i data-lucide="arrow-right" aria-hidden="true"></i>
+          <span id="cg-quiz-back-label">العودة للكويزات</span>
+        </a>
+        <div class="cg-topbar-meta">
+          <span class="paper-subject">
+            <img class="paper-subject-art" src="../../images/courses/computer-architecture.svg" alt="" width="46" height="41">
+            <bdi class="paper-subject-title" lang="en" dir="ltr">Computer Architecture</bdi>
+          </span>
+          <h1 class="cg-topbar-title" id="cg-quiz-topbar-title">كويزات فصول معمارية الحاسب</h1>
+        </div>
+      </div>
+
+      <div class="cg-topbar-actions">
+        <div class="cg-print-wrap">
+          <button type="button" class="cg-print-btn" id="cg-quiz-print-toggle" aria-expanded="false" aria-controls="cg-quiz-print-menu" title="طباعة الأسئلة أو الامتحان بالألوان">
+            <i data-lucide="printer" aria-hidden="true"></i>
+            <span>طباعة</span>
+          </button>
+          <div class="cg-print-menu" id="cg-quiz-print-menu" role="menu" hidden>
+            <button type="button" class="cg-print-opt" role="menuitem" data-print="answers">
+              <i data-lucide="check-circle-2" aria-hidden="true"></i>
+              <span>طباعة بالإجابات والشرح كامل<small>الأسئلة المعروضة محلولة ومشروحة بالألوان</small></span>
+            </button>
+            <button type="button" class="cg-print-opt" role="menuitem" data-print="blank">
+              <i data-lucide="file-text" aria-hidden="true"></i>
+              <span>طباعة كورقة اختبار فاضية<small>الأسئلة المعروضة بدون إجابات للتدريب</small></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="cg-font-group" role="group" aria-label="التحكم في حجم الخط">
+          <button type="button" class="cg-icon-btn" id="cg-font-dec" aria-label="تصغير الخط" title="تصغير الخط">A-</button>
+          <button type="button" class="cg-icon-btn" id="cg-font-inc" aria-label="تكبير الخط" title="تكبير الخط">A+</button>
+        </div>
+
+        <button type="button" class="mode-button" data-next-mode></button>
+      </div>
+    </div>
+
+    <div class="cg-progress-track" aria-hidden="true">
+      <div class="cg-progress-fill" id="cg-quiz-progress" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <main id="cg-quiz-main" class="cg-sum-main" tabindex="-1">
+    <div id="arch-navigation"></div>
+    <div id="cg-quiz-mount"></div>
+  </main>
+
+  <script defer src="../../js/shared/ui.js"></script>
+  <script defer src="../../js/shared/study-state.js"></script>
+  <script defer src="../../js/data/study-modules.js"></script>
+  <script defer src="../../js/shared/study-recorder.js"></script>
+  <script defer src="../engine/rich-text.js"></script>
+  <script defer src="../engine/page-tools.js"></script>
+  <script defer src="figure-guide.js"></script>
+  <script defer src="chapter.js"></script>
+  <script defer src="../engine/quiz-options.js"></script>
+  <script defer src="../engine/quiz-cards.js"></script>
+  <script defer src="../engine/quiz-page.js"></script>
+  <script defer src="quiz-config.js"></script>
+</body>
+</html>

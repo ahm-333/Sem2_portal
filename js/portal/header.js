@@ -64,6 +64,13 @@
     return LINKS.map(link => `<a href="#${link.target}" class="nav-item" data-nav="${link.target}">${icon(link.icon)}${link.name}</a>`).join('');
   }
 
+  function makerSignature() {
+    return `<div class="maker-signature" dir="ltr" lang="en" aria-label="Site developers">
+      <span class="maker-label">Designed &amp; developed by</span>
+      <ul><li><span>Eng.</span> Ahmed Amir</li><li><span>Eng.</span> Eyad Ahmed</li></ul>
+    </div>`;
+  }
+
   function footer() {
     return `<div class="wrap end-line">
       <div class="credit-lockup">${LOGO}<span>حاسبات الزقازيق</span></div>
@@ -72,14 +79,14 @@
         <button type="button" data-action="timer">${icon('timer')}مؤقّت التركيز</button>
         <button type="button" data-action="backup">${icon('save')}نسخة احتياطية</button>
       </nav>
-      <div class="desk-makers"><small>تطوير</small><bdi lang="en" dir="ltr">Ahmed Amir &amp; Eyad Ahmed</bdi></div>
+      ${makerSignature()}
     </div>`;
   }
 
   function courseFooter() {
     return `<div class="wrap course-credit">
       <span>جامعة الزقازيق · كلية الحاسبات والذكاء الاصطناعي</span>
-      <span lang="en" dir="ltr">Ahmed Amir &amp; Eyad Ahmed</span>
+      ${makerSignature()}
     </div>`;
   }
 

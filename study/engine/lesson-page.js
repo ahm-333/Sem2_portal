@@ -7,6 +7,7 @@
  *   lectures               lesson numbers in teaching order; the first one opens by default
  *   dataFor(id)            script files that register the lesson and its extras
  *   lessonFor(id)          the registered lesson
+ *   renderLesson           optional course-specific renderer for a topic-led lecture
  *   labels, arrange        wording and order of the parts beside each slide
  *   isCodeFormula          optional test for `code` spans that should look like formulas
  *   problemLabFor(id)      optional problems lab
@@ -325,7 +326,7 @@
     const id = config.lectures.includes(requested.get('lecture')) ? requested.get('lecture') : config.lectures[0];
     await page.loadScripts(config.dataFor(id));
     const lesson = config.lessonFor(id);
-    if (lesson) run(config, lesson, requested);
+    if (lesson) (config.renderLesson || run)(config, lesson, requested);
     else byId('cg-lesson-main').innerHTML = '<div style="padding:40px;text-align:center"><h2>تعذّر تحميل بيانات المحاضرة</h2><p>ارجع لصفحة المادة وجرّب مرة أخرى.</p></div>';
   }
 

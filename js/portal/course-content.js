@@ -16,6 +16,7 @@
     interactive: {name: 'الشرح التفاعلي', shortName: 'الشرح', cardName: 'الشرح التفاعلي', icon: 'monitor-play', searchHint: 'دوّر في الشرح والأمثلة'},
     videos: {name: 'الفيديوهات', shortName: 'فيديوهات', cardName: 'الفيديوهات', icon: 'video', searchHint: 'اسم الفيديو أو المدرّس'},
     summaries: {name: 'الملخصات والمراجع', shortName: 'مراجع', cardName: 'الملخصات', icon: 'book-marked', searchHint: 'عنوان الملخّص أو المرجع'},
+    problems: {name:'مسائل المادة', shortName:'المسائل', cardName:'مسائل المادة', icon:'calculator', searchHint:'مسألة أو مثال'},
     quizzes: {name: 'الكويزات والامتحانات', shortName: 'اختبارات', cardName: 'كويزات وامتحانات', icon: 'list-checks', searchHint: 'اسم الكويز أو سنة الامتحان'},
     lab: {name: 'السكاشن والعملي', shortName: 'العملي', cardName: 'السكاشن والعملي', icon: 'notebook-pen', searchHint: 'عنوان السكشن أو اسم المعيد'}
   };
@@ -78,7 +79,11 @@
   function readLists(course, allSections) {
     const {chapterQuizzes, pastExams, doctorFiles, interactiveHub = {}} = window.COURSE_POWER_DATA[course.id] || {};
     const hub = interactiveHub.status === 'coming-soon' ? {} : interactiveHub;
-    const entries = (kind, items = []) => items.map(item => entryOf(course, kind, item)).filter(({links}) => links.open);
+    const published = portal.courses.settings(course).studyLectures;
+    const visible = id => !published || published.includes(Number(id));
+    const entries = (kind, items = []) => items
+      .filter(item => !['lesson', 'story', 'code', 'video', 'summary', 'quiz', 'exam'].includes(kind) || (kind === 'exam' && item.archivePaper) || visible(item.lectureId))
+      .map(item => entryOf(course, kind, item)).filter(({links}) => links.open);
     const ownItems = items => (allSections ? items : profile.ownSectionItems(course.id, items));
     // The notes of a lecture speak of its lesson, so both are shown or neither is.
     const lectures = (course.lectures || []).filter(({chapter}) => chapter !== 'Textbook')
@@ -86,15 +91,20 @@
 
     const interactive = [...entries('lesson', hub.items), ...entries('story', hub.storyItems), ...entries('code', hub.codeItems)];
     const mainPage = safeURL(hub.mainUrl);
-    if (mainPage && !interactive.some(({links}) => links.open === mainPage)) {
+    if (!published && mainPage && !interactive.some(({links}) => links.open === mainPage)) {
       interactive.unshift(entryOf(course, 'guide', {title: hub.mainLabel || 'شرح المادة', sub: hub.desc, url: hub.mainUrl}));
     }
     const lists = {
       // A lecture is announced before its file is ready.
-      files: lectures.map(lecture => entryOf(course, 'lecture', lecture)),
+      files: lectures.map(lecture => {
+        const entry = entryOf(course, 'lecture', lecture);
+        if (!visible(lecture.id)) entry.links.lesson = '';
+        return entry;
+      }),
       interactive,
       videos: entries('video', course.videoExplanations),
       summaries: entries('summary', course.resources),
+      problems: [], // This tab mounts the continuous worked-problem reader rather than a resource list.
       quizzes: [...entries('doctor', doctorFiles), ...entries('quiz', chapterQuizzes), ...entries('exam', pastExams)],
       lab: [
         ...entries('section', ownItems(course.sections)),
@@ -115,7 +125,8 @@
     const lists = listsOf(course);
     // A section without files of its own still has a tab: the files of the other sections are there.
     const hasLab = shows(course, 'lab') && [course.sections, course.assignments, course.practicalResources].some(items => items?.length);
-    return Object.keys(TABS).filter(tab => lists[tab].length || (tab === 'lab' && hasLab));
+    const hasProblems = shows(course, 'problems') && portal.courses.settings(course).workedProblemCount > 0;
+    return Object.keys(TABS).filter(tab => lists[tab].length || (tab === 'lab' && hasLab) || (tab === 'problems' && hasProblems));
   }
 
   /* Entries that belong to one lecture. Each course numbers its material in its own way, so each has its own rule. */
@@ -124,6 +135,11 @@
   const numbers = (text, pattern) => (text?.match(pattern) || []).slice(1).map(Number);
 
   const COMPANIONS = {
+    'computer-architecture': ({id}, lists) => ({
+      summary: lists.summaries.filter(({item}) => item.lectureId === id),
+      video: lists.videos.filter(({item}) => item.lectureId === id),
+      quiz: lists.quizzes.filter(({item}) => item.lectureId === id)
+    }),
     // Chapter 3 has two lectures, so its videos and quizzes also name the part.
     'computer-graphics': ({id, title}, lists) => {
       const [namedChapter] = numbers(title, /^Chapter\s+(\d+)/i);

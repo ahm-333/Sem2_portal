@@ -14,7 +14,7 @@ test('a lecture opens its own lesson, also when the two have different numbers',
   const {studyPage} = links();
   assert.equal(studyPage('["data-structure","lecture","7"]'), 'study/ds/lesson.html?lecture=6');
   assert.equal(studyPage('["report-writing","lecture","6"]'), 'study/rw/lesson.html?lecture=5');
-  assert.equal(studyPage('["computer-architecture","lecture","5"]'), 'study/arch/chapter-7.html');
+  assert.equal(studyPage('["computer-architecture","lecture","5"]'), 'study/arch/lesson.html?lecture=5');
 });
 
 test('items without a lesson, and items that only share its number, open nothing', () => {

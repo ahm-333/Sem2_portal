@@ -55,7 +55,7 @@
       const options = question.options || [];
       const authored = options.map((_, index) => index);
       const movable = authored.filter(index => !LAST_OPTION.test(options[index].trim()));
-      if (kindOf(question) !== 'mcq' || movable.length < 2 || options.length < 3 || options.some(option => NAMES_OTHER_OPTIONS.test(option))) return authored;
+      if (question.keepOrder || kindOf(question) !== 'mcq' || movable.length < 2 || options.length < 3 || options.some(option => NAMES_OTHER_OPTIONS.test(option))) return authored;
 
       const pinned = authored.filter(index => !movable.includes(index));
       let order = authored;

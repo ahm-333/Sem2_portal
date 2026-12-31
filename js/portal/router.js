@@ -1,6 +1,7 @@
 /* Addresses and pages. The portal is one document: links change what it shows, and the back button returns to the same place.
  *
  *   index.html#home, #courses, #about, #study, #schedule
+ *   subject.html?id=<course>                 section cards for the course
  *   subject.html?id=<course>&tab=<tab>       files, interactive, videos, summaries, quizzes or lab
  *     &mode=slides|problems|codes|story      narrows the interactive tab
  *     &view=quizzes|exams|expected           narrows the quizzes tab, or opens the expected questions
@@ -15,7 +16,7 @@
   const SECTIONS = ['home', 'courses', 'about', 'study', 'schedule'];
   const CATEGORIES = {
     interactive: {slides: 'lesson', problems: 'problem', codes: 'code', story: 'story'},
-    quizzes: {quizzes: 'quiz', exams: 'exam'}
+    quizzes: {quizzes: 'quiz', exams: 'exam', professor: 'professor'}
   };
   const TAB_BY_TYPE = {
     lecture: 'files',
@@ -50,6 +51,8 @@
   }
 
   function tabFor({course, searchParams, item}) {
+    // An explicit tab or item is still a deep link; the course itself opens the chooser.
+    if (!item && !['tab', 'kind', 'track', 'mode', 'view'].some(key => searchParams.has(key))) return '';
     const asked = item?.entry
       ? TAB_BY_TYPE[item.entry.type]
       : searchParams.get('tab') || searchParams.get('kind') || (searchParams.get('track') === 'section' ? 'lab' : 'files');
@@ -82,7 +85,7 @@
   function show({saved = null, isFirst = false} = {}) {
     const target = readAddress();
     const wasHome = view.scene === 'home';
-    const {course: courseBefore} = view;
+    const {course: courseBefore, tab: previousTab} = view;
     dialog.close();
     view.scene = target.course ? 'course' : {study: 'study', schedule: 'schedule'}[target.section] || 'home';
     view.course = null;
@@ -97,8 +100,10 @@
       page().afterDraw();
     } else draw();
 
-    if (staysInCourse) one('.reading-tablist [aria-current="page"]').focus({preventScroll: true});
-    else if (target.section === 'courses' && !isFirst) one('#courses').focus({preventScroll: true});
+    if (staysInCourse) {
+      const destination = view.tab ? one('[data-section-home]') : one(`.section-choice[data-kn-tab="${previousTab}"]`);
+      (destination || one('#content')).focus({preventScroll: true});
+    } else if (target.section === 'courses' && !isFirst) one('#courses').focus({preventScroll: true});
     else if (!staysHome && !isFirst) one('#content').focus({preventScroll: true});
 
     if (saved) window.scrollTo({top: saved.top, behavior: 'instant'});
@@ -138,7 +143,8 @@
 
   function rememberPlace() {
     const {search, category, allSections, examKind, day} = view;
-    const place = {top: window.scrollY, day, course: view.course && {search, category, allSections, examKind}};
+    const place = {top: window.scrollY, day, course: view.course && {search, category, allSections, examKind},
+      sectionParent: history.state?.sectionParent};
     try {
       history.replaceState(place, '');
     } catch {
@@ -146,16 +152,22 @@
     }
   }
 
-  // Changing the tab replaces the address, so the back button leaves the course.
-  function go(address, isTab) {
-    if (address === location.href && !isTab) {
+  // Opening a card adds one level. The return link reuses that entry, without piling up history.
+  function go(address, link) {
+    const toChooser = link.hasAttribute('data-section-home');
+    if (toChooser && history.state?.sectionParent === view.course?.id) {
+      history.back();
+      return;
+    }
+    if (address === location.href) {
       if (view.scene === 'home') scrollHome(readAddress().section, portal.scrolling());
       else window.scrollTo({top: 0, behavior: portal.scrolling()});
       return;
     }
-    if (!isTab) rememberPlace();
+    if (!toChooser) rememberPlace();
+    const target = link.matches('.section-choice[data-kn-tab]') ? {sectionParent: view.course.id} : null;
     try {
-      history[isTab ? 'replaceState' : 'pushState'](null, '', address);
+      history[toChooser ? 'replaceState' : 'pushState'](target, '', address);
     } catch {
       location.assign(address);
       return;
@@ -170,11 +182,19 @@
     const address = link.getAttribute('href');
     const isPlainClick = event.button === 0 && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
     if (!address || !isPlainClick || link.target === '_blank' || link.hasAttribute('download')) return;
+    if (address.startsWith('#') && link.closest('#coa-workbook')) {
+      const target = document.getElementById(address.slice(1));
+      if (!target) return;
+      event.preventDefault();
+      try { history.replaceState(history.state, '', address); } catch { /* Local-file reading still scrolls. */ }
+      target.scrollIntoView({block:'start', behavior:'instant'});
+      return;
+    }
     const url = new URL(address.startsWith('#') ? `index.html${address}` : address, document.baseURI);
     if (!isPortalPage(url)) return;
     event.preventDefault();
     if (address === '#content') one('#content').focus();
-    else go(url.href, link.hasAttribute('data-kn-tab'));
+    else go(url.href, link);
   }
 
   // The same page again, for another section or group, at the same place.
@@ -184,7 +204,7 @@
     window.scrollTo({top, behavior: 'instant'});
   }
   window.addEventListener('studentProfileChanged', () => {
-    Object.assign(view, {day: '', allSections: false, category: 'all'});
+    Object.assign(view, {day: '', allSections: false, category: view.tab === 'quizzes' ? view.category : 'all'});
     redraw();
   });
 

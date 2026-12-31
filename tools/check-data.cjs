@@ -8,7 +8,7 @@ const PORTAL_DATA = [
   'courses-data', 'schedule-data', 'course-settings', 'course-power-data', 'study-modules', 'notifications', 'lecture-explanations-data',
   'file-previews', 'study-guide'
 ].map(name => `js/data/${name}.js`);
-const SLIDE_COURSES = ['cg', 'ds'];
+const STUDY_COURSES = ['cg', 'ds', 'arch'];
 
 function createScope(root, globals = {}) {
   const scope = vm.createContext({console, URL, document: {addEventListener() {}}, ...globals});
@@ -17,7 +17,7 @@ function createScope(root, globals = {}) {
   return {scope, run};
 }
 
-// Reads a slide course through its own page settings, so the check sees the same files and order as the pages.
+// Reads a study course through its own page settings, so the check sees the same files and order as the pages.
 function readStudyCourse(root, folder) {
   let lesson;
   let quiz;
@@ -72,7 +72,7 @@ function readSiteData(root) {
     previews: scope.FILE_PREVIEWS,
     guide: scope.STUDY_GUIDE,
     reportLessons: readReportLessons(root),
-    studyCourses: SLIDE_COURSES.map(folder => readStudyCourse(root, folder))
+    studyCourses: STUDY_COURSES.map(folder => readStudyCourse(root, folder))
   };
 }
 

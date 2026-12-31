@@ -56,7 +56,7 @@ scenario('the search only knows what the courses show', async ({page, open}) => 
   assert.deepEqual(kinds, ['all', 'files', 'interactive', 'quizzes', 'videos', 'summaries']);
   await page.locator('[data-find-kind="interactive"]').click();
   const found = await results(page).evaluateAll(list => [...new Set(list.map(link => link.dataset.match))]);
-  assert.deepEqual(found.sort(), ['computer-graphics', 'data-structure', 'report-writing']);
+  assert.deepEqual(found.sort(), ['computer-architecture', 'computer-graphics', 'data-structure', 'report-writing']);
 });
 
 scenario('a course from the search opens in the same tab', async ({page, open}) => {

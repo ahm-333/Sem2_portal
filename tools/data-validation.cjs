@@ -7,8 +7,8 @@
 const UNCONFIRMED = require('./pending-schedule.json');
 
 const SITE = 'https://portal.local/';
-const TABS = ['files', 'interactive', 'videos', 'summaries', 'quizzes', 'lab'];
-const VIEWS = {interactive: ['slides', 'problems', 'codes', 'story'], quizzes: ['quizzes', 'exams', 'expected']};
+const TABS = ['files', 'interactive', 'videos', 'summaries', 'problems', 'quizzes', 'lab'];
+const VIEWS = {interactive: ['slides', 'problems', 'codes', 'story'], quizzes: ['quizzes', 'exams', 'expected', 'professor']};
 const COLOURS = ['deep', 'pale', 'bright', 'light'];
 const COURSE_TEXT = ['id', 'code', 'name', 'arabicName', 'category', 'shortDesc'];
 const COURSE_LISTS = ['lectures', 'sections', 'assignments', 'resources', 'practicalResources', 'videoExplanations'];
@@ -38,6 +38,7 @@ function validateData(data, exists) {
       interactive: [hub.items, hub.storyItems, hub.codeItems].flat().filter(Boolean).length + (hub.mainUrl ? 1 : 0),
       videos: course.videoExplanations?.length,
       summaries: course.resources?.length,
+      problems: settings[id]?.workedProblemCount || 0,
       quizzes: chapterQuizzes.length + pastExams.length + doctorFiles.length,
       lab: [course.sections, course.assignments, course.practicalResources].flat().filter(Boolean).length
     };
@@ -221,9 +222,19 @@ function validateData(data, exists) {
         continue;
       }
       if (lesson.id !== id) fail(`${label} calls itself ${lesson.id}`);
+      const topicLed = lesson.teachingMode === 'topics';
+      if (topicLed) {
+        const numbers = lesson.topics.flatMap(topic => topic.deeper.flatMap(group => group.refs)).concat(lesson.recapRefs);
+        checkUnique(lesson.topics.map(topic => topic.id), `topic in ${label}`);
+        checkUnique(numbers, `source reference in ${label}`);
+        if (numbers.length !== lesson.slides.length || lesson.slides.some(slide => !numbers.includes(slide.num))) {
+          fail(`${label} has an unmapped lecture reference`);
+        }
+        if (!exists(lesson.bookPath)) fail(`${label} has no book extract: ${lesson.bookPath}`);
+      }
       lesson.slides.forEach((slide, index) => {
         if (slide.num !== index + 1) fail(`${label} has slide ${slide.num} at position ${index + 1}`);
-        if (!exists(`${lesson.slideBasePath}/slide_${slide.num}.webp`)) fail(`${label} has no picture for slide ${slide.num}`);
+        if (!topicLed && !exists(`${lesson.slideBasePath}/slide_${slide.num}.webp`)) fail(`${label} has no picture for slide ${slide.num}`);
         if (slide.quiz) checkChoice(slide.quiz, `${label}, slide ${slide.num}`);
       });
       if (!exists(lesson.pdfPath)) fail(`${label} links to a missing file: ${lesson.pdfPath}`);

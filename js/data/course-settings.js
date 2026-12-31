@@ -19,7 +19,10 @@
     'computer-architecture': {
       name: 'Computer Architecture',
       shortName: 'معمارية الحاسوب',
-      tabs: ['files'],
+      // Original PDFs stay available. Lecture 2 covers Chapter 3, sections 3.1–3.4.
+      studyLectures: [1, 2, 3, 4, 5, 8, 6, 7],
+      workedProblemCount: 36,
+      tabs: ['files', 'interactive', 'videos', 'summaries', 'problems', 'quizzes'],
       colours: {deep: '#3153c4', pale: '#edf2ff', bright: '#5876f4', light: '#a0b9ff'},
       drawing: `
         <path fill="currentColor" d="M59 14h77v17h19v20h19v82h-19v19h-19v19H59v-19H40v-19H21V51h19V31h19z"/>

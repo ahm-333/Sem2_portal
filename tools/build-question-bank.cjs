@@ -22,6 +22,7 @@ const PAGE_QUIZZES = [
 
 // The chapter quizzes of the slide lessons: [course, page, data files, registry].
 const CHAPTER_QUIZZES = [
+  ['computer-architecture', 'study/arch/quiz.html', ['study/arch/data/lec-1.js', 'study/arch/data/quizzes.js', 'study/arch/data/lec-2.js', 'study/arch/data/assigned-chapters.js', 'study/arch/data/lec-8.js', 'study/arch/data/question-supplement.js', 'study/arch/data/scoped-practice.js'], 'ARCH_CHAPTER_QUIZZES'],
   ['computer-graphics', 'study/cg/quiz.html', ['study/cg/data/quizzes.js'], 'CG_CHAPTER_QUIZZES'],
   ['data-structure', 'study/ds/quiz.html', ['study/ds/question-bank-data.js', 'study/ds/quiz-data-adapter.js', 'study/ds/quiz-data-extra.js'], 'DS_CHAPTER_QUIZZES']
 ];
@@ -79,12 +80,14 @@ function fromLessonQuiz(question) {
   };
 }
 
-function createBank() {
+function createBank(settings) {
   const courses = {};
   const labels = {};
   const seen = new Set();
 
   function add(courseId, lectureId, label, sourceUrl, question) {
+    const published = settings[courseId]?.studyLectures;
+    if (published && !published.includes(Number(lectureId))) return;
     const {id, topic, options, correct, explanation} = question;
     if (!question.question || !explanation || options.length < 2 || !Number.isInteger(correct) || correct < 0 || correct >= options.length) {
       throw new Error(`Question without a usable text, answer or explanation: ${sourceUrl}:${id}`);
@@ -110,14 +113,15 @@ function createBank() {
 }
 
 function collectQuestions(root) {
-  const bank = createBank();
+  const {COURSE_SETTINGS} = runScripts(root, ['js/data/course-settings.js']);
+  const bank = createBank(COURSE_SETTINGS);
 
   for (const [courseId, pageUrl, files, registry] of CHAPTER_QUIZZES) {
     for (const pack of Object.values(runScripts(root, files)[registry])) {
       // A question about a figure needs its figure, which the exam window does not show.
       pack.questions.forEach((question, index) => {
         if (!question.options || question.diagramId) return;
-        bank.add(courseId, pack.id, pack.shortTitle.replace(/^كويز /, ''), `${pageUrl}?chapter=${pack.id}`, fromChapterQuiz(question, index + 1));
+        bank.add(courseId, pack.lectureId || pack.id, pack.shortTitle.replace(/^كويز /, ''), `${pageUrl}?chapter=${pack.id}`, fromChapterQuiz(question, index + 1));
       });
     }
   }

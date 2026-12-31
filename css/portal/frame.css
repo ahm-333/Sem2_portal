@@ -570,3 +570,27 @@ body[data-scene="course"] #snack { bottom: 24px; }
 @media print {
   #snack { display: none; }
 }
+
+/* Equal billing, quiet enough for a footer and legible in every theme. */
+#credit .maker-signature {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: .45rem;
+  padding: .25rem 0 .25rem 1rem;
+  border-left: 3px solid var(--accent);
+  text-align: left;
+  color: var(--ink);
+}
+#credit .maker-label { font-size: .64rem; font-weight: 610; line-height: 1.45; letter-spacing: .09em; text-transform: uppercase; color: var(--sub); }
+#credit .maker-signature ul { display: grid; gap: .24rem; padding: 0; margin: 0; list-style: none; }
+#credit .maker-signature li { font-size: clamp(.88rem, 1.5vw, 1.05rem); font-weight: 650; line-height: 1.55; }
+#credit .maker-signature li span { color: var(--accent); }
+@media (max-width: 550px) {
+  #credit .course-credit { display: grid; grid-template-columns: minmax(0,1fr); justify-items: center; gap: 1rem; padding: 1.25rem .85rem 1.45rem; }
+  #credit .course-credit > span { max-width: 30ch; text-align: center; line-height: 1.8; text-wrap: balance; }
+  #credit .maker-signature { justify-self: center; justify-items: center; padding: .8rem .2rem 0; border: 0; border-block-start: 1px solid var(--line); gap: .5rem; text-align: center; }
+  #credit .maker-signature ul { text-align: left; gap: .28rem; }
+  #credit .maker-label { font-size: .62rem; letter-spacing: .075em; }
+  #credit .end-line .maker-signature { grid-column: 1 / -1; }
+}

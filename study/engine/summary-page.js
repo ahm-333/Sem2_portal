@@ -112,6 +112,7 @@
         <span class="cg-hw-ink-red-bold">★ ${format(trap.title)}</span>
         ${trap.badge ? `<span class="cg-hw-margin-note is-red">${esc(trap.badge)}</span>` : ''}
       </div>
+      ${trap.english ? `<p class="cg-hw-ink-black" lang="en" dir="ltr">${esc(trap.english)}</p>` : ''}
       ${toLines(trap.points || trap.body).map(arabicLine).join('')}
     </article>
   `;
@@ -133,19 +134,21 @@
       comparisons: ['★ ثانياً: مقارنات سريعة للامتحان', () => summary.comparisons.map(comparisonHtml).join('')],
       formulas: ['★ ثالثاً: القوانين والخطوات', () => summary.formulas.map(formulaHtml).join('') + (summary.miniTrace ? traceHtml(summary.miniTrace) : '')],
       traps: ['⚠ رابعاً: خد بالك — أفخاخ الامتحان!', () => summary.traps.map(trapHtml).join('')],
-      exam: ['★ خامساً: أسئلة امتحانات مضمونة', () => summary.examQA.map(questionHtml).join('')]
+      exam: [summary.questionHeading || '★ خامساً: أسئلة امتحانات مضمونة', () => summary.examQA.map(questionHtml).join('')]
     };
     return Object.entries(parts)
       .filter(([id]) => (wanted === 'all' || wanted === id) && (id !== 'comparisons' || summary.comparisons?.length))
       .map(([id, [title, body]]) => `
         <section class="cg-hw-sec" data-sum-sec="${id}">
-          <h3 class="cg-hw-sec-title">${title}</h3>
+          <h3 class="cg-hw-sec-title" ${summary.sectionHeadings ? 'dir="ltr" lang="en"' : ''}>${esc(summary.sectionHeadings?.[id] || title)}</h3>
           ${body()}
         </section>
       `).join('');
   }
 
-  function startSummary({courseId, storagePrefix, order, summaries, examStatus}) {
+  function startSummary({courseId, storagePrefix, order, summaries, examStatus, renderReview}) {
+    // Custom readers can choose when and how to show the same sections, without duplicating the notes.
+    if (renderReview) return renderReview({sectionsHtml, summaries, examStatus, storagePrefix});
     const paperKey = `${storagePrefix}_hw_paper_tone`;
     const mount = byId('cg-summary-mount');
     const paperForTheme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark-paper' : 'warm-paper');
@@ -167,7 +170,7 @@
             ${sections.map(({id, icon, label}) => `
               <button type="button" role="tab" class="cg-sum-filter-btn ${state.section === id ? 'is-active' : ''}" data-sum-filter="${id}" aria-selected="${state.section === id}">
                 <i data-lucide="${icon}" aria-hidden="true"></i>
-                <span>${label}</span>
+                <span>${esc(summary.sectionLabels?.[id] || label)}</span>
               </button>
             `).join('')}
           </div>
@@ -209,7 +212,7 @@
           <div class="cg-sum-companions">
             <a href="${esc(summary.lessonUrl)}" class="cg-sum-comp-link">
               <i data-lucide="columns-2" aria-hidden="true"></i>
-              <span>افتح شرح السلايدات</span>
+              <span>${esc(summary.lessonLabel || 'افتح شرح السلايدات')}</span>
             </a>
             ${summary.masteryUrl ? `
               <a href="${esc(summary.masteryUrl)}" class="cg-sum-comp-link is-sage">
@@ -266,10 +269,10 @@
       window.scrollTo({top: 0, behavior: 'smooth'});
     }
 
-    // Paper always gets the full, uncovered summary.
+    // Some courses print the active revision sheet; other courses keep the full uncovered summary.
     function print() {
       const {section, isRecall} = state;
-      change({section: 'all', isRecall: false});
+      change({section: summaries[state.id].printSelection ? section : 'all', isRecall: false});
       page.printPage(() => change({section, isRecall}));
     }
 

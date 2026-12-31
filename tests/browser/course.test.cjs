@@ -3,7 +3,7 @@ const {assertSoundPage, scenario} = require('../support/browser.cjs');
 
 // What js/data/course-settings.js chose for each course, and what the course has when every tab is turned on.
 const TABS = {
-  'computer-architecture': ['files'],
+  'computer-architecture': ['files', 'interactive', 'videos', 'summaries', 'problems', 'quizzes'],
   'computer-graphics': ['files', 'interactive', 'videos', 'summaries', 'quizzes'],
   'data-structure': ['files', 'interactive', 'videos', 'quizzes'],
   'database-systems': ['files'],
@@ -11,7 +11,7 @@ const TABS = {
   'report-writing': ['files', 'interactive', 'quizzes']
 };
 const EVERY_TAB = {
-  'computer-architecture': ['files', 'interactive', 'videos', 'summaries', 'lab'],
+  'computer-architecture': ['files', 'interactive', 'videos', 'summaries', 'quizzes', 'lab'],
   'computer-graphics': ['files', 'interactive', 'videos', 'summaries', 'quizzes', 'lab'],
   'data-structure': ['files', 'interactive', 'videos', 'summaries', 'quizzes', 'lab'],
   'database-systems': ['files', 'interactive', 'videos', 'summaries', 'lab'],
@@ -35,10 +35,11 @@ const percent = page => page.locator('.kn-progress-label bdi').innerText();
 const isFocused = locator => locator.evaluate(element => element === document.activeElement);
 
 for (const everyTab of [false, true]) {
-  scenario(`each course opens on its lectures, with ${everyTab ? 'every tab that it has something for' : 'the tabs that were chosen for it'}`, async ({page, open}) => {
+  scenario(`each course opens on its section chooser, with ${everyTab ? 'every tab that it has something for' : 'the tabs that were chosen for it'}`, async ({page, open}) => {
     for (const [id, tabs] of Object.entries(everyTab ? EVERY_TAB : TABS)) {
       await open(`subject.html?id=${id}`);
       assert.deepEqual(await page.locator('[data-kn-tab]').evaluateAll(list => list.map(tab => tab.dataset.knTab)), tabs, id);
+      await page.locator('.section-choice[data-kn-tab="files"]').click();
       const lectures = await page.evaluate(course => window.COURSES_DATA
         .find(item => item.id === course).lectures.filter(({chapter}) => chapter !== 'Textbook').map(({title}) => title), id);
       assert.deepEqual(await page.locator('.entry-fold').evaluateAll(list => list.map(button => button.title)), lectures, id);
@@ -49,6 +50,14 @@ for (const everyTab of [false, true]) {
 async function assertScreensFit(screens, {page, open}) {
   for (const screen of screens) {
     await open(`subject.html?${screen}`);
+    if (await page.locator('.quiz-route-grid,.quiz-routes,#coa-workbook').count()) {
+      if (await page.locator('#coa-workbook').count()) await page.locator('.cw-case').first().waitFor();
+      for (const width of [390,1440]) {
+        await page.setViewportSize({width,height:900});
+        await assertSoundPage(page,screen);
+      }
+      continue;
+    }
     assert.ok(await cards(page).count() > 0 || await page.locator('#nothing').isVisible(), screen);
     for (const width of [390, 1440]) {
       await page.setViewportSize({width, height: 900});
@@ -104,10 +113,10 @@ scenario('one card is open at a time, beside its own row, and Escape closes it',
 
 scenario('search and the kinds of a tab narrow the cards, and "show all" brings them back', async ({page, open}) => {
   await open('subject.html?id=computer-graphics&tab=quizzes');
-  const total = await cards(page).count();
-  await page.locator('[data-category="exam"]').click();
+  assert.equal(await page.locator('.quiz-route').count(),2);
+  await page.locator('.quiz-route').last().click();
   const exams = await cards(page).count();
-  assert.ok(exams >= 13 && exams < total);
+  assert.ok(exams >= 13);
   await page.locator('[data-exam-kind="final"]').click();
   const finals = await cards(page).count();
   assert.ok(finals > 0 && finals < exams);
@@ -116,10 +125,12 @@ scenario('search and the kinds of a tab narrow the cards, and "show all" brings 
   assert.match(await card(page, 0).innerText(), /2024/);
   await page.locator('#library-query').fill('مفيش كده');
   assert.equal(await cards(page).count(), 0);
-  await page.locator('[data-action="reset-library"]').click();
-  assert.equal(await cards(page).count(), total);
-  assert.equal(await isFocused(page.locator('#library-query')), true);
-  assert.match(await page.locator('#resource-count').textContent(), new RegExp(`${total}$`));
+  await page.locator('#nothing a').click();
+  assert.equal(await page.locator('.quiz-route').count(), 2);
+  await page.locator('.quiz-route').last().click();
+  assert.equal(await cards(page).count(), exams);
+  assert.equal(await page.locator('#library-query').inputValue(), '');
+  assert.match(await page.locator('#resource-count').textContent(), new RegExp(`${exams}$`));
 });
 
 scenario('marking every lecture reaches 100%, and a mark can be removed', async ({page, open}) => {

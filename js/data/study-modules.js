@@ -69,7 +69,22 @@
 
   add('database-systems', 'lecture', 2, 'Database · Chapter 1', 'study/db/lesson.html?lecture=2', {aliases: ['study/db/chapter-1.html']});
   add('database-systems', 'lecture', 3, 'Database · Chapter 2', 'study/db/lesson.html?lecture=3', {aliases: ['study/db/chapter-2.html']});
-  add('computer-architecture', 'lecture', 5, 'Input / Output & DMA', 'study/arch/chapter-7.html');
+  add('computer-architecture', 'lecture', 1, 'Chapter 1 · Basic Concepts and Computer Evolution',
+    'study/arch/lesson.html?lecture=1', {
+      pages: {'standalone-study': 'study/arch/lesson.html?lecture=1', 'chapter-quiz': 'study/arch/quiz.html?chapter=1'}
+    });
+  addSlideLesson('computer-architecture', 'arch', {
+    lecture: 2, title: 'Chapter 3 · Computer Function and Interconnection · Sections 3.1–3.4', quiz: 3
+  });
+  for (const [lecture, quiz, title] of [
+    [3, 4, 'Chapter 4 · Cache Memory'], [4, 5, 'Chapter 5 · Internal Memory'],
+    [5, 7, 'Chapter 7 · Input/Output'], [6, 14, 'Chapter 14 · Processor Structure and Function'],
+    [7, 20, 'Chapter 20 · Control Unit Operation'],
+    [8, 10, 'Chapter 10 · Computer Arithmetic']
+  ]) {
+    addSlideLesson('computer-architecture', 'arch', {lecture, quiz, title,
+      ...(lecture === 5 ? {aliases: ['study/arch/chapter-7.html']} : {})});
+  }
 
   // The course has no lecture 5 of its own: its fifth and sixth lessons belong to lectures 6 and 7 of the course list.
   [

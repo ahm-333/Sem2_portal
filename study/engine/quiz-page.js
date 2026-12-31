@@ -11,7 +11,9 @@
  *   examSheet                   optional icon and label of the button that shows a past exam as one sheet
  *   sectionHeadingHtml(...)     optional heading between the sections of an exam sheet
  *   linksFor(pack, isExam)      related pages listed under the questions: [href, icon, label]
- *   onClick(event)              optional handler for the course's own controls
+ *   chapterFilters, filterBar   optional source filters, addressable by ?set=...&q=...
+ *   printSelection              print the filtered questions, not the whole bank
+ *   onClick(event, controls)    optional handler for the course's own controls
  */
 (function () {
   'use strict';
@@ -54,7 +56,8 @@
 
     const FILTERS = [
       ['all', 'الكل', () => true],
-      ...(isExam ? [
+      ...(!isExam && config.chapterFilters ? config.chapterFilters.map(([id, label, matches]) =>
+        [id, label, index => matches(pack.questions[index])]) : isExam ? [
         ['included', 'المقرر فقط', index => pack.questions.some(question => question.notIncluded) && !pack.questions[index].notIncluded],
         ['excluded', 'مش معانا', index => pack.questions[index].notIncluded],
         ['mcq', 'اختياري', index => kindOf(pack.questions[index]) === 'mcq'],
@@ -158,9 +161,9 @@
       return cards.cardHtml({
         question: pack.questions[index],
         index,
-        answer: state.answers[index],
-        draft: state.drafts[index],
-        isRevealed: isRevealed(index),
+        answer: state.printBlank ? undefined : state.answers[index],
+        draft: state.printBlank ? '' : state.drafts[index],
+        isRevealed: !state.printBlank && isRevealed(index),
         order: optionOrder.of(index)
       }, {
         total: pack.questions.length,
@@ -311,6 +314,7 @@
 
       byId('cg-quiz-progress').style.width = `${counts.percent}%`;
       mount.innerHTML = `
+        ${config.filterBar?.({filter: state.filter, shown, questionsIn, pack, isAnswered, isRight}) || ''}
         ${headingHtml(counts)}
         <div class="cg-qz-workbench">
           <div class="cg-qz-stage">
@@ -354,9 +358,18 @@
       optionOrder = createOptionOrder(`${config.storagePrefix}_quiz_shuffle_seed_v1_${isExam ? 'exam' : 'chapter'}:${id}`, pack.questions);
       recorder = isExam ? null : window.PortalStudyRecorder.forPage(config.courseId, `${config.path}?chapter=${id}`);
       startOver({...page.readJson(storeKey(id), {})});
+      if (config.saveDrafts) state.drafts = {...page.readJson(`${storeKey(id)}_drafts`, {})};
+      if ((!isExam && config.chapterFilters) || (isExam && config.addressableExamQuestions)) {
+        const params = new URLSearchParams(window.location.search);
+        const filter = FILTERS.find(item => item.id === params.get('set'));
+        if (filter && (filter.id === 'wrong' || questionsIn(filter.id).length)) state.filter = filter.id;
+        const target = params.get('q');
+        if (target) state.position = Math.max(0, questionsIn(state.filter).findIndex(index => pack.questions[index].id === target));
+      }
       Object.assign(state, {showsDetails: false, isMapOpen: false});
       page.showTitle(pack.shortTitle, `${pack.title} | ${isExam ? 'امتحانات' : 'كويزات'} ${config.courseName} — Kernal`);
       render();
+      document.dispatchEvent(new CustomEvent('studyQuizPackChanged', {detail: {id, isExam}}));
       recorder?.open('chapter-quiz');
       recordProgress();
     }
@@ -378,11 +391,19 @@
 
     function setFilter(id) {
       state.filter = id;
+      if (config.chapterFilters && !isExam) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('set', id);
+        url.searchParams.delete('q');
+        window.history.replaceState({}, '', url);
+      }
       showQuestion(0, {keepsMap: true});
     }
 
     function reset() {
+      if (config.confirmReset && !window.confirm(config.confirmReset)) return;
       startOver({});
+      if (config.saveDrafts) page.writeJson(`${storeKey(pack.id)}_drafts`, {});
       optionOrder.reshuffle();
       save();
       render();
@@ -445,13 +466,14 @@
       showQuestion(next);
     }
 
-    // Prints every question as one sheet, solved or blank, then returns to the student's view.
+    // A blank sheet must not reveal an earlier answer or a student's draft.
     function print(kind) {
-      const {isSheet, showsAnswers, filter} = state;
-      Object.assign(state, {isSheet: true, showsAnswers: kind === 'answers', filter: 'all'});
+      const previous = {...state};
+      Object.assign(state, {isSheet: true, showsAnswers: kind === 'answers', filter: config.printSelection ? state.filter : 'all'});
+      state.printBlank = config.printSelection && kind !== 'answers';
       render();
       page.printPage(() => {
-        Object.assign(state, {isSheet, showsAnswers, filter});
+        Object.assign(state, previous, {printBlank: false});
         render();
       });
     }
@@ -461,7 +483,9 @@
     openPack(firstId);
     page.initPrintMenu(print);
     mount.addEventListener('input', event => {
-      if (event.target.matches('[data-essay-draft]')) state.drafts[event.target.dataset.essayDraft] = event.target.value;
+      if (!event.target.matches('[data-essay-draft]')) return;
+      state.drafts[event.target.dataset.essayDraft] = event.target.value;
+      if (config.saveDrafts) page.writeJson(`${storeKey(pack.id)}_drafts`, state.drafts);
     });
     mount.addEventListener('change', ({target}) => {
       if (target.dataset.menu === 'pack') switchTo(target.value);
@@ -473,7 +497,7 @@
         const target = event.target.closest(selector);
         if (target) return void act(target);
       }
-      config.onClick?.(event);
+      config.onClick?.(event, {render, setFilter});
     });
     document.addEventListener('keydown', onKeydown);
   }
@@ -485,7 +509,9 @@
     async function load(set, id) {
       await page.loadScripts(set.files);
       const packs = set.packs() || {};
-      const order = set.order.filter(value => packs[value]);
+      const available = set.order.filter(value => packs[value]);
+      const order = set.groupFor && packs[id]
+        ? available.filter(value => set.groupFor(packs[value]) === set.groupFor(packs[id])) : available;
       return {packs, order, id: packs[id] ? id : null};
     }
 

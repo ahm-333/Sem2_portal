@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مراجعة فصول معمارية الحاسب | Kernal</title>
+  <meta name="description" content="ملخص كل فصل، ومراجعة سريعة، ومصطلحات المقرر.">
+  <link rel="shortcut icon" href="../../favicon.ico?v=3" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="../../favicon.svg?v=3">
+  <script src="../../js/shared/storage.js"></script>
+  <script src="../../js/shared/theme.js"></script>
+  <link rel="preload" href="../../css/fonts/alexandria-0.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../css/fonts/alexandria-3.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/fonts/fonts.css">
+  <link rel="stylesheet" href="../../css/palette.css">
+  <link rel="stylesheet" href="../engine/lesson.css">
+  <script defer src="../../js/vendor/lucide.min.js"></script>
+  <script defer src="../../js/shared/mode-button.js"></script>
+  <link rel="stylesheet" href="../../css/study-theme.css">
+  <link rel="stylesheet" href="review.css">
+</head>
+<body data-page="summary" data-course="arch" class="cg-lesson-body rv-page" data-review="choose">
+  <a class="cg-skip-link" href="#cg-summary-main">تخطّي إلى محتوى الملخص</a>
+
+  <!-- Calm Reading Topbar -->
+  <header class="cg-topbar cg-sum-topbar" aria-label="شريط التنقل العلوي للملخص">
+    <div class="cg-topbar-inner">
+      <div class="cg-topbar-right">
+        <a href="../../subject.html?id=computer-architecture&amp;tab=summaries" class="cg-back-btn" aria-label="العودة إلى تاب الملخصات">
+          <i data-lucide="arrow-right" aria-hidden="true"></i>
+          <span>العودة للملخصات</span>
+        </a>
+        <div class="cg-topbar-meta">
+          <span class="cg-course-pill" lang="en" id="cg-sum-badge">CS221</span>
+          <h1 class="cg-topbar-title" id="cg-sum-topbar-title">مراجعة فصول معمارية الحاسب</h1>
+        </div>
+      </div>
+
+      <div class="cg-topbar-actions">
+        <div class="rv-language" id="arch-navigation"></div>
+        <button type="button" class="cg-sum-tool-btn" id="cg-sum-recall-btn" aria-label="اختبر حفظك" aria-pressed="false" title="إخفاء الإجابات لاختبار حفظك">
+          <i data-lucide="eye-off" aria-hidden="true"></i>
+          <span>اختبر حفظك</span>
+        </button>
+
+        <button type="button" class="cg-sum-tool-btn" id="cg-sum-print-btn" aria-label="اطبع المراجعة" title="طباعة القسم المعروض أو حفظه كملف">
+          <i data-lucide="printer" aria-hidden="true"></i>
+          <span>طباعة</span>
+        </button>
+
+        <div class="cg-font-group" role="group" aria-label="التحكم في حجم الخط">
+          <button type="button" class="cg-icon-btn" id="cg-font-dec" aria-label="تصغير الخط" title="تصغير الخط">A-</button>
+          <button type="button" class="cg-icon-btn" id="cg-font-inc" aria-label="تكبير الخط" title="تكبير الخط">A+</button>
+        </div>
+
+        <button type="button" class="mode-button" data-next-mode></button>
+      </div>
+    </div>
+
+    <div class="cg-progress-track" aria-hidden="true">
+      <div class="cg-progress-fill" id="cg-sum-progress" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <main id="cg-summary-main" class="cg-sum-main" tabindex="-1">
+    <section id="rv-choose" aria-labelledby="rv-title"></section>
+    <div id="rv-reader" hidden>
+      <nav class="rv-tabs" aria-label="طرق المراجعة">
+        <button type="button" class="rv-overview" data-view="choose" aria-label="ارجع للاختيارات" title="ارجع للاختيارات">
+          <i data-lucide="layout-grid" aria-hidden="true"></i><span>الاختيارات</span>
+        </button>
+        <div id="rv-switch" role="tablist" aria-label="اختار طريقة المراجعة"></div>
+      </nav>
+      <section id="rv-panel" role="tabpanel" aria-live="off" tabindex="-1">
+        <header id="rv-heading"></header>
+        <div id="rv-controls"></div>
+        <div id="rv-recall-note" hidden>جرّب تفتكر الإجابة الأول، وبعدها اضغط عشان تشوفها وتراجعها.</div>
+        <div id="cg-summary-mount"></div>
+      </section>
+      <footer class="rv-footer">
+        <a href="lesson.html?lecture=1">افتح الشرح</a>
+        <a href="quiz.html?chapter=1&amp;set=doctor">حلّ شيت الدكتور</a>
+        <button type="button" data-view="choose">اختار طريقة تانية</button>
+      </footer>
+    </div>
+  </main>
+
+  <script defer src="../../js/shared/ui.js"></script>
+  <script defer src="../engine/rich-text.js"></script>
+  <script defer src="../engine/page-tools.js"></script>
+  <script defer src="chapter.js"></script>
+  <script defer src="../engine/summary-page.js"></script>
+  <script defer src="data/lec-1.js"></script>
+  <script defer src="data/quizzes.js"></script>
+  <script defer src="data/summaries.js"></script>
+  <script defer src="data/lec-2.js"></script>
+  <script defer src="data/assigned-chapters.js"></script>
+  <script defer src="data/lec-8.js"></script>
+  <script defer src="data/summary-exam-status.js"></script>
+  <script defer src="summary-config.js"></script>
+</body>
+</html>
