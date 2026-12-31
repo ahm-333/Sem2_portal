@@ -757,7 +757,7 @@
     ],
     [
       "Interrupt timing",
-      "زمن المقاطعات",
+      "توقيت الـInterrupts",
       [
         "lecture-timeline",
         "sheet-39"
@@ -765,7 +765,7 @@
     ],
     [
       "Bits and buses",
-      "العناوين وحجم النقل",
+      "عدد الـBits وعرض الـBus",
       [
         "address-bits",
         "opcode-count",
@@ -785,7 +785,7 @@
     ],
     [
       "Compare mappings",
-      "مقارنة طرق وضع البلوك",
+      "نفس الـCache بكذا طريقة",
       [
         "cache-ways",
         "cache-address-example",
@@ -797,7 +797,7 @@
     ],
     [
       "Access time",
-      "متوسط زمن الوصول",
+      "متوسط وقت الوصول",
       [
         "cache-average",
         "cache-new-penalty"
@@ -807,7 +807,7 @@
   "5": [
     [
       "Memory organization",
-      "الأطراف وتوسيع الذاكرة",
+      "الـChips وتوسيع الـMemory",
       [
         "chip-worked",
         "build-module"
@@ -817,7 +817,7 @@
   "7": [
     [
       "DMA transfers",
-      "نقل البيانات بالـDMA",
+      "النقل بالـDMA",
       [
         "dma-crossings"
       ]
@@ -826,7 +826,7 @@
   "14": [
     [
       "Pipeline speedup",
-      "زمن البرنامج والتسريع",
+      "حساب الـSpeedup",
       [
         "sheet-147",
         "nine-pipeline"
@@ -834,7 +834,7 @@
     ],
     [
       "Stage timing",
-      "زمن الأمر ومعدل خروج النتايج",
+      "زمن الـClock",
       [
         "pipeline-stage-clock"
       ]
@@ -843,7 +843,7 @@
   "20": [
     [
       "Instruction subcycles",
-      "دورات المعالج",
+      "خطوات كل دورة",
       [
         "cu-fetch-example",
         "indirect-interrupt-trace"
@@ -851,7 +851,7 @@
     ],
     [
       "Execute examples",
-      "تنفيذ أوامر الكتاب",
+      "تنفيذ أمر كامل",
       [
         "cu-isz",
         "cu-bsa"
@@ -861,7 +861,7 @@
   "10": [
     [
       "Representation",
-      "تمثيل الأعداد وفكّها",
+      "من الرقم للـBits، والعكس",
       [
         "fp-doctor-95",
         "fp-bias20",
@@ -873,7 +873,7 @@
     ],
     [
       "Addition and subtraction",
-      "المحاذاة في الجمع والطرح",
+      "الجمع والطرح",
       [
         "fp-align"
       ]
@@ -882,8 +882,8 @@
 };
   const teaching = {
   "lecture-trace": {
-    "title": "مثال المحاضرة: تتبّع LOAD ثم ADD ثم STORE",
-    "ask": "اكتب PC وIR وAC وحالة الذاكرة بعد الجلب، ثم بعد التنفيذ، لكل أمر من التلاتة.",
+    "title": "مثال المحاضرة: LOAD وبعدها ADD وبعدها STORE",
+    "ask": "اكتب قيمة PC وIR وAC والـMemory بعد كل Fetch وبعد كل Execute.",
     "givens": [
       [
         "Start (hex)",
@@ -898,22 +898,22 @@
         "16 bits: opcode 4 | address 12"
       ]
     ],
-    "first": "لكل أمر سطرين ورا بعض، مش حلّين بديلين: في Fetch خد الأمر من عنوان PC وزوّد PC. في Execute اقرأ أول خانة للأمر وآخر تلات خانات للعنوان. كل الأرقام هنا Hex.",
-    "answer": "After cycle 3: PC = 303H, IR = 2941H, AC = 0005H and M[941H] = 0005H. The instruction words and M[940H] are unchanged.",
+    "first": "كل أمر عليه خطوتين. في الـ**Fetch**: هات الأمر من عنوان الـPC وحطه في الـIR، وزوّد 1 على الـPC.\nوفي الـ**Execute**: أول رقم في الأمر هو العملية، والتلات أرقام اللي بعده هم العنوان. وكل الأرقام Hex.",
+    "answer": "After cycle 3: PC = 303H, IR = 2941H, AC = 0005H and M[941H] = 0005H.\nThe instruction words and M[940H] are unchanged.",
     "shared": [],
     "parts": [
       {
-        "label": "الدورة الأولى · LOAD",
+        "label": "الأمر الأول: LOAD",
         "rule": "",
         "steps": [
           {
-            "title": "Fetch: هات الأمر الأول",
-            "why": "اقرأ من 300، مش من عنوان البيانات 940. انسخ الكلمة كلها للـIR.",
+            "title": "Fetch: هات الأمر",
+            "why": "الـPC فيه 300، فهات اللي في المكان 300 وحطه في الـIR. والـPC يزيد 1.",
             "line": "IR = 1940; PC = 301; AC = not given."
           },
           {
-            "title": "Execute: حمّل القيمة في AC",
-            "why": "الكود 1 يعني LOAD. روح للعنوان 940 وخد اللي جواه، مش رقم العنوان نفسه.",
+            "title": "Execute: حمّل القيمة",
+            "why": "أول رقم 1 يعني LOAD، والباقي 940 هو العنوان. هات اللي جوّاه وحطه في الـAC.",
             "line": "AC ← M[940] = 0003. No memory write."
           }
         ],
@@ -921,17 +921,17 @@
         "timeline": ""
       },
       {
-        "label": "الدورة التانية · ADD",
+        "label": "الأمر التاني: ADD",
         "rule": "",
         "steps": [
           {
-            "title": "Fetch: هات أمر الجمع",
-            "why": "الـPC بيتقدّم دلوقتي. الـAC لسه محتفظ بنتيجة التحميل.",
+            "title": "Fetch: هات الأمر",
+            "why": "هات الأمر من المكان اللي الـPC بيشاور عليه وحطه في الـIR. والـPC يزيد 1.",
             "line": "IR = 5941; PC = 302; AC = 0003."
           },
           {
-            "title": "Execute: اجمع في AC بس",
-            "why": "بنضيف محتوى المكان للـAC. مفيش حاجة اتكتبت في الذاكرة لسه.",
+            "title": "Execute: اجمع",
+            "why": "أول رقم 5 يعني ADD، والعنوان 941. اجمع اللي جوّاه على الـAC. والـMemory لسه زي ما هي.",
             "line": "AC ← 0003H + 0002H = 0005H. M[941] is still 0002H."
           }
         ],
@@ -939,17 +939,17 @@
         "timeline": ""
       },
       {
-        "label": "الدورة التالتة · STORE",
+        "label": "الأمر التالت: STORE",
         "rule": "",
         "steps": [
           {
-            "title": "Fetch: هات أمر الكتابة",
-            "why": "جلب STORE لسه مش كتابة. القيمة القديمة في الذاكرة تفضل زي ما هي لحد التنفيذ.",
+            "title": "Fetch: هات الأمر",
+            "why": "هات الأمر وحطه في الـIR، والـPC يزيد 1. لسه مفيش كتابة في الـMemory.",
             "line": "IR = 2941; PC = 303; AC = 0005."
           },
           {
-            "title": "Execute: انسخ الناتج للذاكرة",
-            "why": "اكتب اللي في AC في المكان 941. النسخ ما بيمسحش AC.",
+            "title": "Execute: اكتب الناتج",
+            "why": "أول رقم 2 يعني STORE، والعنوان 941. اكتب الـAC هناك، والـAC نفسه مش بيتغيّر.",
             "line": "M[941] ← 0005H; AC remains 0005H."
           }
         ],
@@ -961,8 +961,8 @@
     "resultLabel": "جدول الإجابة · الحالة بعد كل مرحلة بالـHex"
   },
   "sheet-38": {
-    "title": "مسألة الدكتور 3.8: اكتب الحالة بعد كل Fetch وExecute",
-    "ask": "اكتب PC وIR وAC وحالة الذاكرة بعد الجلب، ثم بعد التنفيذ، لكل أمر من التلاتة.",
+    "title": "مسألة الدكتور 3.8: القيم بعد كل Fetch وكل Execute",
+    "ask": "اكتب قيمة PC وIR وAC والـMemory بعد كل Fetch وبعد كل Execute.",
     "givens": [
       [
         "Start (hex)",
@@ -977,22 +977,22 @@
         "16 bits: opcode 4 | address 12"
       ]
     ],
-    "first": "لكل أمر سطرين ورا بعض، مش حلّين بديلين: في Fetch خد الأمر من عنوان PC وزوّد PC. في Execute اقرأ أول خانة للأمر وآخر تلات خانات للعنوان. كل الأرقام هنا Hex.",
-    "answer": "After cycle 3: PC = 218H, IR = 4401H, AC = 101AH and M[401H] = 101AH. The instruction words and M[400H] are unchanged.",
+    "first": "كل أمر عليه خطوتين. في الـ**Fetch**: هات الأمر من عنوان الـPC وحطه في الـIR، وزوّد 1 على الـPC.\nوفي الـ**Execute**: أول رقم في الأمر هو العملية، والتلات أرقام اللي بعده هم العنوان. وكل الأرقام Hex.\nوالأكواد خدها من جدول السؤال، لأنها مختلفة عن أكواد مثال المحاضرة.",
+    "answer": "After cycle 3: PC = 218H, IR = 4401H, AC = 101AH and M[401H] = 101AH.\nThe instruction words and M[400H] are unchanged.",
     "shared": [],
     "parts": [
       {
-        "label": "الدورة الأولى · LOAD",
+        "label": "الأمر الأول: LOAD",
         "rule": "",
         "steps": [
           {
-            "title": "Fetch: هات الأمر الأول",
-            "why": "اقرأ من 215، مش من عنوان البيانات 400. انسخ الكلمة كلها للـIR.",
+            "title": "Fetch: هات الأمر",
+            "why": "الـPC فيه 215، فهات اللي في المكان 215 وحطه في الـIR. والـPC يزيد 1.",
             "line": "IR = 3400; PC = 216; AC = 0000."
           },
           {
-            "title": "Execute: حمّل القيمة في AC",
-            "why": "الكود 3 يعني LOAD. روح للعنوان 400 وخد اللي جواه، مش رقم العنوان نفسه.",
+            "title": "Execute: حمّل القيمة",
+            "why": "أول رقم 3 يعني LOAD، والباقي 400 هو العنوان. هات اللي جوّاه وحطه في الـAC.",
             "line": "AC ← M[400] = 0012. No memory write."
           }
         ],
@@ -1000,17 +1000,17 @@
         "timeline": ""
       },
       {
-        "label": "الدورة التانية · ADD",
+        "label": "الأمر التاني: ADD",
         "rule": "",
         "steps": [
           {
-            "title": "Fetch: هات أمر الجمع",
-            "why": "الـPC بيتقدّم دلوقتي. الـAC لسه محتفظ بنتيجة التحميل.",
+            "title": "Fetch: هات الأمر",
+            "why": "هات الأمر من المكان اللي الـPC بيشاور عليه وحطه في الـIR. والـPC يزيد 1.",
             "line": "IR = 7401; PC = 217; AC = 0012."
           },
           {
-            "title": "Execute: اجمع في AC بس",
-            "why": "بنضيف محتوى المكان للـAC. مفيش حاجة اتكتبت في الذاكرة لسه. في خانة الآحاد، 2 مع 8 يدّوا A بالـHex.",
+            "title": "Execute: اجمع",
+            "why": "أول رقم 7 يعني ADD، والعنوان 401. اجمع اللي جوّاه على الـAC. والـMemory لسه زي ما هي. وفي أول خانة: 2 و8 يبقوا 10، يعني A بالـHex.",
             "line": "AC ← 0012H + 1008H = 101AH. M[401] is still 1008H."
           }
         ],
@@ -1018,17 +1018,17 @@
         "timeline": ""
       },
       {
-        "label": "الدورة التالتة · STORE",
+        "label": "الأمر التالت: STORE",
         "rule": "",
         "steps": [
           {
-            "title": "Fetch: هات أمر الكتابة",
-            "why": "جلب STORE لسه مش كتابة. القيمة القديمة في الذاكرة تفضل زي ما هي لحد التنفيذ.",
+            "title": "Fetch: هات الأمر",
+            "why": "هات الأمر وحطه في الـIR، والـPC يزيد 1. لسه مفيش كتابة في الـMemory.",
             "line": "IR = 4401; PC = 218; AC = 101A."
           },
           {
-            "title": "Execute: انسخ الناتج للذاكرة",
-            "why": "اكتب اللي في AC في المكان 401. النسخ ما بيمسحش AC.",
+            "title": "Execute: اكتب الناتج",
+            "why": "أول رقم 4 يعني STORE، والعنوان 401. اكتب الـAC هناك، والـAC نفسه مش بيتغيّر.",
             "line": "M[401] ← 101AH; AC remains 101AH."
           }
         ],
@@ -1040,8 +1040,8 @@
     "resultLabel": "جدول الإجابة · الحالة بعد كل مرحلة بالـHex"
   },
   "final-trace": {
-    "title": "فاينل ديسمبر: إمتى نقول دي القيم النهائية؟",
-    "ask": "المطلوب الأول تتبّع أول أمرين. بعد كده اكتب القيم وحدّد هل وقفت بعد أمرين ولا كملت الأربع.",
+    "title": "فاينل ديسمبر: أربع أوامر، والقيم النهائية",
+    "ask": "تتبّع أول أمرين خطوة خطوة. وبعدها اكتب القيم النهائية في PC وIR وMAR وAC والمكان 803.",
     "givens": [
       [
         "Start",
@@ -1056,32 +1056,32 @@
         "All addresses and values: hex"
       ]
     ],
-    "first": "دي نقطتا توقف في نفس البرنامج، مش جدول أكواد جديد. كل Fetch يزوّد PC، وكل Execute يغيّر الوجهة اللي الأمر محددها.",
-    "answer": "After two: PC 502, IR 3801, MAR 801, AC 0007, M[803] 0001. After four: PC 504, IR 1803, MAR 803, AC 000C, M[803] 000C. All values are hexadecimal.",
+    "first": "نفس الطريقة: Fetch وبعدها Execute لكل أمر. والـMAR بياخد عنوان الأمر في الـFetch، وعنوان القيمة في الـExecute.\nوكلمة **final values** ممكن يقصد بيها بعد أمرين أو بعد الأربعة. اكتب الاتنين ووضّح كل واحدة.",
+    "answer": "After two instructions: PC = 502, IR = 3801, MAR = 801, AC = 0007, M[803] = 0001.\nAfter all four: PC = 504, IR = 1803, MAR = 803, AC = 000C, M[803] = 000C.\nAll values are hexadecimal.",
     "shared": [],
     "parts": [
       {
-        "label": "بعد أول أمرين",
-        "rule": "ده مكان الوقوف لو السؤال حدّد أول دورتين؛ لسه ما وصلناش لأمر STORE.",
+        "label": "أول أمرين",
+        "rule": "ده المطلوب الأول. ولسه موصلناش لأمر STORE.",
         "steps": [
           {
-            "title": "1 · Fetch من عنوان PC",
-            "why": "لأن السؤال قال إن PC يبدأ عند 500، حط 500 في MAR واقرا الصف ده. الـWord هي 2800؛ تنسخ للـIR، والـPC يشاور على 501.",
+            "title": "Fetch: الأمر الأول",
+            "why": "الـPC فيه 500، فالـMAR ياخد 500، والأمر 2800 يروح للـIR. والـPC بقى 501.",
             "line": "MAR ← 500; IR ← M[500] = 2800; PC ← 501."
           },
           {
-            "title": "2 · فك 2800 ونفّذ LOAD",
-            "why": "أول خانة 2 تعادل 0010 من الجدول، والتلاتة الباقيين عنوان 800. نغيّر MAR لـ800 ونقرأ المحتوى 0004 في AC.",
+            "title": "Execute: LOAD",
+            "why": "أول رقم 2 يعني LOAD، والعنوان 800. هات اللي جوّاه وحطه في الـAC.",
             "line": "MAR ← 800; AC ← M[800] = 0004. IR remains 2800."
           },
           {
-            "title": "3 · Fetch الأمر التاني",
-            "why": "الـPC اللي جهزناه هو 501. من صف 501 ناخد 3801. الـAC هنا ما اتغيّرش عشان لسه بنجيب الأمر.",
+            "title": "Fetch: الأمر التاني",
+            "why": "الـMAR ياخد 501، والأمر 3801 يروح للـIR. والـPC بقى 502.",
             "line": "MAR ← 501; IR ← M[501] = 3801; PC ← 502; AC = 0004."
           },
           {
-            "title": "4 · فك 3801 ونفّذ ADD",
-            "why": "3 تعادل 0011 وهي ADD. وجّه MAR إلى 801، واقرأ 0003، وضيفها للـ0004. لحد هنا مفيش STORE عشان يغيّر 803.",
+            "title": "Execute: ADD",
+            "why": "أول رقم 3 يعني ADD، والعنوان 801. اجمع اللي جوّاه على الـAC.",
             "line": "MAR ← 801; AC ← 0004H + 0003H = 0007H; M[803] = 0001H."
           }
         ],
@@ -1089,27 +1089,27 @@
         "timeline": ""
       },
       {
-        "label": "بعد البرنامج كله",
-        "rule": "كمّل من حالة أول أمرين. كلمة final لو تخص الأربع هتتضمن أثر STORE.",
+        "label": "باقي البرنامج",
+        "rule": "لو يقصد بعد الأربع أوامر، كمّل من هنا.",
         "steps": [
           {
-            "title": "5 · Fetch الأمر عند 502",
-            "why": "ناخد 3802 من الصف 502 ونقدّم PC لـ503. دي بداية الجزء الإضافي لو المقصود نهاية البرنامج كله.",
+            "title": "Fetch: الأمر التالت",
+            "why": "الـMAR ياخد 502، والأمر 3802 يروح للـIR. والـPC بقى 503.",
             "line": "MAR ← 502; IR ← 3802; PC ← 503."
           },
           {
-            "title": "6 · اجمع محتوى 802",
-            "why": "الكود 3 تاني. آخر تلات خانات بيدلّوا على 802، ومحتواه 0005. سبعة وخمسة يدّوا C بالـHex.",
+            "title": "Execute: ADD",
+            "why": "العنوان 802 وجوّاه 5. اجمع 7 و5 يبقوا 12، يعني C بالـHex.",
             "line": "MAR ← 802; AC ← 0007H + 0005H = 000CH."
           },
           {
-            "title": "7 · Fetch الأمر عند 503",
-            "why": "نقرا 1803 في IR. بعد الجلب PC يبقى 504، ولسه مافيش كتابة لحد التنفيذ.",
+            "title": "Fetch: الأمر الرابع",
+            "why": "الـMAR ياخد 503، والأمر 1803 يروح للـIR. والـPC بقى 504.",
             "line": "MAR ← 503; IR ← 1803; PC ← 504."
           },
           {
-            "title": "8 · نفّذ STORE واقفل الجدول",
-            "why": "1 تعادل 0001 يعني Store AC into memory. حط 803 في MAR واكتب قيمة AC هناك. الـAC يفضل محتفظ بنفسها.",
+            "title": "Execute: STORE",
+            "why": "أول رقم 1 يعني STORE، والعنوان 803. اكتب الـAC هناك.",
             "line": "MAR ← 803; M[803] ← AC = 000CH. IR = 1803; PC = 504."
           }
         ],
@@ -1146,8 +1146,8 @@
     }
   },
   "lecture-timeline": {
-    "title": "مثال المحاضرة: إمتى يرجع الـUser بعد المقاطعات؟",
-    "ask": "حدّد مين اشتغل في كل فترة وإمتى نرجع للـUser Program. مش مطلوب وقت نهاية البرنامج.",
+    "title": "مثال المحاضرة: تلات Interrupts بأولويات مختلفة",
+    "ask": "مين شغّال في كل فترة؟ وإمتى البرنامج الأصلي يرجع يكمّل؟",
     "givens": [
       [
         "Printer",
@@ -1166,27 +1166,27 @@
         "10 units per ISR"
       ]
     ],
-    "first": "الرقم الأكبر هنا أولوية أعلى. عند كل وصول، قارن الجديد باللي شغّال في اللحظة دي؛ الطلب الأقل يستنّى.",
-    "answer": "Printer: 10–15 and 35–40. Communications: 15–25. Disk: 25–35. The user resumes at t = 40; its finish time is not given.",
+    "first": "الرقم الأكبر أولويته أعلى. لما ييجي طلب جديد قارنه باللي شغّال دلوقتي: أعلى منه يقطعه، وأقل منه يستنى.\nواللي اتقطع بيرجع يكمّل الباقي بس، مش بيبدأ من الأول.",
+    "answer": "Printer: 10–15 and 35–40.\nCommunications: 15–25.\nDisk: 25–35.\nThe user program resumes at t = 40; its finish time is not given.",
     "shared": [],
     "parts": [
       {
-        "label": "ترتيب الخدمة",
+        "label": "الترتيب",
         "rule": "",
         "steps": [
           {
-            "title": "من البداية لحد 15",
-            "why": "الـUser اشتغل لحد 10. الطابعة بدأت عند 10 وخدت 5 من وحداتها العشرة قبل ما تتقطع.",
+            "title": "من 0 لحد 15",
+            "why": "البرنامج اشتغل لحد 10. وجه طلب الـPrinter، فاشتغل 5 من الـ10 بتوعه.",
             "line": "0–10 User; 10–15 Printer. Printer has 5 units left."
           },
           {
-            "title": "عند 15 وعند 20",
-            "why": "Communications أعلى من Printer، فتبدأ فورًا. لما Disk يوصل عند 20 يكون أقل من Communications فمابيقطعهاش.",
+            "title": "من 15 لحد 25",
+            "why": "Communications أولويته 5، أعلى من الـPrinter، فقطعه وخد الـ10 كلهم. والـDisk جه عند 20 وأولويته أقل، فاستنى.",
             "line": "15–25 Communications. Disk arrives at 20 and waits."
           },
           {
-            "title": "بعد 25",
-            "why": "Disk أعلى من Printer المستنية؛ ياخد العشرة بتوعه، وبعدها Printer تكمل الخمسة الباقيين.",
+            "title": "من 25 لحد 40",
+            "why": "الـDisk أعلى من الـPrinter فياخد دوره الأول. وبعده الـPrinter يكمّل الـ5 الباقيين.",
             "line": "25–35 Disk; 35–40 Printer; User resumes at 40."
           }
         ],
@@ -1196,8 +1196,8 @@
     ]
   },
   "sheet-39": {
-    "title": "مسألة الدكتور 3.9: الأولويات المختلفة والمتساوية",
-    "ask": "اكتب أول بداية وآخر نهاية لكل ISR، ثم وقت انتهاء الـUser. أعد الحل لما تبقى الأولويات متساوية.",
+    "title": "مسألة الدكتور 3.9: أولويات مختلفة، وبعدها متساوية",
+    "ask": "اكتب بداية ونهاية كل ISR، ووقت انتهاء الـUser Program. وبعدها حلها تاني والأولويات متساوية.",
     "givens": [
       [
         "User",
@@ -1220,32 +1220,32 @@
         "10 CPU units"
       ]
     ],
-    "first": "الـCPU بيشغّل طرف واحد في اللحظة نفسها. الوصول مش معناه بداية الخدمة، وهنهمل وقت التبديل. الحالتين بيستخدموا نفس المعطيات؛ اللي هيتغير بس هو السماح بالقطع.",
-    "answer": "Nested — Printer: 6/36; Communications: 9/19; Disk: 19/29. Equal priority — Printer: 6/16; Communications: 16/26; Disk: 26/36. User CPU time: 20; elapsed finish time: 50 in both. Start/end pairs are shown.",
+    "first": "ارسم خط الزمن وامشي عليه من 0. عند كل طلب جديد اسأل: أعلى من اللي شغّال؟ لو أيوه يقطعه، ولو لأ يستنى.\nوكل ما حد يتقطع، اكتب جنبه فاضله كام، عشان بيكمّل الباقي بس.",
+    "answer": "Different priorities (start–end): Printer 6–36, Communications 9–19, Disk 19–29.\nEqual priorities (start–end): Printer 6–16, Communications 16–26, Disk 26–36.\nThe user program needs 20 time units and finishes at t = 50 in both cases.",
     "shared": [],
     "parts": [
       {
-        "label": "Nested · أولويات مختلفة",
-        "rule": "الطلب الأعلى يقدر يقطع الـISR الحالية. اللي اتقطعت بتكمل الزمن الباقي، مش بتبدأ من الأول.",
+        "label": "أولويات مختلفة (Nested)",
+        "rule": "الأعلى يقطع الأقل، واللي اتقطع يكمّل الباقي.",
         "steps": [
           {
-            "title": "0 إلى 9: احسب اللي اتنفّذ",
-            "why": "الـUser اشتغل 6؛ فاضله 14. الطابعة بدأت عند 6 واتقطعت عند 9: اشتغلت 3 وفاضلها 7.",
+            "title": "من 0 لحد 9",
+            "why": "الـUser اشتغل 6 وفاضله 14. والـPrinter بدأ عند 6 واشتغل 3 بس، ففاضله 7.",
             "line": "User 0–6 → Printer 6–9."
           },
           {
-            "title": "9 إلى 19: شغّل الأعلى",
-            "why": "Communications أولويتها 6، فتاخد عشر وحدات كاملة. Disk يوصل عند 18 لكن أولويته 3، فيستنى.",
+            "title": "من 9 لحد 19",
+            "why": "Communications أولويته 6، أعلى واحد، فقطع الـPrinter وخد الـ10 كلهم. والـDisk جه عند 18 واستنى.",
             "line": "Communications 9–19. Disk is pending at 18."
           },
           {
-            "title": "19 إلى 36: خلّص الاتنين اللي مستنّيين",
-            "why": "Disk أعلى من الطابعة فيشتغل الأول. بعده الطابعة تكمل السبع الباقيين.",
+            "title": "من 19 لحد 36",
+            "why": "مستنّيين اتنين: الـDisk بأولوية 3 والـPrinter بأولوية 1. الـDisk ياخد 10، وبعده الـPrinter يكمّل الـ7.",
             "line": "Disk 19–29 → Printer 29–36."
           },
           {
-            "title": "36 إلى النهاية: رجّع الـUser",
-            "why": "باقي للـUser 14 وحدة. دي أول لحظة يرجع فيها بعد المقاطعات.",
+            "title": "من 36 لحد الآخر",
+            "why": "مفيش طلبات تانية، فالـUser يكمّل الـ14 الباقيين.",
             "line": "User 36–50."
           }
         ],
@@ -1253,22 +1253,22 @@
         "timeline": "nested"
       },
       {
-        "label": "Equal · أولويات متساوية",
-        "rule": "هنا مفيش طلب مساوي يقطع اللي شغّال. نفترض خدمة الطلبات المعلّقة حسب ترتيب وصولها.",
+        "label": "أولويات متساوية",
+        "rule": "محدش بيقطع حد. اللي جه الأول يخلص الأول.",
         "steps": [
           {
-            "title": "سيب الطابعة تخلص",
-            "why": "تبدأ عند 6 وتاخد العشرة من غير قطع عند 9. طلب Communications يفضل معلّق.",
+            "title": "من 0 لحد 16",
+            "why": "الـPrinter بدأ عند 6 وكمّل الـ10 كلهم. وCommunications جه عند 9 واستنى.",
             "line": "User 0–6 → Printer 6–16."
           },
           {
-            "title": "نفّذ بترتيب الوصول",
-            "why": "Communications وصل قبل Disk؛ يبدأ عند 16. Disk يوصل عند 18 ويستنى لحد 26.",
+            "title": "من 16 لحد 36",
+            "why": "Communications وصل قبل الـDisk، فياخد 10. وبعده الـDisk ياخد 10.",
             "line": "Communications 16–26 → Disk 26–36."
           },
           {
-            "title": "كمّل الـUser",
-            "why": "كمية الشغل ماتغيّرتش. الـUser كان أخد 6 قبل أول مقاطعة وفاضله 14.",
+            "title": "من 36 لحد الآخر",
+            "why": "الـUser يكمّل الـ14 الباقيين.",
             "line": "User 36–50."
           }
         ],
@@ -1278,8 +1278,8 @@
     ]
   },
   "address-bits": {
-    "title": "تحويل السعة لعدد خطوط العنوان",
-    "ask": "لو مدّيك السعة، احسب Address Bits. ولو مدّيك عدد الخطوط، ارجع لعدد الأماكن.",
+    "title": "من حجم الـMemory لعدد خطوط العنوان",
+    "ask": "حجم الـMemory معروف، كام Address Bit تكفيه؟ ولو عندك عدد الخطوط، كام مكان؟",
     "givens": [
       [
         "Byte-addressed examples",
@@ -1290,22 +1290,22 @@
         "4 address lines"
       ]
     ],
-    "first": "اكتب الأول وحدة العنونة. الـByte والـWord مش نفس الوحدة إلا لو الـWord فعلًا Byte واحدة.",
-    "answer": "256 B → 8 bits; 4 KiB → 12 bits; 64 KiB → 16 bits (byte-addressable). Four address lines select 16 locations.",
+    "first": "دوّر على 2 أس كام يساوي عدد الأماكن. الأس ده هو عدد الـBits.\nوكل Byte ليها عنوان، إلا لو السؤال قال غير كده.",
+    "answer": "256 bytes → 8 address bits.\n4 KiB → 12 address bits.\n64 KiB → 16 address bits.\n4 address lines → 16 locations.",
     "shared": [],
     "parts": [
       {
-        "label": "لو المعطى عدد الأماكن",
-        "rule": "ابدأ من عدد الـLocations ودور على قوة الاتنين اللي بتساويه.",
+        "label": "من الحجم لعدد الـBits",
+        "rule": "حوّل الحجم لـBytes، واكتبه 2 أس كام.",
         "steps": [
           {
-            "title": "256 بايت",
-            "why": "كل Byte لها Address، فعدد الأماكن هو 256.",
+            "title": "حجم `256 bytes`",
+            "why": "256 مكان، و256 هي 2 أس 8، يبقى 8 bits.",
             "tex": "256=2^{8}"
           },
           {
-            "title": "لما السعة تبقى بالكيلو",
-            "why": "في المسائل دي KiB معناها 1024 Byte. احسب عدد البتات بعد التحويل.",
+            "title": "حجم `4 KB` و`64 KB`",
+            "why": "الـK هنا 1024. اضرب الأول، وبعدها اكتب الناتج 2 أس كام.",
             "tex": "4\\times1024=2^{12};\\quad64\\times1024=2^{16}"
           }
         ],
@@ -1313,17 +1313,17 @@
         "timeline": ""
       },
       {
-        "label": "لو المعطى عدد خطوط العنوان",
-        "rule": "اعكس العملية: كل خط بيضاعف عدد الأماكن. ماتسميهاش Bytes إلا لو الوحدة معروفة.",
+        "label": "من عدد الخطوط لعدد الأماكن",
+        "rule": "العكس: 2 أس عدد الخطوط.",
         "steps": [
           {
-            "title": "أربع خطوط",
-            "why": "العناوين تبدأ من صفر وتنتهي عند 15؛ يعني 16 مكانًا مختلفًا.",
+            "title": "4 خطوط",
+            "why": "2 أس 4 بـ16، يعني عناوين من 0 لحد 15.",
             "tex": "N=2^{4}=16"
           },
           {
-            "title": "حدّد وحدة الناتج",
-            "why": "لو كل عنوان يشاور على Word، يبقى عندك 16 Words. السعة بالـBytes تحتاج حجم الـWord.",
+            "title": "لو عايز الحجم بالـBytes",
+            "why": "اضرب عدد الأماكن في حجم المكان الواحد.",
             "line": "Locations × bytes per location = byte capacity."
           }
         ],
@@ -1333,8 +1333,8 @@
     ]
   },
   "opcode-count": {
-    "title": "عدد الـOpcodes ولا عدد عناوين الذاكرة؟",
-    "ask": "احسب أقصى عدد أنماط Opcode، وميّزه عن عدد أماكن الـMemory اللي نقدر نعنونها.",
+    "title": "الـOpcode فيه كام Bit، يبقى كام أمر؟",
+    "ask": "احسب أكبر عدد أوامر من عرض الـOpcode، وعدد الأماكن من عرض العنوان.",
     "givens": [
       [
         "Opcode fields",
@@ -1345,17 +1345,17 @@
         "12 bits · 16-bit words"
       ]
     ],
-    "first": "القانون الحسابي واحد؛ معنى النتيجة بيتغير مع اسم الحقل. أقصى عدد أنماط مش وعد إن كلها مستخدمة في الـISA.",
-    "answer": "3-bit opcode: up to 8 patterns. 4-bit opcode: up to 16. A 12-bit word address selects up to 4096 words (8 KiB at two bytes per word).",
+    "first": "القانون واحد: 2 أس عدد الـBits. والفرق في المعنى: الـOpcode بيعدّ أوامر، والـAddress بيعدّ أماكن.",
+    "answer": "3-bit opcode: up to 8 instructions.\n4-bit opcode: up to 16 instructions.\n12-bit address: up to 4096 words = 8 KiB (2 bytes per word).",
     "shared": [],
     "parts": [
       {
-        "label": "لو السؤال عن Opcode",
-        "rule": "الأنماط هنا بتسمّي عمليات، مش عناوين.",
+        "label": "حقل الـOpcode",
+        "rule": "الناتج عدد أوامر.",
         "steps": [
           {
-            "title": "عدّ الأكواد",
-            "why": "من 000 إلى 111 ثمان تراكيب. إضافة Bit رابعة تضاعف الحد الأقصى.",
+            "title": "عدد الأوامر",
+            "why": "3 bits يبقى 8 أوامر، و4 bits يبقى 16. ده أقصى عدد، مش لازم كلهم مستخدمين.",
             "tex": "2^{3}=8;\\quad 2^{4}=16"
           }
         ],
@@ -1363,17 +1363,17 @@
         "timeline": ""
       },
       {
-        "label": "لو السؤال عن Address",
-        "rule": "الأنماط هنا بتختار أماكن. هنحتاج عرض المكان لو عايزين السعة بالـBytes.",
+        "label": "حقل الـAddress",
+        "rule": "الناتج عدد أماكن.",
         "steps": [
           {
-            "title": "عدّ الأماكن",
-            "why": "العنوان 12 bits في جهاز المحاضرة يختار Word واحدة.",
+            "title": "عدد الأماكن",
+            "why": "العنوان في مثال المحاضرة 12 bits، وكل مكان فيه Word.",
             "tex": "2^{12}=4096\\ \\mathrm{words}"
           },
           {
-            "title": "حوّل للسعة",
-            "why": "الـ16-bit Word فيها 2 Bytes.",
+            "title": "الحجم بالـBytes",
+            "why": "الـWord هنا 16 bits، يعني 2 bytes. اضرب في 2.",
             "tex": "4096\\times2=8192\\ \\mathrm{bytes}"
           }
         ],
@@ -1383,8 +1383,8 @@
     ]
   },
   "bus-units": {
-    "title": "سؤال عرض الباص: كام نقلة ولا كام مكان؟",
-    "ask": "احسب عدد نقلات الجلب، وبعدها فسّر عرض العنوان وعرض البيانات في سؤال الورقة القديمة.",
+    "title": "عرض الـData Bus وعرض الـAddress Bus",
+    "ask": "في مثال المحاضرة: كام نقلة تجيب الأمر؟ وفي سؤال الفاينل: الـWord كام Bit، وفيه كام مكان؟",
     "givens": [
       [
         "Lecture",
@@ -1395,17 +1395,17 @@
         "4 address lines · 12 data lines"
       ]
     ],
-    "first": "افصل بين سعة النقلة وعدد العناوين. المثالين مستقلين؛ ما تنقلش عرض الباص من الأول للتاني.",
-    "answer": "Lecture: two data transfers (not necessarily two clock cycles). Old paper: 16 addressable locations; 12 data bits per transfer under the stated model.",
+    "first": "الـData Bus بيقولك كام Bit في النقلة الواحدة. والـAddress Bus بيقولك كام مكان.\nوالمثالين منفصلين، فمتخلطش أرقامهم.",
+    "answer": "Lecture: two data transfers.\nFinal Jan 2024: the word length is 12 bits, and the 4 address lines select 16 locations.",
     "shared": [],
     "parts": [
       {
-        "label": "حجم اللي هيتنقل",
-        "rule": "لو المطلوب «كام Transfer؟»، اقسم طول القيمة على عدد الـBits في النقلة.",
+        "label": "مثال المحاضرة",
+        "rule": "طول الأمر على عرض الـData Bus.",
         "steps": [
           {
-            "title": "قسّم الـInstruction",
-            "why": "كل نقلة تشيل 32 bits؛ محتاجين نقلتين للـ64 bits.",
+            "title": "عدد النقلات",
+            "why": "الأمر 64 bits، والـBus بيشيل 32 bits في المرة.",
             "tex": "\\frac{64}{32}=2\\ \\mathrm{transfers}"
           }
         ],
@@ -1413,17 +1413,17 @@
         "timeline": ""
       },
       {
-        "label": "عدد الأماكن وعرض الكلمة",
-        "rule": "Address Width يحسب عدد الأماكن؛ Data Width يحدد حجم النقلة الواحدة.",
+        "label": "سؤال الفاينل",
+        "rule": "4 خطوط للعنوان، و12 خط للـData.",
         "steps": [
           {
-            "title": "عدّ العناوين",
-            "why": "أربع خطوط للعنوان تعمل 16 تركيبة.",
+            "title": "عدد الأماكن",
+            "why": "4 خطوط يعني 2 أس 4، يبقى 16 مكان.",
             "tex": "2^{4}=16\\ \\mathrm{locations}"
           },
           {
-            "title": "اقرأ عرض البيانات",
-            "why": "12 خط بيانات ينقلوا 12 bits في النقلة. الكلمة 12 bits في نموذج السؤال اللي بينقل كلمة في نقلة واحدة فقط.",
+            "title": "طول الـWord",
+            "why": "الـData Bus فيه 12 خط، يبقى الـWord 12 bits.",
             "line": "If one location is one 12-bit word, total data capacity is 192 bits = 24 bytes."
           }
         ],
@@ -1433,8 +1433,8 @@
     ]
   },
   "cache-ways": {
-    "title": "32 KiB cache: قارن Direct و4-way وFully associative",
-    "ask": "افصل حقول العنوان لكل طريقة، بالترتيب Tag ثم Index ثم Offset.",
+    "title": "مثال السلايدات: نفس الـCache بتلات طرق",
+    "ask": "احسب الـTag والـIndex والـOffset فيهم كام Bit، في كل طريقة.",
     "givens": [
       [
         "Address width",
@@ -1453,82 +1453,82 @@
         "Direct · 4-way · Fully associative"
       ]
     ],
-    "first": "حجم البلوك وسعة الكاش مش بيتغيّروا بين الحالات. احسب الـOffset وعدد الـLines مرة واحدة. اللي هيتغيّر هو عدد الأماكن اللي الـIndex لازم يختار بينها.",
-    "answer": "Same block size → same offset. Compare the cases in the table; a zero-bit index means no index field.",
+    "first": "الـOffset وعدد الـLines واحد في التلات طرق، فاحسبهم مرة واحدة. واللي بيتغيّر هو الـIndex، ومعاه الـTag.",
+    "answer": "The offset is the same in all three methods; only the index and the tag change.",
     "shared": [
       {
-        "title": "احسب الـOffset",
-        "why": "ده الجزء اللي يختار الـByte جوّه البلوك.",
+        "title": "الـOffset",
+        "why": "الـBlock فيه 64 bytes، و64 هي 2 أس 6.",
         "tex": "\\log_{2}(64)=6\\ \\mathrm{bits}"
       },
       {
-        "title": "احسب عدد الخطوط",
-        "why": "اقسم سعة البيانات في الكاش بالـBytes على حجم الخط بالـBytes.",
+        "title": "عدد الـLines",
+        "why": "حجم الـCache على حجم الـBlock.",
         "tex": "\\frac{32768}{64}=512\\ \\mathrm{lines}"
       }
     ],
     "parts": [
       {
         "label": "Direct mapping",
-        "rule": "كل بلوك له Line واحدة. الـIndex هنا يختار من كل خطوط الكاش.",
+        "rule": "بنختار Line من الـ512.",
         "steps": [
           {
-            "title": "احسب فهرس الخط",
-            "why": "عندنا نفس عدد الخطوط اللي طلعناه فوق.",
+            "title": "الـIndex",
+            "why": "512 هي 2 أس 9.",
             "tex": "I=\\log_{2}(512)=9"
           },
           {
-            "title": "خد باقي العنوان للـTag",
-            "why": "اطرح الـIndex والـOffset من طول العنوان.",
+            "title": "الـTag",
+            "why": "طول العنوان ناقص الـIndex وناقص الـOffset.",
             "tex": "T=32-9-6=17"
           }
         ],
-        "finish": "Direct mapping: tag 17 bits, index 9 bits, offset 6 bits.",
+        "finish": "",
         "timeline": ""
       },
       {
         "label": "4-way set associative",
-        "rule": "كل Set فيها 4 Ways. الـIndex يختار Set، وبعدها نفحص الـTags جوّاها.",
+        "rule": "كل Set فيها 4 Lines، وبنختار Set.",
         "steps": [
           {
-            "title": "احسب عدد المجموعات",
-            "why": "قسّم الخطوط على عدد الـWays، مش على حجم البلوك مرة تانية.",
+            "title": "عدد الـSets",
+            "why": "عدد الـLines على 4.",
             "tex": "S=\\frac{512}{4}=128"
           },
           {
-            "title": "احسب بتات الـSet Index",
-            "why": "المطلوب عدد البتات اللي تميّز المجموعات دي.",
+            "title": "الـIndex",
+            "why": "128 هي 2 أس 7.",
             "tex": "I=\\log_{2}(128)=7"
           },
           {
-            "title": "خد باقي العنوان للـTag",
-            "why": "اطرح الـIndex والـOffset من طول العنوان.",
+            "title": "الـTag",
+            "why": "طول العنوان ناقص الـIndex وناقص الـOffset.",
             "tex": "T=32-7-6=19"
           }
         ],
-        "finish": "4-way set associative: tag 19 bits, index 7 bits, offset 6 bits.",
+        "finish": "",
         "timeline": ""
       },
       {
         "label": "Fully associative",
-        "rule": "البلوك مسموح في أي Line. مفيش Index لأننا مش بنختار مجموعة بعينها.",
+        "rule": "أي Line تنفع، فمفيش Index.",
         "steps": [
           {
-            "title": "شيل الـIndex",
-            "why": "كل الكاش تعتبر مجموعة واحدة؛ اختيار من احتمال واحد لا يحتاج بتات.",
+            "title": "الـIndex",
+            "why": "مفيش مكان نختاره، يبقى صفر bits.",
             "tex": "I=0"
           },
           {
-            "title": "خد باقي العنوان للـTag",
-            "why": "اطرح الـIndex والـOffset من طول العنوان.",
+            "title": "الـTag",
+            "why": "العنوان كله ناقص الـOffset.",
             "tex": "T=32-0-6=26"
           }
         ],
-        "finish": "Fully associative: tag 26 bits, index 0 bits, offset 6 bits.",
+        "finish": "",
         "timeline": ""
       }
     ],
-    "commonTitle": "حسابات مشتركة بين التلات حالات",
+    "commonTitle": "الحسابات اللي مش بتتغيّر",
     "tables": [
       {
         "title": "Final comparison",
@@ -1560,11 +1560,11 @@
         ]
       }
     ],
-    "caution": "سلايد 18 فيها مثال Modulo منفصل بكاش فيها 64 Line: البلوك 963 يروح Line 3. ما تستخدمش الـ64 بدل الـ512 في المسألة اللي فوق."
+    "caution": "سلايد 18 فيها مثال تاني منفصل: Cache فيها 64 Line، والـBlock رقم 963 بيروح Line 3. متخلطش الـ64 دي بالـ512 اللي هنا."
   },
   "cache-address-example": {
-    "title": "سلايد 18: فكّ العنوان ACB3585E فعليًا",
-    "ask": "افصل العنوان الفعلي واحسب قيمة كل حقل لكل طريقة. قيم الحقول في الإجابة بالعشري، والعنوان المعطى Hex.",
+    "title": "سلايد 18: قسّم العنوان `ACB3585E`",
+    "ask": "قسّم العنوان ده لتلات حقول، واكتب قيمة كل حقل في كل طريقة.",
     "givens": [
       [
         "Address width",
@@ -1587,102 +1587,102 @@
         "ACB3585EH"
       ]
     ],
-    "first": "حجم البلوك وسعة الكاش مش بيتغيّروا بين الحالات. احسب الـOffset وعدد الـLines مرة واحدة. اللي هيتغيّر هو عدد الأماكن اللي الـIndex لازم يختار بينها.",
-    "answer": "Same block size → same offset. Compare the cases in the table; a zero-bit index means no index field.",
+    "first": "اعرف عرض كل حقل الأول، زي مثال السلايدات. وبعدها قص العنوان من اليمين: الـOffset، وبعده الـIndex، والباقي Tag.",
+    "answer": "The offset is 30 in all three methods; only the index and the tag change.",
     "shared": [
       {
-        "title": "احسب الـOffset",
-        "why": "ده الجزء اللي يختار الـByte جوّه البلوك.",
+        "title": "الـOffset",
+        "why": "الـBlock فيه 64 bytes، و64 هي 2 أس 6.",
         "tex": "\\log_{2}(64)=6\\ \\mathrm{bits}"
       },
       {
-        "title": "احسب عدد الخطوط",
-        "why": "اقسم سعة البيانات في الكاش بالـBytes على حجم الخط بالـBytes.",
+        "title": "عدد الـLines",
+        "why": "حجم الـCache على حجم الـBlock.",
         "tex": "\\frac{32768}{64}=512\\ \\mathrm{lines}"
       },
       {
-        "title": "حوّل العنوان لرقم بلوك وإزاحة",
-        "why": "عند قسمة العنوان على حجم البلوك، الجزء الصحيح رقم البلوك والباقي رقم الـByte.",
+        "title": "رقم الـBlock",
+        "why": "اقسم العنوان على 64: الناتج رقم الـBlock، والباقي هو الـOffset.",
         "line": "Address ACB3585EH → block 45,272,417, byte offset 30."
       }
     ],
     "parts": [
       {
         "label": "Direct mapping",
-        "rule": "كل بلوك له Line واحدة. الـIndex هنا يختار من كل خطوط الكاش.",
+        "rule": "بنختار Line من الـ512.",
         "steps": [
           {
-            "title": "احسب فهرس الخط",
-            "why": "عندنا نفس عدد الخطوط اللي طلعناه فوق.",
+            "title": "الـIndex",
+            "why": "512 هي 2 أس 9.",
             "tex": "I=\\log_{2}(512)=9"
           },
           {
-            "title": "خد باقي العنوان للـTag",
-            "why": "اطرح الـIndex والـOffset من طول العنوان.",
+            "title": "الـTag",
+            "why": "طول العنوان ناقص الـIndex وناقص الـOffset.",
             "tex": "T=32-9-6=17"
           },
           {
-            "title": "احسب قيمة الحقول",
-            "why": "اقسم رقم البلوك على عدد المجموعات؛ الصحيح Tag والباقي Index. الـOffset استخرجناه من العنوان قبل كده.",
+            "title": "قيم الحقول",
+            "why": "اقسم رقم الـBlock على عدد الـLines: الناتج هو الـTag، والباقي هو الـIndex.",
             "line": "Tag = 88,422; index = 353; offset = 30."
           }
         ],
-        "finish": "Tag = 88,422; index = 353; offset = 30.",
+        "finish": "",
         "timeline": ""
       },
       {
         "label": "4-way set associative",
-        "rule": "كل Set فيها 4 Ways. الـIndex يختار Set، وبعدها نفحص الـTags جوّاها.",
+        "rule": "كل Set فيها 4 Lines، وبنختار Set.",
         "steps": [
           {
-            "title": "احسب عدد المجموعات",
-            "why": "قسّم الخطوط على عدد الـWays، مش على حجم البلوك مرة تانية.",
+            "title": "عدد الـSets",
+            "why": "عدد الـLines على 4.",
             "tex": "S=\\frac{512}{4}=128"
           },
           {
-            "title": "احسب بتات الـSet Index",
-            "why": "المطلوب عدد البتات اللي تميّز المجموعات دي.",
+            "title": "الـIndex",
+            "why": "128 هي 2 أس 7.",
             "tex": "I=\\log_{2}(128)=7"
           },
           {
-            "title": "خد باقي العنوان للـTag",
-            "why": "اطرح الـIndex والـOffset من طول العنوان.",
+            "title": "الـTag",
+            "why": "طول العنوان ناقص الـIndex وناقص الـOffset.",
             "tex": "T=32-7-6=19"
           },
           {
-            "title": "احسب قيمة الحقول",
-            "why": "اقسم رقم البلوك على عدد المجموعات؛ الصحيح Tag والباقي Index. الـOffset استخرجناه من العنوان قبل كده.",
+            "title": "قيم الحقول",
+            "why": "اقسم رقم الـBlock على عدد الـSets: الناتج هو الـTag، والباقي هو الـIndex.",
             "line": "Tag = 353,690; index = 97; offset = 30."
           }
         ],
-        "finish": "Tag = 353,690; index = 97; offset = 30.",
+        "finish": "",
         "timeline": ""
       },
       {
         "label": "Fully associative",
-        "rule": "البلوك مسموح في أي Line. مفيش Index لأننا مش بنختار مجموعة بعينها.",
+        "rule": "أي Line تنفع، فمفيش Index.",
         "steps": [
           {
-            "title": "شيل الـIndex",
-            "why": "كل الكاش تعتبر مجموعة واحدة؛ اختيار من احتمال واحد لا يحتاج بتات.",
+            "title": "الـIndex",
+            "why": "مفيش مكان نختاره، يبقى صفر bits.",
             "tex": "I=0"
           },
           {
-            "title": "خد باقي العنوان للـTag",
-            "why": "اطرح الـIndex والـOffset من طول العنوان.",
+            "title": "الـTag",
+            "why": "العنوان كله ناقص الـOffset.",
             "tex": "T=32-0-6=26"
           },
           {
-            "title": "احسب قيمة الحقول",
-            "why": "اقسم رقم البلوك على عدد المجموعات؛ الصحيح Tag والباقي Index. الـOffset استخرجناه من العنوان قبل كده.",
+            "title": "قيم الحقول",
+            "why": "رقم الـBlock كله هو الـTag.",
             "line": "Tag = 45,272,417; index absent; offset = 30."
           }
         ],
-        "finish": "Tag = 45,272,417; index absent; offset = 30.",
+        "finish": "",
         "timeline": ""
       }
     ],
-    "commonTitle": "حسابات مشتركة بين التلات حالات",
+    "commonTitle": "الحسابات اللي مش بتتغيّر",
     "tables": [
       {
         "title": "Final comparison",
@@ -1720,8 +1720,8 @@
     ]
   },
   "cache-i7": {
-    "title": "سلايد 21: عنوان 64 bits وكاش 8 MiB",
-    "ask": "افصل حقول العنوان لكل طريقة، بالترتيب Tag ثم Index ثم Offset.",
+    "title": "سلايد 21: عنوان `64 bits` وCache حجمها `8 MB`",
+    "ask": "احسب الـTag والـIndex والـOffset فيهم كام Bit، في كل طريقة.",
     "givens": [
       [
         "Address width",
@@ -1740,82 +1740,82 @@
         "Direct · 8-way · Fully associative"
       ]
     ],
-    "first": "حجم البلوك وسعة الكاش مش بيتغيّروا بين الحالات. احسب الـOffset وعدد الـLines مرة واحدة. اللي هيتغيّر هو عدد الأماكن اللي الـIndex لازم يختار بينها.",
-    "answer": "Same block size → same offset. Compare the cases in the table; a zero-bit index means no index field.",
+    "first": "طول العنوان جاهز في السؤال: 64 bits. احسب الـOffset وعدد الـLines مرة واحدة، وبعدها الـIndex والـTag لكل طريقة.",
+    "answer": "The offset is the same in all three methods; only the index and the tag change.",
     "shared": [
       {
-        "title": "احسب الـOffset",
-        "why": "ده الجزء اللي يختار الـByte جوّه البلوك.",
+        "title": "الـOffset",
+        "why": "الـLine فيها 64 bytes، و64 هي 2 أس 6.",
         "tex": "\\log_{2}(64)=6\\ \\mathrm{bits}"
       },
       {
-        "title": "احسب عدد الخطوط",
-        "why": "اقسم سعة البيانات في الكاش بالـBytes على حجم الخط بالـBytes.",
+        "title": "عدد الـLines",
+        "why": "حجم الـCache على حجم الـLine، والاتنين بالـBytes.",
         "tex": "\\frac{8388608}{64}=131072\\ \\mathrm{lines}"
       }
     ],
     "parts": [
       {
         "label": "Direct mapping",
-        "rule": "كل بلوك له Line واحدة. الـIndex هنا يختار من كل خطوط الكاش.",
+        "rule": "بنختار Line من الـ131072.",
         "steps": [
           {
-            "title": "احسب فهرس الخط",
-            "why": "عندنا نفس عدد الخطوط اللي طلعناه فوق.",
+            "title": "الـIndex",
+            "why": "131072 هي 2 أس 17.",
             "tex": "I=\\log_{2}(131072)=17"
           },
           {
-            "title": "خد باقي العنوان للـTag",
-            "why": "اطرح الـIndex والـOffset من طول العنوان.",
+            "title": "الـTag",
+            "why": "طول العنوان ناقص الـIndex وناقص الـOffset.",
             "tex": "T=64-17-6=41"
           }
         ],
-        "finish": "Direct mapping: tag 41 bits, index 17 bits, offset 6 bits.",
+        "finish": "",
         "timeline": ""
       },
       {
         "label": "8-way set associative",
-        "rule": "كل Set فيها 8 Ways. الـIndex يختار Set، وبعدها نفحص الـTags جوّاها.",
+        "rule": "كل Set فيها 8 Lines، وبنختار Set.",
         "steps": [
           {
-            "title": "احسب عدد المجموعات",
-            "why": "قسّم الخطوط على عدد الـWays، مش على حجم البلوك مرة تانية.",
+            "title": "عدد الـSets",
+            "why": "عدد الـLines على 8.",
             "tex": "S=\\frac{131072}{8}=16384"
           },
           {
-            "title": "احسب بتات الـSet Index",
-            "why": "المطلوب عدد البتات اللي تميّز المجموعات دي.",
+            "title": "الـIndex",
+            "why": "16384 هي 2 أس 14.",
             "tex": "I=\\log_{2}(16384)=14"
           },
           {
-            "title": "خد باقي العنوان للـTag",
-            "why": "اطرح الـIndex والـOffset من طول العنوان.",
+            "title": "الـTag",
+            "why": "طول العنوان ناقص الـIndex وناقص الـOffset.",
             "tex": "T=64-14-6=44"
           }
         ],
-        "finish": "8-way set associative: tag 44 bits, index 14 bits, offset 6 bits.",
+        "finish": "",
         "timeline": ""
       },
       {
         "label": "Fully associative",
-        "rule": "البلوك مسموح في أي Line. مفيش Index لأننا مش بنختار مجموعة بعينها.",
+        "rule": "أي Line تنفع، فمفيش Index.",
         "steps": [
           {
-            "title": "شيل الـIndex",
-            "why": "كل الكاش تعتبر مجموعة واحدة؛ اختيار من احتمال واحد لا يحتاج بتات.",
+            "title": "الـIndex",
+            "why": "مفيش مكان نختاره، يبقى صفر bits.",
             "tex": "I=0"
           },
           {
-            "title": "خد باقي العنوان للـTag",
-            "why": "اطرح الـIndex والـOffset من طول العنوان.",
+            "title": "الـTag",
+            "why": "العنوان كله ناقص الـOffset.",
             "tex": "T=64-0-6=58"
           }
         ],
-        "finish": "Fully associative: tag 58 bits, index 0 bits, offset 6 bits.",
+        "finish": "",
         "timeline": ""
       }
     ],
-    "commonTitle": "حسابات مشتركة بين التلات حالات",
+    "commonTitle": "الحسابات اللي مش بتتغيّر",
     "tables": [
       {
         "title": "Final comparison",
@@ -1849,8 +1849,8 @@
     ]
   },
   "cache-64k": {
-    "title": "سلايد 21: ذاكرة 4 GiB وكاش 64 KiB",
-    "ask": "افصل حقول العنوان لكل طريقة، بالترتيب Tag ثم Index ثم Offset.",
+    "title": "سلايد 21: `RAM 4 GB` وCache حجمها `64 KB`",
+    "ask": "احسب الـTag والـIndex والـOffset فيهم كام Bit، في كل طريقة.",
     "givens": [
       [
         "Address width",
@@ -1869,82 +1869,82 @@
         "Direct · 4-way · Fully associative"
       ]
     ],
-    "first": "حجم البلوك وسعة الكاش مش بيتغيّروا بين الحالات. احسب الـOffset وعدد الـLines مرة واحدة. اللي هيتغيّر هو عدد الأماكن اللي الـIndex لازم يختار بينها.",
-    "answer": "Same block size → same offset. Compare the cases in the table; a zero-bit index means no index field.",
+    "first": "ابدأ بطول العنوان: 4 GB هي 2 أس 32، يبقى 32 bits. وبعدها الـOffset وعدد الـLines، وبعدها الـIndex والـTag لكل طريقة.",
+    "answer": "The offset is the same in all three methods; only the index and the tag change.",
     "shared": [
       {
-        "title": "احسب الـOffset",
-        "why": "ده الجزء اللي يختار الـByte جوّه البلوك.",
+        "title": "الـOffset",
+        "why": "الـBlock فيه 64 bytes، و64 هي 2 أس 6.",
         "tex": "\\log_{2}(64)=6\\ \\mathrm{bits}"
       },
       {
-        "title": "احسب عدد الخطوط",
-        "why": "اقسم سعة البيانات في الكاش بالـBytes على حجم الخط بالـBytes.",
+        "title": "عدد الـLines",
+        "why": "حجم الـCache على حجم الـBlock.",
         "tex": "\\frac{65536}{64}=1024\\ \\mathrm{lines}"
       }
     ],
     "parts": [
       {
         "label": "Direct mapping",
-        "rule": "كل بلوك له Line واحدة. الـIndex هنا يختار من كل خطوط الكاش.",
+        "rule": "بنختار Line من الـ1024.",
         "steps": [
           {
-            "title": "احسب فهرس الخط",
-            "why": "عندنا نفس عدد الخطوط اللي طلعناه فوق.",
+            "title": "الـIndex",
+            "why": "1024 هي 2 أس 10.",
             "tex": "I=\\log_{2}(1024)=10"
           },
           {
-            "title": "خد باقي العنوان للـTag",
-            "why": "اطرح الـIndex والـOffset من طول العنوان.",
+            "title": "الـTag",
+            "why": "طول العنوان ناقص الـIndex وناقص الـOffset.",
             "tex": "T=32-10-6=16"
           }
         ],
-        "finish": "Direct mapping: tag 16 bits, index 10 bits, offset 6 bits.",
+        "finish": "",
         "timeline": ""
       },
       {
         "label": "4-way set associative",
-        "rule": "كل Set فيها 4 Ways. الـIndex يختار Set، وبعدها نفحص الـTags جوّاها.",
+        "rule": "كل Set فيها 4 Lines، وبنختار Set.",
         "steps": [
           {
-            "title": "احسب عدد المجموعات",
-            "why": "قسّم الخطوط على عدد الـWays، مش على حجم البلوك مرة تانية.",
+            "title": "عدد الـSets",
+            "why": "عدد الـLines على 4.",
             "tex": "S=\\frac{1024}{4}=256"
           },
           {
-            "title": "احسب بتات الـSet Index",
-            "why": "المطلوب عدد البتات اللي تميّز المجموعات دي.",
+            "title": "الـIndex",
+            "why": "256 هي 2 أس 8.",
             "tex": "I=\\log_{2}(256)=8"
           },
           {
-            "title": "خد باقي العنوان للـTag",
-            "why": "اطرح الـIndex والـOffset من طول العنوان.",
+            "title": "الـTag",
+            "why": "طول العنوان ناقص الـIndex وناقص الـOffset.",
             "tex": "T=32-8-6=18"
           }
         ],
-        "finish": "4-way set associative: tag 18 bits, index 8 bits, offset 6 bits.",
+        "finish": "",
         "timeline": ""
       },
       {
         "label": "Fully associative",
-        "rule": "البلوك مسموح في أي Line. مفيش Index لأننا مش بنختار مجموعة بعينها.",
+        "rule": "أي Line تنفع، فمفيش Index.",
         "steps": [
           {
-            "title": "شيل الـIndex",
-            "why": "كل الكاش تعتبر مجموعة واحدة؛ اختيار من احتمال واحد لا يحتاج بتات.",
+            "title": "الـIndex",
+            "why": "مفيش مكان نختاره، يبقى صفر bits.",
             "tex": "I=0"
           },
           {
-            "title": "خد باقي العنوان للـTag",
-            "why": "اطرح الـIndex والـOffset من طول العنوان.",
+            "title": "الـTag",
+            "why": "العنوان كله ناقص الـOffset.",
             "tex": "T=32-0-6=26"
           }
         ],
-        "finish": "Fully associative: tag 26 bits, index 0 bits, offset 6 bits.",
+        "finish": "",
         "timeline": ""
       }
     ],
-    "commonTitle": "حسابات مشتركة بين التلات حالات",
+    "commonTitle": "الحسابات اللي مش بتتغيّر",
     "tables": [
       {
         "title": "Final comparison",
@@ -1976,11 +1976,11 @@
         ]
       }
     ],
-    "caution": "لو صياغة السؤال قالت Two-way بدل Four-way، ده سؤال مختلف: 512 Set، والتقسيم 17 / 9 / 6. الأرقام اللي في الجدول تخص الطرق المكتوبة فوقه."
+    "caution": "لو السؤال قال 2-way بدل 4-way، يبقى عندنا 512 Set: الـTag 17، والـIndex 9، والـOffset 6."
   },
   "cache-tiny": {
     "title": "Direct Mapping: العنوان 4 يروح أنهي Line؟",
-    "ask": "حدّد الـLine والـTag للعنوان 4. افترض إن كل خط يشيل Byte واحدة.",
+    "ask": "حدد الـLine والـTag للعنوان 4، وكل Line بتشيل Byte واحدة.",
     "givens": [
       [
         "Main memory",
@@ -1999,27 +1999,27 @@
         "4 (decimal)"
       ]
     ],
-    "first": "اكتب العنوان Binary الأول، وبعدها ابدأ التقسيم من اليمين. طالما كل Line فيها Byte واحدة مفيش اختيار جوّه الخط.",
-    "answer": "Address 4 = 0100₂: tag 01₂, line index 00₂ (line 0), no offset field.",
+    "first": "اكتب العنوان Binary وقسّمه من اليمين: الـLine الأول، والباقي هو الـTag. ومفيش Offset، لأن الـLine فيها Byte واحدة.",
+    "answer": "Address 4 = 0100₂.\nTag = 01₂, line = 00₂ (line 0). There is no offset field.",
     "shared": [],
     "parts": [
       {
-        "label": "فك العنوان",
+        "label": "الحل",
         "rule": "",
         "steps": [
           {
-            "title": "اكتب العنوان بأربع بتات",
-            "why": "ستاشر مكان محتاجين أربع بتات. ما تشيلش الصفر في أول العنوان وإنت بتقسّم الحقول.",
+            "title": "اكتب العنوان Binary",
+            "why": "الـMemory فيها 16 مكان، يعني العنوان 4 bits.",
             "line": "4 → 0100₂."
           },
           {
-            "title": "حدّد الـIndex",
-            "why": "عندنا أربع Lines؛ آخر بتّين بيختاروا واحدة منهم. مفيش Offset لأن الخط Byte واحدة.",
+            "title": "كام Bit للـLine؟",
+            "why": "عندنا 4 Lines، و4 هي 2 أس 2.",
             "tex": "I=\\log_{2}(4)=2"
           },
           {
-            "title": "اقرأ الحقلين",
-            "why": "قسّم 0100 إلى 01 ثم 00. العنوان صفر يروح نفس الخط لكن بالـTag 00 بدل 01.",
+            "title": "قسّم العنوان",
+            "why": "آخر 2 bits هم الـLine، والـ2 اللي قبلهم هم الـTag.",
             "line": "Tag 01 | line 00."
           }
         ],
@@ -2029,8 +2029,8 @@
     ]
   },
   "cache-final": {
-    "title": "فاينل ديسمبر Q4.b: البلوك، عدد الخطوط، والـTag",
-    "ask": "في Direct Mapping احسب حجم البلوك، ثم عدد خطوط الكاش، ثم طول الـTag.",
+    "title": "فاينل ديسمبر: حجم الـBlock، وعدد الـLines، والـTag",
+    "ask": "احسب حجم الـBlock، وبعده عدد الـLines، وبعده الـTag فيه كام Bit في Direct Mapping.",
     "givens": [
       [
         "Main memory",
@@ -2049,32 +2049,32 @@
         "Direct · byte-addressed"
       ]
     ],
-    "first": "ابدأ من الـMain Memory عشان تطلع حجم البلوك. لما تعرفه تقدر تحسب خطوط الـCache. بعد كده بس قسّم العنوان.",
-    "answer": "Block size = 16 B; 64 cache lines; direct-mapped address = 3 tag bits | 6 index bits | 4 offset bits.",
+    "first": "كل إجابة بتستخدمها في اللي بعدها. حجم الـBlock من الـMain Memory، وبعده عدد الـLines من الـCache، وبعدها قسّم العنوان.",
+    "answer": "1) Block size = 16 bytes.\n2) Cache lines = 64.\n3) Tag = 3 bits (13 address bits = tag 3 | line 6 | offset 4).",
     "shared": [],
     "parts": [
       {
-        "label": "الحل بالترتيب",
+        "label": "الحل",
         "rule": "",
         "steps": [
           {
-            "title": "حجم البلوك",
-            "why": "اقسم بيانات الذاكرة الرئيسية على عدد بلوكاتها، مش على سعة الكاش.",
+            "title": "حجم الـBlock",
+            "why": "حجم الـMain Memory على عدد الـBlocks بتاعتها.",
             "tex": "B=\\frac{8192}{512}=16\\ \\mathrm{bytes}"
           },
           {
-            "title": "عدد الخطوط",
-            "why": "الـLine يشيل بلوك واحد، فاقسم سعة الكاش على الـ16 اللي طلعوا في الخطوة الأولى.",
+            "title": "عدد الـLines",
+            "why": "كل Line بتشيل Block واحد، فاقسم حجم الـCache على حجم الـBlock.",
             "tex": "L=\\frac{1024}{16}=64\\ \\mathrm{lines}"
           },
           {
-            "title": "احسب عرض العنوان والحقول",
-            "why": "8192 مكان يحتاجوا 13 bits. الاختيار بين 64 خط يحتاج 6؛ والاختيار بين 16 Byte يحتاج 4.",
+            "title": "طول العنوان وحقوله",
+            "why": "8192 هي 2 أس 13، فالعنوان 13 bits. و64 Line محتاجة 6. و16 bytes محتاجة 4.",
             "line": "Address 13 bits · index 6 bits · offset 4 bits."
           },
           {
-            "title": "طلع الـTag",
-            "why": "كل اللي فاضل بعد الـIndex والـOffset هو الـTag.",
+            "title": "الـTag",
+            "why": "اللي فاضل من العنوان بعد الـLine والـOffset.",
             "tex": "T=13-6-4=3\\ \\mathrm{bits}"
           }
         ],
@@ -2084,8 +2084,8 @@
     ]
   },
   "jan25-cache": {
-    "title": "فاينل يناير Q42–44: افحص الرقم المطبوع قبل الحل",
-    "ask": "هل ينفع نكوّن 512 بلوك متساوي من الرقم المطبوع؟ ولو المقصود 8192 بدل 8096، إيه الإجابات؟",
+    "title": "فاينل يناير 2025: الرقم 8096 مش بيتقسم",
+    "ask": "حل الأسئلة 42 و43 و44، بس اتأكد الأول إن القسمة تنفع.",
     "givens": [
       [
         "January paper",
@@ -2104,17 +2104,17 @@
         "8192 B"
       ]
     ],
-    "first": "خلي الأرقام المطبوعة منفصلة عن الافتراض. ماتقرّبش حجم بلوك كسري وتتعامل معاه كأنه معطى صحيح.",
-    "answer": "As printed: inconsistent for equal whole-byte blocks. Assuming 8192 B: 16 B/block, 64 lines, 3 tag bits. This is a conditional answer, not an official correction.",
+    "first": "السؤال مكتوب فيه 8096، والقسمة على 512 بتطلع كسر. غالبًا المقصود 8192 زي فاينل ديسمبر.\nاكتب في إجابتك إنك فرضت 8192، وكمّل عادي.",
+    "answer": "As printed (8096 bytes): inconsistent, because 8096 / 512 is not a whole number of bytes.\nAssuming 8192 bytes: 42) d, 16 bytes per block. 43) b, 64 lines. 44) d, 3 tag bits.\nThis assumes a printing mistake; it is not an official correction.",
     "shared": [],
     "parts": [
       {
-        "label": "بالرقم المطبوع: 8096 B",
-        "rule": "دي قراءة الورقة زي ما هي؛ بنختبر هل التقسيم ممكن أصلًا قبل حساب Tag.",
+        "label": "بالرقم المكتوب 8096",
+        "rule": "جرّب القسمة الأول.",
         "steps": [
           {
-            "title": "اقسم بدون تقريب",
-            "why": "الناتج مش عدد صحيح من الـBytes لكل بلوك، فمفيش تقسيم صالح بالمعطيات دي.",
+            "title": "اقسم على عدد الـBlocks",
+            "why": "الناتج فيه كسر، ومينفعش Block يبقى 15 byte وكسر.",
             "tex": "\\frac{8096}{512}=15.8125\\ \\mathrm{bytes}"
           }
         ],
@@ -2122,17 +2122,17 @@
         "timeline": ""
       },
       {
-        "label": "لو المقصود 8192 B",
-        "rule": "ده افتراض واضح يوافق الاختيارات ونسخة ديسمبر. ما تنسبش الافتراض لنموذج تصحيح رسمي.",
+        "label": "لو المقصود 8192",
+        "rule": "نفس حل فاينل ديسمبر بالظبط.",
         "steps": [
           {
-            "title": "احسب الحجم والخطوط",
-            "why": "اعمل نفس قسمة ديسمبر، ثم استخدم حجم البلوك في الكاش.",
+            "title": "حجم الـBlock وعدد الـLines",
+            "why": "اقسم الـMemory على 512، وبعدها الـCache على الناتج.",
             "tex": "B=\\frac{8192}{512}=16;\\quad L=\\frac{1024}{16}=64"
           },
           {
-            "title": "قسّم العنوان",
-            "why": "عندنا 13 بت عنوان، 6 للفهرس و4 للإزاحة.",
+            "title": "الـTag",
+            "why": "العنوان 13 bits، ناقص 6 للـLine، وناقص 4 للـOffset.",
             "tex": "T=13-6-4=3"
           }
         ],
@@ -2142,8 +2142,8 @@
     ]
   },
   "cache-average": {
-    "title": "متوسط زمن الوصول في مثال الكتاب",
-    "ask": "احسب متوسط زمن القراءة بعد ما تحدّد الزمن الكلي لكل احتمال. ثم حدّد الزمن لو كل الطلبات Hits.",
+    "title": "متوسط وقت الوصول: مثال الكتاب وسؤال الفاينل",
+    "ask": "احسب متوسط الوقت لو 95% من الطلبات Hits. وكام يبقى لو الـHit Ratio كانت 100%؟",
     "givens": [
       [
         "Hit ratio",
@@ -2158,17 +2158,17 @@
         "0.10 μs"
       ]
     ],
-    "first": "دي مش طريقتين نختار واحدة منهم. الطلب الواحد يا Hit يا Miss، والمتوسط لازم يحسب مساهمة الاتنين.",
-    "answer": "Average = 0.015 μs = 15 ns. At 100% hits the mean is the L1 hit time (0.01 μs in this example).",
+    "first": "الـHit وقته وقت المستوى الأول بس. والـMiss وقته وقت الاتنين مع بعض. اضرب كل وقت في نسبته، واجمع.",
+    "answer": "Average access time = 0.015 μs (15 ns).\nWith a 100% hit ratio, the average access time equals the cache access time.",
     "shared": [],
     "parts": [
       {
-        "label": "Hit · لقينا الكلمة",
-        "rule": "هندفع زمن المستوى الأول بس؛ نوزنه بنسبة الـHits.",
+        "label": "الـHits",
+        "rule": "لقينا المطلوب في المستوى الأول.",
         "steps": [
           {
-            "title": "احسب مساهمة الـHits",
-            "why": "الزمن ده يتدفع للفرع السريع، مش للطلبات كلها لو بتستخدم طريقة الفرعين.",
+            "title": "اضرب في النسبة",
+            "why": "95% من الطلبات بتاخد 0.01.",
             "tex": "0.95\\times0.01=0.0095\\ \\mu\\mathrm{s}"
           }
         ],
@@ -2176,17 +2176,17 @@
         "timeline": ""
       },
       {
-        "label": "Miss · احتجنا المستوى التاني",
-        "rule": "هنا تكلفة الـMiss إضافية. اجمعها مع زمن الفحص مرة واحدة، وبعدين استخدم نسبة الـMisses.",
+        "label": "الـMisses",
+        "rule": "ملقيناش المطلوب في الأول، فروحنا للتاني.",
         "steps": [
           {
-            "title": "كوّن زمن الـMiss الكلي",
-            "why": "لو السؤال كتبه بالفعل total، استخدمه كما هو وما تضيفش زمن البحث تاني.",
+            "title": "وقت الـMiss الواحد",
+            "why": "وقت المستوى الأول، وزيادة عليه وقت التاني.",
             "tex": "0.01+0.10=0.11\\ \\mu\\mathrm{s}"
           },
           {
-            "title": "احسب مساهمة الـMisses",
-            "why": "نسبة الـMisses هي اللي فاضلة من نسبة الـHits.",
+            "title": "اضرب في النسبة",
+            "why": "الباقي بعد الـ95% هو 5%.",
             "tex": "0.05\\times0.11=0.0055\\ \\mu\\mathrm{s}"
           }
         ],
@@ -2196,16 +2196,16 @@
     ],
     "combine": [
       {
-        "title": "اجمع المساهمتين",
-        "why": "راجع إن المتوسط بين زمن الـHit وزمن الـMiss. كل ما نسبة الـHits تعلى، المتوسط يقرب من زمن المستوى الأول.",
+        "title": "اجمع الاتنين",
+        "why": "الناتج لازم يطلع بين وقت الـHit ووقت الـMiss.",
         "tex": "0.0095+0.0055=0.015\\ \\mu\\mathrm{s}"
       }
     ],
-    "caution": "في سؤال فاينل يناير الـHit Ratio هي 100%، فمفيش مساهمة لفرع الـMiss خالص: اختار زمن الكاش بس."
+    "caution": "لو السؤال مدّيك وقت الـMiss كله على بعضه، متجمعش عليه وقت الـCache تاني."
   },
   "cache-new-penalty": {
-    "title": "زمن الـMiss الكلي ولا العقوبة الإضافية؟",
-    "ask": "احسب متوسط زمن القراءة بعد ما تحدّد الزمن الكلي لكل احتمال.",
+    "title": "متوسط وقت الوصول: تدريب بأرقام تانية",
+    "ask": "احسب متوسط الوقت، ووقت الـMiss الواحد كله.",
     "givens": [
       [
         "Hit ratio",
@@ -2220,17 +2220,17 @@
         "90 ns"
       ]
     ],
-    "first": "دي مش طريقتين نختار واحدة منهم. الطلب الواحد يا Hit يا Miss، والمتوسط لازم يحسب مساهمة الاتنين.",
-    "answer": "Average = 28 ns. A miss takes 100 ns in total, not 110 ns.",
+    "first": "نفس الفكرة: كل وقت في نسبته، واجمع. وخد بالك إن الـ90 زيادة على الـ10، مش بدلها.",
+    "answer": "Average access time = 28 ns.\nOne miss takes 100 ns in total (10 + 90).",
     "shared": [],
     "parts": [
       {
-        "label": "Hit · لقينا الكلمة",
-        "rule": "هندفع زمن المستوى الأول بس؛ نوزنه بنسبة الـHits.",
+        "label": "الـHits",
+        "rule": "لقينا المطلوب في الـCache.",
         "steps": [
           {
-            "title": "احسب مساهمة الـHits",
-            "why": "الزمن ده يتدفع للفرع السريع، مش للطلبات كلها لو بتستخدم طريقة الفرعين.",
+            "title": "اضرب في النسبة",
+            "why": "80% من الطلبات بتاخد 10.",
             "tex": "0.8\\times10=8\\ \\mathrm{ns}"
           }
         ],
@@ -2238,17 +2238,17 @@
         "timeline": ""
       },
       {
-        "label": "Miss · احتجنا المستوى التاني",
-        "rule": "هنا تكلفة الـMiss إضافية. اجمعها مع زمن الفحص مرة واحدة، وبعدين استخدم نسبة الـMisses.",
+        "label": "الـMisses",
+        "rule": "ملقيناش المطلوب، فروحنا للـMemory.",
         "steps": [
           {
-            "title": "كوّن زمن الـMiss الكلي",
-            "why": "لو السؤال كتبه بالفعل total، استخدمه كما هو وما تضيفش زمن البحث تاني.",
+            "title": "وقت الـMiss الواحد",
+            "why": "10 نشوف في الـCache، وزيادة عليهم 90.",
             "tex": "10+90=100\\ \\mathrm{ns}"
           },
           {
-            "title": "احسب مساهمة الـMisses",
-            "why": "نسبة الـMisses هي اللي فاضلة من نسبة الـHits.",
+            "title": "اضرب في النسبة",
+            "why": "الباقي بعد الـ80% هو 20%.",
             "tex": "0.2\\times100=20\\ \\mathrm{ns}"
           }
         ],
@@ -2258,15 +2258,15 @@
     ],
     "combine": [
       {
-        "title": "اجمع المساهمتين",
-        "why": "راجع إن المتوسط بين زمن الـHit وزمن الـMiss. كل ما نسبة الـHits تعلى، المتوسط يقرب من زمن المستوى الأول.",
+        "title": "اجمع الاتنين",
+        "why": "الناتج لازم يطلع بين وقت الـHit ووقت الـMiss.",
         "tex": "8+20=28\\ \\mathrm{ns}"
       }
     ]
   },
   "chip-worked": {
-    "title": "شريحة DRAM: كام عنوان وكام Pin؟",
-    "ask": "احسب عدد الأماكن، وعدد بتات العنوان المنطقي، وعدد Address Pins الفعلية، والسعة.",
+    "title": "الـChip اللي في شكل 5.3: كام مكان وكام Pin؟",
+    "ask": "احسب عدد الأماكن، وطول العنوان، وعدد الـAddress Pins، والحجم.",
     "givens": [
       [
         "Rows",
@@ -2281,8 +2281,8 @@
         "4 data bits per word"
       ]
     ],
-    "first": "عدّ الأماكن الأول. بعد كده اسأل: العنوان كله بيتبعت في نفس الوقت ولا على مرحلتين؟",
-    "answer": "4,194,304 words × 4 bits = 16 Mibit = 2 MiB. Logical address: 22 bits; physical address pins: 11. There are 4 data pins.",
+    "first": "اضرب الصفوف في الأعمدة تطلع الأماكن. والعنوان بيتبعت على مرتين، فعدد الـPins نص عدد الـBits.",
+    "answer": "4,194,304 words × 4 bits = 16 Mibit = 2 MiB.\nAddress = 22 bits, sent over 11 address pins.\nData pins = 4.",
     "shared": [],
     "parts": [
       {
@@ -2290,18 +2290,18 @@
         "rule": "",
         "steps": [
           {
-            "title": "عدّ الأماكن",
-            "why": "كل Row بتتقاطع مع كل Column. كل تقاطع عنده Word من أربع Bits.",
+            "title": "عدد الأماكن",
+            "why": "الصفوف في الأعمدة. وكل واحد منهم 2 أس 11.",
             "tex": "N=2048\\times2048=2^{22}\\ \\mathrm{words}"
           },
           {
-            "title": "فرّق بين البتات والأطراف",
-            "why": "الصف محتاج 11 bits والعمود 11 كمان. RAS يمسك الصف، ثم CAS يمسك العمود على نفس الأطراف.",
+            "title": "العنوان والـPins",
+            "why": "11 bits للصف و11 للعمود، وبيتبعتوا ورا بعض على نفس الـ11 Pin.",
             "line": "22 logical address bits, sent over 11 physical address pins."
           },
           {
-            "title": "احسب السعة",
-            "why": "اضرب عدد الأماكن في أربع Bits لكل مكان. اقسم على 8 لو عايز Bytes.",
+            "title": "الحجم",
+            "why": "كل مكان فيه 4 bits. اضرب، وبعدها اقسم على 8 عشان تبقى Bytes.",
             "tex": "2^{22}\\times4\\ \\mathrm{bits}=2^{21}\\ \\mathrm{bytes}=2\\ \\mathrm{MiB}"
           }
         ],
@@ -2311,8 +2311,8 @@
     ]
   },
   "build-module": {
-    "title": "ابني 1M×8 من شرائح 256K×1",
-    "ask": "حدّد عدد الشرائح اللي تشتغل مع بعض، وعدد المجموعات، وإزاي يتوزّع العنوان.",
+    "title": "ابني `1M × 8` من Chips حجمها `256K × 1`",
+    "ask": "كام Chip هتحتاج؟ والعنوان بيتقسم إزاي؟",
     "givens": [
       [
         "Chip",
@@ -2327,8 +2327,8 @@
         "Binary K and M"
       ]
     ],
-    "first": "قسّم المطلوب لبُعدين، مش حالتين بديلين: Width يعني كام بت للكلمة، وDepth يعني كام كلمة لها عنوان.",
-    "answer": "Use 8 chips per group and 4 groups: 32 chips total. Address split: 2 group-select bits and 18 within-group bits.",
+    "first": "عندك نقصين، حل كل واحد لوحده. الأول الـWord: محتاج 8 bits والـChip بتدّي 1. والتاني الأماكن: محتاج 1M والـChip فيها 256K.",
+    "answer": "8 chips per group × 4 groups = 32 chips.\nAddress = 20 bits: 2 select the group and 18 select the location inside the chips.",
     "shared": [],
     "parts": [
       {
@@ -2336,18 +2336,18 @@
         "rule": "",
         "steps": [
           {
-            "title": "زوّد العرض",
-            "why": "كل شريحة تطلع بت واحدة، فوصّل ثماني شرائح على نفس العنوان عشان يعملوا كلمة 8 bits.",
+            "title": "كمّل عرض الـWord",
+            "why": "كل Chip بتدّي Bit واحدة، فحط 8 Chips جنب بعض على نفس العنوان. دي مجموعة.",
             "tex": "\\frac{8}{1}=8\\ \\mathrm{chips\\ per\\ group}"
           },
           {
-            "title": "زوّد العمق",
-            "why": "المجموعة دلوقتي 256K×8. محتاج أربع مجموعات بالشكل ده عشان توصل لـ1M×8.",
+            "title": "كمّل عدد الأماكن",
+            "why": "المجموعة فيها 256K مكان، وإحنا عايزين 1M، يبقى 4 مجموعات.",
             "tex": "\\frac{2^{20}}{2^{18}}=4\\ \\mathrm{groups}"
           },
           {
-            "title": "احسب العدد وقسّم العنوان",
-            "why": "العنوان جوّه الـ256K محتاج 18 bit. أعلى بتّين يختاروا واحدة من الأربع مجموعات.",
+            "title": "عدد الـChips والعنوان",
+            "why": "8 في 4 يبقى 32. و18 bits للمكان جوّه الـChip، و2 يختاروا المجموعة.",
             "tex": "8\\times4=32\\ \\mathrm{chips};\\quad 18+2=20\\ \\mathrm{address\\ bits}"
           }
         ],
@@ -2357,8 +2357,8 @@
     ]
   },
   "dma-crossings": {
-    "title": "DMA: عدّ عبور البيانات على System Bus",
-    "ask": "أربع Words داخلة من جهاز للذاكرة. احسب عدد نقلات الـPayload على الـSystem Bus لكل توصيل.",
+    "title": "الـDMA: كل Word بتعدّي على الـSystem Bus كام مرة؟",
+    "ask": "4 Words رايحين من الجهاز للـMemory. كام نقلة على الـSystem Bus في كل توصيلة؟",
     "givens": [
       [
         "Direction",
@@ -2373,17 +2373,17 @@
         "Payload transfers only; no setup or grants"
       ]
     ],
-    "first": "السؤال مش عن عدد الـClock Cycles ولا عدد المقاطعات. حط صباعك على الباص المقصود وعدّ كام مرة كل Word تعدّي عليه.",
-    "answer": "Separate DMA and I/O modules: 8 system-bus payload transfers. Integrated DMA/I/O or a separate I/O bus: 4 transfers on the system bus.",
+    "first": "بص على الرسمة واسأل: الـWord الواحدة مشيت على الـSystem Bus كام مرة؟ واضرب في 4.",
+    "answer": "Separate DMA and I/O modules: 8 system-bus transfers.\nIntegrated DMA and I/O: 4 system-bus transfers.\nSeparate I/O bus: 4 system-bus transfers.",
     "shared": [],
     "parts": [
       {
-        "label": "DMA وI/O منفصلين على نفس الباص",
-        "rule": "الـWord تعدّي مرة من الـI/O للـDMA، ومرة تانية من الـDMA للـMemory على نفس الـSystem Bus.",
+        "label": "الـDMA لوحده والـI/O لوحده",
+        "rule": "مرتين: من الجهاز للـDMA، وبعدها من الـDMA للـMemory.",
         "steps": [
           {
-            "title": "عدّ النقلتين لكل Word",
-            "why": "عندنا أربع كلمات، وكل كلمة بتعدّي مرتين على الطريق اللي بنحسبه.",
+            "title": "اضرب في 2",
+            "why": "4 Words، وكل واحدة بتعدّي مرتين.",
             "tex": "4\\times2=8\\ \\mathrm{transfers}"
           }
         ],
@@ -2391,12 +2391,12 @@
         "timeline": ""
       },
       {
-        "label": "DMA مدمج مع I/O",
-        "rule": "النقلة الأولى جوّه الوحدة. بس النقلة من الوحدة للـMemory بتعدّي على الـSystem Bus.",
+        "label": "الاتنين في وحدة واحدة",
+        "rule": "مرة واحدة، لأن أول نقلة بتحصل جوّه الوحدة.",
         "steps": [
           {
-            "title": "احسب عبور الباص الخارجي",
-            "why": "لكل Word عبور واحد للمسار المطلوب.",
+            "title": "اضرب في 1",
+            "why": "4 Words، وكل واحدة بتعدّي مرة.",
             "tex": "4\\times1=4\\ \\mathrm{transfers}"
           }
         ],
@@ -2404,12 +2404,12 @@
         "timeline": ""
       },
       {
-        "label": "باص I/O مستقل",
-        "rule": "النقلة بين الجهاز والـDMA موجودة، لكنها ماشية على باص مختلف. ما تدخلهاش في عدّ الـSystem Bus.",
+        "label": "فيه I/O Bus منفصل",
+        "rule": "مرة واحدة، لأن أول نقلة بتحصل على الـBus التاني.",
         "steps": [
           {
-            "title": "احسب على المسار المسمّى فقط",
-            "why": "هيطلع نفس عدد الحالة المدمجة، لكن السبب هنا وجود طريق تاني.",
+            "title": "اضرب في 1",
+            "why": "نفس الناتج، بس السبب مختلف.",
             "tex": "4\\times1=4\\ \\mathrm{system\\ bus\\ transfers}"
           }
         ],
@@ -2419,8 +2419,8 @@
     ]
   },
   "sheet-147": {
-    "title": "مسألة 14.7 وسؤال الميد: احسب Pipeline Speedup",
-    "ask": "احسب زمن نفس البرنامج من غير Pipeline ومع Pipeline، وبعدين احسب التسريع.",
+    "title": "مسألة الدكتور 14.7 وسؤال الميد: الـSpeedup",
+    "ask": "لنفس البرنامج، الـPipeline أسرع بكام مرة من غيره؟",
     "givens": [
       [
         "Instructions",
@@ -2439,28 +2439,28 @@
         "One issue per cycle; no stalls or branch penalties"
       ]
     ],
-    "first": "الـSpeedup محتاج زمنين لنفس كمية الشغل. ما تعتبرش إن أول نتيجة بتطلع من أول Tick لمجرد إن معدل الإصدار واحدة كل Tick.",
-    "answer": "Nonpipelined time = 3 ms. Pipelined time = 0.6000016 ms. Speedup ≈ 4.999987×, just below 5×.",
+    "first": "احسب الوقت مرتين لنفس البرنامج: مرة من غير Pipeline ومرة معاه. وبعدها اقسم الكبير على الصغير.\nولو مستعجل اقسم عدد الدورات على طول، لأن الـClock واحد في الحالتين.",
+    "answer": "Nonpipelined time = 3 ms.\nPipelined time = 0.6000016 ms.\nSpeedup = 3 / 0.6000016 ≈ 4.999987, just below 5.",
     "shared": [
       {
-        "title": "حوّل التردد لفترة",
-        "why": "اقلب التردد. هنا هنستخدم النانوثانية عشان التحويل يبقى واضح.",
+        "title": "زمن الدورة",
+        "why": "واحد على الـClock Rate.",
         "tex": "T=\\frac{1}{2.5\\times10^{9}}\\ \\mathrm{s}=0.4\\ \\mathrm{ns}"
       }
     ],
     "parts": [
       {
-        "label": "Nonpipelined · من غير تداخل",
-        "rule": "كل Instruction لازم تخلص المراحل الخمسة قبل ما ندخل اللي بعدها.",
+        "label": "من غير Pipeline",
+        "rule": "كل أمر بياخد الـ5 مراحل لوحده.",
         "steps": [
           {
-            "title": "احسب الدورات",
-            "why": "عدد الأوامر في خمس دورات لكل أمر.",
+            "title": "عدد الدورات",
+            "why": "عدد الأوامر في 5.",
             "tex": "C=1500000\\times5=7500000"
           },
           {
-            "title": "حوّل لزمن",
-            "why": "اضرب في زمن النبضة، وبعدين حوّل من ns لـms.",
+            "title": "الوقت",
+            "why": "اضرب في زمن الدورة.",
             "tex": "7500000\\times0.4\\ \\mathrm{ns}=3\\ \\mathrm{ms}"
           }
         ],
@@ -2468,17 +2468,17 @@
         "timeline": ""
       },
       {
-        "label": "Pipelined · مع التداخل",
-        "rule": "أول نتيجة تستنى خمس مراحل. بعد كده كل دورة إضافية تكمل أمر واحد في النموذج المثالي.",
+        "label": "مع Pipeline",
+        "rule": "أول أمر بياخد 5 دورات، وكل أمر بعده دورة واحدة.",
         "steps": [
           {
-            "title": "احسب الدورات مع الملء",
-            "why": "خمس دورات للأولى والباقي عددهم أقل من الإجمالي بواحد.",
+            "title": "عدد الدورات",
+            "why": "5 لأول أمر، ودورة لكل واحد من الباقيين.",
             "tex": "C=5+(1500000-1)=1500004"
           },
           {
-            "title": "حوّل لزمن",
-            "why": "نفس زمن الـClock مستخدم في المقارنة.",
+            "title": "الوقت",
+            "why": "اضرب في نفس زمن الدورة.",
             "tex": "1500004\\times0.4\\ \\mathrm{ns}=0.6000016\\ \\mathrm{ms}"
           }
         ],
@@ -2486,18 +2486,18 @@
         "timeline": ""
       }
     ],
-    "commonTitle": "زمن النبضة واحد في الحالتين",
+    "commonTitle": "زمن الدورة، وهو واحد في الحالتين",
     "combine": [
       {
-        "title": "احسب الـSpeedup",
-        "why": "اقسم الزمن الأبطأ على الأسرع. دي نسبة، مش وحدة زمن.",
+        "title": "الـSpeedup",
+        "why": "الوقت من غير Pipeline على الوقت معاه. والناتج رقم من غير وحدة.",
         "tex": "S=\\frac{3}{0.6000016}\\approx4.999987"
       }
     ]
   },
   "nine-pipeline": {
-    "title": "9 أوامر و6 مراحل: إمتى يخلص الأمر التاسع؟",
-    "ask": "اقرا زمن أول وآخر نتيجة، وقارن بزمن تنفيذ التسعة من غير تداخل.",
+    "title": "قانون الـPipeline على رسمة الكتاب: 9 أوامر و6 مراحل",
+    "ask": "اكتب القانون، واحسب وقت الـ9 أوامر مع Pipeline ومن غيره.",
     "givens": [
       [
         "Instructions",
@@ -2512,17 +2512,17 @@
         "Ideal issue; no stalls"
       ]
     ],
-    "first": "التسعة عدد أوامر، والستة طول طريق الأمر الواحد. دول رقمين مختلفين؛ لازم تختار طريقة تشغيلهم قبل ما تضرب أو تجمع.",
-    "answer": "Pipelined: 14T; nonpipelined: 54T; speedup = 54/14 ≈ 3.86×. For two ideal stages, the finite-program ratio is 2n/(n+1), approaching 2×.",
+    "first": "أول أمر بياخد k دورات، وكل أمر بعده بياخد دورة واحدة. يبقى المجموع `k + (n − 1)`.",
+    "answer": "With a pipeline: [k + (n − 1)] T = 14T.\nWithout a pipeline: n k T = 54T.\nSpeedup = 54 / 14 ≈ 3.86.",
     "shared": [],
     "parts": [
       {
         "label": "من غير Pipeline",
-        "rule": "شغل أمر واحد في المرة؛ عدّ كل مراحله قبل اللي بعده.",
+        "rule": "كل أمر بياخد المراحل كلها لوحده.",
         "steps": [
           {
-            "title": "عدّ أزمنة المراحل",
-            "why": "9 أوامر وست مراحل لكل واحد.",
+            "title": "اضرب",
+            "why": "9 أوامر في 6 مراحل.",
             "tex": "T_{serial}=9\\times6T=54T"
           }
         ],
@@ -2530,12 +2530,12 @@
         "timeline": ""
       },
       {
-        "label": "مع Pipeline مثالي",
-        "rule": "امشِ على صف أول أمر، وبعدها عدّ كام أمر لسه محتاج يخرج.",
+        "label": "مع Pipeline",
+        "rule": "الأوامر بتعدّي ورا بعض.",
         "steps": [
           {
-            "title": "حدّد نهاية التاسع",
-            "why": "أول نتيجة عند نهاية الدورة السادسة، والتمنية الباقيين يحتاجوا تمن دورات زيادة.",
+            "title": "عوّض في القانون",
+            "why": "6 لأول أمر، و8 للباقيين.",
             "tex": "T_{pipe}=(6+9-1)T=14T"
           }
         ],
@@ -2545,16 +2545,16 @@
     ],
     "combine": [
       {
-        "title": "قارن نفس البرنامج",
-        "why": "اقسم الزمنين بعد ما تتأكد إنك استخدمت نفس T.",
+        "title": "الـSpeedup",
+        "why": "اقسم الوقت الأول على التاني.",
         "tex": "S=\\frac{54T}{14T}\\approx3.86"
       }
     ],
-    "caution": "في صياغة الورقة القديمة عن مرحلتين: اتنين هو الحد المثالي لبرنامج طويل، مش ضمان لأمر واحد أو لبرنامج فيه Stalls."
+    "caution": "لو الـPipeline مرحلتين بس، الـSpeedup عمره ما يعدّي 2، وبيقرّب منها لما الأوامر تكتر."
   },
   "pipeline-stage-clock": {
-    "title": "أزمنة مراحل مختلفة: أول نتيجة ولا النتايج بعدها؟",
-    "ask": "احسب فترة الساعة، ثم زمن أول نتيجة، ثم المسافة الزمنية بين نتيجتين بعد الملء.",
+    "title": "تدريب: كل مرحلة وقتها مختلف",
+    "ask": "احسب زمن الـClock، ووقت أول نتيجة، والوقت بين كل نتيجة واللي بعدها.",
     "givens": [
       [
         "Stage delays",
@@ -2569,23 +2569,23 @@
         "One instruction per cycle, no stalls"
       ]
     ],
-    "first": "الساعتين مش مختلفتين؛ ده نفس الجهاز. اللي بيتغيّر هو إيه اللي بنقيسه: مرور أمر كامل ولا الفرق بين اكتمال أمرين.",
-    "answer": "Clock period: 6 ns. First-result latency: 18 ns. Steady-state result interval: 6 ns.",
+    "first": "الـClock لازم يكفي أبطأ مرحلة ومعاها الـLatch. وبعدها كل مرحلة بتاخد Clock كامل، حتى لو هي أسرع.",
+    "answer": "Clock period: 6 ns.\nFirst-result latency: 18 ns.\nSteady-state result interval: 6 ns.",
     "shared": [
       {
-        "title": "اختار أبطأ مرحلة",
-        "why": "كل مرحلة لازم تخلص قبل الحافة التالية، فخد 5 ns مش المتوسط، وضيف 1 ns للـLatch.",
+        "title": "أبطأ مرحلة ومعاها الـLatch",
+        "why": "أبطأ واحدة 5، وزوّد عليها 1.",
         "tex": "T=5+1=6\\ \\mathrm{ns}"
       }
     ],
     "parts": [
       {
-        "label": "Latency · زمن أمر واحد",
-        "rule": "تابع نفس الـInstruction من دخولها لأول مرحلة لحد ما تخرج من الثالثة.",
+        "label": "أول نتيجة",
+        "rule": "الأمر بيعدّي على التلات مراحل.",
         "steps": [
           {
-            "title": "عدّ ثلاث دورات",
-            "why": "الأمر محتاج يعبر التلات مراحل.",
+            "title": "اضرب في 3",
+            "why": "3 مراحل، وكل واحدة Clock.",
             "tex": "3\\times6=18\\ \\mathrm{ns}"
           }
         ],
@@ -2593,12 +2593,12 @@
         "timeline": ""
       },
       {
-        "label": "Result interval · بعد الملء",
-        "rule": "دلوقتي فيه أوامر مختلفة شغالة في نفس الوقت. بنقيس الزمن بين نتيجتين مش رحلة أمر كامل.",
+        "label": "بين كل نتيجة واللي بعدها",
+        "rule": "بعد ما كل المراحل تشتغل.",
         "steps": [
           {
-            "title": "عدّ دورة واحدة بين النتايج",
-            "why": "من غير Stalls ينتج أمر كامل عند نهاية كل Tick.",
+            "title": "Clock واحد",
+            "why": "كل Clock بيخلص أمر.",
             "tex": "1\\times6=6\\ \\mathrm{ns}"
           }
         ],
@@ -2606,11 +2606,11 @@
         "timeline": ""
       }
     ],
-    "commonTitle": "احسب فترة الساعة مرة واحدة"
+    "commonTitle": "زمن الـClock"
   },
   "cu-fetch-example": {
-    "title": "Fetch: من عنوان في PC لأمر جاهز في IR",
-    "ask": "اكتب النقلات في t1 وt2 وt3 بالترتيب. استخدم أرقام الإشارات الخاصة بجدول 20.1 فقط.",
+    "title": "الـFetch في تلات خطوات، ومعاهم الإشارات",
+    "ask": "اكتب الـMicro-operations في t1 وt2 وt3، وجنبهم الـControl Signals من جدول 20.1.",
     "givens": [
       [
         "Start",
@@ -2625,27 +2625,27 @@
         "One memory read fits t2"
       ]
     ],
-    "first": "قبل كتابة أي C اسأل: القيمة موجودة فين ورايحة فين؟ العنوان يسبق قراية المحتوى، والقراية تسبق فكّ الأمر.",
-    "answer": "t1: MAR ← PC. t2: MBR ← M[MAR] and PC advances. t3: IR ← MBR. The named paths are C2, C5/CR and C4 in the supplied datapath.",
+    "first": "نفس ترتيب الـFetch: العنوان، وبعده القراية، وبعده الـIR. وجنب كل خطوة الإشارة اللي بتفتح الطريق.",
+    "answer": "t1: MAR ← (PC). Signal: C2.\nt2: MBR ← Memory, PC ← (PC) + 1. Signals: C5, CR.\nt3: IR ← (MBR). Signal: C4.",
     "shared": [],
     "parts": [
       {
-        "label": "ثلاث نبضات بالترتيب",
+        "label": "الحل",
         "rule": "",
         "steps": [
           {
-            "title": "t1 · اختار مكان القراية",
-            "why": "انسخ عنوان الـInstruction من PC للـMAR. في جدول الكتاب ده المسار C2.",
+            "title": "العنوان، في t1",
+            "why": "الـPC يروح للـMAR. والإشارة C2.",
             "line": "MAR ← PC."
           },
           {
-            "title": "t2 · اقرأ وجهّز الجاي",
-            "why": "العنوان بقى ثابت في MAR. ينفع نقرا الـWord وفي نفس الفترة نزوّد PC لو المسارات مستقلة زي نموذج الكتاب.",
+            "title": "القراية، في t2",
+            "why": "الأمر ييجي في الـMBR بإشارتين: C5 وCR. وفي نفس الوقت الـPC يزيد.",
             "line": "MBR ← M[MAR] (C5, CR); PC ← PC + instruction increment."
           },
           {
-            "title": "t3 · ثبّت الأمر",
-            "why": "دلوقتي MBR جاهز. انقل المحتوى للـIR عشان الـControl Unit تقدر تفكّه.",
+            "title": "الأمر للـIR، في t3",
+            "why": "الـMBR يروح للـIR. والإشارة C4.",
             "line": "IR ← MBR (C4)."
           }
         ],
@@ -2655,8 +2655,8 @@
     ]
   },
   "cu-isz": {
-    "title": "ISZ X: إيه الثابت وإيه اللي بيتغيّر مع الصفر؟",
-    "ask": "زوّد M[X] بواحد، واكتب الناتج. حدّد إمتى نتخطّى الأمر التالي.",
+    "title": "الأمر `ISZ X`: زوّد 1، ولو طلع صفر عدّي أمر",
+    "ask": "اكتب الـMicro-operations بتاعة الأمر ده.",
     "givens": [
       [
         "Instruction",
@@ -2671,28 +2671,28 @@
         "Required in both cases"
       ]
     ],
-    "first": "الشرط يخص تخطّي الأمر بس. القراية والزيادة والكتابة بيحصلوا سواء الناتج صفر أو غير صفر.",
-    "answer": "Both outcomes store the incremented value in M[X]. Only a zero result advances PC by one extra instruction.",
+    "first": "الاسم بيقولك: Increment and Skip if Zero. هات القيمة، وزوّدها 1، ورجّعها مكانها. ولو بقت صفر، عدّي الأمر اللي بعده.",
+    "answer": "t1: MAR ← (IR(address))\nt2: MBR ← Memory\nt3: MBR ← (MBR) + 1\nt4: Memory ← (MBR); if (MBR) = 0 then PC ← (PC) + I",
     "shared": [
       {
-        "title": "t1 وt2 · هات القيمة",
-        "why": "حدد X وبعدين اقرأ محتواه في الـMBR.",
+        "title": "هات القيمة، في t1 وt2",
+        "why": "العنوان X يروح للـMAR، واللي جوّاه ييجي في الـMBR.",
         "line": "t1: MAR ← X.   t2: MBR ← M[MAR]."
       },
       {
-        "title": "t3 وt4 · احسب واكتب",
-        "why": "زوّد القيمة في MBR ثم اكتبها في الذاكرة. عند t4 نفحص نفس القيمة المحدّثة.",
+        "title": "زوّد واكتب، في t3 وt4",
+        "why": "زوّد 1 على الـMBR، وبعدها اكتبه في نفس المكان.",
         "line": "t3: MBR ← MBR + 1.   t4: M[MAR] ← MBR; test updated MBR."
       }
     ],
     "parts": [
       {
-        "label": "لو الناتج الجديد صفر",
-        "rule": "نفحص الناتج بعد الزيادة، مش القيمة القديمة داخل M[X].",
+        "label": "لو الناتج صفر",
+        "rule": "نعدّي الأمر الجاي.",
         "steps": [
           {
-            "title": "تخطَّ أمر واحد",
-            "why": "الـPC كان بيشاور على الأمر الجاي. في نفس t4 يسمح الاختبار بزيادة إضافية عشان نعدّيه.",
+            "title": "زوّد الـPC",
+            "why": "في t4 برضه، فالـPC يعدّي الأمر اللي كان عليه الدور.",
             "line": "At t4: PC ← PC + one instruction increment."
           }
         ],
@@ -2700,12 +2700,12 @@
         "timeline": ""
       },
       {
-        "label": "لو الناتج الجديد مش صفر",
-        "rule": "الكتابة تمت برضه، لكن مفيش Skip.",
+        "label": "لو الناتج مش صفر",
+        "rule": "نكمّل عادي.",
         "steps": [
           {
-            "title": "سيب الـPC في مكانه الحالي",
-            "why": "الجلب اللي بعد كده يستخدم عنوان الأمر التالي بالترتيب.",
+            "title": "سيب الـPC زي ما هو",
+            "why": "الأمر الجاي هو اللي عليه الدور.",
             "line": "No extra PC increment at t4."
           }
         ],
@@ -2713,11 +2713,11 @@
         "timeline": ""
       }
     ],
-    "commonTitle": "قبل اختبار الشرط: اقرأ، زوّد، واكتب"
+    "commonTitle": "بيحصلوا في كل الأحوال"
   },
   "cu-bsa": {
-    "title": "BSA X: احفظ عنوان الرجوع قبل القفز",
-    "ask": "تتبّع مكان حفظ عنوان الرجوع، وحدّد عنوان أول أمر في الروتين.",
+    "title": "الأمر `BSA X`: احفظ الرجوع، وروح للـSubroutine",
+    "ask": "اكتب الـMicro-operations بتاعة الأمر، وقول أول أمر في الـSubroutine فين.",
     "givens": [
       [
         "Instruction",
@@ -2732,27 +2732,27 @@
         "Memory location X"
       ]
     ],
-    "first": "مكان الحفظ X غير بداية الروتين. لو غيّرت PC قبل ما تحفظه هتضيّع العنوان اللي محتاج ترجعله.",
-    "answer": "M[X] holds the return address. PC points to X plus one instruction increment; that is the subroutine entry in this example.",
+    "first": "عنوان الرجوع بيتحفظ في المكان X نفسه، والـSubroutine بتبدأ من المكان اللي بعده.",
+    "answer": "t1: MAR ← (IR(address)), MBR ← (PC)\nt2: PC ← (IR(address)), Memory ← (MBR)\nt3: PC ← (PC) + I\nThe return address is saved in X, and the subroutine starts at X + I.",
     "shared": [],
     "parts": [
       {
-        "label": "ثلاث نبضات بالترتيب",
+        "label": "الحل",
         "rule": "",
         "steps": [
           {
-            "title": "t1 · جهّز مكان الحفظ والقيمة",
-            "why": "حط X في MAR، وانسخ الـPC الحالي في MBR.",
+            "title": "جهّز، في t1",
+            "why": "X يروح للـMAR. والـPC يروح للـMBR، لأنه عنوان الرجوع.",
             "line": "MAR ← X; MBR ← PC."
           },
           {
-            "title": "t2 · احفظ عنوان الرجوع",
-            "why": "اكتب MBR في المكان X. حمّل PC بـX تحضيرًا للدخول.",
+            "title": "احفظ، في t2",
+            "why": "اكتب الـMBR في المكان X. والـPC ياخد X.",
             "line": "M[X] ← MBR; PC ← X."
           },
           {
-            "title": "t3 · ادخل أول أمر",
-            "why": "الـWord عند X فيها العنوان المحفوظ. أول أمر حقيقي بعد خانة الحفظ.",
+            "title": "ادخل، في t3",
+            "why": "الـPC يزيد 1، فيبقى على أول أمر في الـSubroutine.",
             "line": "PC ← X + one instruction increment."
           }
         ],
@@ -2762,8 +2762,8 @@
     ]
   },
   "indirect-interrupt-trace": {
-    "title": "Indirect ولا Interrupt: متابعة العنوان",
-    "ask": "اكتب مسار الذاكرة في كل دورة: بنقرا عنوان لإكمال الأمر ولا بنكتب عنوان الرجوع؟",
+    "title": "الـIndirect والـInterrupt، ومعاهم الإشارات",
+    "ask": "اكتب خطوات الدورتين بالترتيب، وجنبهم الـControl Signals.",
     "givens": [
       [
         "Datapath",
@@ -2778,22 +2778,22 @@
         "Memory READ or memory WRITE?"
       ]
     ],
-    "first": "أسماء الـRegisters مشتركة، لكن الحاجة اللي منقولة واتجاه نقلها مختلفين. حل كل دورة لوحدها.",
-    "answer": "Indirect: read the effective address and execute the current instruction. Interrupt: save the return PC and begin instruction fetch at the handler.",
+    "first": "الاتنين بيستخدموا نفس الـRegisters، والفرق في الاتجاه: الـIndirect بتقرا من الـMemory، والـInterrupt بتكتب فيها.",
+    "answer": "Indirect: MAR ← (IR(Address)); MBR ← Memory; IR(Address) ← (MBR(Address)).\nInterrupt: MBR ← (PC); MAR ← Save_Address, PC ← Routine_Address; Memory ← (MBR).",
     "shared": [],
     "parts": [
       {
-        "label": "Indirect · نجيب عنوان",
-        "rule": "يتطلبها الأمر الحالي لما حقل العنوان يشاور على مكان فيه العنوان الفعلي.",
+        "label": "Indirect",
+        "rule": "بنقرا عنوان القيمة.",
         "steps": [
           {
-            "title": "حضّر عنوان القراية",
-            "why": "ابدأ من حقل IR مش PC. دي C8 في الرسم.",
+            "title": "العنوان للـMAR",
+            "why": "العنوان جاي من الأمر اللي في الـIR. والإشارة C8.",
             "line": "MAR ← IR(address)."
           },
           {
-            "title": "اقرأ وبعدها حدّث حقل العنوان",
-            "why": "الـWord الراجعة بتمدنا بـEffective Address. ما نستبدلش الـOpcode.",
+            "title": "اقرا، وحدّث العنوان",
+            "why": "اللي رجع هو العنوان الحقيقي، فحطه مكان العنوان القديم في الـIR. والـOpcode زي ما هو.",
             "line": "MBR ← M[MAR] (C5, CR); IR(address) ← MBR(address) (C4)."
           }
         ],
@@ -2801,17 +2801,17 @@
         "timeline": ""
       },
       {
-        "label": "Interrupt · نحفظ عنوان",
-        "rule": "يتطلبها الانتقال لخدمة حدث. قبل ما الـPC يروح للـHandler لازم نحفظ مكان الاستكمال.",
+        "label": "Interrupt",
+        "rule": "بنحفظ مكان الرجوع.",
         "steps": [
           {
-            "title": "خد نسخة من PC ثم جهّز العنوانين",
-            "why": "MBR يحفظ المحتوى القديم. MAR يختار مكان الحفظ وPC ياخد عنوان الـHandler.",
+            "title": "احفظ الـPC وجهّز العناوين",
+            "why": "الـPC يروح للـMBR الأول. وبعدها الـMAR ياخد مكان الحفظ، والـPC ياخد عنوان الـRoutine.",
             "line": "MBR ← PC (C1); MAR ← save address; PC ← handler address."
           },
           {
-            "title": "اكتب العنوان المحفوظ",
-            "why": "دي Memory Write مش Read. بعدها أول Fetch يحصل من عنوان الـHandler.",
+            "title": "اكتب في الـMemory",
+            "why": "دي كتابة مش قراية، فالإشارة CW مش CR.",
             "line": "M[MAR] ← MBR (C12, CW)."
           }
         ],
@@ -2821,8 +2821,8 @@
     ]
   },
   "fp-bias20": {
-    "title": "نفس الـSignificand: إشارة العدد ولا إشارة الأس؟",
-    "ask": "اكتب البت اللي تتغيّر لما علامة العدد تتبدّل، والـExponent Field لما الأس يبقى موجب أو سالب.",
+    "title": "نفس الأرقام، والأس مرة 20 ومرة سالب 20",
+    "ask": "اكتب الـSign وحقل الأس في كل حالة: الرقم موجب أو سالب، والأس 20 أو سالب 20.",
     "givens": [
       [
         "Magnitude",
@@ -2837,28 +2837,28 @@
         "127"
       ]
     ],
-    "first": "افصل قرارين: علامة العدد تختار s؛ الأس الحقيقي يحدد e. الـFraction واحدة في الأربع حالات.",
-    "answer": "For E = +20 use e = 10010011; for E = −20 use e = 01101011. Use s = 0 for positive and 1 for negative. Fraction = 10100010000000000000000 in each case.",
+    "first": "الـSign بتاع الرقم بس، والأس ليه حقل لوحده. فغيّر اللي اتغيّر، وسيب الباقي زي ما هو.",
+    "answer": "E = +20: exponent field 10010011.\nE = −20: exponent field 01101011.\nSign: 0 for a positive number, 1 for a negative number.\nFraction: 10100010000000000000000 in every case.",
     "shared": [
       {
-        "title": "افصل الـFraction",
-        "why": "ما تخزّنش الـ1 اللي شمال العلامة. كمّل البتات يمين بأصفار لحد 23.",
+        "title": "اكتب الـFraction",
+        "why": "خد اللي بعد النقطة من `1.1010001`، وكمّله أصفار لحد 23 bits.",
         "line": "F = 10100010000000000000000."
       }
     ],
     "parts": [
       {
-        "label": "أس حقيقي موجب",
-        "rule": "الـBias بتتضاف للأس حتى لو العدد نفسه سالب.",
+        "label": "الأس 20",
+        "rule": "زوّد 127.",
         "steps": [
           {
-            "title": "احسب الحقل",
-            "why": "147 عشري تتحول لثمان بتات.",
+            "title": "حقل الأس",
+            "why": "147 بالـBinary هي 10010011.",
             "tex": "e=20+127=147"
           },
           {
-            "title": "اختار الإشارة",
-            "why": "مع +Number البت الأول صفر، ومع −Number البت الأول واحد. باقي الحقول زي بعض.",
+            "title": "الـSign",
+            "why": "رقم موجب يبقى 0، ورقم سالب يبقى 1. والباقي مش بيتغيّر.",
             "line": "Positive: 0 | 10010011 | F. Negative: 1 | 10010011 | F."
           }
         ],
@@ -2866,28 +2866,29 @@
         "timeline": ""
       },
       {
-        "label": "أس حقيقي سالب",
-        "rule": "سالب 20 معناه مقياس صغير، مش لازم يبقى الـSign Bit واحد.",
+        "label": "الأس سالب 20",
+        "rule": "برضه زوّد 127.",
         "steps": [
           {
-            "title": "احسب الحقل",
-            "why": "اطرح 20 من 127؛ ما تستعملش Two’s complement.",
+            "title": "حقل الأس",
+            "why": "107 بالـBinary هي 01101011.",
             "tex": "e=-20+127=107"
           },
           {
-            "title": "اختار علامة العدد مستقلة",
-            "why": "نفس حقل الأس للموجب والسالب عند نفس E.",
+            "title": "الـSign",
+            "why": "حسب إشارة الرقم، مش إشارة الأس.",
             "line": "Positive: 0 | 01101011 | F. Negative: 1 | 01101011 | F."
           }
         ],
         "finish": "",
         "timeline": ""
       }
-    ]
+    ],
+    "commonTitle": "الـFraction واحدة في كل الحالات"
   },
   "fp-encode-7125": {
-    "title": "فاينل يناير 2025: حوّل 0111.001 إلى Binary32",
-    "ask": "اطلع الثلاث حقول، واكتب الـ32 Bits بالترتيب.",
+    "title": "فاينل يناير 2025: حوّل `0111.001` لـIEEE 754",
+    "ask": "اكتب الـ32 bits بالترتيب: Sign، وبعده Exponent، وبعده Fraction.",
     "givens": [
       [
         "Input",
@@ -2902,27 +2903,27 @@
         "1 | 8 | 23"
       ]
     ],
-    "first": "العدد معطى Binary أصلًا، فمانضيّعش وقت في تحويل من عشري. المطلوب تغيير مكان النقطة ثم تخزين الأس.",
-    "answer": "0 | 10000001 | 11001000000000000000000 = 0x40E40000. The represented value is exactly 7.125.",
+    "first": "الرقم جاهز Binary، فابدأ من تحريك النقطة على طول. وبعدها زوّد 127 على الأس، واكتب اللي بعد النقطة.",
+    "answer": "0 | 10000001 | 11001000000000000000000\nHex: 0x40E40000. The value is exactly 7.125.",
     "shared": [],
     "parts": [
       {
-        "label": "الترميز",
+        "label": "الحل",
         "rule": "",
         "steps": [
           {
-            "title": "طبّع العدد",
-            "why": "حرّك النقطة خانتين شمال عشان يبقى قبلها واحد بس. العدد موجب.",
+            "title": "حرّك النقطة",
+            "why": "اتحركت خانتين شمال، يبقى الأس 2. والرقم موجب، يبقى الـSign بـ0.",
             "line": "0111.001₂ = 1.11001₂ × 2²; s = 0."
           },
           {
-            "title": "احسب الأس المخزّن",
-            "why": "استخدم Bias 127؛ 129 في ثماني بتات هو 10000001.",
+            "title": "زوّد 127 على الأس",
+            "why": "129 بالـBinary هي 10000001.",
             "tex": "e=2+127=129"
           },
           {
-            "title": "انسخ الجزء بعد النقطة",
-            "why": "خد 11001 بس وكمّل أصفار لحد 23. الواحد قبل العلامة ضمني.",
+            "title": "اكتب الـFraction",
+            "why": "اللي بعد النقطة 11001، وكمّله أصفار لحد 23 bits.",
             "line": "F = 11001000000000000000000."
           }
         ],
@@ -2932,8 +2933,8 @@
     ]
   },
   "fp-decode-finals": {
-    "title": "فكّ النمط: أس مخزّن، أس حقيقي، ثم العدد",
-    "ask": "حل كل ورقة ببتاتها. ماتخلطش Fraction من سنة مع Exponent من سنة تانية.",
+    "title": "فاينل 2024 وفاينل 2025: من الـBits للرقم",
+    "ask": "لكل رقم احسب الأس، وقيمة الـSignificand، والقيمة كلها.",
     "givens": [
       [
         "January 2024 · Q57–59",
@@ -2944,27 +2945,27 @@
         "0 | 00110011 | 00100000000000000000000"
       ]
     ],
-    "first": "الاتنين Normal لأن حقل الأس مش كله صفر ولا كله واحد. في كل حالة: اقرا e كـUnsigned، اطرح 127، وبعدها رجّع الـHidden 1.",
-    "answer": "January 2024: E = 19, significand = 1.625, value = 1.625 × 2¹⁹. January 2025: E = −76, significand = 1.125, value = 1.125 × 2⁻⁷⁶.",
+    "first": "قسّم الـBits: 1، وبعدها 8، وبعدها 23. الأس اطرح منه 127. والـSignificand حط قبلها 1.",
+    "answer": "January 2024: exponent = 19, significand = 1.625, value = 1.625 × 2¹⁹.\nJanuary 2025: exponent = −76, significand = 1.125, value = 1.125 × 2⁻⁷⁶.",
     "shared": [],
     "parts": [
       {
-        "label": "ورقة يناير 2024",
-        "rule": "أول 1 في حقل الأس وهي 128 جزء من قيمة e الموجبة، مش بت إشارة.",
+        "label": "فاينل يناير 2024",
+        "rule": "حقل الأس `10010010`، والـFraction بتبدأ بـ`101`.",
         "steps": [
           {
-            "title": "فك حقل الأس",
-            "why": "10010010 تساوي 146. اطرح الـBias عشان تجيب الأس الحقيقي.",
+            "title": "الأس",
+            "why": "`10010010` هي 146. اطرح منها 127.",
             "tex": "E=146-127=19"
           },
           {
-            "title": "فك الـSignificand",
-            "why": "بعد النقطة .101 يعني نصف وثمن. ابدأ بواحد لأن القيمة Normal.",
+            "title": "الـSignificand",
+            "why": "الخانات بعد النقطة نص، وربع، وتُمن. عندنا 1 في النص و1 في التُمن، وزوّد الـ1 اللي قبل النقطة.",
             "tex": "S=1+\\frac{1}{2}+\\frac{1}{8}=1.625"
           },
           {
-            "title": "ركّب القيمة",
-            "why": "الـSign صفر فالإشارة موجبة.",
+            "title": "القيمة",
+            "why": "الـSign بـ0، يبقى موجب. اضرب الـSignificand في 2 أس الأس.",
             "tex": "x=1.625\\times2^{19}"
           }
         ],
@@ -2972,22 +2973,22 @@
         "timeline": ""
       },
       {
-        "label": "ورقة يناير 2025",
-        "rule": "العدد نفسه لسه موجب؛ الحقل الأقل من الـBias هو اللي هيخلّي الأس الحقيقي سالب.",
+        "label": "فاينل يناير 2025",
+        "rule": "حقل الأس `00110011`، والـFraction بتبدأ بـ`001`.",
         "steps": [
           {
-            "title": "فك الأس",
-            "why": "00110011 تساوي 51 بالـDecimal.",
+            "title": "الأس",
+            "why": "`00110011` هي 51. اطرح منها 127، هيطلع سالب.",
             "tex": "E=51-127=-76"
           },
           {
-            "title": "فك الـSignificand",
-            "why": "بعد النقطة .001 يعني ثمن بس. ضيف الواحد الضمني.",
+            "title": "الـSignificand",
+            "why": "عندنا 1 في خانة التُمن بس، وزوّد الـ1 اللي قبل النقطة.",
             "tex": "S=1+\\frac{1}{8}=1.125"
           },
           {
-            "title": "ركّب القيمة",
-            "why": "ده عدد موجب صغير، مش عدد سالب.",
+            "title": "القيمة",
+            "why": "الـSign بـ0، يبقى الرقم موجب. والأس السالب معناه إنه صغير بس.",
             "tex": "x=1.125\\times2^{-76}"
           }
         ],
@@ -2997,8 +2998,8 @@
     ]
   },
   "fp-bounds": {
-    "title": "حدود المدى والصفر: أي نموذج السؤال يقصده؟",
-    "ask": "حدد حدود الـNormal في كل نموذج، وافصل أصغر موجب طبيعي عن أصغر موجب غير صفري في IEEE.",
+    "title": "أكبر وأصغر رقم: النموذج البسيط وIEEE",
+    "ask": "احسب أصغر وأكبر رقم موجب في النموذجين، ووضّح الصفر بيتكتب إزاي.",
     "givens": [
       [
         "Sign",
@@ -3013,22 +3014,22 @@
         "23 bits"
       ]
     ],
-    "first": "حجم الحقول واحد لكن أكواد الأس المتاحة للـNormals مش واحدة. ده سبب اختلاف اختر القديمة.",
-    "answer": "Illustrative normal-only: 2⁻¹²⁷ to (2−2⁻²³)×2¹²⁸; no zero pattern. IEEE binary32 normals: 2⁻¹²⁶ to (2−2⁻²³)×2¹²⁷; smallest positive subnormal: 2⁻¹⁴⁹; zero has its own encoding.",
+    "first": "الحقول واحدة في الاتنين، بس IEEE حجزت أول أس وآخر أس.\nلو السؤال قال **typical** استخدم النموذج البسيط. ولو قال **IEEE 754** استخدم التاني.",
+    "answer": "Typical format: 2⁻¹²⁷ to (2 − 2⁻²³) × 2¹²⁸. Zero cannot be represented.\nIEEE binary32 normal numbers: 2⁻¹²⁶ to (2 − 2⁻²³) × 2¹²⁷, with exponents from −126 to +127.\nSmallest positive subnormal: 2⁻¹⁴⁹.\nZero in IEEE: the exponent and the fraction are all 0.",
     "shared": [],
     "parts": [
       {
-        "label": "Typical normal-only format",
-        "rule": "استخدم كل أكواد الأس من 0 لـ255 لأعداد طبيعية، زي مثال بداية الفصل.",
+        "label": "النموذج البسيط (typical)",
+        "rule": "كل الأسس متاحة، من 0 لحد 255.",
         "steps": [
           {
-            "title": "هات أقل وأعلى أس",
-            "why": "اطرح 127 من الطرفين.",
+            "title": "أصغر وأكبر أس",
+            "why": "اطرح 127 من 0، واطرحها من 255.",
             "line": "Emin = −127; Emax = +128."
           },
           {
-            "title": "ركّب الطرفين",
-            "why": "أقل Significand طبيعية واحد، وأكبرها أقل من اتنين بمقدار أصغر خطوة للـFraction.",
+            "title": "أصغر وأكبر رقم",
+            "why": "الأصغر هو 1.0 مع أصغر أس. والأكبر كل اللي بعد النقطة 1، مع أكبر أس.",
             "tex": "x_{min}=2^{-127};\\quad x_{max}=(2-2^{-23})\\times2^{128}"
           }
         ],
@@ -3036,22 +3037,22 @@
         "timeline": ""
       },
       {
-        "label": "IEEE binary32",
-        "rule": "e=0 وe=255 محجوزين. ابدأ بالـNormals، وبعدها بص على حالة الـSubnormal.",
+        "label": "IEEE 754",
+        "rule": "المتاح من 1 لحد 254 بس.",
         "steps": [
           {
-            "title": "احسب طرفي المجال الطبيعي",
-            "why": "آخر حقل طبيعي هو 254 مش 255، وأول واحد 1 مش صفر.",
+            "title": "أصغر وأكبر رقم عادي",
+            "why": "أصغر أس هو 1 ناقص 127، وأكبر أس هو 254 ناقص 127.",
             "tex": "x_{min}=2^{-126};\\quad x_{max}=(2-2^{-23})\\times2^{127}"
           },
           {
-            "title": "احسب أصغر Subnormal",
-            "why": "اختر أقل Fraction غير صفرية مع Leading Zero وأس فعال −126.",
+            "title": "أصغر Subnormal",
+            "why": "آخر Bit بس بـ1، والأس سالب 126.",
             "tex": "2^{-23}\\times2^{-126}=2^{-149}"
           },
           {
-            "title": "افحص الصفر منفصل",
-            "why": "لو الأس والـFraction أصفار، يبقى Zero بالعلامة المناسبة. مفيش Hidden 1 هنا.",
+            "title": "الصفر",
+            "why": "الأس والـFraction كلهم أصفار. والـSign بيقول موجب ولا سالب.",
             "line": "Positive zero: 0x00000000. Negative zero: 0x80000000."
           }
         ],
@@ -3059,11 +3060,11 @@
         "timeline": ""
       }
     ],
-    "caution": "بعض الاختيارات القديمة بتخلط كلمة typical بحدود IEEE. اكتب فرض النموذج بدل اعتماد علامة مكتوبة بالقلم كأنها نموذج رسمي."
+    "caution": "أسئلة الفاينل القديم بتبدّل بين النموذجين. دوّر على كلمة typical أو IEEE قبل ما تختار."
   },
   "fp-263": {
-    "title": "263.3: نطبّع وبعدين نحدد الـFraction المطلوبة",
-    "ask": "فرّق بين الـSignificand الكاملة وبين الـ23 Bits اللي بتتكتب فعلًا.",
+    "title": "فاينل 2022 و2023: الرقم 263.3",
+    "ask": "اكتب الرقم في الـNormalized Form، وبعدها الـ23 bits بتوع الـFraction.",
     "givens": [
       [
         "Integer part",
@@ -3078,27 +3079,27 @@
         "Round to nearest, ties to even for the binary32 check"
       ]
     ],
-    "first": "السؤال القديم ممكن يكتب significand وهو عارض اختيارات كلها Trailing Fraction Bits. وضّح في الإجابة أنهي واحد بتكتبه.",
-    "answer": "Normalized value begins 1.0000011101001100110011…₂ × 2⁸. Rounded binary32: 0 | 10000111 | 00000111010011001100110 (0x4383A666).",
+    "first": "الرقم جاهز Binary. حرّك النقطة لحد ما يفضل قبلها 1، وبعدها نفس خطوات 9.5.\nولو الاختيارات كلها 23 bits، يبقى عايز اللي بعد النقطة بس.",
+    "answer": "Normalized form: 1.0000011101001100110011…₂ × 2⁸.\nBinary32: 0 | 10000111 | 00000111010011001100110 (0x4383A666).",
     "shared": [],
     "parts": [
       {
-        "label": "الترميز",
+        "label": "الحل",
         "rule": "",
         "steps": [
           {
-            "title": "حدد مكان أول واحد",
-            "why": "في 100000111.010011… حرّك النقطة 8 خانات شمال. الأس الحقيقي 8.",
+            "title": "حرّك النقطة",
+            "why": "اتحركت 8 خانات شمال، يبقى الأس 8.",
             "line": "1.0000011101001100110011…₂ × 2⁸."
           },
           {
-            "title": "اكتب الأس",
-            "why": "أضف الـBias واكتب الناتج في ثماني Bits.",
+            "title": "زوّد 127 على الأس",
+            "why": "135 بالـBinary هي 10000111.",
             "tex": "e=8+127=135"
           },
           {
-            "title": "خد البتات بعد الواحد",
-            "why": "الـFraction الأصلية متكررة؛ binary32 يحتفظ بـ23 بت ويقرّب. الإشارة صفر.",
+            "title": "اكتب الـFraction",
+            "why": "خد أول 23 bits بعد النقطة. والـ0.3 بتتكرر ومش بتخلص، فبنقرّب آخر خانة.",
             "line": "s = 0; e = 10000111; F = 00000111010011001100110."
           }
         ],
@@ -3108,8 +3109,8 @@
     ]
   },
   "fp-align": {
-    "title": "123 + 4.56: ليه نحرك الأصغر؟",
-    "ask": "اكتب العددين بنفس الأس قبل ما تجمع الخانات.",
+    "title": "جمع 123 و4.56: وحّد الأس الأول",
+    "ask": "اجمع الرقمين بعد ما تخلّي الأس بتاعهم واحد.",
     "givens": [
       [
         "Operand X",
@@ -3124,27 +3125,27 @@
         "Sufficient precision for this exact example"
       ]
     ],
-    "first": "لو جمعت 123 و456 مباشرة هتبقى جمعت خانات بأوزان مختلفة. خليك على الأس الأكبر صفر.",
-    "answer": "After alignment, (123 + 4.56) × 10⁰ = 127.56. The aligned value of Y did not change.",
+    "first": "مينفعش تجمع 123 و456 على طول، لأن كل واحد ليه أس. حرّك الأصغر لحد ما الأسين يتساووا.",
+    "answer": "(123 × 10⁰) + (4.56 × 10⁰) = 127.56 × 10⁰ = 127.56",
     "shared": [],
     "parts": [
       {
-        "label": "المحاذاة ثم الجمع",
+        "label": "الحل",
         "rule": "",
         "steps": [
           {
-            "title": "قارن الأسين",
-            "why": "الفرق بين صفر وسالب اتنين خانتين عشريتين.",
+            "title": "الفرق بين الأسين",
+            "why": "واحد 0 والتاني سالب 2، يبقى الفرق خانتين.",
             "tex": "0-(-2)=2"
           },
           {
-            "title": "حرّك Significand الأصغر يمين",
-            "why": "ارفع أس Y لصفر وفي المقابل اقسم الـSignificand على 100.",
+            "title": "حرّك الأصغر",
+            "why": "حرّك 456 خانتين يمين، وزوّد أسّه 2.",
             "tex": "456\\times10^{-2}=4.56\\times10^{0}"
           },
           {
-            "title": "اجمع بنفس الأس",
-            "why": "دلوقتي الآحاد مع الآحاد والكسور مع الكسور.",
+            "title": "اجمع",
+            "why": "دلوقتي الأس واحد، فاجمع عادي.",
             "tex": "(123+4.56)\\times10^{0}=127.56"
           }
         ],
@@ -3154,8 +3155,8 @@
     ]
   },
   "fp-doctor-95": {
-    "title": "سؤال الدكتور: إزاي طلعنا بتات 9.5؟",
-    "ask": "اكتب الـ32 Bits بالترتيب Sign ثم biased exponent ثم stored fraction.",
+    "title": "مسألة الدكتور: حوّل 9.5 لـIEEE 754",
+    "ask": "اكتب الـ32 bits بالترتيب: Sign، وبعده Exponent، وبعده Fraction.",
     "givens": [
       [
         "Value",
@@ -3170,32 +3171,32 @@
         "1 | 8 | 23"
       ]
     ],
-    "first": "كلمة Represent معناها المطلوب Bit Pattern، مش تقرّب الرقم ولا تكتب قيمته في Decimal مرة تانية.",
-    "answer": "0 10000010 00110000000000000000000. Hex check: 0x41180000.",
+    "first": "أربع خطوات بالترتيب: حوّله Binary، وحرّك النقطة، وزوّد 127 على الأس، واكتب اللي بعد النقطة.",
+    "answer": "0 10000010 00110000000000000000000\nHex check: 0x41180000.",
     "shared": [],
     "parts": [
       {
-        "label": "من القيمة للحقول",
+        "label": "الحل",
         "rule": "",
         "steps": [
           {
-            "title": "حوّل الجزء الصحيح والجزء الكسري",
-            "why": "9 فيها 8 و1، فتبقى 1001. والنص هو أول خانة بعد النقطة في الثنائي.",
+            "title": "حوّله Binary",
+            "why": "9 هي 1001، و0.5 هي أول خانة بعد النقطة.",
             "tex": "9.5_{10}=1001.1_{2}"
           },
           {
-            "title": "اكتب الإشارة وطبّع العدد",
-            "why": "العدد موجب فـs=0. حرّك النقطة ثلاث خانات ناحية الشمال واحتفظ بعدد النقلات كأس حقيقي.",
+            "title": "حرّك النقطة",
+            "why": "سيب قبلها 1 بس. اتحركت 3 خانات شمال، يبقى الأس 3. والرقم موجب، يبقى الـSign بـ0.",
             "tex": "1001.1_{2}=1.0011_{2}\\times2^{3}"
           },
           {
-            "title": "أضف الـBias للأس الحقيقي",
-            "why": "المطلوب e المخزّن مش E. الـ130 في ثماني Bits تساوي 10000010.",
+            "title": "زوّد 127 على الأس",
+            "why": "130 بالـBinary هي 10000010.",
             "tex": "e=3+127=130"
           },
           {
-            "title": "اكتب الـFraction واجمع الحقول",
-            "why": "الواحد اللي قبل النقطة ضمني؛ خزّن 0011 فقط ثم أضف 19 صفر عشان يبقى الحقل 23 بت. دي الإجابة المنقولة عن الدكتور ومطابقة للحساب.",
+            "title": "اكتب الـFraction",
+            "why": "خد اللي بعد النقطة وهو 0011، وكمّله أصفار لحد 23 bits. والـ1 اللي قبل النقطة مش بيتكتب.",
             "line": "s = 0 | e = 10000010 | F = 00110000000000000000000."
           }
         ],
@@ -3205,8 +3206,8 @@
     ]
   },
   "external-cache-a": {
-    "title": "بنك طارق نجم · ورقة A: من نص السؤال لحقول العنوان",
-    "ask": "احسب عرض العنوان والإزاحة والخطوط، وبعدها قسّم نفس العنوان حسب طريقة الـMapping.",
+    "title": "تدريب خارجي A: من الأحجام لقيم الحقول",
+    "ask": "احسب طول العنوان والـOffset وعدد الـLines. وبعدها قسّم العنوان المعطى بكل طريقة.",
     "givens": [
       [
         "Address space",
@@ -3225,38 +3226,38 @@
         "1A2B3CH"
       ]
     ],
-    "first": "نبدأ من الكلمتين byte-addressable وbinary units: كل عنوان لبايت واحد، وK وM قوى للاتنين. استخرج عدد الخطوط مرة واحدة قبل فصل الحالات.",
-    "answer": "24 address bits; 4 offset bits; 4,096 lines. In every mapping the byte offset is CH.",
+    "first": "احسب الأحجام مرة واحدة. وبعدها في كل طريقة: اعرف عدد الـSets، وطلّع منه الـIndex، وقص العنوان من اليمين.",
+    "answer": "24 address bits; 4 offset bits; 4,096 lines.\nThe offset value is CH in every method.",
     "shared": [
       {
-        "title": "عرض عنوان الذاكرة",
-        "why": "16 MiB يعني 2 أس 24 بايت. كل بايت له عنوان مستقل.",
+        "title": "طول العنوان",
+        "why": "16 MB هي 2 أس 24، وكل Byte ليها عنوان.",
         "tex": "A=24\\ \\mathrm{bits}"
       },
       {
-        "title": "احسب الخطوط والإزاحة",
-        "why": "اقسم سعة الكاش على حجم الخط. الإزاحة تختار بايت داخل نفس البلوك.",
+        "title": "عدد الـLines والـOffset",
+        "why": "اقسم حجم الـCache على حجم الـBlock. والـBlock 16 bytes، يعني 2 أس 4.",
         "tex": "L=\\frac{65536}{16}=4096;\\quad O=4"
       }
     ],
     "parts": [
       {
         "label": "Direct",
-        "rule": "كل بلوك له خط واحد بعينه.",
+        "rule": "كل Line لوحدها، فعدد الـSets هو عدد الـLines.",
         "steps": [
           {
-            "title": "اقرا عرض الحقول",
-            "why": "اقسم عدد الخطوط على Ways عشان تعرف عدد المجموعات. ما تخصّصش بتات مستقلة للـWay.",
+            "title": "عرض كل حقل",
+            "why": "الـIndex من عدد الـSets، والباقي من العنوان هو الـTag.",
             "line": "Sets 4096; T/I/O widths: 8/12/4 bits."
           },
           {
-            "title": "قصّ العنوان من اليمين",
-            "why": "ابدأ بالـOffset، بعده الـIndex لو موجود، والباقي Tag. الجدول بيميز عرض الحقل عن قيمته.",
+            "title": "القيم بالـHex",
+            "why": "قص العنوان من اليمين: الـOffset، وبعده الـIndex، والباقي Tag.",
             "line": "Tag 1AH; index 2B3H; offset CH."
           },
           {
-            "title": "راجع البتات",
-            "why": "اجمع الحقول جنب بعض من غير ما تحذف الأصفار البادئة جوّه كل حقل.",
+            "title": "القيم بالـBinary",
+            "why": "نفس الحقول مكتوبة bits. متشيلش الأصفار اللي في أول كل حقل.",
             "line": "00011010 | 001010110011 | 1100"
           }
         ],
@@ -3265,21 +3266,21 @@
       },
       {
         "label": "Fully associative",
-        "rule": "كل الخطوط مرشحة، فمفيش Index.",
+        "rule": "أي Line تنفع، فمفيش Index.",
         "steps": [
           {
-            "title": "اقرا عرض الحقول",
-            "why": "اقسم عدد الخطوط على Ways عشان تعرف عدد المجموعات. ما تخصّصش بتات مستقلة للـWay.",
+            "title": "عرض كل حقل",
+            "why": "الـIndex من عدد الـSets، والباقي من العنوان هو الـTag.",
             "line": "Sets 1; T/I/O widths: 20/0/4 bits."
           },
           {
-            "title": "قصّ العنوان من اليمين",
-            "why": "ابدأ بالـOffset، بعده الـIndex لو موجود، والباقي Tag. الجدول بيميز عرض الحقل عن قيمته.",
+            "title": "القيم بالـHex",
+            "why": "قص العنوان من اليمين: الـOffset، وبعده الـIndex، والباقي Tag.",
             "line": "Tag 1A2B3H; no index; offset CH."
           },
           {
-            "title": "راجع البتات",
-            "why": "اجمع الحقول جنب بعض من غير ما تحذف الأصفار البادئة جوّه كل حقل.",
+            "title": "القيم بالـBinary",
+            "why": "نفس الحقول مكتوبة bits. متشيلش الأصفار اللي في أول كل حقل.",
             "line": "00011010001010110011 | — | 1100"
           }
         ],
@@ -3288,21 +3289,21 @@
       },
       {
         "label": "Four-way",
-        "rule": "أربع خطوط في كل Set.",
+        "rule": "اقسم عدد الـLines على 4.",
         "steps": [
           {
-            "title": "اقرا عرض الحقول",
-            "why": "اقسم عدد الخطوط على Ways عشان تعرف عدد المجموعات. ما تخصّصش بتات مستقلة للـWay.",
+            "title": "عرض كل حقل",
+            "why": "الـIndex من عدد الـSets، والباقي من العنوان هو الـTag.",
             "line": "Sets 1024; T/I/O widths: 10/10/4 bits."
           },
           {
-            "title": "قصّ العنوان من اليمين",
-            "why": "ابدأ بالـOffset، بعده الـIndex لو موجود، والباقي Tag. الجدول بيميز عرض الحقل عن قيمته.",
+            "title": "القيم بالـHex",
+            "why": "قص العنوان من اليمين: الـOffset، وبعده الـIndex، والباقي Tag.",
             "line": "Tag 68H; index 2B3H; offset CH."
           },
           {
-            "title": "راجع البتات",
-            "why": "اجمع الحقول جنب بعض من غير ما تحذف الأصفار البادئة جوّه كل حقل.",
+            "title": "القيم بالـBinary",
+            "why": "نفس الحقول مكتوبة bits. متشيلش الأصفار اللي في أول كل حقل.",
             "line": "0001101000 | 1010110011 | 1100"
           }
         ],
@@ -3311,21 +3312,21 @@
       },
       {
         "label": "Two-way",
-        "rule": "خطين في كل Set.",
+        "rule": "اقسم عدد الـLines على 2.",
         "steps": [
           {
-            "title": "اقرا عرض الحقول",
-            "why": "اقسم عدد الخطوط على Ways عشان تعرف عدد المجموعات. ما تخصّصش بتات مستقلة للـWay.",
+            "title": "عرض كل حقل",
+            "why": "الـIndex من عدد الـSets، والباقي من العنوان هو الـTag.",
             "line": "Sets 2048; T/I/O widths: 9/11/4 bits."
           },
           {
-            "title": "قصّ العنوان من اليمين",
-            "why": "ابدأ بالـOffset، بعده الـIndex لو موجود، والباقي Tag. الجدول بيميز عرض الحقل عن قيمته.",
+            "title": "القيم بالـHex",
+            "why": "قص العنوان من اليمين: الـOffset، وبعده الـIndex، والباقي Tag.",
             "line": "Tag 34H; index 2B3H; offset CH."
           },
           {
-            "title": "راجع البتات",
-            "why": "اجمع الحقول جنب بعض من غير ما تحذف الأصفار البادئة جوّه كل حقل.",
+            "title": "القيم بالـBinary",
+            "why": "نفس الحقول مكتوبة bits. متشيلش الأصفار اللي في أول كل حقل.",
             "line": "000110100 | 01010110011 | 1100"
           }
         ],
@@ -3333,7 +3334,7 @@
         "timeline": ""
       }
     ],
-    "commonTitle": "استخرج اللي مش هيتغير بين الحالات",
+    "commonTitle": "الحسابات اللي مش بتتغيّر",
     "tables": [
       {
         "title": "Final fields · hex values",
@@ -3378,8 +3379,8 @@
     ]
   },
   "external-cache-b": {
-    "title": "بنك طارق نجم · ورقة B: من نص السؤال لحقول العنوان",
-    "ask": "احسب عرض العنوان والإزاحة والخطوط، وبعدها قسّم نفس العنوان حسب طريقة الـMapping.",
+    "title": "تدريب خارجي B: من الأحجام لقيم الحقول",
+    "ask": "احسب طول العنوان والـOffset وعدد الـLines. وبعدها قسّم العنوان المعطى بكل طريقة.",
     "givens": [
       [
         "Address space",
@@ -3398,38 +3399,38 @@
         "5D7A96H"
       ]
     ],
-    "first": "نبدأ من الكلمتين byte-addressable وbinary units: كل عنوان لبايت واحد، وK وM قوى للاتنين. استخرج عدد الخطوط مرة واحدة قبل فصل الحالات.",
-    "answer": "24 address bits; 5 offset bits; 4,096 lines. In every mapping the byte offset is 16H.",
+    "first": "نفس طريقة التدريب A بأرقام تانية. احسب الأحجام، وبعدها عدد الـSets لكل طريقة، وقص العنوان من اليمين.",
+    "answer": "24 address bits; 5 offset bits; 4,096 lines.\nThe offset value is 16H in every method.",
     "shared": [
       {
-        "title": "عرض عنوان الذاكرة",
-        "why": "16 MiB يعني 2 أس 24 بايت. كل بايت له عنوان مستقل.",
+        "title": "طول العنوان",
+        "why": "16 MB هي 2 أس 24، وكل Byte ليها عنوان.",
         "tex": "A=24\\ \\mathrm{bits}"
       },
       {
-        "title": "احسب الخطوط والإزاحة",
-        "why": "اقسم سعة الكاش على حجم الخط. الإزاحة تختار بايت داخل نفس البلوك.",
+        "title": "عدد الـLines والـOffset",
+        "why": "اقسم حجم الـCache على حجم الـBlock. والـBlock 32 bytes، يعني 2 أس 5.",
         "tex": "L=\\frac{131072}{32}=4096;\\quad O=5"
       }
     ],
     "parts": [
       {
         "label": "Direct",
-        "rule": "كل بلوك له خط واحد بعينه.",
+        "rule": "كل Line لوحدها، فعدد الـSets هو عدد الـLines.",
         "steps": [
           {
-            "title": "اقرا عرض الحقول",
-            "why": "اقسم عدد الخطوط على Ways عشان تعرف عدد المجموعات. ما تخصّصش بتات مستقلة للـWay.",
+            "title": "عرض كل حقل",
+            "why": "الـIndex من عدد الـSets، والباقي من العنوان هو الـTag.",
             "line": "Sets 4096; T/I/O widths: 7/12/5 bits."
           },
           {
-            "title": "قصّ العنوان من اليمين",
-            "why": "ابدأ بالـOffset، بعده الـIndex لو موجود، والباقي Tag. الجدول بيميز عرض الحقل عن قيمته.",
+            "title": "القيم بالـHex",
+            "why": "قص العنوان من اليمين: الـOffset، وبعده الـIndex، والباقي Tag.",
             "line": "Tag 2EH; index BD4H; offset 16H."
           },
           {
-            "title": "راجع البتات",
-            "why": "اجمع الحقول جنب بعض من غير ما تحذف الأصفار البادئة جوّه كل حقل.",
+            "title": "القيم بالـBinary",
+            "why": "نفس الحقول مكتوبة bits. متشيلش الأصفار اللي في أول كل حقل.",
             "line": "0101110 | 101111010100 | 10110"
           }
         ],
@@ -3438,21 +3439,21 @@
       },
       {
         "label": "Fully associative",
-        "rule": "كل الخطوط مرشحة، فمفيش Index.",
+        "rule": "أي Line تنفع، فمفيش Index.",
         "steps": [
           {
-            "title": "اقرا عرض الحقول",
-            "why": "اقسم عدد الخطوط على Ways عشان تعرف عدد المجموعات. ما تخصّصش بتات مستقلة للـWay.",
+            "title": "عرض كل حقل",
+            "why": "الـIndex من عدد الـSets، والباقي من العنوان هو الـTag.",
             "line": "Sets 1; T/I/O widths: 19/0/5 bits."
           },
           {
-            "title": "قصّ العنوان من اليمين",
-            "why": "ابدأ بالـOffset، بعده الـIndex لو موجود، والباقي Tag. الجدول بيميز عرض الحقل عن قيمته.",
+            "title": "القيم بالـHex",
+            "why": "قص العنوان من اليمين: الـOffset، وبعده الـIndex، والباقي Tag.",
             "line": "Tag 2EBD4H; no index; offset 16H."
           },
           {
-            "title": "راجع البتات",
-            "why": "اجمع الحقول جنب بعض من غير ما تحذف الأصفار البادئة جوّه كل حقل.",
+            "title": "القيم بالـBinary",
+            "why": "نفس الحقول مكتوبة bits. متشيلش الأصفار اللي في أول كل حقل.",
             "line": "0101110101111010100 | — | 10110"
           }
         ],
@@ -3461,21 +3462,21 @@
       },
       {
         "label": "Four-way",
-        "rule": "أربع خطوط في كل Set.",
+        "rule": "اقسم عدد الـLines على 4.",
         "steps": [
           {
-            "title": "اقرا عرض الحقول",
-            "why": "اقسم عدد الخطوط على Ways عشان تعرف عدد المجموعات. ما تخصّصش بتات مستقلة للـWay.",
+            "title": "عرض كل حقل",
+            "why": "الـIndex من عدد الـSets، والباقي من العنوان هو الـTag.",
             "line": "Sets 1024; T/I/O widths: 9/10/5 bits."
           },
           {
-            "title": "قصّ العنوان من اليمين",
-            "why": "ابدأ بالـOffset، بعده الـIndex لو موجود، والباقي Tag. الجدول بيميز عرض الحقل عن قيمته.",
+            "title": "القيم بالـHex",
+            "why": "قص العنوان من اليمين: الـOffset، وبعده الـIndex، والباقي Tag.",
             "line": "Tag BAH; index 3D4H; offset 16H."
           },
           {
-            "title": "راجع البتات",
-            "why": "اجمع الحقول جنب بعض من غير ما تحذف الأصفار البادئة جوّه كل حقل.",
+            "title": "القيم بالـBinary",
+            "why": "نفس الحقول مكتوبة bits. متشيلش الأصفار اللي في أول كل حقل.",
             "line": "010111010 | 1111010100 | 10110"
           }
         ],
@@ -3484,21 +3485,21 @@
       },
       {
         "label": "Two-way",
-        "rule": "خطين في كل Set.",
+        "rule": "اقسم عدد الـLines على 2.",
         "steps": [
           {
-            "title": "اقرا عرض الحقول",
-            "why": "اقسم عدد الخطوط على Ways عشان تعرف عدد المجموعات. ما تخصّصش بتات مستقلة للـWay.",
+            "title": "عرض كل حقل",
+            "why": "الـIndex من عدد الـSets، والباقي من العنوان هو الـTag.",
             "line": "Sets 2048; T/I/O widths: 8/11/5 bits."
           },
           {
-            "title": "قصّ العنوان من اليمين",
-            "why": "ابدأ بالـOffset، بعده الـIndex لو موجود، والباقي Tag. الجدول بيميز عرض الحقل عن قيمته.",
+            "title": "القيم بالـHex",
+            "why": "قص العنوان من اليمين: الـOffset، وبعده الـIndex، والباقي Tag.",
             "line": "Tag 5DH; index 3D4H; offset 16H."
           },
           {
-            "title": "راجع البتات",
-            "why": "اجمع الحقول جنب بعض من غير ما تحذف الأصفار البادئة جوّه كل حقل.",
+            "title": "القيم بالـBinary",
+            "why": "نفس الحقول مكتوبة bits. متشيلش الأصفار اللي في أول كل حقل.",
             "line": "01011101 | 01111010100 | 10110"
           }
         ],
@@ -3506,7 +3507,7 @@
         "timeline": ""
       }
     ],
-    "commonTitle": "استخرج اللي مش هيتغير بين الحالات",
+    "commonTitle": "الحسابات اللي مش بتتغيّر",
     "tables": [
       {
         "title": "Final fields · hex values",
@@ -3552,7 +3553,9 @@
   }
 };
   const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const arabic = value => String(value ?? '').split('\n').filter(Boolean).map(line => `<p dir="rtl" lang="ar" class="arch-ar">${escape(line).replace(/\*\*([^*]+)\*\*/g,'<mark>$1</mark>').replace(/`([^`]+)`/g,'<bdi dir="ltr">$1</bdi>')}</p>`).join('');
+  const rich = value => window.COAVisuals.rich(value);
+  const plain = value => String(value ?? '').replace(/[`*]/g, '');
+  const arabic = value => String(value ?? '').split('\n').filter(Boolean).map(line => `<p dir="rtl" lang="ar" class="arch-ar">${rich(line)}</p>`).join('');
   const src = (base, value) => /^https:\/\//.test(String(value)) ? String(value) : base + String(value).replace(/^(?:\.\.\/){2}/,'');
   const pair = (en,ar) => `<span class="cw-pair"><bdi dir="ltr" lang="en">${escape(en)}</bdi>${ar?`<small class="arch-ar" lang="ar" dir="rtl">${escape(ar)}</small>`:''}</span>`;
   function answerTable(table) {
@@ -3563,7 +3566,7 @@
   }
   function timeline(segments,label) {
     return `<figure class="cw-time" lang="en" dir="ltr"><figcaption>${escape(label)}</figcaption><ol>${segments.map(([who,a,b])=>`<li style="flex-grow:${b-a}"><strong>${who}</strong><span>${a}–${b}</span></li>`).join('')}</ol>
-      <p class="arch-ar" dir="rtl" lang="ar">اقرا من الشمال لليمين. كل فترة بتقول مين أخد الـCPU فعلًا. رجوع نفس الاسم معناه استكمال باقي خدمته؛ الطلب الـPending مش تشغيل.</p></figure>`;
+      <p class="arch-ar" dir="rtl" lang="ar">الخط من الشمال لليمين: مين كان على الـCPU، ومن إمتى لإمتى.</p></figure>`;
   }
   // Render an offline, limited LaTeX vocabulary as native MathML; no CDN or image-based equations.
   function equation(tex) {
@@ -3629,14 +3632,14 @@
     if (which === 'lecture') return timeline([['User',0,10],['Printer',10,15],['Comm.',15,25],['Disk',25,35],['Printer',35,40]],'Lecture timeline · user resumes at 40');
     return '';
   }
-  const caseNames = ['الحالة الأولى','الحالة التانية','الحالة التالتة','الحالة الرابعة'];
+  // One line for each step: what to do on the right, its calculation on the left.
   function stepList(steps) {
     if (!steps?.length) return '';
-    return `<ol class="cw-steps ws-steps">${steps.map((step,index)=>`<li><span class="ws-step-num" aria-hidden="true">${index+1}</span><div>
-      <h6>${escape(step.title)}</h6><div class="ws-step-why"><small>ليه الخطوة دي؟</small>${arabic(step.why)}</div>${equation(step.tex)}${step.line ? `<p class="ws-state" lang="en" dir="ltr">${escape(step.line)}</p>` : ''}
-      </div></li>`).join('')}</ol>`;
+    return `<ol class="cw-steps ws-steps">${steps.map((step,index)=>`<li><span class="ws-step-num" aria-hidden="true">${index+1}</span>
+      <div class="ws-step-text"><h6>${rich(step.title)}</h6>${arabic(step.why)}</div>
+      ${step.tex || step.line ? `<div class="ws-step-result">${equation(step.tex)}${step.line ? `<p class="ws-state" lang="en" dir="ltr">${escape(step.line)}</p>` : ''}</div>` : ''}</li>`).join('')}</ol>`;
   }
-  function article(item, chapter, {base='',local=false,number=''}={}) {
+  function article(item, chapter, {base='',local=false,number='',shown=[]}={}) {
     const p = teaching[item.id];
     if (!p || !chapters.includes(chapter)) return '';
     const originals = item.sources || (sources[item.id]||[]).map(([label,url])=>({label,url}));
@@ -3645,29 +3648,30 @@
     const split = p.parts.length > 1 && p.kind !== 'sequence';
     const inputs = p.inputs || item.inputs;
     const tables = p.tables || item.tables || [];
-    const images = [...(item.figure ? [item.figure] : []), ...window.COAVisuals.refs(item.source,item.given,item.read,item.steps)];
-    const chapterNumber = String(chapter).padStart(2,'0');
+    // A lesson shows a drawing once: with the explanation when it opens the topic, here otherwise.
+    const images = [...(item.figure ? [item.figure] : []), ...window.COAVisuals.refs(item.source,item.given,item.read,item.steps)].filter(number => !shown.includes(number));
     const sourcesHtml = originals.map(s=>`<a href="${escape(src(base,s.url))}" target="_blank" rel="noopener">${escape(s.label)} ↗</a>`).join('');
-    const question = `<section class="ws-question" aria-labelledby="${uid}-question"><header><span class="ws-mark" aria-hidden="true">Q</span><h4 id="${uid}-question">السؤال</h4><small dir="ltr" lang="en">QUESTION</small></header>
+    const question = `<section class="ws-question" aria-labelledby="${uid}-question"><h4 id="${uid}-question">السؤال</h4>
       ${window.COAPapers.question(item.id,base)}
-      <div class="ws-organized"><h5>المعطيات بعد ترتيبها</h5><dl class="ws-data" dir="ltr" lang="en">${p.givens.map(([a,b])=>`<div><dt>${escape(a)}</dt><dd>${escape(b)}</dd></div>`).join('')}</dl>
+      <dl class="ws-data" dir="ltr" lang="en">${p.givens.map(([a,b])=>`<div><dt>${escape(a)}</dt><dd>${escape(b)}</dd></div>`).join('')}</dl>
       ${window.COAPapers.readings[item.id]?.blocks.some(b=>b.table) ? '' : answerTable(inputs)}
-      <p class="ws-ask-ar arch-ar" dir="rtl"><strong>المطلوب باختصار:</strong> ${escape(p.ask)}</p></div></section>`;
-    const orientation = `<section class="ws-method" aria-labelledby="${uid}-method"><h4 id="${uid}-method">${split ? 'قبل الحل: إيه الفرق بين الحالات؟' : 'قبل الحل: الفكرة في سطر'}</h4>
-      ${arabic(p.first)}${split ? `<ul>${p.parts.map((part,i)=>`<li><b>${caseNames[i]} · <bdi dir="auto">${escape(part.label)}</bdi></b><span class="arch-ar">${escape(part.rule)}</span></li>`).join('')}</ul>` : ''}</section>`;
-    const solution = `<section class="ws-solution" aria-labelledby="${uid}-solution"><header><span class="ws-mark" aria-hidden="true">A</span><h4 id="${uid}-solution">الحل</h4><small dir="ltr" lang="en">WORKED SOLUTION</small></header>
-      ${p.shared.length?`<div class="ws-shared"><h5>${escape(p.commonTitle||'المشترك بين الحالات')}</h5>${stepList(p.shared)}</div>`:''}
+      <p class="ws-ask-ar arch-ar" dir="rtl"><strong>المطلوب:</strong> ${rich(p.ask)}</p>
+      ${window.COAPapers.clues(item.id)}</section>`;
+    const orientation = `<section class="ws-method" aria-labelledby="${uid}-method"><h4 id="${uid}-method">طريقة الحل</h4>
+      ${arabic(p.first)}${split ? `<ul>${p.parts.map(part=>`<li><b><bdi dir="auto">${rich(part.label)}</bdi></b><span class="arch-ar">${rich(part.rule)}</span></li>`).join('')}</ul>` : ''}</section>`;
+    const solution = `<section class="ws-solution" aria-labelledby="${uid}-solution"><h4 id="${uid}-solution">الحل</h4>
+      ${p.shared.length?`<div class="ws-shared"><h5>${rich(p.commonTitle||'المشترك بين الحالات')}</h5>${stepList(p.shared)}</div>`:''}
       ${p.parts.map((part,i)=>`<section class="ws-run" ${split?`data-case-number="${i+1}"`:''}>
-        ${split || p.kind==='sequence' ? `<h5 class="ws-run-title">${split?`<small>${caseNames[i]}</small>`:''}<bdi dir="auto">${escape(part.label)}</bdi></h5>`:''}
-        ${stepList(part.steps)}${schedule(part.timeline)}${part.finish?`<p class="ws-run-answer" dir="ltr" lang="en">${escape(part.finish)}</p>`:''}</section>`).join('')}
-      ${p.combine?.length?`<div class="ws-shared ws-combine"><h5>نجمع النتيجة</h5>${stepList(p.combine)}</div>`:''}</section>`;
-    const result = `<section class="rr-case-result cw-result ws-result" aria-labelledby="${uid}-result"><h4 id="${uid}-result">الإجابة اللي تتكتب في الامتحان</h4>
-      ${tables.map(answerTable).join('')}<p class="cw-answer" dir="ltr" lang="en">${escape(p.answer)}</p></section>`;
+        ${split || p.kind==='sequence' ? `<h5 class="ws-run-title"><bdi dir="auto">${rich(part.label)}</bdi></h5>`:''}
+        ${stepList(part.steps)}${schedule(part.timeline)}</section>`).join('')}
+      ${p.combine?.length?`<div class="ws-shared ws-combine"><h5>آخر خطوة</h5>${stepList(p.combine)}</div>`:''}</section>`;
+    const result = `<section class="rr-case-result cw-result ws-result" aria-labelledby="${uid}-result"><h4 id="${uid}-result">الإجابة اللي تتكتب</h4>
+      ${tables.map(answerTable).join('')}<div class="cw-answer" dir="ltr" lang="en">${p.answer.split('\n').map(line=>`<p>${escape(line)}</p>`).join('')}</div></section>`;
     return `<article id="${uid}" class="rr-case cw-case ws-problem" data-case-id="${escape(item.id)}" data-chapter="${chapter}">
-      <header class="cw-case-head ws-title"><div class="ws-idline"><span dir="ltr" lang="en">CH ${chapterNumber}${number?' / '+escape(number):''}</span><small dir="auto">${escape(originals[0]?.label||item.source)}</small></div>
-        <h3>${escape(p.title)}</h3><small dir="ltr" lang="en">${escape(item.title)}</small></header>
+      <header class="cw-case-head ws-title"><h3>${number?`<span class="ws-number">${escape(number)}</span>`:''}${rich(p.title)}</h3>
+        <small dir="ltr" lang="en">${escape(originals[0]?.label||item.source)}</small></header>
       <div class="rr-case-body cw-body">${question}${orientation}${solution}${result}
-      ${p.caution?`<p class="ws-caution arch-ar"><b>خد بالك:</b> ${escape(p.caution)}</p>`:''}
+      ${p.caution?`<p class="ws-caution arch-ar" dir="rtl"><b>خد بالك:</b> ${rich(p.caution)}</p>`:''}
       ${images.length ? `<aside class="ws-source-figure"><h4>الرسم المرتبط بالحل</h4>${window.COAVisuals.many(images,base)}</aside>` : ''}
       <footer class="cw-foot"><span>المصدر</span>${sourcesHtml}
         ${local?`<a href="../../subject.html?id=computer-architecture&amp;tab=problems#p-${escape(item.id)}">افتح في مسائل المادة ←</a>`:
@@ -3702,7 +3706,7 @@
       if(!host.isConnected) return;
       const all = collect();
       const lookup = new Map(all.map(item=>[item.id,item]));
-      const picker = chapters.map(ch=>`<optgroup label="Chapter ${ch} · ${escape(names[ch])}">${families[ch].flatMap(([, , ids])=>ids).map(id=>`<option value="p-${escape(id)}">${escape(teaching[id].title)}</option>`).join('')}</optgroup>`).join('');
+      const picker = chapters.map(ch=>`<optgroup label="Chapter ${ch} · ${escape(names[ch])}">${families[ch].flatMap(([, , ids])=>ids).map(id=>`<option value="p-${escape(id)}">${escape(plain(teaching[id].title))}</option>`).join('')}</optgroup>`).join('');
       host.innerHTML=`<header class="cw-cover ws-cover"><div><small lang="en" dir="ltr">CS221 / WORKED PROBLEMS</small><h2>مسائل المادة</h2>
         <p>${all.length.toLocaleString('ar-EG')} مسألة محلولة في ${chapters.length.toLocaleString('ar-EG')} فصول. السؤال الأول، وبعده الحل كامل من غير تقليب.</p></div>
         <label class="ws-jump" for="ws-problem-jump">روح لمسألة<select id="ws-problem-jump"><option value="">اختار من القائمة</option>${picker}</select></label></header>
@@ -3730,13 +3734,13 @@
       if(host.isConnected)host.innerHTML='<p role="alert">ملف المسائل ما اتحمّلش. افتح التاب تاني أو ارجع لشرح الفصل.</p>';
     }
   }
-  function inChapter(items,ch) {
+  function inChapter(items,ch,shown=[]) {
     const present = new Map(items.map(item => [item.id,item]));
     return (families[ch] || []).map(([en,ar,ids]) => {
       const selected=ids.filter(id=>present.has(id));
       if (!selected.length) return '';
       return `<section class="ws-family"><header><h3>${escape(ar)}</h3><small dir="ltr" lang="en">${escape(en)}</small></header>
-        ${selected.map(id=>article(present.get(id),ch,{base:'../../',local:true})).join('')}</section>`;
+        ${selected.map(id=>article(present.get(id),ch,{base:'../../',local:true,shown})).join('')}</section>`;
     }).join('');
   }
   async function mountDoctor(host) {

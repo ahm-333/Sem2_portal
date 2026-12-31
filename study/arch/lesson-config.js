@@ -4,12 +4,16 @@
 
   const esc = window.PortalUI.escapeHtml;
   const {page, text} = window.KernalStudy;
+  // A short name or formula never breaks over two lines.
+  const english = body => `<bdi dir="ltr" lang="en"${body.length > 22 ? '' : ' class="rd-whole"'}>${body}</bdi>`;
   const inline = text?.createFormatter({
-    term: body => `<bdi dir="ltr" lang="en">${body}</bdi>`,
-    formula: body => `<bdi dir="ltr" lang="en">${body}</bdi>`,
+    term: english,
+    formula: english,
     bold: body => `<mark>${body}</mark>`
   });
-  const format = line => inline(String(line).replace(/\b(M0|JUMP)\+/g, '`$1+`')).replace(
+  const UNITS = /(\d[\d,.]*) (bits?|bytes?|words?|lines?|sets?|ways?|KB|MB|GB|KiB|MiB|GiB|GHz|MHz|ns|ms|μs)\b/gi;
+  const keepUnits = line => line.split('`').map((part, index) => (index % 2 ? part : part.replace(UNITS, '`$1 $2`'))).join('`');
+  const format = line => inline(keepUnits(String(line).replace(/\b(M0|JUMP)\+/g, '`$1+`'))).replace(
     /((?:ال)?شكل\s+(\d+\.\d+))/g,
     (wording, label, number) => window.COAVisuals?.figures?.[number]
       ? `<a class="rr-figure-ref" data-view-figure="${number}" href="${esc(window.COAVisuals.figures[number].source)}">${label}</a>` : wording
@@ -38,7 +42,7 @@
   };
 
 
-  // Decorative marks and study landmarks. The teaching content comes exclusively from the lesson pack.
+  // Small signs for the contents and the controls. The teaching content comes exclusively from the lesson pack.
   const paths = {
     book: '<path d="M3 5.5q5-2 9 .5 4-2.5 9-.5v13q-5-1.5-9 .5-4-2-9-.5zM12 6v13"/>',
     cue: '<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M7 10h6"/>',
@@ -52,34 +56,10 @@
   };
   const glyph = name => `<svg class="rr-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${paths[name]}</svg>`;
   const pad = n => String(n).padStart(2, '0');
-  const stages = [
-    ['read', 'الفهم', 'book'], ['exam', 'فكّ السؤال', 'cue'],
-    ['questions', 'التدريب', 'pen'], ['recall', 'التسميع', 'recall']
-  ];
-
-  function coverArt() {
-    return `<svg class="rr-chip" viewBox="0 0 272 134" fill="none" aria-hidden="true" focusable="false" stroke-linecap="round" stroke-linejoin="round">
-      <g class="rr-traces" stroke="currentColor" stroke-width="1.4">
-        <path d="m15 86 38-19 20 10 25-13M28 107l35-17 17 8 28-14M40 122l32-16 25 12 37-19M5 55l37-18 37 18 24-12M54 21l21-10 37 19M80 13l10-5 34 17M167 44l39-19 32 16 25-12M177 54l31-15 21 10 35-17M176 88l30-15 25 13 27-13M166 100l47 23 30-15"/>
-        <g fill="var(--rr-cover)"><circle cx="15" cy="86" r="3"/><circle cx="28" cy="107" r="3"/><circle cx="40" cy="122" r="3"/><circle cx="5" cy="55" r="3"/><circle cx="54" cy="21" r="3"/><circle cx="80" cy="13" r="2"/><circle cx="263" cy="29" r="3"/><circle cx="264" cy="32" r="2"/><circle cx="258" cy="73" r="3"/><circle cx="243" cy="108" r="3"/></g>
-      </g>
-      <g stroke="var(--rr-wire)" stroke-width="1.6">
-        <path d="m81 78 56-28 57 28v8l-57 29-56-29z" fill="var(--rr-chip-shadow)"/>
-        <path d="m81 78 56-28 57 28-57 29z" fill="var(--rr-chip-mid)"/>
-        <path d="m89 65 48-24 49 24v9l-49 25-48-25z" fill="var(--rr-chip-shadow)"/>
-        <path d="m89 65 48-24 49 24-49 25z" fill="var(--rr-chip-mid)"/>
-        <path d="m93 51 44-22 44 22v10l-44 22-44-22z" fill="var(--rr-chip-shadow)"/>
-        <path d="m93 51 44-22 44 22-44 22z" fill="var(--rr-wire)"/>
-      </g>
-      <g stroke="var(--rr-chip-shadow)" stroke-width="1.5"><path d="m111 51 26-13 26 13-26 13z"/><path d="m125 50 12-6 13 6-13 7z" fill="var(--rr-chip-mid)"/></g>
-      <g stroke="var(--rr-wire)" stroke-width="1.4"><path d="M196 12v7m-3.5-3.5h7M59 60v6m-3-3h6M222 96v8m-4-4h8"/></g>
-    </svg>`;
-  }
-
-  // The English heading stays intact for the exam; Arabic is a separately directed gloss.
+  // The English name stays intact for the exam; its Arabic meaning follows it. Both start where the Arabic text starts.
   function headingPair(english, arabic) {
-    if (!arabic) return esc(english);
-    return `<span class="rr-heading-pair" dir="ltr"><bdi lang="en" dir="ltr">${esc(english)}</bdi>
+    if (!arabic) return `<bdi lang="en" dir="ltr">${esc(english)}</bdi>`;
+    return `<span class="rr-heading-pair"><bdi lang="en" dir="ltr">${esc(english)}</bdi>
       <bdi class="rr-title-ar arch-ar" lang="ar" dir="rtl">${esc(arabic)}</bdi></span>`;
   }
 
@@ -92,7 +72,7 @@
     const guide = lesson.videoCoverage;
     if (!guide?.videos.length) return '';
     return `<details class="rr-video-guide"><summary>فيديوهات الفصل · ${guide.videos.length}</summary>
-      <p>${esc(guide.note)}</p><small>النطاق حسب فهرس الناشر أو عنوان الفيديو. المدة لو مكتوبة هي مدة الفيديو كله، مش توقيت مقطع منه.</small>
+      <p>${format(guide.note)}</p>
       <ul>${guide.videos.map(video => `<li><a href="${esc(video.url)}" target="_blank" rel="noopener noreferrer">
         <bdi dir="ltr">${esc(video.originalTitle || video.title)}</bdi> ↗</a><small dir="ltr" lang="en">${esc(video.scopeLabel)}</small>
         <small>${esc(video.author)} · ${esc(video.language)}${video.duration ? ' · '+esc(video.duration) : ''}</small></li>`).join('')}</ul></details>`;
@@ -112,68 +92,59 @@
       <a href="quiz.html?exam=${esc(q.examId)}&amp;q=${esc(q.id)}">حل نفس السؤال في الامتحان ←</a></article>`).join('')}</details>`;
   }
 
+  // What the doctor told the students about the final exam. It holds for every chapter.
+  const EXAM_NOTE = 'الدكتور قال إن الاختياري عليه 24 درجة، والباقي مقالي بإجابات قصيرة من غير رغي، ومواضيع الامتحان من الأسئلة اللي بعد المحاضرات.';
+
   function chapterIntro(lesson) {
     const opening = lesson.overview;
     if (!opening) return '';
     return `<section class="rr-chapter-intro" aria-labelledby="rr-opening-title">
-      <header><span class="rr-eyebrow" dir="ltr" lang="en">CHAPTER OVERVIEW</span>
-        <h2 id="rr-opening-title" lang="en" dir="ltr">${headingPair(opening.title, opening.arTitle)}</h2></header>
+      <h2 id="rr-opening-title">${headingPair(opening.title, opening.arTitle)}</h2>
       <div class="rr-opening-copy arch-ar">${opening.paragraphs.map(arabicParagraphs).join('')}</div>
       <p class="rr-english-overview" dir="ltr" lang="en">${esc(opening.english)}</p>
-      <footer class="rr-intro-foot"><span class="arch-ar" lang="ar" dir="rtl">${format(lesson.scopeNote)}</span>
-        </footer></section>`;
+      <ul class="rr-intro-foot arch-ar" lang="ar" dir="rtl">
+        <li><b>المطلوب:</b> ${format(lesson.scopeNote)}</li>
+        <li><b>شكل الامتحان:</b> ${format(EXAM_NOTE)}</li>
+      </ul></section>`;
   }
 
   function detailRun(topic, lesson) {
     const run = topic.detailRun;
     if (!run) return '';
+    const shown = [run.figure, topic.leadFigure];
     return `<section class="rr-follow" aria-labelledby="${esc(topic.id)}-follow">
-      <div class="rr-follow-heading"><h3 id="${esc(topic.id)}-follow" dir="ltr" lang="en">${headingPair(run.title, run.arTitle)}</h3>
-        <a href="../../${esc(lesson.pdfPath)}#page=${run.sourceSlide}" target="_blank" rel="noopener" dir="rtl">سلايد <bdi>${run.sourceSlide}</bdi> ↗</a></div>
-      ${window.COAVisuals.card(run.figure)}
+      <header class="rr-follow-heading"><h3 id="${esc(topic.id)}-follow">${headingPair(run.title, run.arTitle)}</h3>
+        <a href="../../${esc(lesson.pdfPath)}#page=${run.sourceSlide}" target="_blank" rel="noopener">سلايد <bdi>${run.sourceSlide}</bdi> ↗</a></header>
+      ${run.figure ? window.COAVisuals.card(run.figure) : ''}
       <ol class="rr-follow-steps">${run.steps.map((step, index) => `<li>
-        <h4 dir="ltr" lang="en"><span class="rr-step-index">${pad(index + 1)}</span>${headingPair(step.heading, step.arHeading)}</h4>
+        <h4><span class="rr-step-index" aria-hidden="true">${index + 1}</span>${headingPair(step.heading, step.arHeading)}</h4>
         <div class="arch-ar" dir="rtl" lang="ar">${arabicParagraphs(step.body)}</div>
-        ${window.COAVisuals.many([...(topic.id === 'interrupts' && index === 1 ? ['3.10'] : []), ...(topic.id === 'interrupts' && index === 2 ? ['3.11'] : []),
-          ...window.COAVisuals.refs(step.body).filter(ref => ref !== run.figure && ref !== topic.leadFigure)])}
-        <p class="rr-en-detail" lang="en" dir="ltr">${esc(step.en)}</p></li>`).join('')}</ol>
-      <p class="rr-follow-rule" dir="ltr" lang="en">${esc(run.english)}</p></section>`;
+        ${window.COAVisuals.many([...(step.figures || []), ...window.COAVisuals.refs(step.body).filter(ref => !shown.includes(ref))])}
+        <p class="rr-en-detail" lang="en" dir="ltr">${esc(step.en)}</p></li>`).join('')}</ol></section>`;
   }
 
   function chapterCover(lesson) {
-    return `<header class="rr-cover" lang="en" dir="ltr">
-      <div class="rr-cover-copy">
-        <div class="rr-cover-kicker"><span class="rr-code">CS221</span><span>CHAPTER ${pad(lesson.chapterId || 1)}</span></div>
-        <h2>${headingPair(lesson.subtitle, lesson.subtitleAr)}</h2>
-        ${lesson.scope ? `<p class="rr-scope">${esc(lesson.scope)}</p>` : ''}
+    return `<header class="rr-cover">
+      <p class="rr-cover-kicker"><span class="rr-code" lang="en" dir="ltr">CS221</span><bdi lang="en" dir="ltr">Chapter ${esc(lesson.chapterId || 1)}</bdi></p>
+      <h2>${headingPair(lesson.subtitle, lesson.subtitleAr)}</h2>
+      <div class="rr-cover-foot">
+        <div class="rr-cover-nav" id="reader-links"></div>
+        ${lesson.problemsId ? '<a class="rr-front-problems" href="#worked-index">مسائل الفصل المحلولة ↓</a>' : ''}
       </div>
-      ${coverArt()}
-      ${lesson.problemsId ? `<a class="rr-front-problems" dir="rtl" href="#worked-index"><strong>مسائل الفصل</strong><span>اقرأ الحل المكتوب ↓</span></a>` : ''}
-      <div class="rr-cover-nav" id="reader-links" dir="rtl"></div>
     </header>`;
   }
 
-  function sectionTitle(number, section, title, arabic) {
-    return `<header class="rr-title" dir="ltr" lang="en">
-      <div class="rr-section-line"><span class="rr-section-number">SECTION ${esc(section)}</span><span class="rr-rule"></span><span>${number}</span></div>
+  function sectionTitle(place, section, title, arabic) {
+    return `<header class="rr-title">
+      <p class="rr-section-line"><span>${esc(place)}</span><bdi lang="en" dir="ltr">${esc(section)}</bdi></p>
       <h2>${headingPair(title, arabic)}</h2>
     </header>`;
   }
 
-  function stageMark(index) {
-    const [, name, icon] = stages[index];
-    const sequence = [1,4,3,2][index];
-    return `<div class="rr-phase" data-phase="${sequence}">
-      <span class="rr-phase-icon">${glyph(icon)}</span><bdi dir="ltr">${pad(sequence)}</bdi><span>${esc(name)}</span>
-    </div>`;
-  }
-
   function nextTopic(lesson, topic) {
-    const n = lesson.topics.indexOf(topic) + 1;
-    const next = lesson.topics[n];
+    const next = lesson.topics[lesson.topics.indexOf(topic) + 1];
     return `<a class="rr-next" href="#${next ? next.id : 'recap'}">
-      <span>${glyph(next ? 'book' : 'stack')}<span>التالي</span></span>
-      <bdi dir="ltr" lang="en">${next ? headingPair(next.title, next.titleAr) : 'Chapter Summary'}</bdi>${glyph('next')}
+      <span>التالي</span>${next ? headingPair(next.title, next.titleAr) : headingPair('Chapter Summary', 'خلاصة الفصل')}${glyph('next')}
     </a>`;
   }
 
@@ -204,22 +175,34 @@
     </details>`;
   }
 
-  function questionsHtml(topic, questions, compact = false) {
-    const count = topic.practice.filter(id => questions.has(id)).length;
+  // The questions of a topic stand below its explanation and again in the quiz at the end of the chapter:
+  // one deck with one set of saved answers, shown in two places.
+  const deckHost = (topic, place) => `<div class="rr-quiz" data-deck="${esc(topic.id)}" data-instance="${place}"
+      role="region" aria-label="${esc(`أسئلة ${topic.title}`)}"></div>`;
+  const deckSize = (topic, questions) => topic.practice.filter(id => questions.has(id)).length;
+
+  function topicPractice(topic, questions) {
+    const count = deckSize(topic, questions);
     if (!count) return '';
-    const host = `<div class="rr-quiz" data-deck="${esc(topic.id)}" data-instance="${compact ? 'recap' : 'lesson'}"
-      role="region" aria-label="${esc(`كويز ${topic.title}`)}"></div>`;
-    if (compact) {
-      return `<details class="arch-more rr-recap-quiz"><summary dir="ltr" lang="en">Topic Quiz · ${count}</summary>${host}</details>`;
-    }
-    return `<section class="arch-assess" id="${topic.id}-questions">
-      ${stageMark(2)}
-      <div class="arch-assess-title"><h3 lang="en" dir="ltr">${headingPair('Exam Questions', topic.titleAr && 'أسئلة الجزء ده')}</h3>
-        <a href="${topicUrl(topic)}">افتح أسئلة الجزء (${count})</a></div>
-      ${host}
+    return `<section class="rd-practice" id="${topic.id}-practice" aria-labelledby="${topic.id}-practice-title">
+      <div class="arch-assess-title"><h3 class="rd-group-name" id="${topic.id}-practice-title">أسئلة الجزء ده</h3>
+        <a href="${topicUrl(topic)}">كلهم في صفحة واحدة (${count})</a></div>
+      ${deckHost(topic, 'topic')}
     </section>`;
   }
 
+  function questionsHtml(topic, questions) {
+    const count = deckSize(topic, questions);
+    if (!count) return '';
+    return `<section class="arch-assess" id="${topic.id}-questions">
+      <div class="arch-assess-title"><h3>${headingPair(topic.title, topic.titleAr)}</h3>
+        <a href="${topicUrl(topic)}">افتح أسئلة الجزء (${count})</a></div>
+      ${deckHost(topic, 'chapter')}
+    </section>`;
+  }
+
+  // Some papers number their questions Q1 and some only 1.
+  const questionNumber = q => `Q${String(q.num).replace(/^Q/i, '')}`;
   const sourceName = q => (q.id.startsWith('plus-') || q.id.startsWith('dr10-')) ? q.source : ({
     doctor: 'Dr. Nabil · Sheet', mid: 'Midterm 2026', review: 'Book review', problem: 'Book problem',
     archive: q.source, external: q.source, textbook: q.source, 'exam-variant': q.source, practice: 'Practice · not a past exam'
@@ -315,7 +298,7 @@
           <span class="rr-score" aria-live="polite">جاوبت ${done} · صح ${correct}</span></div>
         <div class="rr-quiz-track" aria-hidden="true"><span style="width:${100 * done / rows.length}%"></span></div>
         <div class="rr-quiz-face">
-          <div class="rr-quiz-meta"><bdi lang="en" dir="ltr">${esc(sourceName(q))} · Q${esc(q.num)}</bdi><small>${kind}</small></div>
+          <div class="rr-quiz-meta"><bdi lang="en" dir="ltr">${esc(sourceName(q))} · ${esc(questionNumber(q))}</bdi><small>${kind}</small></div>
           ${q.context ? `<p class="arch-context rr-quiz-context" dir="ltr" lang="en">${esc(q.context)}</p>` : ''}
           <h4 class="rr-quiz-prompt" id="${id}-prompt" lang="en" dir="ltr" tabindex="-1">${esc(q.q)}</h4>
           ${q.sourceUrl ? `<a class="rr-source-url" href="${esc(q.externalUrl || ('../../'+q.sourceUrl))}" target="_blank" rel="noopener">المصدر أو موضع الفكرة ↗</a>` : ''}
@@ -336,12 +319,10 @@
       </article>`;
     }
 
-    // A collapsed recap uses the same quiz, cursor and answers as its topic rather than a second attempt.
+    // Both places of a deck show the same question and the same answers.
     function refresh(topicId) {
       for (const host of hosts) {
-        if (topicId && host.dataset.deck !== topicId) continue;
-        if (host.closest('.rr-recap-quiz:not([open])')) continue;
-        draw(host);
+        if (!topicId || host.dataset.deck === topicId) draw(host);
       }
     }
     function turn(host, direction, exact = false) {
@@ -386,7 +367,7 @@
       if (!field) return;
       const host = field.closest('[data-deck]');
       drafts = updateRecord(draftKey, locate(host), field.value);
-      // Keep an already open recap copy up to date without redrawing the active textarea.
+      // Keep the other place of the deck up to date without redrawing the active textarea.
       for (const copy of hosts) {
         if (copy === host || copy.dataset.deck !== host.dataset.deck) continue;
         const other = copy.querySelector('[data-inline-draft]');
@@ -397,11 +378,6 @@
       const jump = event.target.closest('.rr-quiz-jump select');
       if (jump) turn(jump.closest('[data-deck]'), Number(jump.value), true);
     });
-    root.addEventListener('toggle', event => {
-      if (!event.target.matches('.rr-recap-quiz[open]')) return;
-      const host = event.target.querySelector('[data-deck]');
-      if (host) draw(host);
-    }, true);
     root.addEventListener('keydown', event => {
       const host = event.target.closest('[data-deck]');
       if (!host || event.target.closest('input, textarea, select') || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -437,7 +413,7 @@
       drafts = readRecord(draftKey);
       for (const host of hosts) {
         if (host.contains(document.activeElement) && document.activeElement.matches('textarea')) continue;
-        if (!host.closest('.rr-recap-quiz:not([open])')) draw(host);
+        draw(host);
       }
     });
     refresh();
@@ -455,7 +431,7 @@
               <span>Address<b>12 bits</b><small>${index ? '28–39' : '8–19'}</small></span>
             </div>
           </div>`).join('')}</div>
-        <p class="arch-ar" dir="rtl" lang="ar">الأرقام الصغيرة تحت كل حقل بتوضح أماكن البتات، والترقيم بيبدأ من صفر. طول الحقل غير رقم آخر بت فيه.</p>
+        <p class="arch-ar" dir="rtl" lang="ar">الأرقام الصغيرة هي مكان كل Bit، والعد بيبدأ من صفر.</p>
       </figure>`;
     }
     if (figure === 'codes') {
@@ -474,27 +450,11 @@
       <figcaption>${system ? 'Computer' : 'Processor'} · ${system ? 'system level' : 'inside the CPU'}</figcaption>
       <div>${parts.map(name => `<span>${name}</span>`).join('')}</div>
       <strong>${system ? 'System interconnection' : 'CPU interconnection'}</strong>
-      <p class="arch-ar" dir="rtl" lang="ar">${system ? 'ابدأ من الـCPU: عشان يقرا قيمة، يحدد عنوانها وتوصل له من Main Memory عبر الربط. الـI/O هو طريق تبادل القيم مع برّه الجهاز؛ الوحدات الثلاث مع الربط هي الأربعة على مستوى الكمبيوتر.' : 'الـControl Unit تختار العملية وتوقيتها، والـRegisters تمسك المدخلات والنتيجة، والـALU تعمل الحساب أو المنطق. الـCPU Interconnection يربطهم؛ دي مش أربع وحدات الكمبيوتر الخارجي.'}</p>
+      <p class="arch-ar" dir="rtl" lang="ar">${system ? 'تلات أجزاء، والربط بينهم هو الجزء الرابع.' : 'تلات وحدات، والربط بينهم هو الجزء الرابع.'}</p>
     </figure>`;
   }
 
-  // A compact comparison, not a diagram of the provider's full infrastructure stack.
-  function cloudServiceGuide() {
-    const models = [
-      ['IaaS', 'Rent infrastructure', '<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M7 7.5h1m-1 9h1"/>'],
-      ['PaaS', 'Deploy your code', '<path d="m3 9 9-5 9 5-9 5-9-5Zm0 6 9 5 9-5"/>'],
-      ['SaaS', 'Use the app', '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18m-13 5 2 2 5-5"/>']
-    ];
-    return `<figure class="rr-cloud-guide" aria-labelledby="rr-cloud-caption">
-      <figcaption id="rr-cloud-caption" dir="ltr" lang="en">Cloud service models <span>· Your role</span></figcaption>
-      <dl dir="ltr" lang="en">${models.map(([name, role, drawing]) => `
-        <div class="rr-cloud-cell"><dt>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">${drawing}</svg>
-          ${name}</dt><dd>${role}</dd></div>`).join('')}</dl>
-      <p class="arch-ar" lang="ar" dir="rtl">اقرا التلات سطور على إنهم اختيارات: في IaaS بتستأجر بنية وتدير نظامك. في PaaS بتنشر كودك فوق منصة جاهزة. في SaaS بتستخدم الـApp نفسها. الفرق في المسؤولية، مش تلات مراحل ورا بعض.</p>
-    </figure>`;
-  }
-
+  // The figure of the book that belongs to a term.
   const sourceByTerm = {
   "8086 and other organizations": "14.3",
   "Fetch data flow": "14.6",
@@ -502,322 +462,90 @@
   "Interrupt data flow": "14.8",
   "Structural hazard": "14.15",
   "Data hazard": "14.16",
+  "The memory hierarchy": "4.1",
   "Words and blocks": "4.3",
   "Set-associative mapping": "4.13",
-  "Dynamic RAM": "5.2",
   "Packaging, chip select and expansion": "5.4",
   "Execute and instruction-cycle state": "20.3",
-  "The memory hierarchy": "4.2",
+  "A cache hit and a miss": "4.2",
   "Bus ownership and cycle stealing": "7.14",
   "Intel 8237A fly-by example": "7.15"
 };
 
-  const comparisonRows = {
-  "Sequential / direct / random access": [
-    [
-      "Sequential access",
-      "وصول بالترتيب",
-      "بتعدّي على العناصر بالترتيب لحد المطلوب. زي الشريط: مكانك الحالي بيفرق في وقت الوصول.",
-      "Traverse items in sequence; access time depends on the current position."
-    ],
-    [
-      "Direct access",
-      "وصول للمنطقة ثم بحث جوّاها",
-      "العنوان يوصّلك للبلوك أو لمنطقة قريبة منه، وبعدها بتدور محليًا. عشان كده وصول القرص مش بزمن ثابت لكل طلب.",
-      "Jump to the block or its vicinity, then locate the item within it."
-    ],
-    [
-      "Random access",
-      "كل مكان ليه عنوان مستقل",
-      "بتختار المكان بعنوانه من غير ما تعدّي على العناوين اللي قبله. الزمن في النموذج شبه مستقل عن مكان آخر طلب.",
-      "Access an individually addressed location in approximately location-independent time."
-    ]
-  ],
-  "Access time, cycle time and transfer rate": [
-    [
-      "Access time",
-      "زمن الطلب نفسه",
-      "من بداية طلب القراية لحد ما الـData تبقى جاهزة، أو لحد اكتمال الكتابة.",
-      "Delay to complete a read or write operation."
-    ],
-    [
-      "Cycle time",
-      "زمن دورة الذاكرة",
-      "يشمل زمن الوصول وأي وقت لازم يعدّي قبل ما نبدأ طلب جديد. مش لازم يساوي Access Time.",
-      "Minimum interval between successive memory operations."
-    ],
-    [
-      "Transfer rate",
-      "معدل نقل البيانات",
-      "هنا بنقيس كمية Data في وحدة الزمن، مش مدة طلب واحد.",
-      "Amount of data transferred per unit time."
-    ]
-  ],
-  "Temporal and spatial locality": [
-    [
-      "Temporal locality",
-      "قريب في الزمن",
-      "نفس العنصر اللي استخدمته دلوقتي مرجّح تحتاجه تاني قريب.",
-      "A recently accessed item is likely to be reused soon."
-    ],
-    [
-      "Spatial locality",
-      "قريب في العنوان",
-      "بعد ما تزور عنوان، مرجّح تزور عناوين حواليه؛ ده سبب فايدة جلب بلوك كامل.",
-      "Nearby addresses are likely to be referenced soon."
-    ]
-  ],
-  "LRU, FIFO, LFU and random": [
-    [
-      "LRU",
-      "آخر وقت استخدام",
-      "نستبدل اللي بقاله أطول مدة ما اتستخدمش.",
-      "Replace the least recently used eligible line."
-    ],
-    [
-      "FIFO",
-      "ترتيب الدخول",
-      "نستبدل أقدم بلوك دخل، حتى لو اتستخدم من شوية.",
-      "Replace the earliest arriving eligible line."
-    ],
-    [
-      "LFU",
-      "عدد مرات الاستخدام",
-      "نستبدل اللي عدد مراجعه أقل؛ ده غير زمن آخر استخدام.",
-      "Replace the line with the fewest references."
-    ],
-    [
-      "Random",
-      "اختيار عشوائي",
-      "نختار من الأماكن المسموح بها من غير ما نرتّبها بالتاريخ أو التكرار.",
-      "Select an eligible line without a usage-order rule."
-    ]
-  ],
-  "Write-through and write-back": [
-    [
-      "Write-through",
-      "تحديث فوري",
-      "الكتابة توصل للكاش وللذاكرة الأبعد عند كل Store.",
-      "Update the cache and main memory on each write."
-    ],
-    [
-      "Write-back",
-      "تحديث مؤجّل",
-      "نعدّل الخط ونعلمه Dirty؛ نرجّعه للذاكرة لما يلزم، زي الاستبدال.",
-      "Mark a modified line dirty and write it back when required."
-    ]
-  ],
-  "MAR vs. MBR": [
-    [
-      "MAR",
-      "عنوان المكان",
-      "بيحدد هنقرا منين أو نكتب فين.",
-      "Holds the address of the memory access."
-    ],
-    [
-      "MBR",
-      "اللي اتنقل",
-      "بيشيل الـWord المقروءة أو القيمة اللي هتتكتب.",
-      "Holds the word transferred to or from memory."
-    ]
-  ],
-  "IR vs. IBR": [
-    [
-      "IR in IAS",
-      "كود الأمر الحالي",
-      "الـOpcode اللي الـCU بتفكّه دلوقتي.",
-      "Holds the current IAS opcode."
-    ],
-    [
-      "IBR in IAS",
-      "الأمر اليمين المستنّي",
-      "يحفظ الـRight instruction كاملة لحد ما نحتاجها بعد الشمال.",
-      "Buffers the pending right-hand instruction."
-    ]
-  ],
-  "ROM and PROM": [
-    [
-      "Mask ROM",
-      "المحتوى من المصنع",
-      "النمط بيتحدد أثناء التصنيع.",
-      "Its contents are fixed during manufacture."
-    ],
-    [
-      "PROM",
-      "تتكتب مرة",
-      "العميل يقدر يبرمجها مرة بعد التصنيع.",
-      "It can be programmed once after manufacture."
-    ]
-  ],
-  "EEPROM and flash": [
-    [
-      "EEPROM",
-      "تحديث وحدات صغيرة",
-      "تتمسح وتتكتب بالكهربا، وغالبًا وحدات صغيرة زي Byte.",
-      "Supports electrical erasure and rewriting of small units."
-    ],
-    [
-      "Flash",
-      "مسح على هيئة بلوكات",
-      "كهربائية برضه، لكن المسح عادة لبلوك كامل.",
-      "Typically erases electrically in blocks."
-    ]
-  ],
-  "Three peripheral classes": [
-    [
-      "Human-readable",
-      "يتعامل مع الإنسان",
-      "زي الشاشة والكيبورد.",
-      "Exchanges information with a person."
-    ],
-    [
-      "Machine-readable",
-      "يتعامل مع جهاز",
-      "زي Sensor بيقيس حاجة أو Drive بيتبادل بيانات.",
-      "Exchanges data with equipment."
-    ],
-    [
-      "Communication",
-      "يوصل لنظام بعيد",
-      "بينقل البيانات بين الكمبيوتر وأنظمة تانية.",
-      "Transfers data to or from remote systems."
-    ]
-  ],
-  "Control, test, read and write": [
-    [
-      "Control",
-      "ابدأ وظيفة",
-      "أمر يطلب وظيفة من الـDevice.",
-      "Activate a device function."
-    ],
-    [
-      "Test",
-      "افحص الحالة",
-      "اقرا الجاهزية أو حالة الخطأ.",
-      "Inspect device status."
-    ],
-    [
-      "Read",
-      "ادخّل البيانات",
-      "القيمة جاية من الـI/O للـCPU.",
-      "Transfer an item from I/O to the processor."
-    ],
-    [
-      "Write",
-      "طلّع البيانات",
-      "القيمة خارجة من الـCPU للـI/O.",
-      "Transfer an item from the processor to I/O."
-    ]
-  ],
-  "Memory-mapped vs. isolated I/O": [
-    [
-      "Memory-mapped I/O",
-      "مساحة عناوين مشتركة",
-      "الـPort له عنوان جوّه نفس الـAddress Space بتاعة الـMemory.",
-      "Uses the memory address space and memory access instructions."
-    ],
-    [
-      "Isolated I/O",
-      "مساحة مستقلة",
-      "نفس رقم العنوان ممكن يميّز منفذ أو مكان ذاكرة حسب نوع الأمر.",
-      "Uses separate I/O addressing and I/O-specific instructions."
-    ]
-  ],
-  "Three types of signal": [
-    [
-      "ALU control",
-      "اختيار العملية",
-      "اختار الحساب أو المنطق المطلوب.",
-      "Activate an ALU function."
-    ],
-    [
-      "Datapath control",
-      "فتح طريق داخلي",
-      "اسمح بانتقال قيمة بين أجزاء المعالج.",
-      "Enable an internal data path."
-    ],
-    [
-      "External control",
-      "أمر خارج المعالج",
-      "زي Memory Read أو I/O Write.",
-      "Signal the system bus or another external interface."
-    ]
-  ],
-  "Binary layouts": [
-    [
-      "Binary32",
-      "الدقة المفردة",
-      "بت إشارة، ثم 8 للأس و23 للـFraction. الدقة الطبيعية 24.",
-      "Sign 1 · exponent 8 · fraction 23 · bias 127."
-    ],
-    [
-      "Binary64",
-      "الدقة المزدوجة",
-      "بت إشارة، ثم 11 للأس و52 للـFraction. الدقة الطبيعية 53.",
-      "Sign 1 · exponent 11 · fraction 52 · bias 1023."
-    ],
-    [
-      "Binary128",
-      "الدقة الرباعية",
-      "بت إشارة، ثم 15 للأس و112 للـFraction. الدقة الطبيعية 113.",
-      "Sign 1 · exponent 15 · fraction 112 · bias 16383."
-    ]
-  ],
-  "Multiply and divide": [
-    [
-      "Multiplication",
-      "الضرب",
-      "اضرب الـSignificands واجمع الأسس الحقيقية قبل التطبيع.",
-      "Multiply significands and add true exponents."
-    ],
-    [
-      "Division",
-      "القسمة",
-      "اقسم الـSignificands واطرح أس المقسوم عليه من أس المقسوم.",
-      "Divide significands and subtract the divisor exponent from the dividend exponent."
-    ]
-  ]
-};
-  const termSections = {
-    registers: [[0,'Next or current instruction?','الأمر الجاي ولا الحالي؟'], [2,'Memory access','عنوان الذاكرة ومحتواها'], [4,'I/O transfer','عنوان المنفذ والبيانات']],
-    states: [[0,'Instruction path','جلب الأمر وفهمه'], [3,'Operand and result path','جلب القيم وكتابة النتيجة']],
-    interrupts: [[0,'Identify the cause','صنّف المقاطعة من سببها'], [4,'Read the timing','افهم أثر الانتظار']],
-    'cache-mapping': [[0,'Placement choices','البلوك يروح فين؟'],[3,'Design consequences','أثر اختيار التصميم']],
-    'processor-registers': [[0,'Register roles','دور كل نوع'],[3,'Compare processors','تنظيم مختلف حسب المعالج']],
-    'fp-basics': [[0,'Representation','بنخزّن إيه؟'],[2,'Normalize the value','حرّك النقطة واضبط الأس']],
-    'fp-ieee': [[0,'Read the fields','اقرأ الحقول الأول'],[2,'Classify the pattern','صنّف النمط قبل الحساب']],
-    'fp-math': [[0,'Addition and subtraction','جمع وطرح'],[2,'Check the result','راجع النتيجة']]
-  };
-  function definitions(topic, questions) {
-    const ranges = new Map((termSections[topic.id] || []).map(([i,en,ar]) => [i,{title:en,arTitle:ar}]));
-    const groups = [];
-    topic.terms.forEach((entry, i) => {
-      if (!groups.length || entry.group || ranges.has(i)) {
-        const title = ranges.get(i) || {title:entry.group || topic.termTitle, arTitle:entry.groupAr || (!entry.group && topic.termTitleAr)};
-        groups.push({...title, terms:[]});
-      }
-      groups[groups.length-1].terms.push({entry, number:i+1});
+  /* Every group of terms answers one question. The badge says where the question was asked:
+   *   {title, titleAr, asks: [ids], also: [ids], hint, rows: [[name, nameAr, meaning, answer]], terms: [names], table: true}
+   * asks shows the wording of the question; also only names the other papers that asked the same thing;
+   * table puts the reference table of the topic under this question.
+   */
+  function questionById(id, questions) {
+    return questions.get(id) || Object.values(window.ARCH_PAST_EXAMS || {}).flatMap(pack => pack.questions).find(q => q.id === id);
+  }
+
+  function badge(q) {
+    if (q.examId === 'mid-2026') return `<span class="rd-badge rd-badge-exam">ميد 2026 · <bdi dir="ltr">${esc(q.num)}</bdi></span>`;
+    if (q.examId === 'final-dec-2025') return `<span class="rd-badge rd-badge-exam">فاينل ديسمبر 2025 · <bdi dir="ltr">${esc(q.num)}</bdi></span>`;
+    if (chapterNumber === '10') return `<span class="rd-badge">سؤال الدكتور <bdi dir="ltr">${/^\d+\.\d+$/.test(q.num) ? esc(q.num) : ''}</bdi></span>`;
+    return `<span class="rd-badge">شيت الدكتور <bdi dir="ltr">${esc(q.num)}</bdi></span>`;
+  }
+
+  function askedBy(entry, questions) {
+    const asked = (entry.asks || []).map(id => questionById(id, questions)).filter(Boolean);
+    const also = (entry.also || []).map(id => questionById(id, questions)).filter(Boolean);
+    if (!asked.length && !entry.hint) return '';
+    return `<div class="rd-asked">${asked.map((q, index) => `<p class="rd-asked-line">${badge(q)}${index ? '' : also.map(badge).join('')}
+        <bdi class="rd-asked-text" lang="en" dir="ltr">${esc(q.q)}</bdi></p>`).join('')}
+      ${entry.hint ? `<p class="rd-asked-hint arch-ar" lang="ar" dir="rtl"><b>المطلوب:</b> ${format(entry.hint)}</p>` : ''}</div>`;
+  }
+
+  const examAnswer = (value, keys) => `<div class="arch-def rd-definition" dir="ltr" lang="en">${englishParagraphs(value, keys)}</div>`;
+
+  function comparison(rows) {
+    return `<div class="rd-comparison-list">${rows.map(([name, translation, meaning, answer]) => `<section class="rd-compare-item">
+      <h5>${headingPair(name, translation)}</h5>
+      <div class="rd-meaning arch-ar" dir="rtl" lang="ar">${arabicParagraphs(meaning)}</div>
+      ${examAnswer(answer)}</section>`).join('')}</div>`;
+  }
+
+  function termCards(entries, topic) {
+    const cards = entries.map(entry => {
+      const drawing = figureGroup(entry.sourceFigure || sourceByTerm[entry.term], entry.ar, entry.en) + inlineDiagram(entry.figure, topic);
+      return {entry, drawing, isWide: Boolean(entry.rows || entry.math || drawing)};
     });
-    const related = topic.practice.map(id => questions.get(id)).filter(Boolean);
-    const sources = ['doctor','mid','archive'].map(group => related.find(q => q.group === group)).filter(Boolean);
-    return `<div class="rd-detail-head"><h3>الشرح بالتفصيل</h3>
-      ${sources.length?`<p>أسئلة مرتبطة بالموضوع: ${sources.map(q=>`<a href="#${esc(topic.id)}-questions"><bdi dir="ltr" lang="en">${esc(q.source)} · ${esc(q.num)}</bdi></a>`).join(' ')}</p>`:''}</div>` +
-      groups.map(({title,arTitle,terms}) => `<section class="rd-term-section">
-      <h3 class="arch-subheading rd-group-name" dir="ltr" lang="en">${headingPair(title,arTitle)}</h3>
-      <div class="arch-terms-grid">${terms.map(({entry,number}) => {
-        const {term,titleAr,ar,en,keys,figure,sourceFigure:originalFigure} = entry;
-        return `<section class="arch-term-card rd-term"><header><span class="arch-term-num" aria-hidden="true">${pad(number)}</span>
-          <h4 lang="en" dir="ltr">${headingPair(term,titleAr)}</h4></header>
-          ${comparisonRows[term] ? `<div class="rd-comparison-list">${comparisonRows[term].map(([name,translation,meaning,answer]) => `<section class="rd-compare-item">
-            <h5>${headingPair(name,translation)}</h5><div class="rd-meaning arch-ar" dir="rtl" lang="ar">${arabicParagraphs(meaning)}</div>
-            <div class="arch-def rd-definition" dir="ltr" lang="en"><small>EXAM ANSWER</small>${englishParagraphs(answer)}</div></section>`).join('')}</div>
-            <div class="rd-connection arch-ar" dir="rtl"><small>الفرق بينهم في السؤال</small>${arabicParagraphs(ar)}</div>` :
-            `<div class="rd-meaning arch-ar" dir="rtl" lang="ar"><small>معناها إيه؟</small>${arabicParagraphs(ar)}</div>
-            <div class="arch-def rd-definition" dir="ltr" lang="en"><small>EXAM ANSWER</small>${englishParagraphs(en,keys)}</div>`}
-          ${entry.math ? window.COAWorkbook.equation(entry.math) : ''}
-          ${figureGroup(originalFigure || sourceByTerm[term],ar,en)}${inlineDiagram(figure,topic)}
-        </section>`;
-      }).join('')}</div></section>`).join('');
+    // Cards stand in pairs, or in threes when the group has exactly three. The last of an odd number takes the whole row.
+    const small = cards.filter(card => !card.isWide);
+    const inThrees = small.length === 3 && cards.length === 3;
+    if (small.length % 2 && !inThrees) small.at(-1).isWide = true;
+    return `<div class="arch-terms-grid${inThrees ? ' rd-three' : ''}">${cards.map(({entry, drawing, isWide}) => `
+      <section class="arch-term-card rd-term${isWide ? ' rd-wide' : ''}">
+        <h4>${headingPair(entry.term, entry.titleAr)}</h4>
+        <div class="${entry.rows ? 'rd-connection' : 'rd-meaning'} arch-ar" dir="rtl" lang="ar">${arabicParagraphs(entry.ar)}</div>
+        ${entry.rows ? comparison(entry.rows) : examAnswer(entry.en, entry.keys)}
+        ${entry.math ? window.COAWorkbook.equation(entry.math) : ''}${drawing}
+      </section>`).join('')}</div>`;
+  }
+
+  function definitions(topic, questions) {
+    const terms = new Map(topic.terms.map(entry => [entry.term, entry]));
+    return topic.groups.map(group => `<section class="rd-term-section">
+      <h3 class="rd-group-name">${headingPair(group.title, group.titleAr)}</h3>
+      ${askedBy(group, questions)}
+      ${group.rows ? comparison(group.rows) : ''}
+      ${group.table ? studyTable(topic.referenceTable) : ''}
+      ${group.terms?.length ? termCards(group.terms.map(name => terms.get(name)), topic) : ''}
+    </section>`).join('');
+  }
+
+  // Short questions of past papers, each with its answer and the reason in one line.
+  function paperQuestions(topic, questions) {
+    const items = (topic.exam || []).map(entry => ({...entry, q: questionById(entry.id, questions)})).filter(({q}) => q);
+    if (!items.length) return '';
+    return `<section class="rd-papers" aria-labelledby="${esc(topic.id)}-papers">
+      <h3 class="rd-group-name" id="${esc(topic.id)}-papers">جت في الامتحان كده</h3>
+      ${items.map(({q, why}) => `<article class="rd-paper-item">
+        <p class="rd-asked-line">${badge(q)}<bdi class="rd-asked-text" lang="en" dir="ltr">${esc(q.q)}</bdi></p>
+        <ol class="rd-paper-options" type="A" lang="en" dir="ltr">${q.options.map((option, index) => `<li${index === q.correct ? ' class="rd-paper-right"' : ''}>${esc(option)}${index === q.correct ? ' <b>✓</b>' : ''}</li>`).join('')}</ol>
+        <p class="rd-paper-why arch-ar" lang="ar" dir="rtl"><b>ليه؟</b> ${format(why)}</p></article>`).join('')}
+    </section>`;
   }
 
   function examWalk(topic, questions) {
@@ -826,8 +554,7 @@
     if (!q) return '';
     const answer = q.options ? q.options[q.correct] : q.modelAnswerEn.join('\n');
     return `<section class="arch-walk" id="${topic.id}-exam">
-      ${stageMark(1)}
-      <div class="arch-walk-top" dir="ltr" lang="en"><h3>${headingPair('How to Read the Question', topic.titleAr && 'تفهم صيغة السؤال إزاي؟')}</h3><small>${esc(q.source)} · Q${esc(q.num)}</small></div>
+      <div class="arch-walk-top"><h3>تفهم صيغة السؤال إزاي؟</h3><small dir="ltr" lang="en">${esc(q.source)} · ${esc(questionNumber(q))}</small></div>
       <div class="arch-ar arch-walk-lead">${arabicParagraphs(topic.examFocus)}</div>
       <div class="arch-walk-prompt" dir="ltr" lang="en">${highlight(q.q, [walk.cue])}</div>
       <div class="arch-walk-reason arch-ar" dir="rtl" lang="ar">${format(walk.reason)}</div>
@@ -843,21 +570,16 @@
 
   function recallHtml(topic) {
     return `<section class="arch-recall" id="${topic.id}-recall">
-      ${stageMark(3)}
-      <div class="arch-recall-head">
-        <h3 dir="ltr" lang="en">Remember the Definition</h3>
-        <span class="arch-ar" dir="rtl">إزاي تحفظ التعريف؟</span>
-      </div>
+      <h3 class="arch-recall-head">سمّع لنفسك</h3>
       <div class="arch-memory-tabs" role="tablist" dir="ltr" lang="en" aria-label="Choose a definition">
         ${topic.memory.map((card, i) => `<button type="button" role="tab" data-term="${i}" id="${topic.id}-term-${i}"
           aria-controls="${topic.id}-memory-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(card.label)}</button>`).join('')}
       </div>
       ${topic.memory.map((card, i) => `<div class="rr-memory-row" role="tabpanel" id="${topic.id}-memory-${i}"
         aria-labelledby="${topic.id}-term-${i}" data-recall-card="${i}" tabindex="0" ${i === 0 ? '' : 'hidden'}>
-        <h4 dir="ltr" lang="en"><span>${pad(i + 1)}</span>${headingPair(card.label, card.titleAr)}</h4>
         <div class="arch-memory-hints">
           <div class="arch-ar" dir="rtl" lang="ar">${arabicParagraphs(card.how)}</div>
-          <ol dir="ltr" lang="en" class="arch-cues">${card.cues.map(c => `<li>${esc(c)}</li>`).join('')}</ol>
+          ${card.cues.length > 1 ? `<ol dir="ltr" lang="en" class="arch-cues">${card.cues.map(c => `<li>${esc(c)}</li>`).join('')}</ol>` : ''}
         </div>
         <div class="arch-write" hidden>
           <label for="${topic.id}-draft-${i}">اكتب اللي فاكره بالإنجليزي من غير ما تبص.</label>
@@ -943,55 +665,48 @@
       }).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
 
-  function workedCases(cases) {
-    return `<div class="rr-problems" id="worked-index"><header class="ws-local-header"><h3>مسائل الفصل المحلولة</h3><a href="../../subject.html?id=computer-architecture&amp;tab=problems#wb-ch-${esc(chapterNumber)}">مسائل المادة</a></header>${window.COAWorkbook.inChapter(cases, Number(chapterNumber))}</div>`;
+  function workedCases(cases, shown) {
+    return `<div class="rr-problems" id="worked-index"><header class="ws-local-header"><h3>المسائل محلولة خطوة خطوة</h3><a href="../../subject.html?id=computer-architecture&amp;tab=problems#wb-ch-${esc(chapterNumber)}">مسائل المادة</a></header>${window.COAWorkbook.inChapter(cases, Number(chapterNumber), [shown])}</div>`;
   }
 
   function topicIdea(topic, lesson) {
-    const number = lesson.topics.indexOf(topic);
-    const inEnglish = lesson.recap[number]?.[2] || topic.memory[0]?.answer || '';
+    const inEnglish = lesson.recap[lesson.topics.indexOf(topic)]?.[2] || topic.memory[0]?.answer || '';
     const headingId = `${topic.id}-idea-heading`;
     return `<section class="rr-idea-card" aria-labelledby="${esc(headingId)}">
-      <div class="rr-phase rr-idea-head" data-phase="1">
-        <span class="rr-phase-icon">${glyph('book')}</span><bdi dir="ltr">01</bdi>
-        <h3 id="${esc(headingId)}" lang="ar" dir="rtl">الفكرة</h3>
-        <small class="rr-idea-label" dir="ltr" lang="en">Core idea</small>
-      </div>
-      ${topic.openingQuestion ? `<p class="rr-opening-question arch-ar" dir="rtl" lang="ar"><small>سؤال البداية</small><span class="rr-opening-line">${format(topic.openingQuestion)}</span></p>` : ''}
+      <h3 class="rr-opening-question arch-ar" id="${esc(headingId)}" lang="ar" dir="rtl">${format(topic.openingQuestion)}</h3>
       <div class="arch-intro arch-ar">${arabicParagraphs(topic.intro)}</div>
       ${inEnglish ? `<div class="rr-idea-en" dir="ltr" lang="en">${englishParagraphs(inEnglish)}</div>` : ''}
     </section>`;
   }
 
   function topicHtml(topic, lesson, questions) {
-    const previous = lesson.topics[lesson.topics.indexOf(topic) - 1];
+    const place = lesson.topics.indexOf(topic);
+    const previous = lesson.topics[place - 1];
     const bridge = previous && topic.bridge ? `
       <aside class="arch-bridge arch-ar" dir="rtl" lang="ar">
-        <a href="#${previous.id}">زي ما خدنا في <bdi lang="en" dir="ltr">${esc(previous.title)}</bdi></a>
-        <p>${format(topic.bridge)}</p>
+        <p>${format(topic.bridge)} <a href="#${previous.id}">ارجع للجزء اللي فات ↑</a></p>
       </aside>` : '';
     return `<section id="${topic.id}" class="arch-unit">
-      ${sectionTitle(`TOPIC ${pad(lesson.topics.indexOf(topic) + 1)} / ${pad(lesson.topics.length)}`, topic.section, topic.enTitle, topic.titleAr)}
+      ${sectionTitle(`جزء ${place + 1} من ${lesson.topics.length}`, topic.section, topic.enTitle, topic.titleAr)}
       ${bridge}
       <div class="arch-lead" dir="rtl" lang="ar">
         ${topicIdea(topic, lesson)}
-        ${figureGroup(topic.leadFigure || (topic.id === 'io-programmed' ? '7.4' : ''), topic.intro, topic.idea)}
-        <h3 class="arch-subheading" lang="en" dir="ltr">${headingPair(topic.subheading, topic.subheadingAr)}</h3>
-        <div class="arch-ar">${arabicParagraphs(topic.idea)}</div>
+        ${figureGroup(topic.leadFigure, topic.intro)}
+        <div class="rd-more arch-ar"><h3>${format(topic.subheadingAr)}</h3>${arabicParagraphs(topic.idea)}</div>
+        ${relatedFigures(topic.idea)}
       </div>
-      ${topic.terms.length ? definitions(topic, questions) : ''}
-      ${topic.referenceTable ? studyTable(topic.referenceTable) : ''}
+      ${topic.groups.length ? definitions(topic, questions) : ''}
+      ${topic.referenceTable && !topic.groups.some(group => group.table) ? studyTable(topic.referenceTable) : ''}
       ${detailRun(topic, lesson)}
-      ${topic.cases ? workedCases(topic.cases) : ''}
-      <div class="arch-takeaway arch-ar" dir="rtl" lang="ar">${arabicParagraphs(topic.takeaway)}</div>
-      ${relatedFigures(topic.takeaway)}
-      ${topic.id === 'cloud' ? cloudServiceGuide() : ''}
+      ${topic.cases ? workedCases(topic.cases, topic.leadFigure) : ''}
+      ${paperQuestions(topic, questions)}
+      <div class="arch-takeaway arch-ar" dir="rtl" lang="ar"><strong>الخلاصة</strong>${arabicParagraphs(topic.takeaway)}</div>
       <details class="arch-depth-group rr-references">
-        <summary><span class="rr-ref-ar arch-ar" lang="ar" dir="rtl">تفاصيل من السلايدات والكتاب</span>
+        <summary><span class="rr-ref-ar arch-ar" lang="ar" dir="rtl">تفاصيل زيادة من السلايدات والكتاب</span>
           <bdi lang="en" dir="ltr">Source Notes</bdi></summary>
-        <p class="rr-ref-note arch-ar" dir="rtl" lang="ar">افتح العنوان اللي محتاجه عشان تقرا التفاصيل وتلاقي رابط المكان نفسه في السلايدات والكتاب.</p>
         ${topic.deeper.map(group => sourceNotes(group, lesson)).join('')}
       </details>
+      ${topicPractice(topic, questions)}
       ${recallHtml(topic)}
       ${nextTopic(lesson, topic)}
     </section>`;
@@ -1001,9 +716,9 @@
     const groups = lesson.topics.filter(topic => topic.practice.some(id => questions.has(id)));
     const ids = new Set(groups.flatMap(topic => topic.practice).filter(id => questions.has(id)));
     return `<section class="rr-quiz-end" id="chapter-quiz" aria-labelledby="chapter-quiz-heading">
-      <div class="rr-end-heading"><span class="rr-eyebrow" dir="ltr" lang="en">CHAPTER ${esc(chapterNumber)} / FINAL REVIEW</span>
-        <h2 id="chapter-quiz-heading">كويز الفصل</h2><p>خلصت الشرح والخلاصة. اختار الموضوع وحل سؤال في المرة. كل سؤال عليه مصدره. الورق القديم منفصل عن التدريب من إعدادنا، والشيت موجود للفصول اللي لها شيت.</p></div>
-      <div class="rr-end-selector"><label for="rr-end-picker">اختار مجموعة الأسئلة</label>
+      <div class="rr-end-heading">
+        <h2 id="chapter-quiz-heading">كويز الفصل</h2><p>أسئلة كل الأجزاء في مكان واحد. اختار الجزء وحل سؤال سؤال، واللي حليته تحت الشرح هتلاقيه محلول هنا.</p></div>
+      <div class="rr-end-selector"><label for="rr-end-picker">اختار الجزء</label>
         <select id="rr-end-picker" dir="ltr" lang="en">${groups.map(t => `<option value="${esc(t.id)}">${esc(t.title)} (${t.practice.filter(id => questions.has(id)).length})</option>`).join('')}</select>
         <a href="quiz.html?chapter=${esc(chapterNumber)}&amp;set=all">بنك الفصل كامل · ${ids.size} سؤال ↗</a></div>
       ${groups.map((topic,i) => `<div class="rr-end-group" data-end-topic="${esc(topic.id)}" ${i ? 'hidden' : ''}>
@@ -1034,19 +749,19 @@
     };
   }
 
-  function recapHtml(lesson, questions) {
+  function recapHtml(lesson) {
     return `<section class="arch-unit arch-recap" id="recap">
-      ${sectionTitle('RECAP', lesson.scope || '1.8', `Chapter ${lesson.chapterId || 1} Summary`, lesson.overview && 'خلاصة الفصل')}
-      <p class="arch-recap-lead arch-ar" dir="rtl" lang="ar">اقرا عنوان كل جزء وجرّب تفتكر المعنى لوحدك. لو نسيت نقطة، اضغط على العنوان ترجع لشرحها، أو افتح التسميع بتاع الجزء ده.</p>
+      ${sectionTitle('آخر الفصل', lesson.scope || '1.8', `Chapter ${lesson.chapterId || 1} Summary`, 'خلاصة الفصل')}
+      <p class="arch-recap-lead arch-ar" dir="rtl" lang="ar">اقرا العنوان وجرّب تفتكر الكلام لوحدك قبل ما تبص تحته. لو نسيت، اضغط على العنوان ترجع لشرحه.</p>
       <dl>${lesson.recap.map(([name, ar, en], index) => {
         const topic = lesson.topics[index];
         return `<div class="arch-revision-item">
-          <dt dir="ltr" lang="en"><a href="#${topic.id}"><span class="arch-term-num">${String(index + 1).padStart(2,'0')}</span>${headingPair(name, topic.titleAr)}</a></dt>
+          <dt><a href="#${topic.id}">${headingPair(name, topic.titleAr)}</a></dt>
           <dd><div class="arch-ar arch-recap-ar" dir="rtl" lang="ar">${arabicParagraphs(ar)}</div>
             <div dir="ltr" lang="en" class="arch-en-notes">${englishParagraphs(en)}</div>
-            <p class="arch-prompt arch-ar" dir="rtl" lang="ar"><b>خد بالك في السؤال:</b> ${format(topic.examTip)}</p>
-            <a class="arch-recall-jump" href="#${topic.id}-recall">إزاي أحفظه؟</a>
-            <a class="rr-quiz-return" href="#${esc(topic.id)}-questions">أسئلة الجزء في آخر الفصل ←</a>
+            <p class="arch-prompt arch-ar" dir="rtl" lang="ar"><b>في السؤال:</b> ${format(topic.examTip)}</p>
+            <a class="arch-recall-jump" href="#${topic.id}-recall">سمّع الجزء ده</a>
+            <a class="rr-quiz-return" href="#${esc(topic.id)}-questions">حل أسئلته</a>
           </dd></div>`;
       }).join('')}</dl>
       <div class="arch-actions">
@@ -1068,9 +783,9 @@
     const links = [...lesson.topics, {id: 'recap', title: 'Chapter Summary', titleAr: 'خلاصة الفصل'},
       {id: 'chapter-quiz', title: 'Chapter Quiz', titleAr: 'كويز الفصل'}];
     return `<aside class="rr-rail" aria-label="فهرس الفصل">
-      <div class="rr-rail-head"><span class="rr-rail-glyph">${glyph('map')}</span><div><strong>فهرس الفصل</strong><small lang="en" dir="ltr">CHAPTER ${pad(lesson.chapterId || 1)}</small></div></div>
-      <nav class="arch-contents" aria-label="موضوعات الفصل" lang="en" dir="ltr">
-        ${links.map((topic, i) => `<a data-reader-topic href="#${topic.id}" ${topic.titleAr ? `title="${esc(topic.titleAr)}"` : ''}><bdi>${topic.id === 'chapter-quiz' ? 'Q' : topic.id === 'recap' ? '✓' : pad(i + 1)}</bdi><span>${esc(topic.title)}</span></a>`).join('')}
+      <div class="rr-rail-head"><strong>فهرس الفصل</strong><small lang="en" dir="ltr">Chapter ${esc(lesson.chapterId || 1)}</small></div>
+      <nav class="arch-contents" aria-label="موضوعات الفصل">
+        ${links.map((topic, i) => `<a data-reader-topic href="#${topic.id}" ${topic.titleAr ? `title="${esc(topic.titleAr)}"` : ''}><b aria-hidden="true">${topic.id === 'chapter-quiz' ? '؟' : topic.id === 'recap' ? '✓' : i + 1}</b><bdi lang="en" dir="ltr">${esc(topic.title)}</bdi></a>`).join('')}
       </nav>
       <label class="rr-mobile-picker">
         ${glyph('map')}<span class="sr-only">انتقل لموضوع في الفصل</span>
@@ -1108,7 +823,7 @@
       <div class="arch-layout">${navigation(lesson)}
         <article class="arch-body">
           ${lesson.topics.map(topic => topicHtml(topic, lesson, questions)).join('')}
-          ${recapHtml(lesson, questions)}
+          ${recapHtml(lesson)}
           ${chapterQuiz(lesson, questions)}
         </article>
       </div>`;

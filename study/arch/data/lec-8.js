@@ -7,7 +7,7 @@ window.ARCH_SLIDE_LESSONS['8'] = {
   "subtitle": "Computer Arithmetic",
   "subtitleAr": "حسابات الكمبيوتر وتمثيل الأعداد",
   "scope": "§10.4 only + explicit November 7 questions",
-  "scopeNote": "عنوان المقرر حسب الدرايف اللي نقلته الدفعة: 10.4 Only. نراجع تمثيل الأعداد، ونشرح الـOverflow والجمع والطرح بالقدر المطلوب في 10.10 و10.11 من تعليق محاضرة 7 نوفمبر. ملف ص350–360 فيه سياق إضافي؛ مثال القسمة الصحيحة وبقية 10.5 مش مقررَين تلقائيًا.",
+  "scopeNote": "الجزء 10.4، ومعاه من 10.5 الجمع والطرح والـOverflow بس. وفيه خمس أسئلة من تعليق الدكتور على محاضرة 7 نوفمبر زي ما الدفعة نقلته: أربعة نظري، ومسألة تحويل 9.5.",
   "bookPath": "materials/arch/Arch_Ch10_Book.pdf",
   "pdfPath": "materials/arch/Arch_Ch10_Book.pdf",
   "bookOnly": true,
@@ -19,47 +19,57 @@ window.ARCH_SLIDE_LESSONS['8'] = {
       "section": "10.4",
       "title": "Fields, Bias and Normalization",
       "enTitle": "Fields, Bias and Normalization",
-      "titleAr": "حقول العدد والأس والتطبيع",
-      "openingQuestion": "ليه حقل الـExponent شكله عدد موجب حتى لو الأس الحقيقي سالب؟",
-      "intro": "Fixed-point بيحدد مكان النقطة من الأول. Floating-point بيفصل بين الأرقام المهمة وبين مقياسها. الـSign يقول العدد موجب ولا سالب، والـSignificand يشيل الأرقام المهمة، والـExponent يحدد تحريك النقطة. الـBase معروفة من الصيغة؛ مش حقل رابع متخزّن.",
-      "bridge": "دلوقتي هنربط شكل العدد العلمي بالحقول اللي بتتخزن في الـWord.",
+      "titleAr": "أجزاء الرقم وإزاي بيتخزّن",
+      "openingQuestion": "رقم زي 9.5 بيتخزّن إزاي في 32 bits؟",
+      "intro": "اكتبه الأول Binary، هيبقى `1001.1`. وبعدها حرّك النقطة لحد ما يفضل قبلها رقم واحد، هيبقى `1.0011 × 2³`. كده معاك تلات معلومات: الرقم موجب، والأرقام المهمة 1.0011، والأس 3.\nوالـ32 bits متقسّمين على التلاتة دول: Bit واحدة للـ**Sign**، و8 bits للـ**Exponent**، و23 bits للـ**Significand**. أما الـ2 اللي بنرفعها للأس فمش بنخزّنها، لأنها واحدة في كل الأرقام.",
+      "bridge": "هنبدأ بالرقم نفسه: أجزاؤه إيه، وكل جزء بيتخزّن فين.",
       "subheading": "Read three fields, not one integer",
-      "subheadingAr": "اقرا التلات حقول بوظايف مختلفة",
-      "idea": "في شكل 10.18 أول Bit هي Sign، بعدها 8 bits للأس المخزّن، وبعدها 23 bits للجزء الكسري. ما تقراش الـExponent كأنه Two’s complement. ابدأ بقيمته كعدد unsigned وبعدين اطرح الـBias.",
+      "subheadingAr": "ليه بنزوّد 127 على الأس؟",
+      "idea": "الأس ممكن يبقى سالب، وإحنا مش عايزين نخزّن إشارة تانية. فبنزوّد عليه رقم ثابت اسمه **Bias**، وهو 127 هنا. كده الأس 3 بيتخزّن 130، والأس سالب 20 بيتخزّن 107. كلهم بقوا موجبين، وسهل نقارنهم ببعض.",
       "termTitle": "Read the concepts separately",
       "termTitleAr": "نفهم كل مصطلح لوحده",
       "terms": [
         {
           "term": "Sign bit",
-          "titleAr": "إشارة العدد",
-          "ar": "صفر يعني موجب، وواحد يعني سالب. نفس العدد لو قلبنا إشارته بس، الـExponent والـFraction يفضلوا زي ما هم. الأس السالب يصغّر المقدار، مش شرط يخلي العدد سالب.",
-          "en": "The sign bit controls the sign of the entire value, not the sign of its exponent.",
-          "keys": []
+          "titleAr": "إشارة الرقم كله",
+          "ar": "الـBit دي بتاعة الرقم كله، مش بتاعة الأس. يعني رقم موجب وأسّه سالب، الـSign بتاعه 0 عادي. سالب الأس معناه إن الرقم صغير، مش إنه سالب.",
+          "en": "The leftmost bit stores the sign of the number: 0 = positive, 1 = negative.",
+          "keys": [
+            "0 = positive, 1 = negative"
+          ]
         },
         {
           "term": "Biased exponent",
-          "titleAr": "الأس المتخزّن",
-          "ar": "نسمي البتات المخزّنة e والأس الحقيقي E. وقت الترميز نضيف الـBias للأس الحقيقي؛ وقت فك الترميز نطرحها. المقارنة بين أنماط الأس unsigned بتحافظ على ترتيب الأسس. ده لا يجعل مقارنة كل الأنماط السالبة أو NaN كأعداد صحيحة قاعدة صحيحة.",
-          "en": "For a normal number, stored exponent e equals true exponent E plus the bias.",
-          "keys": [],
+          "titleAr": "الأس بعد ما نزوّد 127",
+          "ar": "اللي متخزّن اسمه e، والأس الحقيقي اسمه E. وإنت بتخزّن زوّد 127، وإنت بتقرا اطرح 127.\nوالفايدة حاجتين: مفيش أس سالب متخزّن، والترتيب بينهم متغيّرش. فالكمبيوتر يقدر يقارن الأرقام الموجبة كأنها أرقام صحيحة عادية.",
+          "en": "A fixed value, the bias, is added to the true exponent, so negative exponents are stored as unsigned integers.\nBenefit: the relative magnitudes do not change, so nonnegative floating-point numbers can be treated as integers for comparison.",
+          "keys": [
+            "stored as unsigned integers",
+            "treated as integers for comparison"
+          ],
           "math": "e=E+127;\\quad E=e-127"
         },
         {
           "term": "Normalization",
-          "titleAr": "التطبيع",
-          "ar": "في العدد الثنائي الطبيعي غير الصفري خلّي أول 1 شمال النقطة. لما تحرّك النقطة ناحية الشمال، كبّر الأس بنفس عدد النقلات؛ ولما تحرّكها ناحية اليمين، صغّره. القيمة نفسها ما تتغيّرش.",
-          "en": "A normalized nonzero binary significand has the form 1.f; adjust the exponent to preserve the value.",
-          "keys": []
+          "titleAr": "رقم واحد قبل النقطة، وهو 1",
+          "ar": "نفس الرقم ممكن يتكتب بكذا شكل، فاتفقنا على شكل واحد: قبل النقطة 1 بس. لو حرّكت النقطة شمال، زوّد الأس بعدد الخانات. ولو حرّكتها يمين، نقّصه. والرقم نفسه مش بيتغيّر.",
+          "en": "A normal number is one in which the most significant bit of the significand is one: 1.bbb…b.",
+          "keys": [
+            "the most significant bit of the significand is one"
+          ]
         },
         {
           "term": "Trailing fraction and full significand",
-          "titleAr": "الجزء المخزّن غير القيمة الكاملة",
-          "ar": "الـTrailing Fraction هي البتات بعد النقطة. في Normal binary32 الواحد قبل النقطة مفهوم مش متخزّن. مثلًا .101 في الثنائي تساوي 0.625، لكن الـSignificand الكاملة 1.625. لو السؤال طالب field اكتب البتات؛ لو طالب value of significand رجّع الواحد.",
-          "en": "Binary32 stores 23 trailing fraction bits, giving 24 bits of precision for normal numbers.",
-          "keys": []
+          "titleAr": "الواحد اللي مش بنخزّنه",
+          "ar": "بما إن اللي قبل النقطة دايمًا 1، مش محتاجين نخزّنه. اسمه **Hidden Bit**. فإحنا بنخزّن 23 bits بس، وكأن معانا 24.\nلو السؤال طلب الـBits المتخزّنة، اكتب اللي بعد النقطة بس. ولو طلب قيمة الـSignificand، رجّع الـ1.",
+          "en": "The leading one is implicit and need not be stored, so the 23-bit field is used to store a 24-bit significand.",
+          "keys": [
+            "implicit",
+            "a 24-bit significand"
+          ]
         }
       ],
-      "takeaway": "قبل ما تجاوب: هل المطلوب e ولا E؟ وهل المطلوب الـ23 bits المخزّنة ولا القيمة الكاملة 1.f؟",
+      "takeaway": "أربع عناصر: Sign وSignificand وBase وExponent. والأس بيتخزّن بعد ما نزوّد 127، والـ1 اللي قبل النقطة مش بيتخزّن.",
       "practice": [
         "dr10-10-9",
         "dr10-10-8",
@@ -86,94 +96,165 @@ window.ARCH_SLIDE_LESSONS['8'] = {
         {
           "label": "Sign bit",
           "titleAr": "إشارة العدد",
-          "how": "صفر يعني موجب، وواحد يعني سالب. نفس العدد لو قلبنا إشارته بس، الـExponent والـFraction يفضلوا زي ما هم. الأس السالب يصغّر المقدار، مش شرط يخلي العدد سالب.",
+          "how": "للرقم كله، مش للأس.",
           "cues": [
-            "Sign bit"
+            "0 positive",
+            "1 negative"
           ],
-          "answer": "The sign bit controls the sign of the entire value, not the sign of its exponent."
+          "answer": "The leftmost bit stores the sign of the number: 0 = positive, 1 = negative."
         },
         {
           "label": "Biased exponent",
           "titleAr": "الأس المتخزّن",
-          "how": "نسمي البتات المخزّنة e والأس الحقيقي E. وقت الترميز نضيف الـBias للأس الحقيقي؛ وقت فك الترميز نطرحها. المقارنة بين أنماط الأس unsigned بتحافظ على ترتيب الأسس. ده لا يجعل مقارنة كل الأنماط السالبة أو NaN كأعداد صحيحة قاعدة صحيحة.",
+          "how": "رايح زوّد 127، وراجع اطرح 127.",
           "cues": [
-            "Biased exponent"
+            "Add 127",
+            "Easy comparison"
           ],
-          "answer": "For a normal number, stored exponent e equals true exponent E plus the bias."
+          "answer": "A fixed bias is added to the true exponent. Negative exponents are stored as unsigned integers, and nonnegative numbers can be compared as integers."
         },
         {
           "label": "Normalization",
           "titleAr": "التطبيع",
-          "how": "في العدد الثنائي الطبيعي غير الصفري خلّي أول 1 شمال النقطة. لما تحرّك النقطة ناحية الشمال، كبّر الأس بنفس عدد النقلات؛ ولما تحرّكها ناحية اليمين، صغّره. القيمة نفسها ما تتغيّرش.",
+          "how": "قبل النقطة 1 وبس.",
           "cues": [
-            "Normalization"
+            "Leading 1",
+            "Adjust exponent"
           ],
-          "answer": "A normalized nonzero binary significand has the form 1.f; adjust the exponent to preserve the value."
+          "answer": "In a normal number, the most significant bit of the significand is one."
         },
         {
           "label": "Trailing fraction and full significand",
           "titleAr": "الجزء المخزّن غير القيمة الكاملة",
-          "how": "الـTrailing Fraction هي البتات بعد النقطة. في Normal binary32 الواحد قبل النقطة مفهوم مش متخزّن. مثلًا .101 في الثنائي تساوي 0.625، لكن الـSignificand الكاملة 1.625. لو السؤال طالب field اكتب البتات؛ لو طالب value of significand رجّع الواحد.",
+          "how": "بنخزّن 23، وبنحسب بـ24.",
           "cues": [
-            "Trailing fraction and full significand"
+            "23 stored",
+            "1 implicit"
           ],
-          "answer": "Binary32 stores 23 trailing fraction bits, giving 24 bits of precision for normal numbers."
+          "answer": "The leading one is implicit, so 23 stored bits give a 24-bit significand."
         }
       ],
-      "examTip": "قبل ما تجاوب: هل المطلوب e ولا E؟ وهل المطلوب الـ23 bits المخزّنة ولا القيمة الكاملة 1.f؟",
-      "examFocus": "ليه حقل الـExponent شكله عدد موجب حتى لو الأس الحقيقي سالب؟",
+      "examTip": "essential elements يعني أربعة، ومنهم الـBase.",
+      "examFocus": "سؤالين من الخمسة هنا: العناصر الأربعة، وفايدة الـBias. والاتنين إجابتهم قصيرة.",
       "walk": {
         "ref": "fp-03",
         "cue": "For",
-        "reason": "10010011: صح — 20 زائد 127 يدي 147، وترميزه 10010011.",
-        "contrast": "Trailing fraction and full significand — explain the deciding rule.",
-        "tip": "الـTrailing Fraction هي البتات بعد النقطة. في Normal binary32 الواحد قبل النقطة مفهوم مش متخزّن. مثلًا .101 في الثنائي تساوي 0.625، لكن الـSignificand الكاملة 1.625. لو السؤال طالب field اكتب البتات؛ لو طالب value of significand رجّع الواحد.",
-        "contrastResult": "Binary32 stores 23 trailing fraction bits, giving 24 bits of precision for normal numbers."
+        "reason": "زوّد 127 على 20 يبقى 147، وبالـBinary هي `10010011`.",
+        "contrast": "Which exponent field is stored for a true exponent of −20?",
+        "tip": "127 ناقص 20 يبقى 107، وبالـBinary هي `01101011`. مفيش إشارة سالب.",
+        "contrastResult": "01101011"
       },
-      "leadFigure": "10.18"
+      "leadFigure": "10.18",
+      "groups": [
+        {
+          "title": "Four Elements of a Floating-point Number",
+          "titleAr": "أربع عناصر",
+          "asks": [
+            "dr10-10-8"
+          ],
+          "hint": "الأربع أسامي، وجنب كل واحد كلمتين. ومتنساش الـBase: هو مش متخزّن، بس لازم يتكتب في الإجابة.",
+          "rows": [
+            [
+              "Sign",
+              "موجب ولا سالب؟",
+              "Bit واحدة: 0 للموجب، و1 للسالب.",
+              "Sign: plus or minus."
+            ],
+            [
+              "Significand",
+              "الأرقام المهمة",
+              "الأرقام نفسها، زي 1.0011 في المثال اللي فوق.",
+              "Significand: the significant digits of the number."
+            ],
+            [
+              "Base",
+              "بنرفع مين للأس؟",
+              "هنا دايمًا 2. ومش بنخزّنه لأنه ثابت.",
+              "Base (radix): usually 2. It is implicit and need not be stored."
+            ],
+            [
+              "Exponent",
+              "النقطة فين؟",
+              "بيقول النقطة اتحركت كام خانة.",
+              "Exponent: the power to which the base is raised."
+            ]
+          ]
+        },
+        {
+          "title": "Biased Representation of the Exponent",
+          "titleAr": "فايدة الـ127",
+          "asks": [
+            "dr10-10-9"
+          ],
+          "hint": "السؤال عن الفايدة benefit، مش عن الطريقة. نقطتين: مفيش أس سالب متخزّن، والمقارنة بقت سهلة.",
+          "terms": [
+            "Biased exponent"
+          ]
+        },
+        {
+          "title": "The Three Stored Fields",
+          "titleAr": "إيه اللي بيتخزّن فعلًا؟",
+          "terms": [
+            "Sign bit",
+            "Normalization",
+            "Trailing fraction and full significand"
+          ]
+        }
+      ]
     },
     {
       "id": "fp-range",
       "section": "10.4",
       "title": "Range, Density and Precision",
       "enTitle": "Range, Density and Precision",
-      "titleAr": "المدى وكثافة القيم والدقة",
-      "openingQuestion": "لو عدد البتات ثابت، إزاي نوصل لأرقام أكبر من غير ما يبقى عندنا أنماط أكتر؟",
-      "intro": "في نموذج شكل 10.18 المبسّط، كل قيم حقل الأس بتتفسّر كأعداد Normal. مع 8 bits وBias 127، الأس الحقيقي يمتد من سالب 127 لموجب 128. بعدين الكتاب ينتقل لـIEEE ويحجز نمطين؛ الحدود مش هتفضل نفسها.",
-      "bridge": "بعد ما عرفنا الحقول، نقدر نعرف أكبر وأصغر قيمة باختيار أصغر أو أكبر أس وSignificand.",
+      "titleAr": "أكبر رقم وأصغر رقم",
+      "openingQuestion": "إيه أكبر رقم ينفع يتخزّن؟ وإيه أصغر واحد؟",
+      "intro": "أكبر رقم بييجي من أكبر أس، ومعاه أكبر أرقام مهمة. وأصغر رقم موجب بييجي من أصغر أس، ومعاه أصغر أرقام مهمة.\nولو ناتج أي عملية طلع أكبر من أكبر رقم، ده اسمه **Overflow**. ولو طلع أصغر من أصغر رقم موجب، ده اسمه **Underflow**.",
+      "bridge": "عرفنا الرقم بيتخزّن إزاي. هنا هنشوف نقدر نوصل لحد فين بالحقول دي.",
       "subheading": "Which end of the number line?",
-      "subheadingAr": "أنهي طرف من خط الأعداد؟",
-      "idea": "في شكل 10.19، ناحية الصفر مقادير صغيرة وناحية الطرفين مقادير كبيرة. لفظ «أكبر عدد سالب» عدديًا يعني الأقرب للصفر؛ «الأكبر في المقدار وهو سالب» يعني الأبعد. اكتب الحد بالإشارة عشان إجابتك ما تبقاش ملتبسة.",
+      "subheadingAr": "الأماكن اللي مش بنقدر نوصلها",
+      "idea": "على خط الأرقام فيه خمس مناطق برّه المدى:\n**Positive overflow** و**Negative overflow**: بعيد جدًا عن الصفر من الناحيتين.\n**Positive underflow** و**Negative underflow**: قريب جدًا من الصفر من الناحيتين.\nوالخامسة هي الصفر نفسه، لأن قبل النقطة لازم يبقى 1. وIEEE هتحل دي في الجزء الجاي.",
       "termTitle": "Read the concepts separately",
       "termTitleAr": "نفهم كل مصطلح لوحده",
       "terms": [
         {
           "term": "Range in the illustrative model",
-          "titleAr": "مدى النموذج المبسّط",
-          "ar": "أصغر موجب فيه كل Fraction Bits صفر والـHidden Bit واحد، مع أصغر أس. أكبر موجب فيه كل الـFraction Bits واحد، مع أكبر أس. مفيش Encoding للصفر لو افترضنا إن كل الأنماط Normal.",
-          "en": "In Figure 10.18’s illustrative model, the positive endpoints are 2⁻¹²⁷ and (2−2⁻²³) × 2¹²⁸. These are not the IEEE binary32 normal endpoints.",
-          "keys": [],
+          "titleAr": "حدود النموذج البسيط",
+          "ar": "ده نموذج أول الجزء، مش IEEE. أصغر موجب: كل اللي بعد النقطة أصفار، ومعاه أصغر أس وهو سالب 127. وأكبر موجب: كل اللي بعد النقطة 1، ومعاه أكبر أس وهو 128.\nوخد بالك من **largest negative**: أكبر رقم سالب هو الأقرب للصفر، مش الأبعد.",
+          "en": "Smallest positive: 2⁻¹²⁷.\nLargest positive: (2 − 2⁻²³) × 2¹²⁸.\nZero: cannot be represented in this simple format.",
+          "keys": [
+            "2⁻¹²⁷",
+            "(2 − 2⁻²³) × 2¹²⁸",
+            "cannot be represented"
+          ],
           "math": "x_{min}=2^{-127};\\quad x_{max}=(2-2^{-23})\\times2^{128}",
           "sourceFigure": "10.19"
         },
         {
           "term": "Range versus precision",
-          "titleAr": "مدى الأس غير دقة الأرقام",
-          "ar": "بتات أس أكتر تخلّي المدى أكبر. لو طول الكلمة ثابت هيتبقى بتات أقل للأرقام المهمة، فالمسافة بين القيم بتكبر. شكل 10.20 يوضّح إن كل عدد داخل المدى مش شرط يبقى قابل للتمثيل بالضبط.",
-          "en": "At fixed width, more exponent bits generally trade significand precision for greater range.",
-          "keys": [],
+          "titleAr": "لو واحد زاد، التاني يقل",
+          "ar": "عدد الـBits ثابت. لو ادّيت الأس Bits أكتر هتوصل لأرقام أكبر، بس هيفضل Bits أقل للأرقام المهمة، فالدقة تقل.\nوالأرقام اللي بنقدر نمثّلها مش على مسافات متساوية: كل ما تبعد عن الصفر، المسافة بين كل رقم واللي بعده بتكبر.",
+          "en": "More exponent bits: greater range, less precision.\nMore significand bits: greater precision, less range.\nSpacing: the possible values are closer together near the origin.",
+          "keys": [
+            "greater range, less precision",
+            "greater precision, less range",
+            "closer together near the origin"
+          ],
           "sourceFigure": "10.20"
         },
         {
           "term": "Radix choice",
-          "titleAr": "اختيار أساس الأس",
-          "ar": "في مثال IBM الأساس 16 مش 2. عشرين كقوة للاتنين تساوي خمس قوى للستاشر، فبتتغيّر قيمة الأس المخزّن لنفس عامل القياس. الأساس الأكبر يوسّع المدى لكل عدد ثابت من بتات الأس، لكن مش بيزود عدد الأنماط.",
-          "en": "A larger exponent radix can increase range at the expense of effective precision for a fixed encoding.",
-          "keys": [],
+          "titleAr": "لو الـBase بقى 16",
+          "ar": "فيه أجهزة استخدمت 16 بدل 2. بنفس Bits الأس بتوصل لأرقام أكبر، بس الدقة بتقل. وفي المثال: 2 أس 20 هي نفسها 16 أس 5، يعني نفس القيمة بأس أصغر.",
+          "en": "A larger base gives a greater range at the expense of less precision.",
+          "keys": [
+            "greater range",
+            "less precision"
+          ],
           "math": "2^{20}=16^{5}"
         }
       ],
-      "takeaway": "لو مكتوب typical normalized format استخدم فروض الرسم. لو مكتوب IEEE 754 استخدم القيم المحجوزة والـSubnormals. ماتخلطش أكبر finite مع Infinity.",
+      "takeaway": "أكبر رقم: أكبر أس وكل الـBits بـ1. وأصغر موجب: أصغر أس وكل الـBits بـ0. ومدى أكبر معناه دقة أقل.",
       "practice": [
         "dr10-10-10",
         "fp-10",
@@ -196,111 +277,152 @@ window.ARCH_SLIDE_LESSONS['8'] = {
         {
           "label": "Range in the illustrative model",
           "titleAr": "مدى النموذج المبسّط",
-          "how": "أصغر موجب فيه كل Fraction Bits صفر والـHidden Bit واحد، مع أصغر أس. أكبر موجب فيه كل الـFraction Bits واحد، مع أكبر أس. مفيش Encoding للصفر لو افترضنا إن كل الأنماط Normal.",
+          "how": "أصغر أس للأصغر، وأكبر أس للأكبر.",
           "cues": [
-            "Range in the illustrative model"
+            "Smallest",
+            "Largest",
+            "No zero"
           ],
-          "answer": "In Figure 10.18’s illustrative model, the positive endpoints are 2⁻¹²⁷ and (2−2⁻²³) × 2¹²⁸. These are not the IEEE binary32 normal endpoints."
+          "answer": "Smallest positive: 2⁻¹²⁷.\nLargest positive: (2 − 2⁻²³) × 2¹²⁸."
         },
         {
           "label": "Range versus precision",
           "titleAr": "مدى الأس غير دقة الأرقام",
-          "how": "بتات أس أكتر تخلّي المدى أكبر. لو طول الكلمة ثابت هيتبقى بتات أقل للأرقام المهمة، فالمسافة بين القيم بتكبر. شكل 10.20 يوضّح إن كل عدد داخل المدى مش شرط يبقى قابل للتمثيل بالضبط.",
+          "how": "مدى أكبر يعني دقة أقل.",
           "cues": [
-            "Range versus precision"
+            "Exponent bits",
+            "Significand bits"
           ],
-          "answer": "At fixed width, more exponent bits generally trade significand precision for greater range."
+          "answer": "More exponent bits give a greater range but less precision; more significand bits do the opposite."
         },
         {
           "label": "Radix choice",
           "titleAr": "اختيار أساس الأس",
-          "how": "في مثال IBM الأساس 16 مش 2. عشرين كقوة للاتنين تساوي خمس قوى للستاشر، فبتتغيّر قيمة الأس المخزّن لنفس عامل القياس. الأساس الأكبر يوسّع المدى لكل عدد ثابت من بتات الأس، لكن مش بيزود عدد الأنماط.",
+          "how": "Base أكبر يوصّلك أبعد، بدقة أقل.",
           "cues": [
-            "Radix choice"
+            "Greater range",
+            "Less precision"
           ],
-          "answer": "A larger exponent radix can increase range at the expense of effective precision for a fixed encoding."
+          "answer": "A larger base gives a greater range at the expense of less precision."
         }
       ],
-      "examTip": "لو مكتوب typical normalized format استخدم فروض الرسم. لو مكتوب IEEE 754 استخدم القيم المحجوزة والـSubnormals. ماتخلطش أكبر finite مع Infinity.",
-      "examFocus": "لو عدد البتات ثابت، إزاي نوصل لأرقام أكبر من غير ما يبقى عندنا أنماط أكتر؟",
+      "examTip": "largest negative number يعني الأقرب للصفر.",
+      "examFocus": "اقرا السؤال كويس. typical format يعني النموذج البسيط ده. وIEEE يعني فيه قيم محجوزة، والحدود بتتغيّر.",
       "walk": {
         "ref": "fp-10",
         "cue": "Under",
-        "reason": "0 < x < 2⁻¹²⁷: صح — أقل Normal في النموذج المبسط هو 2⁻¹²⁷.",
-        "contrast": "Radix choice — explain the deciding rule.",
-        "tip": "في مثال IBM الأساس 16 مش 2. عشرين كقوة للاتنين تساوي خمس قوى للستاشر، فبتتغيّر قيمة الأس المخزّن لنفس عامل القياس. الأساس الأكبر يوسّع المدى لكل عدد ثابت من بتات الأس، لكن مش بيزود عدد الأنماط.",
-        "contrastResult": "A larger exponent radix can increase range at the expense of effective precision for a fixed encoding."
-      }
+        "reason": "أصغر رقم موجب في النموذج ده هو `2⁻¹²⁷`، فأي رقم بينه وبين الصفر مش بيتمثّل.",
+        "contrast": "What is the region above the largest positive number called?",
+        "tip": "أكبر من أكبر رقم يعني Overflow، وأصغر من أصغر موجب يعني Underflow.",
+        "contrastResult": "Positive overflow"
+      },
+      "groups": [
+        {
+          "title": "Largest and Smallest Values",
+          "titleAr": "الحدود من الناحيتين",
+          "terms": [
+            "Range in the illustrative model"
+          ]
+        },
+        {
+          "title": "Range vs. Precision",
+          "titleAr": "نوصل أبعد، ولا نبقى أدق؟",
+          "terms": [
+            "Range versus precision",
+            "Radix choice"
+          ]
+        }
+      ]
     },
     {
       "id": "fp-ieee",
       "section": "10.4",
       "title": "IEEE 754 Formats and Special Values",
       "enTitle": "IEEE 754 Formats and Special Values",
-      "titleAr": "صيغ IEEE وإزاي نصنّف الأنماط الخاصة",
-      "openingQuestion": "إيه أول خطوة لما يديك Sign وExponent وFraction؟",
-      "intro": "صنّف حقل الـExponent قبل ما تحط Hidden 1. في IEEE binary32، لو الحقل بين 1 و254 فهو Normal. لو كله أصفار أو كله آحاد لازم تبص على الـFraction عشان تعرف النوع.",
-      "bridge": "النموذج المبسّط استخدم كل أكواد الأس كأعداد عادية. IEEE بيحجز الطرفين، وده بيدي صفر وقيم خاصة ويغيّر مدى الـNormal.",
+      "titleAr": "شكل IEEE والقيم الخاصة",
+      "openingQuestion": "قدامك 32 bits، تعرف منين ده رقم عادي ولا قيمة خاصة؟",
+      "intro": "بص على حقل الأس الأول. لو مش كله 0 ومش كله 1، يبقى ده رقم عادي: اطرح منه 127، ورجّع الـ1 المخفي، وخلاص.\nلو حقل الأس كله 0 أو كله 1، يبقى دي حالة خاصة. وهنا بص على الـFraction: صفر ولا لأ؟ والإجابة هتقولك هي أنهي حالة.",
+      "bridge": "النموذج البسيط مكانش فيه صفر. IEEE حلّتها: حجزت أول أس وآخر أس لقيم خاصة.",
       "subheading": "Formats and interpretation",
-      "subheadingAr": "نوع الصيغة الأول، ثم قيمة البتات",
-      "idea": "شكل 10.21 بيبيّن Binary32 وBinary64 وBinary128. التلاتة لهم Sign واحدة، لكن حقل الأس والـFraction والـBias مختلفين. في Table 10.5a، حدّ الأس الصحيح للـNormal هو أكبر من صفر وأقل من 255؛ النص في ص356 وجدول المعلمات بيأكدوا 1…254، حتى لو ظهرت خانة مطبوعة 225.",
+      "subheadingAr": "الأربع حالات الخاصة",
+      "idea": "الأس كله 0، والـFraction صفر: ده **Zero**.\nالأس كله 0، والـFraction مش صفر: ده **Subnormal**، رقم صغير جدًا.\nالأس كله 1، والـFraction صفر: ده **Infinity**.\nالأس كله 1، والـFraction مش صفر: ده **NaN**، يعني مش رقم أصلًا.",
       "termTitle": "Read the concepts separately",
       "termTitleAr": "نفهم كل مصطلح لوحده",
       "terms": [
         {
           "term": "Binary layouts",
-          "titleAr": "مقاسات الحقول",
-          "ar": "Binary32 فيها 1/8/23، وBinary64 فيها 1/11/52، وBinary128 فيها 1/15/112. الـBias بالترتيب 127 و1023 و16383. الـPrecision العادية 24 و53 و113 لأن الواحد الأول ضمني.",
-          "en": "Read the widths as sign / exponent / stored fraction. Normal precision includes one implicit leading bit.",
-          "keys": [],
+          "titleAr": "نفس الترتيب، وأحجام مختلفة",
+          "ar": "التلاتة ماشيين بنفس الترتيب: Sign، وبعده Exponent، وبعده Fraction. وكل ما الحجم يكبر، الأس والـFraction بياخدوا Bits أكتر، والـBias بيكبر كمان.",
+          "en": "Each format has a sign bit, a biased exponent field and a trailing significand field.",
+          "keys": [
+            "a sign bit",
+            "a biased exponent field",
+            "a trailing significand field"
+          ],
           "sourceFigure": "10.21"
         },
         {
           "term": "Format families in the supplied edition",
-          "titleAr": "المسميات في نسخة المعيار اللي الكتاب بيشرحها",
-          "ar": "Arithmetic format يدعم العمليات الإلزامية؛ Basic له Encoding محدد ويدعم الحساب والتبادل؛ Interchange يحدد Encoding ثابت عشان ننقل Data بين منصات. الجدول في الكتاب عن IEEE 754-2008: فيه ثلاث صيغ Binary Basic واثنين Decimal Basic، وBinary16 مذكورة كـInterchange. Extended يزيد دقة أو مدى العمليات الوسيطة، وExtendable يسمح باختيار الدقة والمدى.",
-          "en": "In the 2008 classification shown, arithmetic describes operation support, while interchange specifies a portable encoding. Extended intermediate formats need not be interchange formats.",
-          "keys": []
+          "titleAr": "كل نوع لإيه؟",
+          "ar": "الكتاب بيقسّمهم حسب الاستخدام. **Arithmetic** بنحسب بيه. و**Interchange** بننقل بيه الـData بين الأجهزة. و**Basic** ينفع للاتنين، زي الـBinary32.",
+          "en": "Arithmetic format: supports all the mandatory operations of the standard.\nBasic format: five formats, three binary and two decimal, that can be used for arithmetic.\nInterchange format: a fixed-length encoding that allows data interchange between platforms.",
+          "keys": [
+            "all the mandatory operations",
+            "three binary and two decimal",
+            "data interchange between platforms"
+          ]
         },
         {
           "term": "Normal",
-          "titleAr": "عدد طبيعي غير صفري",
-          "ar": "لما e لا صفر ولا كلها آحاد، رجّع الـHidden 1 واطرح الـBias. في IEEE binary32 أصغر أس Normal هو −126، وأكبره +127. أصغر موجب Normal هو 2⁻¹²⁶، وأكبر finite هو حاصل استخدام أكبر أس مع كل Fraction Bits واحد.",
-          "en": "A binary32 normal uses 1 ≤ e ≤ 254, E = e − 127 and an implicit leading 1.",
-          "keys": [],
+          "titleAr": "رقم عادي",
+          "ar": "حقل الأس من 1 لحد 254. اطرح منه 127، وحط 1 قبل النقطة، وبعدها الـFraction. كده أصغر أس حقيقي بقى سالب 126، وأكبر واحد بقى 127، لأن الطرفين اتحجزوا.",
+          "en": "Exponent field from 1 to 254: true exponent = field − 127, with an implicit leading 1.",
+          "keys": [
+            "from 1 to 254",
+            "an implicit leading 1"
+          ],
           "math": "x=(-1)^{s}\\times(1+\\frac{F}{2^{23}})\\times2^{e-127}"
         },
         {
           "term": "Signed zero",
-          "titleAr": "صفر موجب أو سالب",
-          "ar": "لو e صفر والـFraction صفر، القيمة Zero. الـSign هي اللي تفرّق بين النمطين. ما تحسبش الحالة دي بالـHidden 1 ولا تقول إن IEEE ما يمثلش الصفر.",
-          "en": "All-zero exponent and fraction encode signed zero; the sign bit selects +0 or −0.",
-          "keys": []
+          "titleAr": "الصفر",
+          "ar": "الأس كله 0 والـFraction صفر. ومن الـSign بنعرف هو موجب صفر ولا سالب صفر، والاتنين قيمتهم صفر.",
+          "en": "Exponent field all 0 and fraction 0: +0 or −0, depending on the sign bit.",
+          "keys": [
+            "+0 or −0"
+          ]
         },
         {
           "term": "Subnormal",
-          "titleAr": "عدد غير صفري أصغر من المجال الطبيعي",
-          "ar": "لو e صفر والـFraction مش صفر، الـLeading Bit تبقى 0. الأس المستخدم في binary32 هو −126، مش −127. أصغر Fraction غير صفرية بت واحدة في الآخر؛ معاها أصغر مقدار موجب هو 2⁻¹⁴⁹. وجود Subnormals يسمح بقيم صغيرة قبل الوصول للصفر.",
-          "en": "A subnormal uses exponent 1 − bias and leading 0. The smallest positive binary32 subnormal is 2⁻¹⁴⁹.",
-          "keys": [],
+          "titleAr": "أصغر من الأرقام العادية",
+          "ar": "الأس كله 0 والـFraction مش صفر. هنا مفيش 1 مخفي: اللي قبل النقطة 0، والأس الحقيقي سالب 126. وده بيخلّينا نمثّل أرقام قريبة جدًا من الصفر.",
+          "en": "Exponent field all 0 and nonzero fraction: the leading bit is 0 and the true exponent is −126.",
+          "keys": [
+            "the leading bit is 0",
+            "−126"
+          ],
           "math": "x=(-1)^{s}\\times\\frac{F}{2^{23}}\\times2^{-126}"
         },
         {
           "term": "Infinity",
-          "titleAr": "لانهاية",
-          "ar": "لو e كلها آحاد والـFraction صفر، ده موجب أو سالب Infinity حسب الـSign. ده مش أكبر عدد finite، لأن أكبر finite لازم يستخدم e=254.",
-          "en": "All-one exponent and zero fraction encode signed infinity.",
-          "keys": []
+          "titleAr": "ما لا نهاية",
+          "ar": "الأس كله 1 والـFraction صفر. وموجب أو سالب حسب الـSign. وممكن تطلع لما الناتج يبقى أكبر من أكبر رقم.",
+          "en": "Exponent field all 1 and fraction 0: +∞ or −∞, depending on the sign bit.",
+          "keys": [
+            "+∞ or −∞"
+          ]
         },
         {
           "term": "NaN",
-          "titleAr": "مش عدد",
-          "ar": "لو e كلها آحاد والـFraction مش صفر، ده NaN. في جدول الملف أول بت في الـFraction يفرّق quiet عن signaling: لو صفر لازم يكون فيه بت تانية بواحد عشان ما تبقاش Infinity. الـSign مش طريقة تصنيف NaN كموجب أو سالب.",
-          "en": "All-one exponent and nonzero fraction encode NaN. The leading fraction bit distinguishes quiet versus signaling NaN in the convention shown.",
-          "keys": []
+          "titleAr": "مش رقم",
+          "ar": "الأس كله 1 والـFraction مش صفر. معناه إن العملية ملهاش ناتج، زي صفر على صفر. وفيه نوعين: **Quiet** بيعدّي من غير تنبيه، و**Signaling** بينبّه إن فيه مشكلة.",
+          "en": "Exponent field all 1 and nonzero fraction: Not a Number. It can be quiet or signaling.",
+          "keys": [
+            "Not a Number"
+          ]
         }
       ],
-      "takeaway": "رتّب الأسئلة: الحقل المحجوز الأول، ثم الـFraction، ثم الـSign. القاعدة Normal مش معادلة واحدة تنفع لكل Bit Pattern.",
+      "takeaway": "بص على الأس الأول. مش كله 0 ومش كله 1 يبقى رقم عادي. وكله 0 يبقى Zero أو Subnormal. وكله 1 يبقى Infinity أو NaN.",
       "practice": [
         "fp-14",
         "fp-15",
@@ -324,80 +446,87 @@ window.ARCH_SLIDE_LESSONS['8'] = {
         {
           "label": "Binary layouts",
           "titleAr": "مقاسات الحقول",
-          "how": "Binary32 فيها 1/8/23، وBinary64 فيها 1/11/52، وBinary128 فيها 1/15/112. الـBias بالترتيب 127 و1023 و16383. الـPrecision العادية 24 و53 و113 لأن الواحد الأول ضمني.",
+          "how": "Sign، وبعده Exponent، وبعده Fraction.",
           "cues": [
-            "Binary layouts"
+            "8 / 23",
+            "11 / 52",
+            "15 / 112"
           ],
-          "answer": "Read the widths as sign / exponent / stored fraction. Normal precision includes one implicit leading bit."
+          "answer": "Binary32 uses 1/8/23 bits, binary64 uses 1/11/52 and binary128 uses 1/15/112."
         },
         {
           "label": "Format families in the supplied edition",
           "titleAr": "المسميات في نسخة المعيار اللي الكتاب بيشرحها",
-          "how": "Arithmetic format يدعم العمليات الإلزامية؛ Basic له Encoding محدد ويدعم الحساب والتبادل؛ Interchange يحدد Encoding ثابت عشان ننقل Data بين منصات. الجدول في الكتاب عن IEEE 754-2008: فيه ثلاث صيغ Binary Basic واثنين Decimal Basic، وBinary16 مذكورة كـInterchange. Extended يزيد دقة أو مدى العمليات الوسيطة، وExtendable يسمح باختيار الدقة والمدى.",
+          "how": "نحسب، أو ننقل، أو الاتنين.",
           "cues": [
             "Format families in the supplied edition"
           ],
-          "answer": "In the 2008 classification shown, arithmetic describes operation support, while interchange specifies a portable encoding. Extended intermediate formats need not be interchange formats."
+          "answer": "Arithmetic formats support operations; interchange formats allow data exchange between platforms; basic formats do both."
         },
         {
           "label": "Normal",
           "titleAr": "عدد طبيعي غير صفري",
-          "how": "لما e لا صفر ولا كلها آحاد، رجّع الـHidden 1 واطرح الـBias. في IEEE binary32 أصغر أس Normal هو −126، وأكبره +127. أصغر موجب Normal هو 2⁻¹²⁶، وأكبر finite هو حاصل استخدام أكبر أس مع كل Fraction Bits واحد.",
+          "how": "اطرح 127 ورجّع الـ1.",
           "cues": [
-            "Normal"
+            "1 to 254",
+            "Leading 1"
           ],
-          "answer": "A binary32 normal uses 1 ≤ e ≤ 254, E = e − 127 and an implicit leading 1."
+          "answer": "Exponent field from 1 to 254: true exponent = field − 127, with an implicit leading 1."
         },
         {
           "label": "Signed zero",
           "titleAr": "صفر موجب أو سالب",
-          "how": "لو e صفر والـFraction صفر، القيمة Zero. الـSign هي اللي تفرّق بين النمطين. ما تحسبش الحالة دي بالـHidden 1 ولا تقول إن IEEE ما يمثلش الصفر.",
+          "how": "كله أصفار.",
           "cues": [
-            "Signed zero"
+            "Exponent 0",
+            "Fraction 0"
           ],
-          "answer": "All-zero exponent and fraction encode signed zero; the sign bit selects +0 or −0."
+          "answer": "Exponent field all 0 and fraction 0."
         },
         {
           "label": "Subnormal",
           "titleAr": "عدد غير صفري أصغر من المجال الطبيعي",
-          "how": "لو e صفر والـFraction مش صفر، الـLeading Bit تبقى 0. الأس المستخدم في binary32 هو −126، مش −127. أصغر Fraction غير صفرية بت واحدة في الآخر؛ معاها أصغر مقدار موجب هو 2⁻¹⁴⁹. وجود Subnormals يسمح بقيم صغيرة قبل الوصول للصفر.",
+          "how": "الأس أصفار، بس الـFraction فيها حاجة.",
           "cues": [
-            "Subnormal"
+            "Exponent 0",
+            "Nonzero fraction"
           ],
-          "answer": "A subnormal uses exponent 1 − bias and leading 0. The smallest positive binary32 subnormal is 2⁻¹⁴⁹."
+          "answer": "Exponent field all 0 and nonzero fraction; the leading bit is 0."
         },
         {
           "label": "Infinity",
           "titleAr": "لانهاية",
-          "how": "لو e كلها آحاد والـFraction صفر، ده موجب أو سالب Infinity حسب الـSign. ده مش أكبر عدد finite، لأن أكبر finite لازم يستخدم e=254.",
+          "how": "الأس كله 1، والـFraction فاضية.",
           "cues": [
-            "Infinity"
+            "Exponent all 1",
+            "Fraction 0"
           ],
-          "answer": "All-one exponent and zero fraction encode signed infinity."
+          "answer": "Exponent field all 1 and fraction 0."
         },
         {
           "label": "NaN",
           "titleAr": "مش عدد",
-          "how": "لو e كلها آحاد والـFraction مش صفر، ده NaN. في جدول الملف أول بت في الـFraction يفرّق quiet عن signaling: لو صفر لازم يكون فيه بت تانية بواحد عشان ما تبقاش Infinity. الـSign مش طريقة تصنيف NaN كموجب أو سالب.",
+          "how": "الأس كله 1، والـFraction فيها حاجة.",
           "cues": [
-            "NaN"
+            "Exponent all 1",
+            "Nonzero fraction"
           ],
-          "answer": "All-one exponent and nonzero fraction encode NaN. The leading fraction bit distinguishes quiet versus signaling NaN in the convention shown."
+          "answer": "Exponent field all 1 and nonzero fraction."
         }
       ],
-      "examTip": "رتّب الأسئلة: الحقل المحجوز الأول، ثم الـFraction، ثم الـSign. القاعدة Normal مش معادلة واحدة تنفع لكل Bit Pattern.",
-      "examFocus": "إيه أول خطوة لما يديك Sign وExponent وFraction؟",
+      "examTip": "الـFraction صفر ولا لأ هو اللي بيفرّق بين Infinity وNaN.",
+      "examFocus": "مفيش سؤال نظري من الدكتور على الجزء ده لوحده، بس كل مسائل التحويل بتبدأ منه.",
       "walk": {
         "ref": "fp-14",
         "cue": "For",
-        "reason": "−126 to +127: صح — الحقل الطبيعي من 1 لحد 254 وبعد طرح 127 يبقى −126 لحد +127.",
-        "contrast": "NaN — explain the deciding rule.",
-        "tip": "لو e كلها آحاد والـFraction مش صفر، ده NaN. في جدول الملف أول بت في الـFraction يفرّق quiet عن signaling: لو صفر لازم يكون فيه بت تانية بواحد عشان ما تبقاش Infinity. الـSign مش طريقة تصنيف NaN كموجب أو سالب.",
-        "contrastResult": "All-one exponent and nonzero fraction encode NaN. The leading fraction bit distinguishes quiet versus signaling NaN in the convention shown."
+        "reason": "حقل الأس من 1 لحد 254. اطرح 127 من الاتنين، يبقى من سالب 126 لحد 127.",
+        "contrast": "The exponent field is all ones and the fraction is zero. What does the pattern represent?",
+        "tip": "لو الـFraction مكانتش صفر كانت هتبقى NaN.",
+        "contrastResult": "Infinity"
       },
       "referenceTable": {
         "title": "IEEE formats · Table 10.3",
-        "titleAr": "المقاسات والحدود للأعداد الطبيعية",
+        "titleAr": "الأحجام والحدود",
         "headers": [
           "Format",
           "Exponent / fraction bits",
@@ -432,47 +561,105 @@ window.ARCH_SLIDE_LESSONS['8'] = {
             "2⁻¹⁶⁴⁹⁴"
           ]
         ]
-      }
+      },
+      "groups": [
+        {
+          "title": "Three Basic Binary Formats",
+          "titleAr": "تلات أحجام",
+          "table": true,
+          "terms": [
+            "Binary layouts"
+          ]
+        },
+        {
+          "title": "Reading a Bit Pattern",
+          "titleAr": "الأس الأول، وبعده الـFraction",
+          "terms": [
+            "Normal",
+            "Subnormal",
+            "Signed zero",
+            "Infinity",
+            "NaN"
+          ]
+        },
+        {
+          "title": "Format Types",
+          "titleAr": "تقسيم الكتاب",
+          "terms": [
+            "Format families in the supplied edition"
+          ]
+        }
+      ]
     },
     {
       "id": "fp-math",
       "section": "10.10–10.11 · lecturer questions",
       "title": "Overflow, Addition and Subtraction",
       "enTitle": "Overflow, Addition and Subtraction",
-      "titleAr": "الـOverflow وعناصر الجمع والطرح المطلوبة",
-      "openingQuestion": "بعد ما أجمع الـSignificands ويطلع Carry، هل النتيجة بقت خارج المدى فعلًا؟",
-      "intro": "الجزء ده بيفسّر السؤالين 10.10 و10.11 تحديدًا. هنفرّق بين الـCarry اللي ممكن نعالجه وبين خروج القيمة عن المدى، ثم نرتّب خطوات الجمع والطرح.",
-      "bridge": "بعد ما صنّفنا الأعداد، هنطبّق على أعداد عادية finite زي أمثلة الصفحات. الحالات الخاصة لها قواعد تانية، مش هنعمّم خطوات الأعداد العادية عليها.",
+      "titleAr": "الجمع والطرح والـOverflow",
+      "openingQuestion": "ينفع نجمع رقمين والأس بتاعهم مختلف؟",
+      "intro": "لأ، لازم الأس يبقى واحد الأول. زي ما بتجمع على الورق وتحط النقطة تحت النقطة. مثلًا 123 مع `456 × 10⁻²`: التانية لازم تتكتب 4.56 الأول، وبعدها الناتج 127.56.\nوعشان نوحّد الأسين بنحرّك الرقم الأصغر يمين ونزوّد أسّه. بنختار الأصغر بالذات، لأن لو ضاع منه رقم من الآخر، الخسارة بتبقى صغيرة.",
+      "bridge": "عرفنا الرقم بيتخزّن ويتقرا إزاي. هنا هنجمع رقمين، ونشوف إمتى الناتج مش هيتخزّن.",
       "subheading": "Read the operation before moving bits",
-      "subheadingAr": "حدّد العملية قبل ما تحرّك البتات",
-      "idea": "في شكل 10.22، الطرح يتعمل كجمع بعد تغيير إشارة العدد التاني. للـNormal operands رجّع الـImplicit Bit وقت الحساب؛ ما تجمعش حقول الـFraction المخزّنة بس. الفلو تشارت مبسّط ومش بديل عن كل تفاصيل معيار التقريب والاستثناءات.",
+      "subheadingAr": "والطرح؟",
+      "idea": "نفس الخطوات بالظبط. بنقلب إشارة الرقم التاني، وبعدها نجمع عادي. يعني `X − Y` هي نفسها `X + (−Y)`.",
       "termTitle": "Read the concepts separately",
       "termTitleAr": "نفهم كل مصطلح لوحده",
       "terms": [
         {
           "term": "Align then add",
-          "titleAr": "وحّد الأسين ثم اجمع",
-          "ar": "حرّك Significand صاحب الأس الأصغر ناحية اليمين، وزوّد أسّه لحد ما يساوي الأس الأكبر. الاتنين دلوقتي على نفس المقياس فتجمعهم بإشاراتهم. تحريك الرقم الأصغر يقلّل أثر البتات اللي ممكن تضيع.",
-          "en": "For addition or subtraction, handle zeros, align exponents, combine signed significands, then normalize and round.",
-          "keys": [],
+          "titleAr": "وحّد الأسين الأول",
+          "ar": "دي أكتر خطوة الناس بتغلط فيها. متجمعش غير لما الأسين يتساووا، ومتنساش ترجّع الـ1 المخفي قبل الجمع. وكل ما تحرّك الرقم خانة يمين، أسّه يزيد 1، فقيمته مش بتتغيّر.",
+          "en": "Shift the significand of the smaller number to the right and increment its exponent until the two exponents are equal.",
+          "keys": [
+            "to the right",
+            "the two exponents are equal"
+          ],
           "sourceFigure": "10.22"
         },
         {
           "term": "Subtract and normalize",
-          "titleAr": "غيّر الإشارة وبعدها طبّع",
-          "ar": "في X−Y اقلب إشارة Y قبل فحص الجمع. لو الناتج صفر ارجع صفر. لو فيه Carry زائد، Shift يمين وزوّد الأس. لو حصل Cancellation وأول بتات اتصفّرت، Shift شمال وقلّل الأس لحد ما ترجع للصيغة المناسبة.",
-          "en": "Normalize a carry by shifting right and incrementing the exponent; normalize cancellation by shifting left and decrementing the exponent when possible.",
-          "keys": []
+          "titleAr": "ظبّط شكل الناتج",
+          "ar": "في الطرح ممكن الأرقام اللي في الأول تلغي بعض، فالناتج يبدأ بأصفار. ساعتها حرّكه شمال ونقّص الأس، لحد ما أول رقم يبقى 1. ولو الناتج كله صفر، يبقى الإجابة صفر وخلاص.",
+          "en": "Normalize the result: shift the significand left and decrement the exponent until the most significant digit is nonzero.",
+          "keys": [
+            "shift the significand left",
+            "decrement the exponent"
+          ]
         },
         {
           "term": "Three meanings of overflow",
-          "titleAr": "تلات معاني مش مترادفات",
-          "ar": "ابدأ بمكان المشكلة: في النتيجة الموجبة كلها، ولا في الأس، ولا في أعلى الـSignificand؟ ممكن اتنين من التعريفات ينطبقوا على نفس العملية، لكن مش شرط.",
-          "en": "Positive overflow refers to the positive finite range; exponent overflow refers to the exponent limit; significand overflow is a carry requiring normalization.",
-          "keys": []
+          "titleAr": "المشكلة فين؟",
+          "ar": "كلمة Overflow واحدة، بس المكان مختلف. في أول اتنين الناتج مش هينفع يتخزّن. والتالت مجرد خانة زيادة، وبيتصلّح.",
+          "en": "Positive overflow: greater than the largest positive number that can be represented.\nExponent overflow: a positive exponent exceeds the maximum possible exponent value.\nSignificand overflow: a carry out of the most significant bit; it can be fixed by realignment.",
+          "keys": [
+            "the largest positive number",
+            "the maximum possible exponent value",
+            "a carry out of the most significant bit"
+          ],
+          "rows": [
+            [
+              "Positive overflow",
+              "الرقم كله كبير",
+              "الناتج رقم موجب أكبر من أكبر رقم نقدر نمثّله.",
+              "A positive number greater than the largest positive number that can be represented."
+            ],
+            [
+              "Exponent overflow",
+              "الأس كبير",
+              "الأس المطلوب أكبر من أكبر أس مسموح. وده ممكن يحصل مع رقم موجب أو سالب.",
+              "A positive exponent exceeds the maximum possible exponent value."
+            ],
+            [
+              "Significand overflow",
+              "طلع Carry",
+              "جمعنا وطلعت خانة زيادة على الشمال. حرّك الناتج يمين خانة، وزوّد الأس 1، والموضوع يتحل.",
+              "The addition of two significands of the same sign results in a carry out of the most significant bit. It can be fixed by realignment."
+            ]
+          ]
         }
       ],
-      "takeaway": "افحص الصفر، وحّد الأسين، اجمع القيم بإشاراتها، ثم طبّع وقرّب. Carry قابل للتطبيع مش دليل لوحده إن الأس خرج عن الحد.",
+      "takeaway": "الجمع أربع خطوات: شوف الأصفار، ووحّد الأسين، واجمع، وظبّط الشكل. والـSignificand overflow هو الوحيد اللي بيتصلّح.",
       "practice": [
         "dr10-10-11",
         "fp-20",
@@ -493,73 +680,135 @@ window.ARCH_SLIDE_LESSONS['8'] = {
         {
           "label": "Align then add",
           "titleAr": "وحّد الأسين ثم اجمع",
-          "how": "حرّك Significand صاحب الأس الأصغر ناحية اليمين، وزوّد أسّه لحد ما يساوي الأس الأكبر. الاتنين دلوقتي على نفس المقياس فتجمعهم بإشاراتهم. تحريك الرقم الأصغر يقلّل أثر البتات اللي ممكن تضيع.",
+          "how": "الأصغر يتحرّك يمين لحد ما الأسين يتساووا.",
           "cues": [
-            "Align then add"
+            "Shift right",
+            "Increase exponent"
           ],
-          "answer": "For addition or subtraction, handle zeros, align exponents, combine signed significands, then normalize and round."
+          "answer": "Shift the smaller number right and increase its exponent until the exponents are equal, then add the significands."
         },
         {
           "label": "Subtract and normalize",
           "titleAr": "غيّر الإشارة وبعدها طبّع",
-          "how": "في X−Y اقلب إشارة Y قبل فحص الجمع. لو الناتج صفر ارجع صفر. لو فيه Carry زائد، Shift يمين وزوّد الأس. لو حصل Cancellation وأول بتات اتصفّرت، Shift شمال وقلّل الأس لحد ما ترجع للصيغة المناسبة.",
+          "how": "أصفار في الأول؟ حرّك شمال ونقّص الأس.",
           "cues": [
-            "Subtract and normalize"
+            "Shift left",
+            "Decrease exponent"
           ],
-          "answer": "Normalize a carry by shifting right and incrementing the exponent; normalize cancellation by shifting left and decrementing the exponent when possible."
+          "answer": "Shift the significand left and decrement the exponent until the most significant digit is nonzero."
         },
         {
           "label": "Three meanings of overflow",
           "titleAr": "تلات معاني مش مترادفات",
-          "how": "ابدأ بمكان المشكلة: في النتيجة الموجبة كلها، ولا في الأس، ولا في أعلى الـSignificand؟ ممكن اتنين من التعريفات ينطبقوا على نفس العملية، لكن مش شرط.",
+          "how": "الرقم كله، ولا الأس، ولا Carry؟",
           "cues": [
-            "Three meanings of overflow"
+            "Value",
+            "Exponent",
+            "Carry"
           ],
-          "answer": "Positive overflow refers to the positive finite range; exponent overflow refers to the exponent limit; significand overflow is a carry requiring normalization."
+          "answer": "Positive overflow: greater than the largest positive number.\nExponent overflow: the exponent exceeds its maximum value.\nSignificand overflow: a carry out of the most significant bit."
         }
       ],
-      "examTip": "في الجمع والطرح الخطوات أربع: Zero check، Align، Combine، Normalize. لو التقريب مطلوب، اعمله بعد تكوين النتيجة بالدقة المتاحة.",
-      "examFocus": "ليه الجمع محتاج محاذاة لكن الضرب ما يحتاجش توحيد الأسين؟",
+      "examTip": "carry out of the most significant bit يعني Significand overflow.",
+      "examFocus": "سؤالين من الخمسة هنا. الأول أربع خطوات بالترتيب، والتاني تلات تعريفات قصيرة.",
       "walk": {
         "ref": "fp-20",
         "cue": "During",
-        "reason": "Shift its significand right and increment its exponent: صح — كده القيمة تفضل على نفس الوزن لحد فقد البتات بسبب الدقة المحدودة.",
-        "contrast": "Overflow, underflow and rounding — explain the deciding rule.",
-        "tip": "Exponent Overflow يعني المقدار أكبر من أكبر finite في الصيغة، مش معناه إن الـSign موجب. مقدار صغير ممكن يدخل في المدى الـSubnormal أو يتقرّب لصفر. فقد بتات من يمين الـSignificand أثناء المحاذاة مختلف عن Carry في أعلاها. بعد التطبيع، التقريب يختار قيمة قابلة للتمثيل.",
-        "contrastResult": "Do not confuse exponent overflow or tiny magnitude with discarded low significand bits or a temporary significand carry."
-      }
+        "reason": "عايزين أسّه يكبر لحد ما يساوي التاني، فبنحرّكه يمين. كل خانة يمين بتزوّد الأس 1، والقيمة زي ما هي.",
+        "contrast": "Adding two significands produces a carry out of the most significant bit. What is this called?",
+        "tip": "بنحرّك الناتج يمين ونزوّد الأس، والموضوع يتصلّح.",
+        "contrastResult": "Significand overflow"
+      },
+      "groups": [
+        {
+          "title": "Four Phases of Addition and Subtraction",
+          "titleAr": "أربع خطوات بالترتيب",
+          "asks": [
+            "dr10-10-11"
+          ],
+          "hint": "أربع سطور بالترتيب. لو كتبت اسم كل خطوة وجنبه بتعمل إيه، الإجابة كاملة.",
+          "rows": [
+            [
+              "Check for zeros",
+              "فيه صفر؟",
+              "لو رقم من الاتنين صفر، الناتج هو التاني وخلاص. ولو العملية طرح، اقلب إشارة الرقم التاني الأول.",
+              "Phase 1: check for zeros. For a subtract operation, change the sign of the subtrahend first."
+            ],
+            [
+              "Align the significands",
+              "وحّد الأسين",
+              "حرّك الرقم صاحب الأس الأصغر يمين وزوّد أسّه، لحد ما الأسين يتساووا.",
+              "Phase 2: shift the smaller number right and increase its exponent until the two exponents are equal."
+            ],
+            [
+              "Add or subtract",
+              "اجمع",
+              "اجمع الأرقام المهمة بإشاراتها. ولو طلع Carry، حرّك الناتج يمين خانة وزوّد الأس 1.",
+              "Phase 3: add or subtract the significands, taking their signs into account."
+            ],
+            [
+              "Normalize the result",
+              "ظبّط الشكل",
+              "خلّي أول رقم 1 تاني وعدّل الأس، وبعدها قرّب الناتج.",
+              "Phase 4: normalize the result, then round it."
+            ]
+          ],
+          "terms": [
+            "Align then add",
+            "Subtract and normalize"
+          ]
+        },
+        {
+          "title": "Three Kinds of Overflow",
+          "titleAr": "تلاتة مش زي بعض",
+          "asks": [
+            "dr10-10-10"
+          ],
+          "hint": "سطر لكل واحد. واسأل نفسك المشكلة فين: في الرقم كله، ولا في الأس، ولا في الـSignificand؟",
+          "terms": [
+            "Three meanings of overflow"
+          ]
+        }
+      ]
     },
     {
       "id": "fp-problems",
       "section": "10.4–10.5",
       "title": "Worked Floating-Point Problems",
       "enTitle": "Worked Floating-Point Problems",
-      "titleAr": "مسائل الترميز وفكّ القيمة والحساب",
-      "openingQuestion": "نبدأ من القيمة ونطلع Bits ولا نبدأ من الـBits ونطلع قيمة؟",
-      "intro": "في الترميز بنتحرك من القيمة للـBits؛ وفي فك الترميز بنبدأ بتصنيف الحقول. شوف 9.5 من تعليق الدكتور وبعده معاملات الورق القديم، مع مثال المحاذاة المرتبط بسؤال الجمع.",
-      "bridge": "كل نوع مسألة هنا تطبيق مباشر للفرق بين المخزّن والحقيقي وبين النموذج المبسط والقياسي.",
+      "titleAr": "مسائل التحويل والجمع",
+      "openingQuestion": "المسألة مدّياك رقم، ولا مدّياك Bits؟",
+      "intro": "لو مدّياك رقم وعايزة الـBits: اكتبه Binary، وحرّك النقطة، وزوّد 127 على الأس، واكتب اللي بعد النقطة.\nولو مدّياك Bits وعايزة الرقم، امشي بالعكس: اقرا الـSign، واطرح 127 من الأس، ورجّع الـ1 المخفي.",
+      "bridge": "دلوقتي هنطبّق على كل اللي فات. وأول مسألة هي اللي الدكتور طلبها: تحويل 9.5.",
       "subheading": "Choose the method",
-      "subheadingAr": "اختار الطريقة حسب صيغة السؤال",
-      "idea": "لو المطلوب exponent value اتأكد هل المقصود الحقل المخزّن ولا الأس الحقيقي. ولو السؤال سأل عن largest negative وضّح هل تقصد الأقرب للصفر ولا أكبر magnitude. ده يحمي الإجابة من صياغة ملتبسة في ورق قديم.",
+      "subheadingAr": "خطوات التحويل لـ32 bits",
+      "idea": "1. الـSign: موجب يبقى 0، وسالب يبقى 1.\n2. اكتب الرقم Binary، وحرّك النقطة لحد ما يفضل قبلها 1 بس. عدد الخانات هو الأس.\n3. زوّد 127 على الأس، واكتبه في 8 bits.\n4. خد اللي بعد النقطة بس، وكمّله أصفار لحد 23 bits.",
       "termTitle": "Read the concepts separately",
       "termTitleAr": "نفهم كل مصطلح لوحده",
       "terms": [
         {
           "term": "Encode or decode",
-          "titleAr": "الترميز وفك الترميز",
-          "ar": "من عدد لبتات: Sign ثم Normalization ثم Bias ثم Trailing Fraction. من بتات لعدد: صنّف الحقل، فك الأس، ورجّع الـLeading Bit المناسب.",
-          "en": "Encode by normalization and biasing; decode by classification, unbiasing when applicable, and interpreting the significand.",
-          "keys": []
+          "titleAr": "رايح وجاي",
+          "ar": "وإنت رايح من الرقم للـBits: بتزوّد 127، وبتشيل الـ1 اللي قبل النقطة. وإنت راجع من الـBits للرقم: بتطرح 127، وبترجّع الـ1. لو عكست واحدة منهم الإجابة كلها هتغلط.",
+          "en": "Encode: normalize, add the bias, then store the fraction.\nDecode: subtract the bias, restore the leading 1, then apply the sign.",
+          "keys": [
+            "add the bias",
+            "subtract the bias",
+            "restore the leading 1"
+          ]
         },
         {
           "term": "Alignment and normalization",
-          "titleAr": "المحاذاة والتطبيع",
-          "ar": "قبل الجمع أو الطرح، اكتب العددين بنفس الأس. بعد جمع الـSignificands افحص الناتج: صفر، أو Carry، أو قيمة محتاجة تحريك شمال. بعدها اكتب النمط النهائي.",
-          "en": "Align to a common exponent, combine, normalize and round.",
-          "keys": []
+          "titleAr": "لو المسألة فيها جمع",
+          "ar": "وحّد الأسين الأول، والأصغر هو اللي بيتحرّك يمين. وبعدها اجمع، وبعدها رجّع الناتج لشكله العادي: 1 بس قبل النقطة.",
+          "en": "Align the exponents, add the significands, then normalize the result.",
+          "keys": [
+            "Align the exponents",
+            "normalize the result"
+          ]
         }
       ],
-      "takeaway": "اكتب النتيجة بالشكل اللي السؤال طلبه: Bit Pattern أو قيمة أو Exponent أو Significand؛ دول أربع إجابات مش نفس الشيء.",
+      "takeaway": "رايح: زوّد 127 وشيل الـ1. وراجع: اطرح 127 ورجّع الـ1.",
       "practice": [
         "dr10-95",
         "fp-23",
@@ -581,31 +830,35 @@ window.ARCH_SLIDE_LESSONS['8'] = {
         {
           "label": "Encode or decode",
           "titleAr": "الترميز وفك الترميز",
-          "how": "من عدد لبتات: Sign ثم Normalization ثم Bias ثم Trailing Fraction. من بتات لعدد: صنّف الحقل، فك الأس، ورجّع الـLeading Bit المناسب.",
+          "how": "رايح زوّد، وراجع اطرح.",
           "cues": [
-            "Encode or decode"
+            "Normalize",
+            "Bias",
+            "Fraction"
           ],
-          "answer": "Encode by normalization and biasing; decode by classification, unbiasing when applicable, and interpreting the significand."
+          "answer": "Encode: normalize, add the bias, then store the fraction.\nDecode: subtract the bias, restore the leading 1, then apply the sign."
         },
         {
           "label": "Alignment and normalization",
           "titleAr": "المحاذاة والتطبيع",
-          "how": "قبل الجمع أو الطرح، اكتب العددين بنفس الأس. بعد جمع الـSignificands افحص الناتج: صفر، أو Carry، أو قيمة محتاجة تحريك شمال. بعدها اكتب النمط النهائي.",
+          "how": "وحّد، واجمع، وظبّط.",
           "cues": [
-            "Alignment and normalization"
+            "Align",
+            "Add",
+            "Normalize"
           ],
-          "answer": "Align to a common exponent, combine, normalize and round."
+          "answer": "Align the exponents, add the significands, then normalize the result."
         }
       ],
-      "examTip": "اكتب النتيجة بالشكل اللي السؤال طلبه: Bit Pattern أو قيمة أو Exponent أو Significand؛ دول أربع إجابات مش نفس الشيء.",
-      "examFocus": "نبدأ من القيمة ونطلع Bits ولا نبدأ من الـBits ونطلع قيمة؟",
+      "examTip": "عدّ الـBits قبل ما تسلّم: 1 و8 و23، والمجموع 32.",
+      "examFocus": "اقرا المطلوب بالظبط: الـBits كلها، ولا الأس المتخزّن، ولا الأس الحقيقي، ولا قيمة الـSignificand. كل واحد إجابته مختلفة.",
       "walk": {
         "ref": "fp-23",
         "cue": "Which",
-        "reason": "0 | 10000001 | 11001000000000000000000: صح — العدد موجب، وبعد التطبيع 1.11001 والأس 2.",
-        "contrast": "Arithmetic problems — explain the deciding rule.",
-        "tip": "في جمع أو طرح اكتب العددين بنفس الأس الأول. في ضرب أو قسمة اكتب نتيجة الـSignificands ونتيجة الأسس منفصلتين، ثم ارجع للتطبيع.",
-        "contrastResult": "State the operation and representation before calculating. Keep the exponent and significand steps separate."
+        "reason": "حرّك النقطة خانتين يبقى الأس 2. زوّد 127 يبقى 129، يعني `10000001`. واللي بعد النقطة `11001`، وكمّله أصفار.",
+        "contrast": "Which exponent field does (1.11001)₂ use?",
+        "tip": "هنا النقطة في مكانها، فالأس 0، واللي بيتخزّن 127.",
+        "contrastResult": "01111111"
       },
       "cases": [
         {
@@ -947,6 +1200,20 @@ window.ARCH_SLIDE_LESSONS['8'] = {
           "check": "After alignment, (123 + 4.56) × 10⁰ = 127.56. The aligned value of Y did not change.",
           "link": "../../materials/arch/Arch_Ch10_Book.pdf#page=10"
         }
+      ],
+      "groups": [
+        {
+          "title": "The Methods",
+          "titleAr": "قبل ما تبدأ في المسائل",
+          "asks": [
+            "dr10-95"
+          ],
+          "hint": "التلات حقول بالترتيب: Sign، وExponent، وFraction. أول مسألة تحت محلولة خطوة خطوة.",
+          "terms": [
+            "Encode or decode",
+            "Alignment and normalization"
+          ]
+        }
       ]
     }
   ],
@@ -1141,196 +1408,64 @@ window.ARCH_SLIDE_LESSONS['8'] = {
   "recap": [
     [
       "Fields, Bias and Normalization",
-      "قبل ما تجاوب: هل المطلوب e ولا E؟ وهل المطلوب الـ23 bits المخزّنة ولا القيمة الكاملة 1.f؟",
-      "The sign bit controls the sign of the entire value, not the sign of its exponent."
+      "أي رقم ليه أربع عناصر: **Sign** و**Significand** و**Base** و**Exponent**. والـBase ثابت فمش بيتخزّن.\nوالأس بيتخزّن بعد ما نزوّد 127، والـ1 اللي قبل النقطة مش بيتخزّن.",
+      "Four elements: sign, significand, base and exponent. The base is implicit."
     ],
     [
       "Range, Density and Precision",
-      "لو مكتوب typical normalized format استخدم فروض الرسم. لو مكتوب IEEE 754 استخدم القيم المحجوزة والـSubnormals. ماتخلطش أكبر finite مع Infinity.",
-      "In Figure 10.18’s illustrative model, the positive endpoints are 2⁻¹²⁷ and (2−2⁻²³) × 2¹²⁸. These are not the IEEE binary32 normal endpoints."
+      "أكبر رقم بييجي من أكبر أس، وأصغر موجب بييجي من أصغر أس. واللي برّه الحدود يا إما **Overflow** يا إما **Underflow**.\nولو زوّدنا Bits الأس، المدى بيكبر والدقة بتقل.",
+      "More exponent bits give more range; more significand bits give more precision."
     ],
     [
       "IEEE 754 Formats and Special Values",
-      "رتّب الأسئلة: الحقل المحجوز الأول، ثم الـFraction، ثم الـSign. القاعدة Normal مش معادلة واحدة تنفع لكل Bit Pattern.",
-      "Read the widths as sign / exponent / stored fraction. Normal precision includes one implicit leading bit."
+      "بص على حقل الأس الأول: من 1 لحد 254 يبقى رقم عادي. كله 0 يبقى **Zero** أو **Subnormal**. كله 1 يبقى **Infinity** أو **NaN**.\nوالـFraction صفر ولا لأ هو اللي بيفرّق بين كل اتنين.",
+      "Classify the exponent field first, then look at the fraction."
     ],
     [
       "Overflow, Addition and Subtraction",
-      "افحص الصفر، وحّد الأسين، اجمع القيم بإشاراتها، ثم طبّع وقرّب. Carry قابل للتطبيع مش دليل لوحده إن الأس خرج عن الحد.",
-      "For addition or subtraction, handle zeros, align exponents, combine signed significands, then normalize and round."
+      "أربع خطوات: شوف الأصفار، ووحّد الأسين، واجمع، وظبّط الشكل.\nو**Positive overflow** في الرقم كله، و**Exponent overflow** في الأس، و**Significand overflow** مجرد Carry وبيتصلّح.",
+      "Check for zeros, align the significands, add them, then normalize the result."
     ],
     [
       "Worked Floating-Point Problems",
-      "اكتب النتيجة بالشكل اللي السؤال طلبه: Bit Pattern أو قيمة أو Exponent أو Significand؛ دول أربع إجابات مش نفس الشيء.",
-      "Encode by normalization and biasing; decode by classification, unbiasing when applicable, and interpreting the significand."
+      "من رقم لـBits: اكتبه Binary، وحرّك النقطة، وزوّد 127، وخزّن اللي بعد النقطة.\nومن Bits لرقم: اطرح 127، ورجّع الـ1 المخفي.",
+      "Encode: add 127 and drop the leading 1. Decode: subtract 127 and restore it."
     ]
   ],
   "problemsId": "fp-problems",
-  "figureAtlas": {
-    "src": "../../materials/arch/COA_FloatingPoint_Figures.webp",
-    "width": 1400,
-    "height": 2932
-  },
   "figures": {
     "10.18": {
       "number": "10.18",
-      "chapter": 10,
-      "kind": "Book",
-      "title": "Typical 32-bit format and four sign/exponent combinations",
-      "source": "../../materials/arch/Arch_Ch10_Book.pdf#page=2",
-      "readAr": "اقرا كل سطر من الشمال لليمين: العدد بصيغته العلمية، وبعده الحقول اللي هتتخزّن، ثم نفس القيمة بصيغة تانية. أول Bit لإشارة العدد، مش لإشارة الـExponent؛ الـExponent له Bias مستقل.",
-      "pointAr": "قارن سطر الموجب بالسالب لنفس المقدار: الـSign بس يتغيّر. لو غيّرنا الأس من زائد 20 لسالب 20، حقل الأس هو اللي يتغيّر. الـ1 اللي قبل النقطة مش مكتوبة في الـFraction.",
-      "answerEn": "A normal value stores the sign, a biased exponent, and the trailing significand bits. The leading 1 is implicit.",
-      "captionAr": "اقرا كل سطر من الشمال لليمين: العدد بصيغته العلمية، وبعده الحقول اللي هتتخزّن، ثم نفس القيمة بصيغة تانية. أول Bit لإشارة العدد، مش لإشارة الـExponent؛ الـExponent له Bias مستقل.",
-      "rect": [
-        0,
-        0,
-        1037,
-        420
-      ],
-      "atlas": {
-        "src": "../../materials/arch/COA_FloatingPoint_Figures.webp",
-        "width": 1400,
-        "height": 2932
-      }
+      "title": "Typical 32-bit format and four sign/exponent combinations"
     },
     "10.19": {
       "number": "10.19",
-      "chapter": 10,
-      "kind": "Book",
-      "title": "Representable ranges: integers and the illustrative normalized format",
-      "source": "../../materials/arch/Arch_Ch10_Book.pdf#page=3",
-      "readAr": "في خط الأعداد فوق، الأعداد الصحيحة متتابعة جوّه حدّين. تحت، الرقم الموجب له أصغر مقدار طبيعي وأكبر مقدار، وبالمثل الناحية السالبة. الفراغ ناحية الصفر صغير في المقدار؛ الخارج ناحية الطرفين كبير.",
-      "pointAr": "الرسم خاص بالنموذج المبسّط اللي بيستخدم كل أكواد الأس لأعداد Normal، مش حدود IEEE binary32. الصفر نفسه محتاج معالجة خاصة. «أكبر عدد سالب» عدديًا يعني الأقرب للصفر، مش الأبعد.",
-      "answerEn": "Use the stated format before quoting bounds. Underflow concerns magnitudes near zero; overflow concerns magnitudes beyond the finite range.",
-      "captionAr": "في خط الأعداد فوق، الأعداد الصحيحة متتابعة جوّه حدّين. تحت، الرقم الموجب له أصغر مقدار طبيعي وأكبر مقدار، وبالمثل الناحية السالبة. الفراغ ناحية الصفر صغير في المقدار؛ الخارج ناحية الطرفين كبير.",
-      "rect": [
-        0,
-        428,
-        1095,
-        615
-      ],
-      "atlas": {
-        "src": "../../materials/arch/COA_FloatingPoint_Figures.webp",
-        "width": 1400,
-        "height": 2932
-      }
+      "title": "Representable ranges: integers and the illustrative normalized format"
     },
     "10.20": {
       "number": "10.20",
-      "chapter": 10,
-      "kind": "Book",
-      "title": "Spacing of representable floating-point numbers",
-      "source": "../../materials/arch/Arch_Ch10_Book.pdf#page=4",
-      "readAr": "العلامات على خط الأعداد قيم نقدر نمثّلها. كل ما نتحرك لمدى أس أعلى، الفرق المطلق بين القيم المتجاورة بيكبر. دي مش مسافات متساوية زي عدّ الأعداد الصحيحة.",
-      "pointAr": "تكبير مجال القيم مش معناه إن فيه أنماط بتات أكتر لو الطول ثابت. Bits أكتر للأس على حساب الـFraction تزود المدى وتقلّل الدقة المتاحة.",
-      "answerEn": "With fixed precision, absolute spacing grows as the exponent increases.",
-      "captionAr": "العلامات على خط الأعداد قيم نقدر نمثّلها. كل ما نتحرك لمدى أس أعلى، الفرق المطلق بين القيم المتجاورة بيكبر. دي مش مسافات متساوية زي عدّ الأعداد الصحيحة.",
-      "rect": [
-        0,
-        1051,
-        967,
-        169
-      ],
-      "atlas": {
-        "src": "../../materials/arch/COA_FloatingPoint_Figures.webp",
-        "width": 1400,
-        "height": 2932
-      }
+      "title": "Spacing of representable floating-point numbers"
     },
     "10.21": {
       "number": "10.21",
-      "chapter": 10,
-      "kind": "Book",
-      "title": "IEEE binary32, binary64 and binary128 layouts",
-      "source": "../../materials/arch/Arch_Ch10_Book.pdf#page=6",
-      "readAr": "في كل سطر نفس الترتيب: Sign ثم Biased exponent ثم Trailing significand. من فوق لتحت العرض الكلي 32 ثم 64 ثم 128. الرقم المكتوب تحت الـFraction هو عدد البتات المخزّنة فعلًا.",
-      "pointAr": "في Binary32 فيه 23 Fraction Bits، لكن دقة العدد الـNormal هي 24 Significant Bits بسبب الـHidden 1. نفس الفرق يدي 53 و113 في الصيغتين الأكبر.",
-      "answerEn": "The three layouts use 1/8/23, 1/11/52, and 1/15/112 stored bits. Normal precision includes one additional implicit bit.",
-      "captionAr": "في كل سطر نفس الترتيب: Sign ثم Biased exponent ثم Trailing significand. من فوق لتحت العرض الكلي 32 ثم 64 ثم 128. الرقم المكتوب تحت الـFraction هو عدد البتات المخزّنة فعلًا.",
-      "rect": [
-        0,
-        1228,
-        1004,
-        737
-      ],
-      "atlas": {
-        "src": "../../materials/arch/COA_FloatingPoint_Figures.webp",
-        "width": 1400,
-        "height": 2932
-      }
+      "title": "IEEE binary32, binary64 and binary128 layouts"
     },
     "10.22": {
       "number": "10.22",
-      "chapter": 10,
-      "kind": "Book",
-      "title": "Floating-point addition and subtraction flowchart",
-      "source": "../../materials/arch/Arch_Ch10_Book.pdf#page=11",
-      "readAr": "لو العملية SUBTRACT اقلب إشارة Y وكمّلها كجمع. افحص الصفر، ثم وحّد الأسين بتحريك الـSignificand صاحب الأس الأصغر يمين. بعد جمع القيم بإشاراتها شوف الناتج محتاج تطبيع ولا لأ.",
-      "pointAr": "Carry بعد الجمع يحرّك الـSignificand يمين ويزوّد الأس. إلغاء بعض البتات ممكن يحتاج Shift شمال وتقليل الأس. الناتج الصفري يرجع صفر؛ أما النتيجة غير الصفرية فتتطبّع ثم تتقرّب حسب الدقة.",
-      "answerEn": "Check zeros, align exponents, add signed significands, then normalize and round. Subtraction changes the sign of the second operand.",
-      "captionAr": "لو العملية SUBTRACT اقلب إشارة Y وكمّلها كجمع. افحص الصفر، ثم وحّد الأسين بتحريك الـSignificand صاحب الأس الأصغر يمين. بعد جمع القيم بإشاراتها شوف الناتج محتاج تطبيع ولا لأ.",
-      "rect": [
-        0,
-        1973,
-        1400,
-        951
-      ],
-      "atlas": {
-        "src": "../../materials/arch/COA_FloatingPoint_Figures.webp",
-        "width": 1400,
-        "height": 2932
-      }
+      "title": "Floating-point addition and subtraction flowchart"
     }
   },
   "overview": {
-    "title": "Which rule applies to these bits?",
-    "arTitle": "البتات دي نقراها بأنهي قاعدة؟",
+    "title": "How a computer stores 9.5",
+    "arTitle": "الفصل ده بيقول إيه؟",
     "paragraphs": [
-      "المقرر 10.4. ابدأ بتحديد الصيغة: General normalized format ولا IEEE binary32؟ بعد كده افصل الإشارة والأس المخزّن والـFraction قبل ما تحسب القيمة.",
-      "الأسئلة الخمسة اللي اتنقلت من تعليق الدكتور تضيف نقطة محددة: قارن أنواع Overflow واشرح خطوات الجمع والطرح. مفيش اعتماد لباقي 10.5 على إنه كله مطلوب."
+      "الكمبيوتر بيخزّن أصفار ووحايد بس. طب رقم زي 9.5 بيتخزّن إزاي؟ ورقم كبير جدًا، أو صغير جدًا؟ الحل إننا نكتبه زي الصيغة العلمية: الأرقام المهمة لوحدها، وأس بيقول النقطة فين. ده اسمه **Floating-point**.",
+      "هنبدأ بأجزاء الرقم وإزاي الأس بيتخزّن، وبعدها شكل **IEEE** في 32 bits، وبعدها الجمع والطرح. وفي الآخر المسائل، وأولهم تحويل 9.5، ودي مسألة الدكتور."
     ],
-    "english": "Identify the format, classify the exponent field, then decode the significand or perform the arithmetic.",
-    "route": [
-      [
-        "10.4",
-        "Fields, Bias and Normalization",
-        "حقول العدد والأس والتطبيع",
-        "fp-basics",
-        "ليه حقل الـExponent شكله عدد موجب حتى لو الأس الحقيقي سالب؟"
-      ],
-      [
-        "10.4",
-        "Range, Density and Precision",
-        "المدى وكثافة القيم والدقة",
-        "fp-range",
-        "لو عدد البتات ثابت، إزاي نوصل لأرقام أكبر من غير ما يبقى عندنا أنماط أكتر؟"
-      ],
-      [
-        "10.4",
-        "IEEE 754 Formats and Special Values",
-        "صيغ IEEE وإزاي نصنّف الأنماط الخاصة",
-        "fp-ieee",
-        "إيه أول خطوة لما يديك Sign وExponent وFraction؟"
-      ],
-      [
-        "10.5 · opening",
-        "Floating-Point Operations",
-        "الحساب على الأعداد ذات الفاصلة العائمة",
-        "fp-math",
-        "ليه الجمع محتاج محاذاة لكن الضرب ما يحتاجش توحيد الأسين؟"
-      ],
-      [
-        "10.4–10.5",
-        "Worked Floating-Point Problems",
-        "مسائل الترميز وفكّ القيمة والحساب",
-        "fp-problems",
-        "نبدأ من القيمة ونطلع Bits ولا نبدأ من الـBits ونطلع قيمة؟"
-      ]
-    ]
+    "english": "A floating-point number is a sign, a significand and an exponent, stored in fixed fields."
   },
   "videoCoverage": {
-    "note": "الفيديو المساعد عنوانه عن Single Precision. ده مش إثبات إنه بيغطّي كل الحالات الخاصة أو Binary64 وBinary128 أو خريطة الجمع في 10.5. كمّلهم من ص355–360 ومن المسائل المكتوبة.",
+    "note": "الفيديو بيشرح الـSingle Precision بس. القيم الخاصة، والـBinary64، والجمع والطرح، خدهم من الشرح هنا ومن المسائل.",
     "videos": [
       {
         "title": "Binary32 · single-precision representation",

@@ -14,30 +14,30 @@ window.ARCH_SLIDE_LESSONS['1'] = {
       "section": "1.1",
       "title": "Architecture vs. Organization",
       "enTitle": "Computer Architecture vs. Computer Organization",
-      "intro": "عشان تفرّق بين **Architecture** و**Organization**، خلّينا نبدأ باللي الـCPU بيتعامل معاه.\nالـ**Program** عبارة عن مجموعة Instructions.\nكل **Instruction** بتقول للـCPU يعمل إيه بالظبط.\nالـ**Data** هي القيم اللي الـInstruction بتشتغل عليها.",
+      "intro": "إنت بتكتب برنامج ومحتاج تضرب رقمين. الحاجة الوحيدة اللي تهمك إن الـCPU عنده Instruction للضرب. دي حاجة إنت شايفها وبتكتب الكود على أساسها، واسمها **Architecture**.\nطيب الـCPU بينفّذ الضرب إزاي من جوّه؟ ممكن يكون فيه دايرة ضرب مخصوصة، وممكن يجمع الرقم كذا مرة. إنت مش هتحس بفرق، لأن النتيجة واحدة. التفصيلة الداخلية دي اسمها **Organization**.\nيعني اسأل نفسك سؤال واحد: البرنامج محتاج يعرف الحاجة دي عشان يشتغل صح؟ لو آه تبقى Architecture، ولو لأ تبقى Organization.",
       "terms": [
         {
           "term": "Computer Architecture",
-          "ar": "دي المواصفات اللي الـProgrammer بيشوفها وبيكتب الكود على أساسها. لو مواصفة منها اتغيّرت، ممكن نفس الـInstruction ما تبقاش ليها نفس النتيجة.\nمن ضمنها الـInstruction Set، وعدد الـBits المستخدمة لكل Data Type، والـAddressing، وطريقة التعامل مع الـI/O.\nلو شلت Instruction مدعومة، نفس Machine Code ممكن ما يشتغلش؛ هنا اتغيّر الوعد اللي الـHardware بيديه للبرنامج. وجود أمر Multiply نفسه قرار Architecture.",
-          "en": "Computer architecture describes the programmer-visible attributes that affect the logical execution of a program.",
+          "ar": "المواصفات اللي بتأثر على تنفيذ البرنامج مباشرة. لو واحدة منها اتغيّرت، نفس الكود ممكن ما يشتغلش.\nأمثلتها: الـInstruction Set، وعدد الـBits لكل Data Type، وطرق الـAddressing، وطريقة التعامل مع الـI/O.",
+          "en": "Computer architecture describes the programmer-visible attributes that affect the logical execution of a program.\nExamples: instruction set, number of bits per data type, I/O mechanisms and addressing techniques.",
           "keys": [
             "programmer-visible attributes",
             "logical execution"
           ],
-          "titleAr": "المواصفات اللي البرنامج بيعتمد عليها"
+          "titleAr": "اللي البرنامج شايفه"
         },
         {
           "term": "Computer Organization",
-          "ar": "هنا بنتكلم عن الـHardware اللي بينفّذ المواصفات دي، وإزاي أجزاؤه متوصّلة وبتشتغل مع بعض.\nالـControl Signals، والـPhysical Interfaces مع الـPeripherals، والـMemory Technology تفاصيل داخلية. مش لازم الـProgrammer يعرفها عشان يستخدم الـInstruction.\nبعد ما اتفقنا إن فيه Multiply، ينفع التصميم يخصص دائرة ضرب أو يحقق العملية بخطوات جمع. لو النتيجة الظاهرة للبرنامج فضلت نفسها، اتغير أسلوب التنفيذ مش تعريف الأمر.",
-          "en": "Computer organization describes the operational units and interconnections that implement the architecture.",
+          "ar": "الوحدات اللي جوّه الجهاز وطريقة توصيلها ببعض عشان تنفّذ المواصفات دي. الـProgrammer مش محتاج يشوفها.\nأمثلتها: الـControl Signals، والـInterfaces بين الكمبيوتر والـPeripherals، ونوع الـMemory Technology.",
+          "en": "Computer organization describes the operational units and interconnections that implement the architecture.\nExamples: control signals, interfaces to peripherals and the memory technology used.",
           "keys": [
             "operational units and interconnections",
             "implement"
           ],
-          "titleAr": "الوحدات والتوصيلات اللي بتنّفذ المواصفات"
+          "titleAr": "اللي الجهاز بيعمله من جوّه"
         }
       ],
-      "takeaway": "ممكن اتنين CPUs يشغّلوا نفس الـMachine Code بسرعات مختلفة. طالما الـArchitecture اللي الكود بيعتمد عليها واحدة، مش لازم الـOrganization يبقى هو كمان واحد.",
+      "takeaway": "جهازين ممكن يشغّلوا نفس البرنامج بسرعتين مختلفتين. الـArchitecture واحدة، والـOrganization هي اللي اختلفت.",
       "practice": [
         "dr-1",
         "mid-1",
@@ -61,9 +61,9 @@ window.ARCH_SLIDE_LESSONS['1'] = {
           ]
         }
       ],
-      "idea": "الـInstruction Set هي كل الـInstructions اللي الـCPU بيدعمها، مش بس اللي موجودة في Program واحد.\nالـISA بتحدّد شكل كل Instruction، والعملية اللي بتطلبها، وإيه اللي بيتغيّر في الـRegisters والـMemory بعد ما تتنفّذ.\nالـ**Register** مكان صغير وسريع جوّه الـCPU بيحتفظ بقيمة محتاجها دلوقتي. أما الـ**Main Memory** ففيها الـProgram والـData اللي شغّال عليهم.",
-      "examFocus": "في الشيت مطلوب تفرّق بين المصطلحين. اكتب سطر عن اللي الـProgrammer شايفه، وسطر عن إزاي الـHardware بيحقّقه.\nفي الميد نفس الفكرة جت اختيار. اسأل نفسك: **دي حاجة الكود بيعتمد عليها ولا تفصيلة جوّه الجهاز؟**",
-      "examTip": "وجود Multiply Instruction في الـISA يبقى Architecture. إزاي الـHardware بينفّذها يبقى Organization.",
+      "idea": "الـISA هي قايمة الأوامر اللي الـCPU بيفهمها، وشكل كل أمر، وتأثيره على الـRegisters والـMemory. الكتاب بيستخدم الاسم ده مكان كلمة Architecture في أماكن كتير.\nالتفرقة دي ليها فايدة حقيقية. شركة زي IBM عملت عيلة أجهزة بنفس الـArchitecture، وكل جهاز الـOrganization بتاعته مختلفة. البرنامج اشتغل عليهم كلهم، والفرق كان في السعر والسرعة بس.",
+      "examFocus": "السؤال بيجيلك بشكلين: قارن بين الاتنين، أو اختار حاجة تبع واحد فيهم. في الحالتين اسأل: البرنامج شايف الحاجة دي ولا لأ؟",
+      "examTip": "Control Signals وMemory Technology دايمًا Organization. أما Instruction Set وعدد الـBits فدايمًا Architecture.",
       "subheading": "Instruction Set Architecture (ISA)",
       "termTitle": "What the program sees vs. how the hardware works",
       "memory": [
@@ -74,7 +74,7 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Programmer",
             "Logical execution"
           ],
-          "how": "قسّمها لتلات أسئلة: إيه اللي ظاهر؟ لمين؟ وبيأثّر على إيه؟ ركّب الجملة من التلات إجابات.",
+          "how": "ظاهر لمين؟ للـProgrammer. بيأثر على إيه؟ على تنفيذ البرنامج. اجمعهم في جملة واحدة.",
           "answer": "Computer architecture describes the programmer-visible attributes that affect the logical execution of a program."
         },
         {
@@ -84,7 +84,7 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Interconnections",
             "Implement"
           ],
-          "how": "ابدأ بالـUnits، وبعدها الـInterconnections اللي بتربطهم، واختم بإنهم بينفّذوا الـArchitecture.",
+          "how": "تلات كلمات: وحدات، وتوصيلات بينها، بتنفّذ الـArchitecture.",
           "answer": "Computer organization describes the operational units and interconnections that implement the architecture."
         },
         {
@@ -94,7 +94,7 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Processor",
             "Operation"
           ],
-          "how": "افتكر تلات حتت: دي Command، مين بينفّذها؟ الـProcessor. بتحدّد إيه؟ الـOperation.",
+          "how": "أمر واحد بيقول للـCPU يعمل عملية واحدة.",
           "answer": "An instruction is a command that tells the processor which operation to perform."
         },
         {
@@ -104,17 +104,17 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Formats",
             "Effects"
           ],
-          "how": "قول الـInstructions المتاحة، شكلها، وتأثيرها على الـRegisters والـMemory. تفاصيل الـHardware مش مطلوبة هنا.",
+          "how": "الأوامر المتاحة، وشكل كل أمر، وتأثيره.",
           "answer": "The instruction set architecture specifies the available instructions, their formats and their effects on processor state and memory."
         }
       ],
       "walk": {
         "ref": "mid-1",
         "cue": "Computer Architecture rather than Computer Organization",
-        "reason": "الـProgrammer بيكتب الكود على أساس الـInstruction Set وعدد الـBits لكل Data Type. عشان كده الاتنين Architecture.",
+        "reason": "الـInstruction Set وعدد الـBits حاجات الكود مبني عليها، فتبقى Architecture.",
         "contrast": "Control signals and memory technology",
         "contrastResult": "Computer Organization",
-        "tip": "لو الاختيار بيتكلم عن Control Signals أو Memory Technology، يبقى بيتكلم عن طريقة التنفيذ، يعني Organization."
+        "tip": "الـControl Signals والـMemory Technology بيوصفوا التنفيذ من جوّه، فيبقوا Organization."
       },
       "pastRefs": [
         "mid-2026-q1",
@@ -122,53 +122,77 @@ window.ARCH_SLIDE_LESSONS['1'] = {
       ],
       "titleAr": "المعمارية وطريقة تنفيذها",
       "termTitleAr": "اللي البرنامج بيشوفه وطريقة تنفيذه",
-      "subheadingAr": "معمارية مجموعة الأوامر"
+      "subheadingAr": "اسم تاني هتقابله كتير",
+      "openingQuestion": "إيه اللي الـProgrammer محتاج يعرفه، وإيه اللي مالوش دعوة بيه؟",
+      "groups": [
+        {
+          "title": "Architecture vs. Organization",
+          "titleAr": "الفرق بين الاتنين",
+          "asks": [
+            "dr-1"
+          ],
+          "also": [
+            "final-dec-2025-q4-a-i"
+          ],
+          "hint": "سطر لكل واحدة، ومعاه مثال أو اتنين.",
+          "terms": [
+            "Computer Architecture",
+            "Computer Organization"
+          ]
+        }
+      ],
+      "exam": [
+        {
+          "id": "mid-2026-q1",
+          "why": "البرنامج بيعتمد على الـInstruction Set وعدد الـBits مباشرة. باقي الاختيارات تفاصيل جوّه الجهاز: Control Signals وتوصيلات وتبريد."
+        }
+      ]
     },
     {
       "id": "jobs",
       "section": "1.2",
       "title": "Structure and Function",
       "enTitle": "Structure and Function",
-      "intro": "الكمبيوتر فيه **مستويات جوّه بعض (Hierarchical System)**. بدل ما تبدأ بكل التفاصيل مرة واحدة، بتبدأ بالـComputer كله، وبعده الـCPU، وبعدها الـControl Unit. دي طريقة **Top-down**.",
+      "intro": "الكمبيوتر معقّد، فالكتاب بيشرحه على مستويات: الجهاز كله الأول، وبعدها الـCPU، وبعدها الـControl Unit. الطريقة دي اسمها Top-down.\nفي كل مستوى هتسأل سؤالين. الأجزاء متوصّلة ببعض إزاي؟ ده الـ**Structure**. وكل جزء بيعمل إيه؟ ده الـ**Function**.\nمثال: الـCPU متوصّل بالـMain Memory عن طريق الـSystem Bus، دي معلومة عن الـStructure. والـCPU بيعالج الـData، دي معلومة عن الـFunction.",
       "terms": [
         {
           "term": "Data Processing",
-          "ar": "الكمبيوتر بياخد الـData اللي عنده وبيعمل عليها Operation عشان يطلّع نتيجة.\nالـOperation ممكن تكون Arithmetic أو Logical. المهم إننا بنشتغل على القيم نفسها، مش بننقلها من مكان لمكان.\nالمعيار إننا حسبنا قيمة أو اختبرنا علاقة منطقية. مجرد إرسال نفس الـBits لمكان تاني Data Movement حتى لو اللي طلب النقل هو الـCPU.",
+          "ar": "الكمبيوتر بياخد الـData ويعمل عليها عملية حسابية أو منطقية، ويطلّع نتيجة. زي إنه يجمع رقمين أو يقارن بينهم.",
           "en": "The computer performs arithmetic and logical operations on data.",
           "keys": [
             "arithmetic and logical operations"
           ],
-          "titleAr": "معالجة القيم"
+          "titleAr": "يحسب"
         },
         {
           "term": "Data Storage",
-          "ar": "الكمبيوتر بيحتفظ بالـData والـInstructions لحد ما يحتاجهم.\nلو لسه بيحسب وعايز يحتفظ بنتيجة لحد الخطوة اللي بعدها، ده **Short-term Storage**.\nلو هيحتفظ بيها عشان يرجع لها بعدين، ده **Long-term Storage**.\nالنتيجة الوسيطة لازم تفضل موجودة لحد ما الخطوة التالية تستخدمها. عشان كده التخزين ممكن يكون قصير جوّه Register، مش لازم كتابة ملف دائم.",
+          "ar": "حتى لو النتيجة بتطلع على طول، القيم اللي شغّال عليها لازم تفضل محفوظة لحظة، وده Short-term Storage. ولو حفظنا ملف عشان نرجع له بعدين، ده Long-term Storage.",
           "en": "The computer stores data and instructions for later use.",
           "keys": [
             "stores data and instructions"
           ],
-          "titleAr": "الاحتفاظ بقيمة أو أمر"
+          "titleAr": "يخزّن"
         },
         {
           "term": "Data Movement",
-          "ar": "هنا الـData بتدخل الكمبيوتر أو بتخرج منه. إحنا بننقلها، مش بنعمل عليها حسابات.\nلو الجهاز متوصّل بالكمبيوتر مباشرة، ده **Input/Output (I/O)**.\nلو الـData بتتنقل بين أجهزة بعيدة عن بعض، ده **Data Communication**.\nحدد الطرفين: جهاز متصل مباشرة يبقى I/O، ونقل بين جهاز الكمبيوتر ونظام بعيد يدخل تحت Data Communication. مش شرط يحصل أي تغيير في القيمة نفسها.",
+          "ar": "الـData بتدخل الجهاز أو بتخرج منه من غير ما قيمتها تتغيّر. لو الجهاز التاني متوصّل مباشرة اسمها I/O، ولو بعيد اسمها Data Communication.",
           "en": "The computer transfers data to and from its external environment.",
           "keys": [
             "transfers data"
           ],
-          "titleAr": "نقل البيانات"
+          "titleAr": "ينقل"
         },
         {
           "term": "Control",
-          "ar": "مين بيحدّد إمتى نقرأ الـData، وإمتى نبدأ الـProcessing، وفين نكتب النتيجة؟\nالـControl Unit بتنسّق شغل باقي الأجزاء طول ما الـInstruction بتتنفّذ. هي مش اللي بتحسب النتيجة بنفسها.\nالـControl يقرر إمتى القيمة تتقري، مين يستقبلها، وإمتى نكتب الناتج. هو اللي ينسق الوظائف التلاتة، مش مرحلة رابعة لازم تيجي بعدهم.",
+          "ar": "لازم حد يقول إمتى نقرا، وإمتى نحسب، وإمتى نكتب. الـControl Unit هي اللي بتنظّم ده، بس هي نفسها مش بتحسب.",
           "en": "The control unit coordinates data processing, storage and movement.",
           "keys": [
             "coordinates"
           ],
-          "titleAr": "تنظيم بقية العمليات"
+          "titleAr": "ينظّم"
         }
       ],
-      "takeaway": "حتى لو النتيجة بتطلع على طول، لازم الكمبيوتر يحتفظ بالقيم اللي بيشتغل عليها ولو لوقت قصير. عشان كده مش لازم تلاقي ملف اتحفظ عشان تقول حصل **Data Storage**.",
+      "takeaway": "أول تلات وظايف بيحصلوا للـData نفسها: Processing وStorage وMovement. والرابعة Control بتنظّم التلاتة.",
       "practice": [
         "dr-2",
         "past-f24-24",
@@ -189,9 +213,9 @@ window.ARCH_SLIDE_LESSONS['1'] = {
           ]
         }
       ],
-      "idea": "في كل مستوى اسأل نفسك سؤالين مختلفين:\n**Structure:** كل جزء متوصّل بإيه؟\n**Function:** كل جزء بيعمل إيه وسط باقي الأجزاء؟\nشغل الـComputer كله بيرجع لأربع Functions بيكمّلوا بعض. دول **مش أربع مراحل لازم تحصل بنفس الترتيب**.",
-      "examFocus": "لو لقيت **List** أو What are the four functions، اكتب أسماء الأربع Functions. لو لقيت **briefly define**، زوّد جملة صغيرة بعد كل اسم.\nلو السؤال فيه كلمة components، اقرأ اللي حواليها قبل ما تختار Structure ولا Function.",
-      "examTip": "كلمة interrelated بتوصّلك لـStructure، وoperation of a component بتوصّلك لـFunction.",
+      "idea": "لو لقيت interrelated يبقى السؤال عن Structure. ولو لقيت operation of each component يبقى السؤال عن Function.",
+      "examFocus": "لو قال List اكتب الأسماء الأربعة بس. لو قال briefly define زوّد جملة قصيرة جنب كل اسم.",
+      "examTip": "interrelated يعني Structure، وoperation يعني Function.",
       "subheading": "Structure vs. Function",
       "termTitle": "The Four Main Functions of a Computer",
       "memory": [
@@ -201,7 +225,7 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Structure: links",
             "Function: operation"
           ],
-          "how": "اسأل «مين متوصّل بمين؟» عشان تفتكر Structure، و«كل جزء بيعمل إيه؟» عشان تفتكر Function. اكتب كل واحدة في سطر.",
+          "how": "الـStructure زي رسمة التوصيل، والـFunction زي وصف شغل كل قطعة فيها.",
           "answer": "Structure is the way components are interrelated.\nFunction is the operation of each component as part of that structure."
         },
         {
@@ -212,46 +236,90 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Move",
             "Control"
           ],
-          "how": "احفظهم كأفعال: Process وStore وMove وControl. أول تلاتة بيحصلوا للـData والرابع بينظّمهم. في الإجابة اكتبهم كأسماء.",
+          "how": "احفظهم كأفعال ورا بعض: Process, Store, Move, Control.",
           "answer": "Data processing, data storage, data movement and control."
         }
       ],
       "walk": {
         "ref": "past-f24-24",
         "cue": "operation of each individual component",
-        "reason": "السؤال بيسأل كل جزء بيعمل إيه. كلمة operation هي اللي بتحدد إن المقصود Function.",
+        "reason": "كلمة operation معناها شغل كل جزء لوحده، فالإجابة Function.",
         "contrast": "The way components are interrelated",
         "contrastResult": "Structure",
-        "tip": "لو بدل operation لقيت interrelated، يبقى السؤال عن علاقة الأجزاء ببعض. هنا الاختيار Structure."
+        "tip": "لو الكلمة اتغيّرت لـinterrelated يبقى بيسأل عن العلاقة بين الأجزاء، والإجابة Structure."
       },
-      "bridge": "اتفقنا إن الـOrganization بتوصف الـUnits والـInterconnections. دلوقتي هنفصل بين **علاقة الأجزاء ببعض** و**دور كل جزء**.",
+      "bridge": "عرفنا إن الـOrganization هي الوحدات وتوصيلها. هنا هندّي لكل حاجة اسمها: التوصيل له اسم، وشغل كل وحدة له اسم.",
       "pastRefs": [
         "final-dec-2025-q1-2"
       ],
       "titleAr": "تركيب الجهاز ووظائفه",
       "termTitleAr": "وظائف الكمبيوتر الأربع",
-      "subheadingAr": "علاقة الأجزاء ووظيفة كل جزء"
+      "subheadingAr": "الكلمة اللي في السؤال بتقولك الإجابة",
+      "openingQuestion": "إيه الفرق بين توصيل الأجزاء وشغل كل جزء؟",
+      "groups": [
+        {
+          "title": "Structure vs. Function",
+          "titleAr": "التوصيل والشغل",
+          "asks": [
+            "dr-2"
+          ],
+          "rows": [
+            [
+              "Structure",
+              "الأجزاء متوصّلة إزاي",
+              "زي الرسمة اللي فيها الصناديق والخطوط اللي بينها. بتقولك مين مربوط بمين.",
+              "The way in which the components are interrelated."
+            ],
+            [
+              "Function",
+              "كل جزء بيعمل إيه",
+              "بص على صندوق واحد من الرسمة واسأل: شغلته إيه وسط الباقيين؟",
+              "The operation of each individual component as part of the structure."
+            ]
+          ]
+        },
+        {
+          "title": "The Four Main Functions of a Computer",
+          "titleAr": "وظايف الكمبيوتر الأربعة",
+          "asks": [
+            "dr-3"
+          ],
+          "hint": "قال What are، فالأسماء الأربعة كفاية. لو قال briefly define زوّد جملة قصيرة لكل واحدة.",
+          "terms": [
+            "Data Processing",
+            "Data Storage",
+            "Data Movement",
+            "Control"
+          ]
+        }
+      ],
+      "exam": [
+        {
+          "id": "final-dec-2025-q1-2",
+          "why": "كلمة interrelated معناها علاقة الأجزاء ببعض، فتبقى Structure."
+        }
+      ]
     },
     {
       "id": "inside",
       "section": "1.2",
       "title": "Computer and CPU Components",
       "enTitle": "Computer vs. Processor Components",
-      "intro": "الـCPU بيعمل Processing وControl. عشان كده مينفعش تحفظ إن كل Function لازم يقابلها جزء واحد بس.\nالأهم إنك تحدّد **السؤال بيتكلم عن أنهي مستوى** قبل ما تكتب أسماء الأجزاء.",
+      "intro": "عندك قايمتين، كل واحدة فيها أربع أجزاء، والدكتور بيسأل عن الاتنين. اللخبطة بتيجي لما تكتب واحدة مكان التانية.\nلو السؤال قال **Computer** يبقى الجهاز كله: CPU وMain Memory وI/O وSystem Interconnection. هنا الـCPU كله محسوب قطعة واحدة.\nلو قال **Processor** أو inside the CPU يبقى افتح الـCPU نفسه: Control Unit وALU وRegisters وCPU Interconnection.",
       "terms": [
         {
           "term": "Central Processing Unit (CPU)",
-          "ar": "الـCPU بيجيب الـInstructions من الـMemory وبينفّذها. كمان بينظّم شغل باقي أجزاء الكمبيوتر وبيعمل Data Processing.\nالـCPU يتعامل مع الـInstruction ككل ويطلب الـOperands ويحدّد وجهة النتيجة. عشان كده «data processing in a computer» إجابتها CPU على المستوى ده، مش ALU اللي هنشوفها جوّاه.",
+          "ar": "بيجيب الأوامر من الـMain Memory وينفّذها واحد ورا التاني، وهو اللي بيدير باقي الجهاز. وناس كتير بتسمّيه Processor على طول.",
           "en": "The CPU controls computer operation and processes data.",
           "keys": [
             "controls",
             "processes"
           ],
-          "titleAr": "وحدة المعالجة المركزية"
+          "titleAr": "المعالج"
         },
         {
           "term": "Main Memory",
-          "ar": "الـMain Memory بيبقى فيها الـInstructions والـData اللي الـProgram محتاجهم وقت التشغيل.\nالـCPU يختار Location بعنوان ويرجع له محتواها. وجود Data في الـMemory ما يعنيش إن الحساب بيتم جوّاها؛ ده وصف للتخزين اللي المعالج بيرجع له.",
+          "ar": "فيها البرنامج اللي شغّال دلوقتي والـData بتاعته. الـCPU بيطلب منها أي حاجة بالعنوان بتاعها. هي بتخزّن بس، ومفيش حساب بيحصل جوّاها.",
           "en": "Main memory stores instructions and data.",
           "keys": [
             "stores instructions and data"
@@ -260,26 +328,26 @@ window.ARCH_SLIDE_LESSONS['1'] = {
         },
         {
           "term": "Input / Output (I/O)",
-          "ar": "الـI/O بينقل الـData بين الكمبيوتر والأجهزة اللي برّه. ده الجزء المسؤول عن Data Movement.\nالـI/O Module يستقبل أو يطلع Data ويتعامل مع حالة الجهاز. الجهاز الخارجي مش لازم يتكلم بنفس توقيت أو إشارات الـCPU.",
+          "ar": "الطريق بين الكمبيوتر والأجهزة اللي برّه زي الكيبورد والشاشة والـDisk. شغلته نقل الـData، يعني Data Movement.",
           "en": "I/O transfers data between the computer and its external environment.",
           "keys": [
             "external environment"
           ],
-          "titleAr": "التعامل مع الأجهزة الخارجية"
+          "titleAr": "الدخل والخرج"
         },
         {
           "term": "System Interconnection",
-          "ar": "الربط ده بيخلّي الـCPU والـMain Memory والـI/O يتواصلوا مع بعض.\nالـSystem Bus طريقة نعمل بيها الـSystem Interconnection، مش جزء خامس.\nالعنوان والقيمة وأوامر القراية والكتابة محتاجين طريق يمشوا عليه. الـSystem Bus مثال لطريق الربط مش اسم Device جديد بيعمل المعالجة.",
+          "ar": "الـCPU والـMain Memory والـI/O محتاجين طريق يتكلموا عليه. أشهر طريقة هي الـSystem Bus، وهو مجموعة أسلاك متوصّل عليها كل الأجزاء.",
           "en": "System interconnection links the CPU, main memory and I/O.",
           "keys": [
             "links"
           ],
           "figure": "system",
-          "titleAr": "طريق الربط بين مكوّنات الجهاز"
+          "titleAr": "الربط بين التلاتة"
         },
         {
           "term": "Control Unit (CU)",
-          "ar": "الـControl Unit بتفهم الـInstruction وبتطلّع Control Signals توجّه بيها باقي الأجزاء.\nفي شكل 1.1، الـSequencing Logic بيحدّد ترتيب الخطوات. فيه كمان Registers وDecoders، والـControl Memory بتخزّن الـMicroinstructions.\nتفسير الـOpcode يحدّد العملية المطلوبة، وبعدها الإشارات بتتفعّل بالترتيب والتوقيت الملائمين. ما تكتبش إن Control Unit هي اللي بتعمل الجمع نفسه.",
+          "ar": "بتقرا الـInstruction وتفهم المطلوب، وبعدها تبعت Control Signals تقول لباقي الأجزاء يعملوا إيه وإمتى. هي بتدّي الأوامر، والحساب مش شغلتها.",
           "en": "The control unit directs processor operations and generates control signals.",
           "keys": [
             "directs processor operations"
@@ -289,7 +357,7 @@ window.ARCH_SLIDE_LESSONS['1'] = {
         },
         {
           "term": "Arithmetic and Logic Unit (ALU)",
-          "ar": "الـALU هي اللي بتعمل الـArithmetic والـLogical Operations. الـControl Unit بتقولها تعمل إيه، بس اللي بينفّذ الحساب هو الـALU.\nالـALU تاخد قيم من الـRegisters، تعمل عملية حساب أو منطق، وتطلع نتيجة. لما السؤال يقول inside the CPU، هو بيسأل عن الـALU مش عن اسم المعالج كله.",
+          "ar": "هي اللي بتحسب فعلًا: جمع وطرح ومقارنة، وعمليات منطقية زي AND وOR. بتاخد القيم من الـRegisters وترجّع الناتج فيها.",
           "en": "The ALU performs arithmetic and logical operations.",
           "keys": [
             "arithmetic and logical operations"
@@ -298,44 +366,44 @@ window.ARCH_SLIDE_LESSONS['1'] = {
         },
         {
           "term": "Registers",
-          "ar": "كل **Register** مكان صغير وسريع جوّه الـCPU. الـRegisters بتمسك قيم أو Addresses أو نتائج لسه الـCPU شغّال عليها.\nلو نتيجة لازم تتستخدم في الخطوة اللي بعدها، وجودها في Register يجنبنا الوصول للـMain Memory كل مرة. صغرها وسرعتها مش معناه إنها بديل عن سعة الذاكرة.",
+          "ar": "أماكن قليلة جوّه الـCPU نفسه، بتمسك القيم والعناوين اللي شغّالين عليها في اللحظة دي. وجودها بيوفّر على الـCPU إنه يروح للـMain Memory كل شوية.",
           "en": "Registers provide fast internal CPU storage.",
           "keys": [
             "fast internal CPU storage"
           ],
-          "titleAr": "تخزين سريع جوّه المعالج"
+          "titleAr": "تخزين صغير وسريع جدًا"
         },
         {
           "term": "CPU Interconnection",
-          "ar": "ده اللي بيوصّل الـALU والـRegisters والـControl Unit ببعض.\nلو السؤال عن الربط بين الـCPU والـMain Memory، يبقى رجعنا لمستوى الـComputer، مش جوّه الـCPU.\nالطريق ده ينقل محتوى بين Registers والـALU تحت توجيه الـControl Unit. فرّقه عن System Interconnection اللي بين الـCPU كوحدة كاملة وباقي الجهاز.",
+          "ar": "الطريق اللي بيوصّل الـControl Unit والـALU والـRegisters ببعض. متخلطوش بالـSystem Interconnection اللي برّه الـCPU.",
           "en": "CPU interconnection links the control unit, ALU and registers.",
           "keys": [
             "control unit, ALU and registers"
           ],
           "figure": "processor",
-          "titleAr": "الربط الداخلي للمعالج"
+          "titleAr": "الربط جوّه الـCPU"
         },
         {
           "term": "Processor Chip and Core",
-          "ar": "الـMotherboard بتضم الـProcessor Chip وChips تانية. الـCore هي الجزء اللي بينفّذ الـInstructions جوّه الـChip.\nلو الـChip عليها كذا Core، يبقى عندك **Multicore Processor**. عدد الـChips مش لازم يبقى هو عدد الـCores.\nChip بتوصف قطعة السيليكون نفسها. الـCore بتوصف وحدة تنفيذ داخلها، فعشان كده شريحة واحدة ممكن يبقى فيها أكتر من Core من غير ما نقول إنها أكتر من Package.",
+          "ar": "الـChip هي قطعة السيليكون. الـCore هي وحدة كاملة بتنفّذ أوامر، جوّاها ALU وRegisters وControl Unit. لو الـChip عليها أكتر من Core يبقى اسمه Multicore Processor.",
           "en": "A multicore processor integrates two or more cores on one chip.",
           "keys": [
             "two or more cores"
           ],
           "group": "Multicore Structure and Cache",
-          "titleAr": "الشريحة والنواة"
+          "titleAr": "الـChip غير الـCore"
         },
         {
           "term": "Cache Memory",
-          "ar": "الـCache أصغر وأسرع من الـMain Memory. بتحتفظ بنسخ من Instructions أو Data غالبًا هنحتاجهم قريب، فالـCPU مش لازم يستنى الـMain Memory في كل مرة.\nأقرب مستوى للـCore هو L1، وبعده L2، وبعده L3 لو موجود. ده غير الـRegisters اللي الـCPU بيستخدمها مباشرة وهو شغّال.\nلما الـCPU يلاقي المطلوب في Cache يقل زمن القراية. ولو مش موجود، الطلب يكمل لمستوى أبعد. الكاش بتحتفظ بنسخ؛ مش هي المخزن الوحيد للـProgram.",
+          "ar": "الـMain Memory أبطأ من الـCPU بكتير. فبنحط بينهم ذاكرة صغيرة وسريعة فيها نسخة من الحاجات اللي غالبًا هنحتاجها قريب. ليها مستويات: L1 الأقرب والأسرع، وبعدها L2 وL3.",
           "en": "Cache keeps frequently needed information near the CPU to reduce average access time.",
           "keys": [
             "reduce average access time"
           ],
-          "titleAr": "ذاكرة قريبة وسريعة"
+          "titleAr": "ذاكرة صغيرة قريبة من الـCPU"
         }
       ],
-      "takeaway": "اربط المستويين: الـMain Memory بتحتفظ بالـProgram، والـSystem Interconnection بيوصّل الـInstruction للـCPU. جوّه الـCPU، الـRegisters بتمسك القيم والـControl Unit بتحدّد إيه اللي يتنفّذ.",
+      "takeaway": "قبل ما تكتب أي اسم، حط خط تحت كلمة Computer أو Processor في السؤال. الكلمة دي لوحدها بتحدد أنهي أربعة تكتبهم.",
       "practice": [
         "dr-4",
         "mid-2",
@@ -376,9 +444,9 @@ window.ARCH_SLIDE_LESSONS['1'] = {
           ]
         }
       ],
-      "idea": "لما السؤال يقول Computer، الـCPU كله بيتحسب جزء واحد. لما يقول Processor أو Inside the CPU، المطلوب تفصّل اللي جوّه الـCPU نفسه.\nعشان كده نفس عبارة **Data Processing** ممكن تكون إجابتها CPU في سؤال وALU في سؤال تاني.",
-      "examFocus": "في **Sheet 1.4** المطلوب مكوّنات الـComputer. في **Sheet 1.5** المطلوب مكوّنات الـProcessor. اكتب أربع نقط، كل نقطة اسم ووظيفة.\nفي **Midterm Q2** استبعد أي اختيار بيخلط الاتنين. خليك واخد بالك من الفرق بين System Interconnection وCPU Interconnection.",
-      "examTip": "لو قال inside the CPU، الحساب بتعمله ALU. لو قال of the computer، اللي بيعمل Data Processing هو CPU.",
+      "idea": "خد بالك من Data Processing. لو سأل مين بيعملها في الكمبيوتر، الإجابة CPU. ولو سأل مين بيعملها جوّه الـCPU، الإجابة ALU. الوظيفة واحدة، بس المستوى اللي السؤال واقف عنده اتغيّر.",
+      "examFocus": "في شيت 1.4 المطلوب أجزاء الكمبيوتر، وفي 1.5 أجزاء الـProcessor. أربع نقط في كل سؤال، اسم ووظيفة.",
+      "examTip": "inside the CPU يعني ALU هي اللي بتحسب. of the computer يعني CPU هو اللي بيحسب.",
       "subheading": "Computer vs. Processor",
       "termTitle": "Four Components of a Computer",
       "memory": [
@@ -390,7 +458,7 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Transfer",
             "Link"
           ],
-          "how": "قول الدور واسأل مين بيعمله. الـCPU بيعالج، الـMain Memory بتحتفظ بالقيم، الـI/O بينقل، والـSystem Interconnection بيربطهم.",
+          "how": "اللي بيشتغل، واللي بيخزّن، واللي بينقل، واللي بيربط.",
           "answer": "CPU: controls operation and processes data.\nMain memory: stores instructions and data.\nI/O: transfers data to and from external devices.\nSystem interconnection: links these components."
         },
         {
@@ -401,7 +469,7 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Hold",
             "Link"
           ],
-          "how": "خلّيك جوّه الـCPU: مين بيوجّه؟ مين بيحسب؟ مين بيمسك القيم؟ وإيه اللي بيوصّلهم؟ متكتبش Main Memory هنا.",
+          "how": "اللي بيأمر، واللي بيحسب، واللي بيمسك القيم، واللي بيربط.",
           "answer": "CU: directs operations.\nALU: performs arithmetic and logic.\nRegisters: provide fast internal storage.\nCPU interconnection: links the units."
         },
         {
@@ -411,19 +479,19 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Near the CPU",
             "Access time"
           ],
-          "how": "افتكر الصفة والمكان والفايدة. الـCache صغيرة وسريعة، قريبة من الـCPU، وبتقلّل متوسط الـAccess Time.",
+          "how": "صغيرة، وسريعة، وقريبة من الـCPU.",
           "answer": "Cache is a small, fast memory near the CPU that reduces average memory access time."
         }
       ],
       "walk": {
         "ref": "past-m23-14",
         "cue": "inside the CPU",
-        "reason": "عبارة inside the CPU معناها إنك بتدور على الجزء اللي بيحسب جوّه الـCPU، فهتختار ALU.",
+        "reason": "عبارة inside the CPU معناها إننا جوّه المعالج، واللي بيحسب جوّاه هو الـALU.",
         "contrast": "The component of the computer responsible for data processing",
         "contrastResult": "CPU",
-        "tip": "لو السؤال عن الكمبيوتر كله، اطلع مستوى لفوق واختار CPU. الصياغة دي جت في فاينل يناير ٢٠٢٤، سؤال ٣١."
+        "tip": "لو السؤال عن الكمبيوتر كله، اطلع مستوى لفوق وجاوب CPU."
       },
-      "bridge": "عرفنا الأربع Functions. دلوقتي هنربط كل واحدة بالـComponent المسؤول عنها. خد بالك إن جزء واحد ممكن يعمل أكتر من Function.",
+      "bridge": "خلصنا الوظايف الأربعة. هنا هنشوف مين في الجهاز بيعمل كل واحدة فيهم.",
       "leadFigure": "1.1",
       "pastRefs": [
         "mid-2026-q2",
@@ -431,110 +499,187 @@ window.ARCH_SLIDE_LESSONS['1'] = {
       ],
       "titleAr": "مكوّنات الكمبيوتر والمعالج",
       "termTitleAr": "مكوّنات الكمبيوتر الأربع",
-      "subheadingAr": "الكمبيوتر كله والمعالج اللي جوّاه"
+      "subheadingAr": "نفس الوظيفة وإجابتين مختلفتين",
+      "openingQuestion": "السؤال عن الكمبيوتر كله ولا عن الـCPU من جوّه؟",
+      "groups": [
+        {
+          "title": "Four Components of a Computer",
+          "titleAr": "أجزاء الكمبيوتر كله",
+          "asks": [
+            "dr-4"
+          ],
+          "hint": "أربع نقط، وكل نقطة اسم ووظيفته في جملة.",
+          "terms": [
+            "Central Processing Unit (CPU)",
+            "Main Memory",
+            "Input / Output (I/O)",
+            "System Interconnection"
+          ]
+        },
+        {
+          "title": "Four Components of a Processor",
+          "titleAr": "أجزاء الـCPU من جوّه",
+          "asks": [
+            "dr-5"
+          ],
+          "hint": "نفس الطريقة، بس متكتبش Main Memory هنا.",
+          "terms": [
+            "Control Unit (CU)",
+            "Arithmetic and Logic Unit (ALU)",
+            "Registers",
+            "CPU Interconnection"
+          ]
+        },
+        {
+          "title": "Multicore Structure and Cache",
+          "titleAr": "حاجتين زيادة موجودين في أي جهاز حديث",
+          "terms": [
+            "Processor Chip and Core",
+            "Cache Memory"
+          ]
+        }
+      ],
+      "exam": [
+        {
+          "id": "mid-2026-q2",
+          "why": "قال of a computer system، يبقى الجهاز كله. اختيار ALU وRegisters ده جوّه الـCPU، واختيار الـBuses ده تفاصيل طريق الربط بس."
+        },
+        {
+          "id": "final-dec-2025-q1-5",
+          "why": "قال inside the CPU، فالإجابة ALU. لو قال in the computer كانت هتبقى CPU."
+        }
+      ]
     },
     {
       "id": "execution",
       "section": "1.3",
       "title": "Stored Program and IAS",
       "enTitle": "Stored Program and the IAS Computer",
-      "intro": "كل **Instruction** بتحدّد للـCPU يعمل إيه. القيم اللي بيشتغل عليها اسمها **Operands**.\nعشان ينفّذ، لازم يعرف نوع الـOperation وهيجيب الـOperands منين. دور كل **Register** بيتحدّد على حسب اللي بيشيله في كل خطوة: Address ولا Opcode ولا Data.",
+      "intro": "في الأجهزة القديمة، عشان تغيّر البرنامج كان لازم تغيّر التوصيلات نفسها. فون نيومان قال: ليه ما نحطّش البرنامج في الـMemory زي الـData بالظبط؟\nدي فكرة الـ**Stored Program**. البرنامج بقى شوية أوامر متخزّنة في الـMain Memory، كل واحد اسمه Instruction. عايز برنامج تاني؟ غيّر اللي متخزّن، والـHardware زي ما هو.\nأول تصميم مشي على الفكرة دي في الكتاب هو جهاز IAS. كل Register فيه ليه شغلانة محددة، وهنمشي معاهم خطوة خطوة.",
       "terms": [
         {
           "term": "Word and Bit",
-          "ar": "الـBit ليه قيمتين محتملتين: صفر أو واحد. الـWord مجموعة Bits الجهاز بيتعامل معاها كوحدة واحدة.\nفي IAS طول الـWord هو **40 bits**. لو فيها رقم، فيه Bit للـSign والباقي 39 bits للـMagnitude.\nالعنوان بيختار Word، والـCPU هو اللي يفسّرها حسب الخطوة. في IAS لو الكلمة رقم يبقى فيها Sign وMagnitude، ولو كود ينفع تشيل اتنين Instructions.",
+          "ar": "الـBit يا صفر يا واحد. والـWord هي المجموعة اللي الجهاز بيتعامل معاها مرة واحدة، وفي IAS طولها **40 bits**. لو فيها رقم، بيبقى فيها Bit واحدة للـSign والـ39 الباقيين للقيمة.",
           "en": "An IAS number word contains one sign bit and 39 magnitude bits.",
           "keys": [
             "one sign bit",
             "39 magnitude bits"
           ],
-          "titleAr": "الكلمة والبت"
+          "titleAr": "حجم الـWord"
         },
         {
           "term": "Instruction, Opcode and Address",
-          "ar": "لو الـWord فيها Instructions، بتشيل اتنين، واحدة شمال وواحدة يمين. كل Instruction طولها **20 bits**.\nالـ**Opcode** بيقول للـCPU يعمل إيه، وطوله 8 bits.\nالـ**Address** بيحدّد مكان الـOperand في الـMemory لو العملية محتاجة تقرا أو تكتب. طوله 12 bits.\nالـOpcode يجاوب «هنعمل إيه؟»، والـAddress يجاوب «في أي مكان؟». عدد بتات العنوان غير عدد بتات قيمة الـOperand المخزنة في المكان ده.",
+          "ar": "الـWord الواحدة بتشيل أمرين، واحد شمال وواحد يمين، وكل أمر 20 bits. أول 8 هم الـ**Opcode**، يعني هنعمل إيه. والـ12 الباقيين هم الـ**Address**، يعني القيمة موجودة فين.",
           "en": "Each 20-bit instruction contains an 8-bit opcode and a 12-bit address.",
           "keys": [
             "8-bit opcode",
             "12-bit address"
           ],
           "figure": "word",
-          "titleAr": "الأمر وكود العملية والعنوان"
+          "titleAr": "شكل الأمر"
         },
         {
           "term": "PC · Program Counter",
-          "ar": "الـPC بيحتفظ بالـAddress بتاع الـInstruction اللي المفروض نجيبها بعد كده. في IAS بنجيب Word كاملة فيها اتنين Instructions، فالـPC بيشاور على مكان الـWord اللي هنعملها Fetch.\nالـPC والـMAR كل واحد فيهم 12 bits، عشان كل واحد بيشيل Address.\nفي IAS الكلمة ممكن يكون فيها نصّين. لو اليمين جاهز في IBR، ما تحتاجش ترجع للـMemory لمجرد إنك خلّصت أمر الشمال. عشان كده الـPC بيشير لكلمة مش لكل نصف بشكل مستقل.",
+          "ar": "بيشيل عنوان الأمر اللي هنجيبه بعد كده. في IAS بيشاور على Word كاملة، يعني على أمرين مع بعض، فمش بيتزوّد بعد كل أمر.",
           "en": "PC holds the address of the next instruction to be fetched. In IAS, it addresses the instruction pair.",
           "keys": [
             "next instruction"
           ],
           "group": "IAS Registers",
-          "titleAr": "عنوان كلمة الأوامر الجاية"
+          "titleAr": "عنوان الأمر الجاي"
         },
         {
           "term": "MAR vs. MBR",
-          "ar": "الـMemory Address Register بيمسك **الـAddress** اللي هنقرا منه أو نكتب فيه.\nالـMemory Buffer Register بيمسك **الـWord نفسها** وهي داخلة للـCPU أو خارجة منه.\nعشان الـMBR بيشيل Word كاملة فحجمه 40 bits.\nفي Read، MAR يدي العنوان وMBR يستقبل اللي فيها. في Write، الـMAR يفضل عنوان الوجهة والـMBR يشيل القيمة المطلوب كتابتها. العنوان ما بيتحولش بنفسه لقيمة.",
+          "ar": "الاتنين بيشتغلوا مع بعض في أي قراية أو كتابة. الـMAR على قد العنوان فحجمه 12 bits، والـMBR على قد الـWord فحجمه 40.",
           "en": "MAR holds the memory address.\nMBR holds the word being transferred.",
           "keys": [
             "memory address",
             "word being transferred"
           ],
-          "titleAr": "عنوان الذاكرة ومحتواها"
+          "titleAr": "العنوان والمحتوى",
+          "rows": [
+            [
+              "MAR · Memory Address Register",
+              "هنروح فين",
+              "بيمسك عنوان المكان اللي هنقرا منه أو نكتب فيه.",
+              "Holds the memory address of the word to be read or written."
+            ],
+            [
+              "MBR · Memory Buffer Register",
+              "إيه اللي بيتنقل",
+              "بيمسك الـWord نفسها وهي داخلة للـCPU أو خارجة منه.",
+              "Holds the word read from memory or about to be written to it."
+            ]
+          ]
         },
         {
           "term": "IR vs. IBR",
-          "ar": "الـInstruction Register في IAS بيمسك الـOpcode الحالي بس.\nالـInstruction Buffer Register بيحتفظ بالـInstruction اليمين كاملة لحد ما ييجي دورها.\nالـIR حجمه 8 bits، والـIBR حجمه 20 bits. الفرق إن واحد شايل Opcode والتاني شايل Instruction كاملة.\nالـIR في IAS يحتفظ بالـOpcode الجاري، مش بالـ40 Bit كلها. الـIBR يحتفظ بالـRight Instruction كاملة مؤقتًا؛ ده يحرر MBR عشان نقدر نقرا بيانات تنفيذ الشمال.",
+          "ar": "لما بنجيب Word بييجي معاها أمرين. بننفّذ الشمال الأول، واليمين يستنى في الـIBR لحد دوره. كده مش محتاجين نرجع للـMemory عشانه.",
           "en": "IR holds the current opcode.\nIBR holds the right-hand instruction.",
           "keys": [
             "current opcode",
             "right-hand instruction"
           ],
-          "titleAr": "الكود الحالي والنصف اليمين المحفوظ"
+          "titleAr": "الأمر الحالي والأمر اللي مستنّي",
+          "rows": [
+            [
+              "IR · Instruction Register",
+              "شغّالين عليه دلوقتي",
+              "في IAS بيمسك الـOpcode بتاع الأمر الحالي بس، يعني 8 bits.",
+              "Holds the 8-bit opcode of the instruction being executed."
+            ],
+            [
+              "IBR · Instruction Buffer Register",
+              "مستنّي دوره",
+              "بيمسك الأمر اليمين كامل، يعني 20 bits، لحد ما نخلّص الشمال.",
+              "Temporarily holds the right-hand instruction from a word in memory."
+            ]
+          ]
         },
         {
           "term": "AC and MQ",
-          "ar": "الـAccumulator بيمسك النتائج المؤقتة. الـMultiplier Quotient بيشتغل معاه في الضرب والقسمة.\nفي الضرب، الجزء الأعلى من الناتج في AC والأقل في MQ. في القسمة، الـQuotient في MQ والـRemainder في AC.\nكل Register فيهم بيشيل Word كاملة، يعني 40 bits.\nفي ضرب عددين كل واحد 40 bits، الناتج ممكن يحتاج 80. وقتها الـAC يمسك الجزء الأعلى والـMQ الجزء الأقل، فالسعة المشتركة تحفظ الناتج اللي Register واحدة ما تكفّيش له.",
+          "ar": "الـAC بيمسك النتيجة وإحنا بنحسب. في الضرب الناتج ممكن يوصل لـ80 bits، فالـAC بيشيل النص الكبير والـMQ بيشيل النص الصغير.",
           "en": "AC holds intermediate results.\nMQ holds the multiplier or quotient.",
           "keys": [
             "intermediate results",
             "multiplier or quotient"
           ],
-          "titleAr": "تجميع الناتج والمساعدة في الضرب والقسمة"
+          "titleAr": "مساعدين الـALU"
         },
         {
           "term": "Fetch",
-          "ar": "لو الـIBR فاضي، بناخد الـAddress من PC ونحطّه في MAR، وبعدها نقرا الـWord من الـMemory في MBR.\nلو هنبدأ من الشمال، بنحط الـOpcode في IR، والـAddress في MAR، وبنشيل الـInstruction اليمين في IBR لحد ما نحتاجها.\nقبل ما تجيب Word جديدة بصّ إذا كان فيه Right Instruction محفوظة. دي نقطة القرار اللي بتفسّر ليه مش كل أمرين جلبهم محتاج قراءتين من الـMemory.",
+          "ar": "الأول نبص في الـIBR. لو فيه أمر مستنّي ناخده على طول من غير ما نروح للـMemory.\nلو فاضي: عنوان الـPC يروح للـMAR، والـWord ترجع في الـMBR. وبعدها نوزّعها: الـOpcode الشمال للـIR، وعنوانه للـMAR، والأمر اليمين كله للـIBR.",
           "en": "Fetch the instruction word, load the left opcode and address, and buffer the right instruction.",
           "keys": [
             "buffer the right instruction"
           ],
           "group": "Instruction Cycle",
           "sourceFigure": "1.8",
-          "titleAr": "جلب الأمر"
+          "titleAr": "نجيب الأمر"
         },
         {
           "term": "Decode and Execute",
-          "ar": "في الـDecode، الـControl Unit بتقرأ الـOpcode وتحدّد المطلوب.\nفي الـExecute بتطلع الـControl Signals عشان العملية تحصل فعلًا. لو مفيش Branch غيّر الترتيب، بنرجع للـInstruction اليمين من IBR ونجهّز الـPC للـWord اللي بعدها.\nبعد فك الـOpcode، أمر LOAD محتاج يجيب قيمة، وأمر ADD محتاج كمان مسار جمع، وأمر JUMP يغير المجرى. كلمة Execute مش عملية واحدة ثابتة لكل الأوامر.",
+          "ar": "الـControl Unit تبص على الـOpcode وتعرف المطلوب، وتبعت الـControl Signals اللي تنفّذه. لو الأمر محتاج قيمة من الـMemory بيقرا مرة تانية. ولو الأمر Branch بيغيّر الـPC، فالأمر الجاي ييجي من مكان تاني.",
           "en": "Decode the opcode and execute the specified operation. A branch may change the normal sequence.",
           "keys": [
             "Decode",
             "execute"
           ],
-          "titleAr": "فكّ الأمر وتنفيذه"
+          "titleAr": "نفهم وننفّذ"
         },
         {
           "term": "IAS Instruction Groups",
-          "ar": "الـ21 Instructions اللي في Table 1.1 متقسّمين لخمس مجموعات.\nالـData Transfer بينقل القيم. الـArithmetic بيشتغل على القيم نفسها.\nالـBranch بيغيّر ترتيب التنفيذ. فيه نوع من غير شرط (Unconditional) ونوع مرتبط بشرط (Conditional). الـJUMP+ بيحصل لو قيمة AC مش سالبة، يعني الصفر داخل في الشرط.\nالـAddress Modification بيغيّر جزء الـAddress بس جوّه الـInstruction المخزّنة.\nقسّم الأوامر حسب أثرها: نقل قيمة، حساب، تغيير مسار غير مشروط أو مشروط، أو تعديل جزء عنوان. السؤال عن Category غير السؤال عن Binary Opcode بعينه.",
+          "ar": "الـ21 أمر متقسّمين خمسة: نقل Data، وقفز من غير شرط، وقفز بشرط، وحساب، وتعديل عنوان جوّه أمر متخزّن. القفز بشرط في IAS بيحصل لو الـAC مش سالب، والصفر داخل معاهم.",
           "en": "Data transfer, arithmetic, unconditional branch, conditional branch and address modification.",
           "keys": [
             "unconditional branch",
             "conditional branch"
           ],
           "figure": "codes",
-          "titleAr": "فئات أوامر جهاز IAS"
+          "titleAr": "خمس أنواع أوامر"
         }
       ],
-      "takeaway": "وجود الـInstruction اليمين في IBR بيوفّر علينا نقرا نفس الـWord من الـMemory تاني. بس لو محتاجين نجيب Operand، لسه هنحتاج نقرأه من الـMemory.",
+      "takeaway": "الـPC عنوان الأمر الجاي، والـMAR العنوان اللي بنقراه دلوقتي، والـMBR اللي اتقرا نفسه. التلاتة دول هيرجعوا في Chapter 3 وChapter 14.",
       "practice": [
         "dr-6",
         "mid-3",
@@ -571,9 +716,9 @@ window.ARCH_SLIDE_LESSONS['1'] = {
           ]
         }
       ],
-      "idea": "في نموذج **von Neumann**، الـInstructions والـData بيتخزّنوا مع بعض في نفس الـMain Memory اللي نقدر نقرا منها ونكتب فيها.\nلما تغيّر الـProgram، بتغيّر الـInstructions اللي في الـMemory من غير ما تعيد توصيل الدوائر. الـCPU بيعرف الـWord اللي قراها Instruction ولا Data من الخطوة اللي هو فيها.",
-      "examFocus": "في **Midterm Q3** أهم حاجة في الـStored Program إن الـInstructions والـData في **نفس الـMain Memory**، وإننا بنقدر نقرا منها ونكتب فيها.\nفي **Q4** المطلوب Register. حدّد الأول السؤال عن Address ولا Contents. لو Address، شوف بتاع إيه بالظبط.",
-      "examTip": "لو قال next instruction يبقى PC. لو عايز الـAddress اللي هنقرا منه أو هنكتب فيه يبقى MAR. لو عايز المحتوى نفسه يبقى MBR.",
+      "idea": "الأوامر والـData شكلهم واحد في الـMemory، كلهم أصفار ووحايد. الـCPU بيفرّق بينهم من الخطوة اللي هو فيها. لو بيعمل Fetch يبقى اللي جاي Instruction، ولو بينفّذ ومحتاج قيمة يبقى اللي جاي Data.",
+      "examFocus": "لو السؤال عن Register، اقرا الأول: عايز عنوان ولا محتوى؟ ولو عنوان، عنوان إيه؟",
+      "examTip": "next instruction يعني PC. مكان القراية أو الكتابة يعني MAR. المحتوى نفسه يعني MBR.",
       "subheading": "The Stored-Program Concept",
       "termTitle": "IAS Memory Format",
       "memory": [
@@ -584,7 +729,7 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Same",
             "Read-write main memory"
           ],
-          "how": "اسأل إيه اللي بيتخزّن؟ Instructions وData. فين؟ في نفس الـMain Memory. إيه صفتها؟ Read-write.",
+          "how": "إيه اللي بيتخزّن؟ وفين؟ والـMemory دي صفتها إيه؟",
           "answer": "A stored-program computer stores instructions and data in the same read-write main memory."
         },
         {
@@ -594,7 +739,7 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Current address",
             "Transferred word"
           ],
-          "how": "هجيب الـInstruction الجاية منين؟ ده PC.\nهقرا أو هكتب فين دلوقتي؟ ده MAR.\nإيه اللي بيتنقل فعلًا؟ ده MBR.",
+          "how": "الجاي، والعنوان، والمحتوى. بالترتيب ده.",
           "answer": "PC: address of the next instruction to fetch.\nMAR: address of the current memory access.\nMBR: word being transferred."
         },
         {
@@ -603,7 +748,7 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Current opcode",
             "Buffered instruction"
           ],
-          "how": "حرف B في IBR من Buffer. ده بيحتفظ بالـInstruction اليمين كاملة. أما IR في IAS بيمسك الـOpcode بس.",
+          "how": "حرف الـB يعني Buffer، حاجة مستنّية دورها.",
           "answer": "IR holds the current opcode. IBR holds the right-hand instruction until needed."
         },
         {
@@ -613,17 +758,17 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Two 20-bit instructions",
             "8 and 12"
           ],
-          "how": "ابدأ بالـWord، اقسمها لنصين، وبعدين قسّم كل Instruction لـOpcode وAddress. قول كام Bit مع كل جزء.",
+          "how": "الـ40 بتتقسم 20 و20. وكل 20 بتتقسم 8 و12.",
           "answer": "A 40-bit IAS word can hold two 20-bit instructions. Each has an 8-bit opcode and a 12-bit address."
         }
       ],
       "walk": {
         "ref": "mid-4",
         "cue": "address of the next instruction",
-        "reason": "كلمة address بتخلّينا نستبعد أي Register شايل المحتوى نفسه. وعبارة next instruction معناها إننا عايزين الـAddress بتاع الـInstruction اللي هنعملها Fetch بعد كده. عشان كده بنختار PC.",
+        "reason": "طلب عنوان، وقال next instruction، فالإجابة PC.",
         "contrast": "Address of the next memory read or write",
         "contrastResult": "MAR",
-        "tip": "لو المطلوب الـAddress اللي هنستخدمه في Memory Read أو Memory Write، يبقى MAR. لو المطلوب الـWord اللي بتتنقل، مش الـAddress بتاعها، يبقى MBR."
+        "tip": "لو قال next memory read or write يبقى MAR. ولو طلب الـWord نفسها يبقى MBR."
       },
       "opcodes": [
         [
@@ -732,81 +877,133 @@ window.ARCH_SLIDE_LESSONS['1'] = {
           "Copy the low 12 bits of AC into the right address."
         ]
       ],
-      "bridge": "الـCPU جواه Control Unit، وALU، وRegisters. هنمشي مع Instruction واحدة عشان نربط الأجزاء دي ببعض ونشوف دور كل واحد فيهم.",
+      "bridge": "عرفنا أجزاء الـCPU كأسماء. هنا هنشوفهم وهم شغّالين على أمر حقيقي.",
       "leadFigure": "1.6",
       "pastRefs": [],
       "titleAr": "البرنامج المتخزّن وجهاز IAS",
       "termTitleAr": "شكل الكلمة في ذاكرة IAS",
-      "subheadingAr": "فكرة البرنامج المتخزّن"
+      "subheadingAr": "الـCPU بيعرف منين إن ده أمر مش رقم؟",
+      "openingQuestion": "إزاي نغيّر البرنامج من غير ما نغيّر أسلاك الجهاز؟",
+      "groups": [
+        {
+          "title": "The Stored-Program Concept",
+          "titleAr": "البرنامج متخزّن جنب الـData",
+          "asks": [
+            "dr-6"
+          ],
+          "hint": "لازم إجابتك فيها تلات حاجات: Instructions وData، نفس الـMemory، وread-write.",
+          "rows": [
+            [
+              "Stored-program computer",
+              "البرنامج في الـMemory",
+              "الأوامر والـData محفوظين مع بعض في نفس الـMain Memory. تغيير البرنامج معناه إنك تغيّر محتوى الـMemory بس.",
+              "A stored-program computer stores instructions and data in the same read-write main memory. The program is changed by changing memory contents, not by rewiring."
+            ]
+          ]
+        },
+        {
+          "title": "IAS Memory Format",
+          "titleAr": "شكل الـWord في IAS",
+          "terms": [
+            "Word and Bit",
+            "Instruction, Opcode and Address"
+          ]
+        },
+        {
+          "title": "IAS Registers",
+          "titleAr": "كل Register وشغلته",
+          "terms": [
+            "PC · Program Counter",
+            "AC and MQ",
+            "MAR vs. MBR",
+            "IR vs. IBR"
+          ]
+        },
+        {
+          "title": "Instruction Cycle",
+          "titleAr": "الأمر بيتنفّذ إزاي",
+          "terms": [
+            "Fetch",
+            "Decode and Execute",
+            "IAS Instruction Groups"
+          ]
+        }
+      ],
+      "exam": [
+        {
+          "id": "mid-2026-q3",
+          "why": "الاختيار الصح لازم يقول حاجتين: الأوامر والـData مع بعض، وفي Read-write Memory واحدة. أول اختيار بيوصف الـHardwired Program، يعني العكس."
+        }
+      ]
     },
     {
       "id": "evolution",
       "section": "1.3",
       "title": "Generations and Moore’s Law",
       "enTitle": "Computer Generations and Moore’s Law",
-      "intro": "عشان ترتّب الأجيال، ركّز على **نوع المكوّن اللي الدوائر اتبنت بيه**. بعد كده شوف إزاي قدرنا نحط مكوّنات أكتر على نفس الـChip.",
+      "intro": "كل جيل بيتعرف بالقطعة اللي دوايره معمولة منها. الأول Vacuum Tubes، كبيرة وبتسخن. التاني Transistors، أصغر وأرخص. التالت Integrated Circuits، يعني عدد كبير من الـTransistors ووصلاتهم على Chip واحدة.\nمن ساعتها السؤال بقى: نقدر نحط كام Transistor على نفس الـChip؟ العدد ده فضل يكبر سنة ورا سنة، وده اللي بيتكلم عنه قانون مور.",
       "terms": [
         {
           "term": "Vacuum Tubes and Transistors",
-          "ar": "في أول جيل استخدموا Vacuum Tubes عشان يبنوا الـLogic والـMemory.\nفي تاني جيل الـTransistor بقى بديل أصغر، وبيستهلك طاقة أقل وحرارته أقل. في نفس الفترة اتطوّرت الـHigh-Level Languages والـSystem Software.\nالاتنين ينفع يحققوا وظيفة Switching؛ التحول للترانزستور قلّل الحجم والطاقة والحرارة. الفرق في تكنولوجيا التنفيذ، مش إن البرامج توقفت عن استخدام البتات.",
+          "ar": "الاتنين بيعملوا نفس الشغل: مفتاح بيفتح ويقفل. بس الـTransistor أصغر وأرخص وحرارته أقل، فقدرنا نبني أجهزة أكبر. في الجيل التاني كمان ظهرت الـHigh-level Languages.",
           "en": "First generation: vacuum tubes.\nSecond generation: transistors.",
           "keys": [
             "vacuum tubes",
             "transistors"
           ],
-          "titleAr": "الصمامات والترانزستورات"
+          "titleAr": "الجيل الأول والتاني"
         },
         {
           "term": "IBM 7094 · Data Channels",
-          "ar": "الـData Channel كانت بتنفّذ I/O Instructions بنفسها بعد ما الـCPU يبدأ العملية. كده الـCPU يقدر يكمّل شغل تاني من غير ما يتابع كل خطوة.\nالـMultiplexor بينظّم وصول الـCPU والـChannels للـMemory المشتركة.\nلو الـCPU بيدير كل حركة I/O بنفسه، الأجهزة البطيئة تشغله وقت طويل. الـChannel يتولّى شغل النقل المكلّف به ويترك المعالج الرئيسي لشغل تاني.",
+          "ar": "الـCPU كان بيضيّع وقت كبير مع أجهزة الـI/O البطيئة. الـData Channel خد الشغل ده منه: الـCPU يدّيله الأمر ويكمّل حاجته، والـChannel ينقل لوحده. والـMultiplexor بينظّم مين يوصل للـMemory.",
           "en": "A data channel manages I/O transfers independently of the CPU. The multiplexor coordinates memory access.",
           "keys": [
             "I/O transfers",
             "memory access"
           ],
-          "titleAr": "قنوات البيانات في IBM 7094"
+          "titleAr": "معالج صغير للـI/O"
         },
         {
           "term": "Integrated Circuits",
-          "ar": "أهم حاجة في تالت جيل كانت الـIntegrated Circuits. بعد كده عدد المكوّنات اللي بنحطها على الـChip زاد، فانتقلنا من LSI لـVLSI وبعدها ULSI.\nوده اللي سمح نحط الـCPU كله على Chip واحدة. ساعتها بنسمّيه **Microprocessor**.\nبدل توصيل عناصر منفصلة خارج الشريحة، عناصر كتير بتتصنّع مع بعض على نفس القطعة. ده يقلل مسافات التوصيل وعدد الوصلات الخارجية ويتيح وظائف أكتر في نفس الحجم.",
+          "ar": "بدل ما كل قطعة تتصنع وتتوصّل لوحدها، بقينا نصنّع الدايرة كلها مرة واحدة على قطعة سيليكون. ولما العدد كبر كفاية، الـCPU كله اتحط على Chip واحدة، وده الـ**Microprocessor**.",
           "en": "Third generation: integrated circuits.\nA microprocessor implements the entire CPU on one chip.",
           "keys": [
             "integrated circuits",
             "entire CPU on one chip"
           ],
-          "titleAr": "الدوائر المتكاملة"
+          "titleAr": "الجيل التالت"
         },
         {
           "term": "Semiconductor Memory",
-          "ar": "في الـMagnetic Core Memory، لما بنقرا الـBit حالتها بتتغيّر، فكنّا بنكتب القيمة تاني.\nالـChip بتاعة Fairchild في المحاضرة سنة ١٩٧٠ خزّنت 256 bits، والقراءة ما كانتش بتمسح القيمة. وفي ١٩٧٤ بقت تكلفة الـBit في الـSemiconductor Memory أقل من الـCore Memory.\nكل جيل يقدر يحط خلايا أكتر في نفس المساحة أو يقلل تكلفة الـBit. سرعة وصول الذاكرة وكثافة الخلايا حاجتين مختلفتين؛ زيادة الكثافة مش معناها زمن وصول أقل بنفس النسبة.",
+          "ar": "قبلها الذاكرة كانت حلقات مغناطيسية اسمها Core، والقراية كانت بتمسح القيمة فلازم تتكتب تاني. سنة 1970 طلعت Chip فيها 256 bits، أسرع ومش بتتمسح بالقراية. ومن 1974 بقت أرخص كمان.",
           "en": "Semiconductor memory increased storage density and reduced access time and cost per bit.",
           "keys": [
             "storage density",
             "cost per bit"
           ],
-          "titleAr": "الذاكرة شبه الموصلة"
+          "titleAr": "الذاكرة كمان بقت Chips"
         },
         {
           "term": "Moore’s Law",
-          "ar": "اللي بيتضاعف في **Moore’s Law** هو عدد الـTransistors على الـChip الواحدة.\nحسب الكتاب، العدد ده كان بيتضاعف تقريبًا كل سنة في البداية. من السبعينات بقت الفترة حوالي ١٨ شهر. دي ملاحظة تاريخية، مش قاعدة ثابتة لسرعة أي CPU.\nهو ملاحظة عن اتجاه عدد الترانزستورات على الشريحة بمرور الوقت. ما تكتبش إن سرعة كل برنامج أو تردد الـCPU لازم يتضاعف بنفس المعدل.",
-          "en": "The number of transistors per chip doubled roughly every year at first, then about every 18 months.",
+          "ar": "جوردون مور، من مؤسسي Intel، لاحظ سنة 1965 إن عدد الـTransistors على الـChip بيتضاعف كل سنة. من السبعينات المعدّل هدي وبقى كل 18 شهر.\nاللي بيتضاعف هو **العدد**، مش سرعة الـCPU. والنتيجة: تكلفة أقل، وسرعة أعلى، وحجم أصغر، وكهربا أقل.",
+          "en": "The number of transistors per chip doubled roughly every year at first, then about every 18 months.\nConsequences: lower cost, shorter paths and higher speed, smaller size, and less power.",
           "keys": [
             "transistors per chip",
             "18 months"
           ],
-          "titleAr": "قانون مور"
+          "titleAr": "عدد الـTransistors بيتضاعف"
         },
         {
           "term": "Compatible Computer Families",
-          "ar": "الـComputer Family ممكن يبقى فيها موديلات بسرعات وأسعار وسعات مختلفة، لكن الـInstruction Set والـOperating System فيهم متشابهين.\nده بيسمح تشغّل نفس البرامج على موديل أقوى طالما بيدعم الـInstructions والموارد المطلوبة. دي نفس العلاقة بين الـArchitecture والـOrganization.\nفي System/360 ركّز على التوافق بين الموديلات. في PDP-8 ركّز على الـOmnibus اللي بيربط الـCPU والـMemory والـI/O.\nالتوافق معناه إن البرامج الموافقة للمواصفات المشتركة تقدر تشتغل على أكتر من موديل. حجم الـMemory، طريقة الربط، وسرعة التنفيذ ممكن يختلفوا؛ التوافق مش تطابق كل الـHardware.",
+          "ar": "في System/360، IBM عملت كذا موديل بنفس الـInstruction Set. تبدأ بموديل رخيص، ولما شغلك يكبر تشتري الأقوى وبرامجك تشتغل زي ما هي. دي نفس فكرة Architecture واحدة وOrganization مختلفة.",
           "en": "A compatible family has similar instruction sets and operating systems, with different performance, capacities and costs.",
           "keys": [
             "similar instruction sets"
           ],
-          "titleAr": "التوافق بين أفراد عيلة أجهزة"
+          "titleAr": "عيلة أجهزة متوافقة"
         }
       ],
-      "takeaway": "لما عدد الوصلات بين الـChips يقل، أماكن الأعطال المحتملة بتقل. ولما المسارات تقصر، الإشارة بتوصل أسرع. دي فوايد ممكن تحصل مع زيادة الـIntegration، لكن مش دي صياغة Moore’s Law.",
+      "takeaway": "لو الاختيار قال إن قانون مور بيضاعف الـClock Speed، يبقى غلط. اللي بيتضاعف عدد الـTransistors على الـChip.",
       "practice": [
         "dr-10",
         "drill-moore",
@@ -858,9 +1055,9 @@ window.ARCH_SLIDE_LESSONS['1'] = {
           ]
         }
       ],
-      "idea": "الـLogic Gate بتعمل عملية منطقية، والـMemory Cell بتحتفظ بـBit واحدة. اللي بيربطهم ببعض هو الـInterconnections.\nلما كل مكوّن كان بيتصنّع لوحده، عدد الوصلات كان بيزيد مع تعقيد الجهاز. مع الـIntegrated Circuit بقينا بنصنّع مكوّنات كتير ووصلاتها على نفس الـChip.",
-      "examFocus": "في **Sheet 1.10** قول إيه اللي بيتضاعف، وفين، وكل قد إيه. لو الاختيار بيتكلم عن مضاعفة الـClock Rate، ده مش Moore’s Law.\nنفس السؤال رقمه 1.7 في مراجعة الكتاب، مش في شيت الدكتور.",
-      "examTip": "لما يقول Explain اذكر العدد والفترة، مش بس إن الأداء اتحسّن.",
+      "idea": "المسافات بين القطع بتقصر، فالإشارة بتوصل أسرع. الجهاز بيصغر، والكهربا والتبريد بيقلّوا. الوصلات الخارجية اللي ممكن تعطل بتقل. وسعر الـChip نفسها بيفضل تقريبًا ثابت، فتكلفة كل Transistor بتنزل.",
+      "examFocus": "في شيت 1.10 المطلوب شرح: العدد، والمكان، والفترة. جملة «الأداء بيتحسّن» لوحدها مش كفاية.",
+      "examTip": "اكتب transistors per chip، واكتب الفترتين: سنة، وبعدها 18 شهر.",
       "subheading": "Why Integration Matters",
       "termTitle": "Generations and Technology",
       "memory": [
@@ -872,7 +1069,7 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Double",
             "Interval"
           ],
-          "how": "اسأل عدد إيه؟ Transistors. فين؟ على كل Chip. بيزيد إزاي؟ بيتضاعف. فاضل تقول الفترة زي ما جت في المقرر.",
+          "how": "عدد إيه؟ Transistors. فين؟ على الـChip. كل قد إيه؟ سنة، وبعدها 18 شهر.",
           "answer": "The transistor count per chip doubled roughly every year at first, then about every 18 months from the 1970s."
         },
         {
@@ -883,7 +1080,7 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "ICs",
             "Increasing integration"
           ],
-          "how": "افتكر أول تلات أجيال بنوع المكوّن. بعد كده اللي بيزيد هو مستوى الـIntegration.",
+          "how": "تلات أجيال بتلات قطع: Tubes وTransistors وICs. بعد كده العدد بس اللي بيكبر.",
           "answer": "Vacuum tubes, transistors, integrated circuits, then LSI, VLSI and ULSI."
         },
         {
@@ -892,84 +1089,109 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Entire CPU",
             "Single chip"
           ],
-          "how": "حاجتين بس: الـCPU كله، وعلى Chip واحدة. متزوّدش شرط إن الـMemory والـI/O لازم يبقوا عليه.",
+          "how": "الـCPU كله على Chip واحدة.",
           "answer": "A microprocessor is a CPU implemented on a single integrated-circuit chip."
         }
       ],
       "walk": {
         "ref": "dr-10",
         "cue": "Explain Moore’s law",
-        "reason": "كلمة Explain معناها متكتبش إن العدد بيتضاعف وتسكت. حدّد عدد الـTransistors على كل Chip، وبعدها اذكر الفترة.",
+        "reason": "Explain معناها قول إيه اللي بيتضاعف وفين وكل قد إيه، مش كلمة doubling لوحدها.",
         "contrast": "Does Moore’s law predict a doubling of clock frequency?",
         "contrastResult": "No. It refers to the number of transistors per chip.",
-        "tip": "هنا بدّل عدد الـTransistors بالـClock Frequency، فالجملة بقت غلط. دي صياغة تدريب على نفس التعريف."
+        "tip": "هنا بدّل عدد الـTransistors بالـClock Frequency، فالجملة بقت غلط."
       },
-      "bridge": "في جزء IAS شفنا إزاي الـCPU بيعمل Fetch وExecute. هنا هنشوف إزاي نفس الوظايف اتنفّذت بـHardware أصغر وأسرع على مدار الأجيال.",
+      "bridge": "فكرة الـIAS عاشت لحد النهارده. اللي اتغيّر هو القطع اللي الدواير معمولة منها.",
       "pastRefs": [],
       "titleAr": "أجيال الكمبيوتر وقانون مور",
       "termTitleAr": "الأجيال والتكنولوجيا",
-      "subheadingAr": "ليه تجميع الدواير فرّق؟"
+      "subheadingAr": "بنستفيد إيه لما العدد يزيد؟",
+      "openingQuestion": "ليه كل جيل أصغر وأسرع وأرخص من اللي قبله؟",
+      "groups": [
+        {
+          "title": "Moore’s Law",
+          "titleAr": "قانون مور",
+          "asks": [
+            "dr-10"
+          ],
+          "hint": "قال Explain: اكتب إيه اللي بيتضاعف، وعلى إيه، وكل قد إيه. وزوّد نتيجة أو اتنين.",
+          "terms": [
+            "Moore’s Law"
+          ]
+        },
+        {
+          "title": "Generations and Technology",
+          "titleAr": "الأجيال بالترتيب",
+          "terms": [
+            "Vacuum Tubes and Transistors",
+            "IBM 7094 · Data Channels",
+            "Integrated Circuits",
+            "Semiconductor Memory",
+            "Compatible Computer Families"
+          ]
+        }
+      ]
     },
     {
       "id": "speed",
       "section": "1.4",
       "title": "Intel x86 Evolution",
       "enTitle": "Evolution of Intel x86",
-      "intro": "متقارنش رقمين من جدول Intel غير لما تعرف كل رقم بيقيس إيه.\nفيه فرق بين **كمية الـData اللي بتتنقل في المرة** و**عدد الأماكن اللي الـCPU يقدر يوصل لها**.",
+      "intro": "جدول Intel في الكتاب فيه أرقام كتير، بس الامتحان بيلعب على رقمين. الـ**Data Bus** بيقول كام Bit بتتنقل في المرة. والـ**Address Bus** بيقول نقدر نوصل لكام مكان في الـMemory.\nفي الـ8086 الـData Bus عرضه 16 bits، يعني بينقل 16 bits في المرة. والـAddress Bus عرضه 20 bits، يعني بيوصل لحوالي مليون مكان، وده 1 MB.",
       "terms": [
         {
           "term": "4004, 8008 and 8080",
-          "ar": "في ترتيب المقرر، 4004 أول Microprocessor. بعده 8008 اشتغل بعرض 8 bits.\nالـ8080 اتصمّم عشان يشغّل أنواع مختلفة من البرامج، عشان كده بنقول عليه General-Purpose Microprocessor.\nالميزة في الـMicroprocessor إن وظائف الـCPU اتجمعت على شريحة. قارن الأجيال بعرض البيانات والوظائف المدعومة، مش برقم الاسم كأنه قياس سرعة.",
+          "ar": "الـ4004 أول مرة الـCPU كله يبقى على Chip واحدة. الـ8008 أول واحد 8-bit. والـ8080 أول واحد معمول لاستخدام عام، يعني يشغّل برامج مختلفة مش شغلانة واحدة.",
           "en": "4004: first single-chip CPU in this series.\n8008: 8-bit processor.\n8080: general-purpose microprocessor.",
           "keys": [
             "single-chip CPU",
             "general-purpose"
           ],
-          "titleAr": "بداية المعالجات الدقيقة"
+          "titleAr": "البداية"
         },
         {
           "term": "8086 vs. 8088",
-          "ar": "الـ8086 بداية عيلة x86. عرض الـData Bus فيه 16 bits. في 8088 عرض الـExternal Data Bus قلّ لـ8 bits.\nالاتنين عندهم 20 bits للـAddress Bus. عشان كده كل واحد فيهم يقدر يوصل لـ1 MB.\nفي جدول الكتاب الاتنين ليهم صلة بنفس عيلة الأوامر، لكن Data Bus الخارجي 16 bits في 8086 و8 في 8088. ما تخلطش عرض الـData Bus بعدد Address Bits.",
+          "ar": "نفس الأوامر ونفس الـAddress Bus، وهو 20 bits. الفرق إن الـ8086 بينقل 16 bits في المرة، والـ8088 بينقل 8. والـ8088 هو اللي IBM حطته في أول PC.",
           "en": "8086: 16-bit data bus.\n8088: 8-bit data bus.\nBoth: 20-bit address bus.",
           "keys": [
             "16-bit data bus",
             "8-bit data bus",
             "20-bit address bus"
           ],
-          "titleAr": "8086 مقابل 8088"
+          "titleAr": "الفرق في الـData Bus بس"
         },
         {
           "term": "80286, 80386 and 80486",
-          "ar": "في 286، الـAddressable Memory وصلت لـ16 MB.\nمع 386 ظهر 32-bit x86، ومع 486 اتطوّرت الـCache والـPipelining.\nإضافة قدرة على العنونة أو تنفيذ داخلي أحسن ممكن تحصل مع الحفاظ على تشغيل برامج أقدم. ما تستنتجش من توافق الـISA إن ترتيب الدواير الداخلية فضل ثابت.",
+          "ar": "الـ286 وصل لـ16 MB ذاكرة. الـ386 أول 32-bit من Intel. والـ486 زوّد Cache أقوى وPipelining، والاتنين دول هتذاكرهم في Chapter 4 وChapter 14.",
           "en": "80286: 16 MB.\n80386: 32-bit x86.\n80486: improved cache and pipelining.",
           "keys": [
             "32-bit x86",
             "pipelining"
           ],
-          "titleAr": "تطوّر أجيال x86"
+          "titleAr": "العيلة بتكبر"
         },
         {
           "term": "Physical vs. Virtual Memory",
-          "ar": "الـPhysical Memory هي اللي موجودة فعليًا. الـProgram بيستخدم Virtual Addresses، والـMMU بتترجمها لـPhysical Addresses.\nعشان كده الرقم اللي في صف Virtual Memory مش معناه إن الجهاز متركّب فيه نفس الكمية من الـRAM.\nالبرنامج بيستخدم Virtual Address، والنظام يوصل منه للمكان الفعلي المناسب. مساحة العناوين الظاهرة للبرنامج مش دليل إن نفس الكمية مركّبة RAM فعليًا.",
+          "ar": "الـPhysical Memory هي الـRAM المتركّبة. والـVirtual Memory هي المساحة اللي البرنامج شايفها، وممكن تبقى أكبر بكتير. فلما تلاقي رقم ضخم في صف Virtual Memory متفتكرش إنه RAM.",
           "en": "Virtual addresses are translated into physical addresses. The virtual address space need not equal installed RAM.",
           "keys": [
             "physical addresses"
           ],
-          "titleAr": "العنوان الظاهري والذاكرة الفعلية"
+          "titleAr": "الموجود فعلًا والبرنامج شايفه"
         },
         {
           "term": "Pentium and Core",
-          "ar": "لو الـCore تقدر تبدأ كذا Instruction مستقلّة في نفس الـCycle، ده **Superscalar**.\nلو Instruction واحدة بتتطبّق على كذا Data Element مع بعض، ده **SIMD**.\nلو الـChip عليها كذا Core، ده **Multicore**. التلاتة بيحققوا Parallelism، بس كل واحد في مستوى مختلف.\nSuperscalar يستغل أكتر من مسار تنفيذ جوه Core؛ Multicore يضيف Cores مستقلة على نفس الشريحة. الاتنين بيساعدوا الأداء، لكن مش نفس نوع التوازي.",
+          "ar": "تلات أسامي لتلات أفكار مختلفة:\n**Superscalar**: الـCore الواحدة بتنفّذ كذا أمر مع بعض.\n**SIMD**: أمر واحد بيشتغل على كذا قيمة.\n**Multicore**: كذا Core على نفس الـChip.",
           "en": "Superscalar: multiple instructions per cycle.\nSIMD: one instruction, multiple data elements.\nMulticore: multiple cores per chip.",
           "keys": [
             "Superscalar",
             "SIMD",
             "Multicore"
           ],
-          "titleAr": "التنفيذ المتوازي وتعدد الأنوية"
+          "titleAr": "شغل أكتر في نفس الوقت"
         }
       ],
-      "takeaway": "الـClock Rate بيقول الساعة بتعمل كام Cycle في الثانية. الـExecution Time بيتأثر كمان بعدد الـInstructions ومتوسط الـCycles لكل Instruction، اللي هو CPI. عشان تقارن الأداء، قارن وقت نفس الشغل، مش الـClock Rate بس.",
+      "takeaway": "Data bus of the 8086 يعني 16. Address bus of the 8086 يعني 20. كلمة واحدة بتغيّر الإجابة.",
       "practice": [
         "past-f24-6",
         "past-f25-5",
@@ -1002,9 +1224,9 @@ window.ARCH_SLIDE_LESSONS['1'] = {
           ]
         }
       ],
-      "idea": "عرض الـData Bus بيحدّد كام Bit يقدروا يتنقلوا في نفس المرة.\nعدد الخطوط في الـAddress Bus بيحدّد كام Address مختلف نقدر نختاره. لو كل Address بيشاور على Byte، يبقى عدد الـAddresses هو عدد الـBytes اللي نقدر نوصل لها.",
-      "examFocus": "في **Final 2024 Q6** مطلوب عرض الـData Bus للـ8088. في **Final 2025 Q5** بيسأل عن الـAddress Bus للـ8086.\nقبل ما تختار اقرأ اسم الموديل واتأكد هو قال Data ولا Address.",
-      "examTip": "الـData Bus بتحدّد كمية الـData في النقلة، والـAddress Bus بتحدّد عدد الـAddresses المتاحة.",
+      "idea": "20 خط عنوان يدّوك 1 MB، و24 خط يدّوك 16 MB، لأن كل خط جديد بيضرب العدد في 2. أما الـData Bus فمالوش دعوة بعدد الأماكن، ده بس بيقول النقلة الواحدة شايلة قد إيه.",
+      "examFocus": "اقرا حاجتين قبل ما تختار: اسم الموديل، وكلمة Data ولا Address.",
+      "examTip": "الـData Bus لحجم النقلة، والـAddress Bus لعدد الأماكن.",
       "subheading": "Data Bus vs. Address Bus",
       "termTitle": "Intel Processor Milestones",
       "memory": [
@@ -1016,7 +1238,7 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "8086",
             "8088"
           ],
-          "how": "اربط كل اسم بنقطة واحدة: أول Microprocessor، وبعده General-purpose، وبعدين بداية x86، وآخر واحد استخدمته IBM في أول PC.",
+          "how": "4004 أول CPU على Chip، و8080 للاستخدام العام، و8086 بداية x86، و8088 في أول PC.",
           "answer": "4004: single-chip CPU.\n8080: general-purpose microprocessor.\n8086: first x86 processor.\n8088: used in the original IBM PC."
         },
         {
@@ -1026,84 +1248,104 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Cycles per instruction",
             "Clock rate"
           ],
-          "how": "ابدأ بعدد الـInstructions، وكل Instruction بتحتاج كام Cycle في المتوسط، والساعة بتعمل كام Cycle في الثانية. الـClock Rate لوحده مش إجابة.",
+          "how": "عدد الأوامر، وكل أمر بياخد كام Cycle، وسرعة الـClock. التلاتة مع بعض هم الزمن.",
           "answer": "CPU time depends on instruction count, average cycles per instruction and clock rate."
         }
       ],
       "walk": {
         "ref": "past-f24-6",
         "cue": "data bus of the 8088",
-        "reason": "ثبّت اسم الموديل الأول: 8088. بعدين شوف نوع الـBus. هو طالب عرض الـData Bus مش عدد الـAddress Bits ولا حجم الـMemory.",
+        "reason": "الموديل 8088 والمطلوب الـData Bus، فالإجابة 8 bits.",
         "contrast": "Address bus of the 8086",
         "contrastResult": "20 bits",
-        "tip": "الكلمتين اتغيّروا: المطلوب Address Bus والموديل 8086. دي صياغة فاينل يناير ٢٠٢٥، سؤال ٥."
+        "tip": "هنا الموديل بقى 8086 والمطلوب بقى Address Bus، فالإجابة 20 bits."
       },
-      "bridge": "زي ما خدنا في تطوّر الـHardware، زيادة الـIntegration سمحت نحط الـCPU على Chip واحدة. دلوقتي هنتابع إزاي Intel طوّرت الـMicroprocessors بتاعتها.",
+      "bridge": "زيادة الـTransistors خلّت الـCPU كله يتحط على Chip واحدة. هنا هنشوف Intel عملت إيه بالفرصة دي.",
       "pastRefs": [
         "final-dec-2025-q1-7"
       ],
       "titleAr": "تطوّر معالجات إنتل",
       "termTitleAr": "محطات في تطور إنتل",
-      "subheadingAr": "مسار البيانات ومسار العناوين"
+      "subheadingAr": "كل خط زيادة بيضاعف الأماكن",
+      "openingQuestion": "لما نقول 8086 فيه 16 وفيه 20، كل رقم بيقيس إيه؟",
+      "groups": [
+        {
+          "title": "Intel Processor Milestones",
+          "titleAr": "محطات Intel المهمة",
+          "terms": [
+            "8086 vs. 8088",
+            "4004, 8008 and 8080",
+            "80286, 80386 and 80486",
+            "Physical vs. Virtual Memory",
+            "Pentium and Core"
+          ]
+        }
+      ],
+      "exam": [
+        {
+          "id": "final-dec-2025-q1-7",
+          "why": "طلب الـData Bus. الـ20 محطوطة في الاختيارات عشان اللي يخلطه بالـAddress Bus."
+        }
+      ]
     },
     {
       "id": "embedded",
       "section": "1.5",
       "title": "Embedded Systems and IoT",
       "enTitle": "Embedded Systems and IoT",
-      "intro": "الـ**Embedded System** بيجمع Hardware وSoftware جوّه منتج أكبر عشان يعمل شغل محدّد. اللي بيحدّد نوع النظام هو دوره في المنتج، مش حجمه.",
+      "intro": "اللابتوب جهاز عام، تشغّل عليه أي برنامج. لكن فيه كمبيوتر جوّه الغسالة والعربية والكاميرا والطابعة، وشغلته حاجة محددة في المنتج ده بس. ده اسمه **Embedded System**.\nيعني اللي بيخلّيه Embedded مش حجمه ولا سرعته. اللي بيخلّيه كده إنه Hardware وSoftware جوّه منتج أكبر، ومعمول لوظيفة معينة.",
       "terms": [
         {
           "term": "Sensors and Actuators",
-          "ar": "الـSensor بياخد قراءة من البيئة. لو الإشارة Analog بنحوّلها لقيمة Digital بمحوّل A/D.\nالـProcessor بيحدّد الردّ. لو الـActuator محتاج إشارة Analog، بنستخدم D/A قبل ما نوصّلها له.\nSensor يحوّل حاجة من البيئة لإشارة تتقرا؛ Actuator يعمل تأثير في البيئة حسب أمر النظام. ترتيبهم بيفرق Input عن Output في دورة التحكّم.",
+          "ar": "الـSensor بيقرا حاجة من الواقع زي الحرارة أو السرعة. المعالج يقرر، والـActuator ينفّذ، زي إنه يشغّل موتور. والواقع Analog، فبنحتاج A/D وإحنا داخلين وD/A وإحنا خارجين.",
           "en": "Sensors provide input. Actuators carry out the required physical response.",
           "keys": [
             "Sensors",
             "Actuators"
           ],
-          "titleAr": "الاستشعار والتأثير في الجهاز"
+          "titleAr": "بيحس وبيتصرّف"
         },
         {
           "term": "Microcontroller",
-          "ar": "الـMicrocontroller بيضم Processor وMemory وI/O على Chip واحدة. غالبًا بيبقى فيه كمان Timers عشان ينظّم الأحداث اللي مرتبطة بوقت معيّن.\nدمج الـCPU والـMemory والـPeripherals على Chip يقلل التوصيلات والطاقة في جهاز مخصص. ده مش معناه إن أي جهاز مدمج لازم يبقى قليل الإمكانيات.",
+          "ar": "Chip واحدة عليها الـCPU والـMemory والـI/O مع بعض. قارنه بالـMicroprocessor اللي عليه الـCPU بس. وده اللي موجود جوّه أغلب الأجهزة الصغيرة.",
           "en": "A microcontroller integrates a processor, memory and I/O peripherals on one chip.",
           "keys": [
             "on one chip"
           ],
-          "titleAr": "متحكّم على شريحة واحدة"
+          "titleAr": "كمبيوتر كامل على Chip"
         },
         {
           "term": "Application vs. Dedicated Processor",
-          "ar": "الـApplication Processor يقدر يشغّل Operating System كامل وتطبيقات مختلفة.\nالـDedicated Processor بيشتغل في مهمة واحدة أو عدد قليل من المهام، فممكن نقلّل الحجم والتكلفة على قد المطلوب.\nاختيار معالج لتشغيل Apps متعددة يختلف عن اختيار واحد يخدم وظيفة ثابتة بتوقيت متوقع. المهم متطلبات المنتج مش أي اسم أسرع في المطلق.",
+          "ar": "الـApplication Processor يقدر يشغّل نظام تشغيل كامل وتطبيقات مختلفة، زي اللي في الموبايل. والـDedicated Processor معمول لشغلانة أو اتنين، فبيبقى أصغر وأرخص.",
           "en": "Application processor: runs a complex operating system and varied apps.\nDedicated processor: handles a few specific tasks.",
           "keys": [
             "complex operating system",
             "specific tasks"
           ],
-          "titleAr": "معالج تطبيقات أو معالج مخصص"
+          "titleAr": "عام ولا متخصص"
         },
         {
           "term": "Embedded Operating Systems",
-          "ar": "قدامك طريقتين عشان تجهّز الـOperating System.\nيا إمّا تعدّل OS موجود عشان يشتغل بالموارد المتاحة، يا إمّا تبني OS من البداية على قد احتياجات الجهاز.\nبعض الأجهزة تشتغل من غير نظام تشغيل كبير، وبعضها محتاج RTOS عشان توقيت الاستجابة يبقى متوقع. Real-time مش معناها أسرع نتيجة فقط؛ التأخير له حد مطلوب.",
+          "ar": "فيه طريقين. يا ناخد نظام تشغيل موجود ونصغّره على قد الجهاز، يا نعمل نظام من الأول مخصوص للـEmbedded.",
           "en": "Adapt an existing OS or design one specifically for embedded use.",
           "keys": [
             "Adapt",
             "design"
           ],
-          "titleAr": "نظام تشغيل مناسب للمهمة"
+          "titleAr": "نظام التشغيل جاي منين"
         },
         {
           "term": "Deeply Embedded Systems and IoT",
-          "ar": "الـDeeply Embedded System بيشتغل غالبًا من غير تدخل مباشر من المستخدم. الوقت والـMemory والطاقة عنده محدودين.\nفكرة الـInternet of Things إن الأجهزة الذكية والـSensors والـActuators بتتربط ببعض وتتبادل Data.\nالمحاضرة بترتّب الانتشار بداية من IT، ثم OT، وبعدها Personal Technology، وأخيرًا Sensor/Actuator Technology. آخر مرحلة دي هي الأقرب للـIoT.\nممكن جهاز صغير يتفاعل مع البيئة محليًا، وممكن يشارك قياساته مع أجهزة تانية عبر شبكة. Embedded بيصف دوره جوّه المنتج؛ IoT بيضيف فكرة الاتصال بين الأجهزة.",
+          "ar": "الـDeeply Embedded أصغر نوع: شغلانة واحدة، وذاكرة وكهربا قليلين، والمستخدم غالبًا مش بيتعامل معاه. والـIoT هي فكرة إن الأجهزة الذكية تتوصّل ببعض على الشبكة وتبعت بيانات.",
           "en": "Deeply embedded systems are tightly constrained and usually single-purpose.\nIoT connects smart devices, sensors and actuators.",
           "keys": [
             "single-purpose",
             "IoT connects"
           ],
-          "titleAr": "الأنظمة شديدة الدمج وإنترنت الأشياء"
+          "titleAr": "الصغير جدًا، والمتوصّل بالشبكة"
         }
       ],
-      "takeaway": "الـMicroprocessor بيجمع الـCPU على Chip واحدة. الـMicrocontroller بيضيف الـMemory والـI/O على نفس الـChip. الفرق ده هيساعدنا نختار فئة الـProcessor المناسبة لكل نظام.",
+      "takeaway": "لو السؤال فيه interconnection of smart devices يبقى بيتكلم عن IoT. ولو فيه within a product يبقى Embedded System.",
       "practice": [
         "dr-7",
         "past-m23-4",
@@ -1136,9 +1378,9 @@ window.ARCH_SLIDE_LESSONS['1'] = {
           ]
         }
       ],
-      "idea": "لو النظام لازم يردّ قبل Deadline معيّن، مش كفاية النتيجة تبقى صح. لازم كمان توصل في ميعادها. ده معنى **Real-Time Constraint**.\nلو فيه كذا نشاط شغّال مع بعض، لازم ننظّم تنفيذهم عشان كل نشاط يخلص في وقته.",
-      "examFocus": "في **Sheet 1.7** اذكر بيتكوّن من إيه، موجود جوّه إيه، وبيعمل إيه.\nفي الاختيار، within a product بتشير لـEmbedded، وinterconnection of smart devices بتشير لـIoT. مش كل Embedded System لازم يبقى متوصل بالإنترنت.",
-      "examTip": "لو طلب تعريف Embedded، اذكر علاقة النظام بالمنتج ودوره فيه. الاتصال بالإنترنت مش شرط.",
+      "idea": "كتير من الأنظمة دي لازم ترد في وقت محدد. خد فرامل العربية: لو النتيجة صح بس اتأخرت، مالهاش فايدة. الشرط ده اسمه Real-time Constraint.",
+      "examFocus": "التعريف فيه تلات حاجات: بيتكوّن من إيه، وموجود جوّه إيه، وبيعمل إيه.",
+      "examTip": "الاتصال بالإنترنت مش جزء من تعريف Embedded. ده تعريف الـIoT.",
       "subheading": "Real-Time Constraints",
       "termTitle": "Embedded System Design",
       "memory": [
@@ -1149,7 +1391,7 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Larger product",
             "Specific function"
           ],
-          "how": "متكوّن من إيه؟ موجود جوّه إيه؟ وبيعمل إيه؟ التلات إجابات دول هما التعريف كله.",
+          "how": "Hardware وSoftware، جوّه منتج، لوظيفة محددة.",
           "answer": "An embedded system combines hardware and software within a larger product to perform specific functions."
         },
         {
@@ -1160,7 +1402,7 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "I/O",
             "One chip"
           ],
-          "how": "ابدأ بالـCPU، زوّد Memory وI/O، واختم بإنهم كلهم على Chip واحدة.",
+          "how": "CPU وMemory وI/O، والتلاتة على Chip واحدة.",
           "answer": "A microcontroller integrates a processor, memory and I/O peripherals on one chip."
         },
         {
@@ -1170,81 +1412,111 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Smart devices",
             "Sensors and actuators"
           ],
-          "how": "المهم تفتكر كلمة Interconnect. لو قلت إن الجهاز ذكي بس، لسه ما وضّحتش إيه اللي مخليه جزء من الـIoT.",
+          "how": "الكلمة المهمة هي interconnection، يعني أجهزة متوصّلة ببعض.",
           "answer": "The Internet of Things interconnects smart devices, including embedded sensors and actuators."
         }
       ],
       "walk": {
         "ref": "past-m23-10",
         "cue": "within a product",
-        "reason": "الكلام عن Hardware وSoftware جوّه منتج، مش عن ربط مجموعة منتجات. دي علامة Embedded System.",
+        "reason": "بيتكلم عن Hardware وSoftware جوّه منتج، فالإجابة Embedded System.",
         "contrast": "Interconnection of smart devices",
         "contrastResult": "Internet of Things (IoT)",
-        "tip": "لو التركيز على الأجهزة الذكية وهي بتتصل ببعض، يبقى IoT. الصياغة دي ظهرت في نفس ورقة الميد، سؤال ٤."
+        "tip": "لو الكلام عن أجهزة ذكية متوصّلة ببعض، الإجابة IoT."
       },
-      "bridge": "في x86 اتكلمنا عن الأداء. لما تختار CPU عشان يشتغل جوّه منتج، فيه حاجات تانية تهمّك زي الطاقة والحجم والوقت اللي لازم يردّ فيه.",
+      "bridge": "معالجات Intel دي معمولة لأجهزة عامة. بس أغلب المعالجات في العالم موجودة جوّه منتجات، ودي ليها طلبات تانية.",
       "pastRefs": [],
       "titleAr": "الأنظمة المدمجة وإنترنت الأشياء",
       "termTitleAr": "تصميم النظام المدمج",
-      "subheadingAr": "الوقت المطلوب للاستجابة"
+      "subheadingAr": "ليه الوقت مهم هنا؟",
+      "openingQuestion": "إيه الفرق بين اللابتوب والكمبيوتر اللي جوّه الغسالة؟",
+      "groups": [
+        {
+          "title": "What Is an Embedded System?",
+          "titleAr": "التعريف المطلوب",
+          "asks": [
+            "dr-7"
+          ],
+          "hint": "ابدأ بـHardware وSoftware، وقول إنهم جوّه منتج، واختم بالوظيفة المحددة.",
+          "rows": [
+            [
+              "Embedded system",
+              "كمبيوتر جوّه منتج",
+              "عكسه الـGeneral-purpose Computer زي اللابتوب، اللي بيشغّل أي برنامج. ومش شرط يكون متوصّل بالإنترنت.",
+              "An embedded system combines hardware and software within a larger product to perform specific functions, unlike a general-purpose computer such as a laptop.\nExamples: washing machines, digital cameras, printers and automotive systems."
+            ]
+          ]
+        },
+        {
+          "title": "Embedded System Design",
+          "titleAr": "أجزاء النظام واختياراته",
+          "terms": [
+            "Sensors and Actuators",
+            "Microcontroller",
+            "Application vs. Dedicated Processor",
+            "Embedded Operating Systems",
+            "Deeply Embedded Systems and IoT"
+          ]
+        }
+      ]
     },
     {
       "id": "arm",
       "section": "1.6",
       "title": "ARM Architecture",
       "enTitle": "ARM Architecture",
-      "intro": "**ARM** مش اسم Chip واحدة. دي عيلة مبنية على مبادئ RISC. من مميزاتها إن الـChip Area والـPower Consumption قليلين، وده مناسب لأجهزة كتير من نوع Embedded Systems.",
+      "intro": "**ARM** مش Chip واحدة. دي عيلة معالجات مبنية على فكرة RISC، يعني أوامر قليلة وبسيطة. البساطة دي خلّت الـChip أصغر والكهربا أقل، وده بالظبط اللي الموبايل والأجهزة الصغيرة محتاجينه.\nوشركة ARM مش بتصنّع Chips بنفسها. هي بتصمّم وبتبيع الترخيص، وشركات تانية بتاخد التصميم وتصنّعه.",
       "terms": [
         {
           "term": "Cortex-A · Applications",
-          "ar": "الفئة دي بتشغّل Applications مختلفة وOS كامل. بتستخدم Memory Management Unit أو MMU عشان تدعم الـVirtual Memory.\nوجود MMU يساعد نظام تشغيل كامل يترجم Virtual Addresses ويدير مساحات برامج مختلفة. ده سبب ارتباط فئة A بالتطبيقات الغنية مش مجرد حرف في الاسم.",
+          "ar": "دي اللي في الموبايل والتابلت. بتشغّل نظام تشغيل كامل، ومعاها MMU عشان الـVirtual Memory.",
           "en": "Cortex-A supports complex operating systems and virtual memory.",
           "keys": [
             "virtual memory"
           ],
-          "titleAr": "فئة التطبيقات"
+          "titleAr": "للتطبيقات"
         },
         {
           "term": "Cortex-R · Real Time",
-          "ar": "التركيز هنا على الـResponse Latency. المطلوب إن الـProcessor يردّ بسرعة وفي وقت نقدر نتوقّعه.\nفي النماذج اللي في الكتاب، الـMemory Protection Unit أو MPU بتحمي حدود كل منطقة في الـMemory.\nالركيزة هنا إن زمن الاستجابة يبقى قصير ومتوقع في نظام حساس للتأخير. حماية مناطق الذاكرة بـMPU غير الترجمة الكاملة للعناوين اللي بيعملها MMU.",
+          "ar": "للأجهزة اللي لازم ترد في وقت محدد زي فرامل العربية. أهم حاجة فيها إن وقت الرد قصير ومعروف من الأول.",
           "en": "Cortex-R targets low-latency, real-time control.",
           "keys": [
             "real-time control"
           ],
-          "titleAr": "فئة الاستجابة في وقت حقيقي"
+          "titleAr": "للرد السريع"
         },
         {
           "term": "Cortex-M · Microcontrollers",
-          "ar": "الفئة دي للـMicrocontrollers. بتركّز على توفير الطاقة وسرعة التعامل مع الـInterrupts.\nالـInterrupt إشارة بتنبّه الـCPU إن فيه حاجة محتاجة يتعامل معاها.\nالمطلوب غالبًا استهلاك طاقة قليل وتعامل سريع مع الأحداث، مش تشغيل Desktop OS. اختيار الفئة بيتحدد بالوظيفة والموارد المتاحة.",
+          "ar": "للـMicrocontrollers وأجهزة الـIoT. كهربتها قليلة جدًا، وبترد على الـInterrupts بسرعة.",
           "en": "Cortex-M targets microcontrollers with low power and fast interrupt handling.",
           "keys": [
             "low power",
             "interrupt handling"
           ],
-          "titleAr": "فئة المتحكمات"
+          "titleAr": "للأجهزة الصغيرة"
         },
         {
           "term": "Cortex-M0, M0+, M3 and M4",
-          "ar": "الـM0 بيركّز على البساطة والتكلفة القليلة. الـM0+ بيستهلك طاقة أقل.\nالـM3 فيه إمكانيات أكبر للـTrace والـDebug. والـM4 بيضيف Instructions للـDigital Signal Processing أو DSP.\nالفئات داخل Cortex-M نفسها مش مستوى واحد. في المقرر فيه مقارنة بين بساطة النماذج الصغيرة ودعم مميزات إضافية زي DSP Instructions في M4.",
+          "ar": "كل ما الرقم يكبر الإمكانيات بتزيد. M0 الأبسط والأرخص، وM0+ موفّر أكتر في الكهربا، وM3 أقوى وفيه أدوات Debug، وM4 بيضيف أوامر DSP لمعالجة الإشارات.",
           "en": "M0: low cost. M0+: improved energy efficiency.\nM3: trace and debug. M4: digital signal processing.",
           "keys": [
             "M0+",
             "digital signal processing"
           ],
           "group": "Inside the Cortex-M Family",
-          "titleAr": "نماذج فئة المتحكمات"
+          "titleAr": "درجات جوّه فئة M"
         },
         {
           "term": "Cortex-M3 · Instruction and Data Paths",
-          "ar": "الـCore في Cortex-M3 فيها مسار للـInstructions ومسار تاني للـData، فممكن نوصل للاتنين في نفس الوقت. ده أسلوب Harvard.\nقارنه بنموذج von Neumann التقليدي اللي بيستخدم مسار مشترك للاتنين.\nالـCore جوّه الـProcessor. والـProcessor مع الـFlash والـSRAM والـPeripherals بيكوّنوا الـMicrocontroller.\nوجود مسارات منفصلة يساعد جلب الأمر والوصول للبيانات يقللوا التنافس. ده وصف تنظيم داخلي؛ مش كفاية لوحده للحكم على مساحة العناوين اللي البرنامج شايفها.",
+          "ar": "الـCore فيها طريقين منفصلين، فتقدر تجيب أمر وتقرا Data في نفس الوقت. الأسلوب ده اسمه Harvard، وعكسه فون نيومان اللي عنده طريق واحد للاتنين.",
           "en": "The Cortex-M3 core has separate instruction and data paths, allowing concurrent accesses.",
           "keys": [
             "separate instruction and data paths"
           ],
-          "titleAr": "مسارات الأوامر والبيانات في M3"
+          "titleAr": "طريق للأوامر وطريق للـData"
         }
       ],
-      "takeaway": "الـ**MMU** بترجم الـVirtual Address لـPhysical Address.\nالـ**MPU** بتحدّد مين مسموح له يوصل لكل منطقة في الـMemory. الـTranslation حاجة والـProtection حاجة تانية.",
+      "takeaway": "الحرف هو المفتاح: A للـApplications، وR للـReal-time، وM للـMicrocontrollers. وفرّق كمان بين الـMMU اللي بتترجم العناوين، والـMPU اللي بتحمي مناطق الـMemory بس.",
       "practice": [
         "dr-8",
         "drill-profile",
@@ -1274,9 +1546,9 @@ window.ARCH_SLIDE_LESSONS['1'] = {
           ]
         }
       ],
-      "idea": "الشركة ممكن تاخد ترخيص لتصميم Processor جاهز وتحطّه جوّه الـChip بتاعتها. وممكن ترخّص الـArchitecture نفسها وتعمل تصميمها الخاص المتوافق معاها.\nلاحظ إننا رجعنا لأول جزء: نفس الـArchitecture مش شرط يبقى ليها نفس الـOrganization.",
-      "examFocus": "في **Sheet 1.8** المطلوب تعريف ARM، مش فكّ الاختصار بس. ابدأ بفكرة RISC، وبعدها الاستخدام في الـEmbedded Systems وميزة الطاقة والمساحة.\nفي التدريب على Cortex، اربط كل حرف بنوع الشغل اللي الفئة بتستهدفه.",
-      "examTip": "متكتفيش بفكّ الاختصار. اذكر مبدأ التصميم والاستخدام والميزة.",
+      "idea": "فيه نوعين من الترخيص. الشركة تاخد تصميم معالج جاهز وتحطه في الـChip بتاعتها. أو تاخد الـArchitecture بس، وتعمل تصميم خاص بيها يشغّل نفس الأوامر. النوع التاني هو نفس فكرة أول الفصل: Architecture واحدة وOrganization مختلفة.",
+      "examFocus": "في شيت 1.8 المطلوب تعريف: RISC، وEmbedded، وكهربا ومساحة قليلين.",
+      "examTip": "أسماء الـCortex مش تعريف لـARM. اكتبها بس لو سأل عن الفئات.",
       "subheading": "Processor Design vs. Architecture License",
       "termTitle": "Cortex Profiles",
       "memory": [
@@ -1288,7 +1560,7 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Low power",
             "Small area"
           ],
-          "how": "ابدأ بـRISC، بعدها Embedded Systems، وبعدين سببين يخلوها مناسبة ليهم: الطاقة والمساحة.",
+          "how": "RISC، وEmbedded، وكهربا قليلة، ومساحة صغيرة.",
           "answer": "ARM is a RISC-based processor architecture widely used in embedded systems for its low power consumption and small chip area."
         },
         {
@@ -1298,7 +1570,7 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "R: Real time",
             "M: Microcontrollers"
           ],
-          "how": "أول حرف هو المفتاح. قول اسم الفئة وبعده أول كلمة في الاستخدام بتاعها.",
+          "how": "أول حرف هو الاستخدام: A وR وM.",
           "answer": "Cortex-A targets applications.\nCortex-R targets real-time control.\nCortex-M targets microcontrollers."
         },
         {
@@ -1307,60 +1579,96 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Manage: translate",
             "Protect: restrict"
           ],
-          "how": "ركّز في الحرف اللي في النص. Management عشان تفتكر Translation، وProtection عشان تفتكر حدود الوصول.",
+          "how": "Management يعني بتترجم العناوين. Protection يعني بتحمي المناطق.",
           "answer": "An MMU translates virtual addresses into physical addresses.\nAn MPU restricts access to memory regions."
         }
       ],
       "walk": {
         "ref": "dr-8",
         "cue": "ARM architecture",
-        "reason": "ابدأ بمبدأ التصميم وبعده الاستخدام واختم بميزة بتفسّر الاستخدام. كتابة أسماء فئات Cortex مش هتجاوب على سؤال التعريف.",
+        "reason": "ابدأ بـRISC، وبعدها الاستخدام، واختم بالميزة.",
         "contrast": "Which Cortex profile targets real-time control?",
         "contrastResult": "Cortex-R",
-        "tip": "ده تدريب على صياغة مختلفة. المطلوب هنا اسم فئة واحدة، مش تعريف ARM من الأول."
+        "tip": "السؤال هنا عن فئة واحدة، والحرف R معناه Real-time."
       },
-      "bridge": "خدنا إن الـEmbedded System ساعات بيحتاج طاقة قليلة، وساعات لازم يردّ قبل Deadline، وساعات محتاج OS كامل. الفرق ده هو سبب وجود كذا فئة من ARM.",
+      "bridge": "الـEmbedded System محتاج معالج صغير وموفّر في الكهربا. ARM أشهر إجابة على الطلب ده.",
       "pastRefs": [],
       "titleAr": "معمارية آرم وفئاتها",
       "termTitleAr": "فئات Cortex",
-      "subheadingAr": "تصميم معالج وترخيص المعمارية"
+      "subheadingAr": "بتبيع إيه بالظبط؟",
+      "openingQuestion": "ليه أغلب الموبايلات والأجهزة الصغيرة شغّالة بـARM؟",
+      "groups": [
+        {
+          "title": "What Is the ARM Architecture?",
+          "titleAr": "التعريف المطلوب",
+          "asks": [
+            "dr-8"
+          ],
+          "hint": "تلات نقط: مبنية على RISC، ومستخدمة في الـEmbedded، ومميزاتها الحجم والكهربا.",
+          "rows": [
+            [
+              "ARM architecture",
+              "عيلة معالجات RISC",
+              "متكتفيش بفكّ الاختصار. الدكتور عايز يعرف التصميم مبني على إيه، وبيتستخدم فين، وليه.",
+              "ARM is a family of RISC-based processor architectures, widely used in embedded systems and mobile devices because of its small chip area and low power consumption."
+            ]
+          ]
+        },
+        {
+          "title": "Cortex Profiles",
+          "titleAr": "تلات فئات بتلات حروف",
+          "terms": [
+            "Cortex-A · Applications",
+            "Cortex-R · Real Time",
+            "Cortex-M · Microcontrollers"
+          ]
+        },
+        {
+          "title": "Inside the Cortex-M Family",
+          "titleAr": "تفاصيل فئة M",
+          "terms": [
+            "Cortex-M0, M0+, M3 and M4",
+            "Cortex-M3 · Instruction and Data Paths"
+          ]
+        }
+      ]
     },
     {
       "id": "cloud",
       "section": "1.7",
       "title": "Cloud Computing",
       "enTitle": "Cloud Computing",
-      "intro": "في **Cloud Computing** بتوصل للموارد عن طريق الـNetwork، وبتطلب منها اللي محتاجه وقت ما تحتاجه. يعني الموضوع مش بس إنك تحفظ ملفات على الإنترنت.",
+      "intro": "بدل ما تشتري Server وتركّبه وتصلّحه، بتأجّر قدرته من شركة عن طريق الشبكة. محتاج أكتر النهارده؟ اطلب أكتر. خلصت؟ رجّعه، وادفع على قد ما استخدمت. دي فكرة **Cloud Computing**.\nالموارد دي مشتركة بين عملاء كتير، والشركة هي اللي بتديرها. فالموضوع أكبر من مجرد مكان تحفظ عليه ملفاتك.",
       "terms": [
         {
           "term": "IaaS · Infrastructure as a Service",
-          "ar": "بتستأجر Infrastructure زي Processing وStorage وNetworking. إنت اللي بتختار الـSoftware وبتجهّزه على الموارد دي.\nالسؤال المفيد: مين مسؤول عن الـOperating System والتطبيق؟ في IaaS العميل بيجهز الـOS والتطبيق فوق موارد يوفرها الـProvider. استئجار بنية مش هو استئجار App جاهزة.",
+          "ar": "الشركة بتدّيك Servers وتخزين وشبكة. وإنت بتنزّل الـOperating System والبرامج وتديرهم. حرية أكتر، وشغل أكتر عليك.",
           "en": "The customer rents infrastructure and deploys software.",
           "keys": [
             "rents infrastructure"
           ],
-          "titleAr": "البنية التحتية كخدمة"
+          "titleAr": "بتأجّر الأجهزة"
         },
         {
           "term": "PaaS · Platform as a Service",
-          "ar": "بتاخد Platform وRuntime جاهزين. إنت بترفع الـApplication بتاعك، والـProvider هو اللي بيدير الـPlatform.\nفي PaaS العميل يركّز على كوده وبياناته؛ المزوّد يشغّل المنصة والـRuntime. لو المطلوب نشر كود بدل تجهيز Machines، ده الفرق اللي يحدد الاختيار.",
+          "ar": "المنصة جاهزة وشغّالة، وإنت بترفع برنامجك عليها بس. مش شايل هم الـOS ولا التحديثات.",
           "en": "The customer deploys an application on a managed platform.",
           "keys": [
             "managed platform"
           ],
-          "titleAr": "المنصة كخدمة"
+          "titleAr": "بترفع الكود بتاعك"
         },
         {
           "term": "SaaS · Software as a Service",
-          "ar": "بتاخد الـApplication نفسه جاهز. الـProvider بيشغّله ويديره، وإنت بتستخدمه وبتظبط الإعدادات اللي متاحة ليك.\nفي SaaS المستخدم يستعمل التطبيق نفسه والمزوّد يدير تشغيله والبنية اللي تحته. قارن «أستخدم App» مع «أنشر كودي» في PaaS، عشان ما تحفظش الثلاث اختصارات لوحدها.",
+          "ar": "البرنامج نفسه شغّال عند الشركة، وإنت بتفتحه من المتصفح زي Gmail. إنت مستخدم بس، والشركة بتدير كل حاجة.",
           "en": "The customer uses a finished application managed by the provider.",
           "keys": [
             "finished application"
           ],
-          "titleAr": "البرنامج كخدمة"
+          "titleAr": "بتستخدم البرنامج جاهز"
         }
       ],
-      "takeaway": "الفرق بين التلاتة هو **مين بيدير كل طبقة**. كل ما الـProvider يستلم طبقات أكتر، الإدارة اللي عليك بتقلّ، بس حرية الـCustomization بتقلّ معاها في العادة.",
+      "takeaway": "في IaaS بتأجّر، وفي PaaS بترفع كود، وفي SaaS بتستخدم. وكل ما الشركة تشيل عنك أكتر، تحكّمك بيقل.",
       "practice": [
         "dr-9",
         "drill-paas",
@@ -1385,9 +1693,9 @@ window.ARCH_SLIDE_LESSONS['1'] = {
           ]
         }
       ],
-      "idea": "الموارد موجودة في Shared Pool، وتقدر تظبط منها اللي يناسبك. بتطلب الموارد بسرعة (Provisioning)، وترجّعها لما تخلص (Release) من غير شغل إدارة كتير.\nالـCloud Networking هي الاتصال بالخدمة وإدارته. الـCloud Storage هي المساحة اللي بتخزّن عليها الـData. الاتنين مش نفس الحاجة.",
-      "examFocus": "لو السؤال زي **Sheet 1.9**، المطلوب تعريف Cloud Computing، مش بس Cloud Storage. اذكر إنك بتوصل للموارد وقت الطلب، وإنك بتقدر تظبطها وتحرّرها بسرعة.\nلو اتطلب الفرق بين الـService Models، حدّد إيه اللي العميل بياخده جاهز.",
-      "examTip": "لو بيسألك عن Cloud Computing اشرح On-demand Access. لو عن أنواع الخدمات وضّح إيه اللي العميل بياخده جاهز.",
+      "idea": "تعريف الكتاب طويل، بس أساسه أربع كلمات. on-demand يعني وقت ما تحب. network access يعني عن طريق الشبكة. shared pool يعني موارد مشتركة. rapidly provisioned and released يعني بتاخدها وترجّعها بسرعة.",
+      "examFocus": "في شيت 1.9 المطلوب التعريف: on-demand، والشبكة، وموارد مشتركة، وسرعة الأخد والترجيع.",
+      "examTip": "أسماء IaaS وPaaS وSaaS مش تعريف. اكتبها لو سأل عن الـService Models.",
       "subheading": "On-Demand Access",
       "termTitle": "Cloud Service Models",
       "memory": [
@@ -1399,7 +1707,7 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "Rapid release",
             "Minimal effort"
           ],
-          "how": "بتطلب إمتى؟ وقت ما تحتاج. بتاخد إيه؟ Shared Resources تقدر تظبطها. بترجّعها إزاي؟ بسرعة ومن غير شغل إدارة كتير. متنساش إن الوصول من خلال الـNetwork.",
+          "how": "إمتى؟ On-demand. منين؟ Network. إيه؟ Shared resources. إزاي؟ بسرعة.",
           "answer": "Cloud computing provides on-demand network access to shared, configurable resources that can be rapidly provisioned and released with minimal management effort."
         },
         {
@@ -1409,70 +1717,97 @@ window.ARCH_SLIDE_LESSONS['1'] = {
             "PaaS: deploy",
             "SaaS: use"
           ],
-          "how": "احفظ دور العميل بفعل واحد مع كل نوع: Rent وDeploy وUse.",
+          "how": "تلات أفعال: Rent وDeploy وUse.",
           "answer": "IaaS provides infrastructure.\nPaaS provides a managed application platform.\nSaaS provides a complete application."
         }
       ],
       "walk": {
         "ref": "dr-9",
         "cue": "Cloud computing",
-        "reason": "ركّز على On-demand Network Access وShared Resources وسرعة الـProvisioning والـRelease. أسماء الخدمات لوحدها مش تعريف.",
+        "reason": "اكتب الأربع كلمات: on-demand وnetwork وshared وrapidly. دول التعريف.",
         "contrast": "Which model provides a managed runtime for your application?",
         "contrastResult": "PaaS",
-        "tip": "ده تدريب على صياغة مختلفة: الـRuntime جاهز بس الـApplication بتاعك. دي PaaS مش SaaS."
+        "tip": "الـRuntime جاهز والبرنامج بتاعك، فالإجابة PaaS."
       },
-      "bridge": "في ARM شفنا إزاي نختار الـProcessor والـMemory اللي جوّه الجهاز. دلوقتي هنعرف إزاي نستخدم نفس نوع الموارد دي عن طريق الـNetwork بدل ما نجهّزها كلها عندنا.",
+      "bridge": "لحد هنا الجهاز كان عندك. في الـCloud الجهاز عند شركة تانية، وإنت بتوصل له بالشبكة.",
       "pastRefs": [],
       "titleAr": "الحوسبة السحابية",
       "termTitleAr": "نماذج الخدمات السحابية",
-      "subheadingAr": "الخدمة وقت الطلب"
+      "subheadingAr": "أربع كلمات هم التعريف",
+      "openingQuestion": "بتأجّر إيه بالظبط لما تستخدم الـCloud؟",
+      "groups": [
+        {
+          "title": "What Is Cloud Computing?",
+          "titleAr": "التعريف المطلوب",
+          "asks": [
+            "dr-9"
+          ],
+          "rows": [
+            [
+              "Cloud computing",
+              "موارد مشتركة وقت ما تحتاج",
+              "ركّب الجملة من الأربع كلمات اللي فوق. ومتكتبش إنها تخزين ملفات على النت، ده جزء منها بس.",
+              "Cloud computing provides on-demand network access to a shared pool of configurable resources that can be rapidly provisioned and released with minimal management effort."
+            ]
+          ]
+        },
+        {
+          "title": "Cloud Service Models",
+          "titleAr": "إنت بتعمل إيه في كل نوع؟",
+          "terms": [
+            "IaaS · Infrastructure as a Service",
+            "PaaS · Platform as a Service",
+            "SaaS · Software as a Service"
+          ]
+        }
+      ]
     }
   ],
   "recap": [
     [
       "Architecture vs. Organization",
-      "**Architecture** بتحدّد اللي الـProgrammer بيشوفه وبيعتمد عليه.\n**Organization** بتحدّد إزاي الـHardware بينفّذ المواصفات دي. الاتنين ممكن يختلفوا في الـOrganization ويشغّلوا نفس الكود.",
-      "Architecture: programmer-visible attributes.\nOrganization: units and interconnections that implement the architecture."
+      "**Architecture** هي اللي البرنامج شايفه: الأوامر وعدد الـBits والعناوين.\n**Organization** هي اللي الجهاز بيعمله من جوّه عشان ينفّذ الكلام ده.",
+      "Architecture: what the program can see.\nOrganization: how the hardware makes it happen."
     ],
     [
       "Structure and Function",
-      "**Structure** بتقول الأجزاء متوصّلة ببعض إزاي.\n**Function** بتقول كل جزء بيعمل إيه. الأربع Functions هم Data Processing، وData Storage، وData Movement، وControl.",
-      "Processing · Storage · Movement · Control"
+      "**Structure** يعني الأجزاء متوصّلة ببعض إزاي. **Function** يعني كل جزء بيعمل إيه.\nالوظايف الأربعة: Data Processing وData Storage وData Movement وControl.",
+      "Structure: how parts are connected. Function: what each part does."
     ],
     [
       "Computer vs. Processor Components",
-      "على مستوى **Computer** عندك CPU، وMain Memory، وI/O، وSystem Interconnection.\nجوّه **Processor** عندك Control Unit، وALU، وRegisters، وCPU Interconnection.",
+      "أجزاء **الكمبيوتر**: CPU وMain Memory وI/O وSystem Interconnection.\nأجزاء **الـCPU**: Control Unit وALU وRegisters وCPU Interconnection.",
       "Computer: CPU, main memory, I/O and system interconnection.\nProcessor: control unit, ALU, registers and CPU interconnection."
     ],
     [
       "Stored Program and IAS",
-      "في الـStored Program، الـInstructions والـData بيشتركوا في نفس الـMain Memory.\nفي IAS كل Word فيها رقم واحد أو اتنين Instructions. كل Instruction فيها 8 bits للـOpcode و12 bits للـAddress.\nالـPC للـFetch اللي جاي. الـMAR للـAddress الحالي والـMBR للمحتوى. الـIR للـOpcode الحالي والـIBR للـInstruction اليمين.",
-      "PC: next fetch address. MAR: current address. MBR: transferred word.\nIR: current opcode. IBR: right instruction. AC: accumulator. MQ: multiplier–quotient."
+      "في الـ**Stored Program** الأوامر والـData في نفس الـMain Memory.\nفي IAS الـWord 40 bits، وفيها أمرين، وكل أمر 8 bits للـOpcode و12 للـAddress.\nالـPC للجاي، والـMAR للعنوان، والـMBR للمحتوى، والـIR للـOpcode الحالي، والـIBR للأمر اللي مستنّي.",
+      "The program is stored in memory next to its data, so it can be changed without rewiring."
     ],
     [
       "Computer Generations and Moore’s Law",
-      "بدأنا بـVacuum Tubes، بعدها Transistors، وبعدها Integrated Circuits.\n**Moore’s Law** بتتكلم عن عدد الـTransistors على كل Chip، مش سرعة الـCPU. حسب الكتاب، الفترة كانت سنة في البداية وبعدها حوالي ١٨ شهر.",
-      "Moore’s law describes the doubling of transistor count per chip."
+      "الأجيال بالترتيب: Vacuum Tubes، وبعدها Transistors، وبعدها Integrated Circuits.\n**قانون مور**: عدد الـTransistors على الـChip بيتضاعف، كل سنة في الأول وكل 18 شهر بعد كده.",
+      "Moore’s law is about the number of transistors per chip, not the clock speed."
     ],
     [
       "Intel x86 Evolution",
-      "الـ4004 أول Microprocessor في المقرر، والـ8086 بداية x86.\nالـData Bus عرضها 16 bits في 8086 و8 bits في 8088. الـAddress Bus عرضها 20 bits في الاتنين.\nلو هتقارن الأداء قارن **Execution Time** لنفس الشغل، مش الـClock Rate بس.",
-      "8086 vs. 8088: different external data widths, same address width."
+      "الـ8086: Data Bus عرضه 16 وAddress Bus عرضه 20.\nالـ8088: نفس الكلام، بس الـData Bus عرضه 8.\nالـData Bus لحجم النقلة، والـAddress Bus لعدد الأماكن.",
+      "Data bus width: bits per transfer. Address bus width: number of locations."
     ],
     [
       "Embedded Systems and IoT",
-      "الـ**Embedded System** بيجمع Hardware وSoftware جوّه منتج أكبر عشان يعمل وظيفة محدّدة.\nالـMicrocontroller بيجمع CPU وMemory وI/O على نفس الـChip.\nالـIoT بيربط الأجهزة الذكية ببعض، ومش كل Embedded System لازم يبقى متصل بالشبكة.",
-      "Embedded: specific functions inside a product.\nIoT: interconnected smart devices."
+      "الـ**Embedded System** هو Hardware وSoftware جوّه منتج أكبر لوظيفة محددة.\nالـMicrocontroller عليه CPU وMemory وI/O على Chip واحدة.\nالـIoT هي الأجهزة الذكية لما تتوصّل ببعض.",
+      "Embedded: inside a product, for a specific function. IoT: smart devices connected together."
     ],
     [
       "ARM Architecture",
-      "**ARM** مبنية على RISC، ومناسبة للـEmbedded Systems عشان استهلاك الطاقة والمساحة قليلين.\nفئة A للـApplications، وفئة R للـReal Time، وفئة M للـMicrocontrollers.\nالـMMU بتترجم بيها الـAddresses، والـMPU بتحمي بيها مناطق الـMemory.",
-      "Cortex-A: applications. Cortex-R: real-time control. Cortex-M: microcontrollers."
+      "**ARM** عيلة معالجات مبنية على RISC، ومشهورة في الـEmbedded عشان حجمها صغير وكهربتها قليلة.\nفئة A للـApplications، وR للـReal-time، وM للـMicrocontrollers.",
+      "ARM: RISC-based, small and low-power. Cortex-A, Cortex-R and Cortex-M target different uses."
     ],
     [
       "Cloud Computing",
-      "الـ**Cloud Computing** بتوفّرلك موارد مشتركة من خلال الـNetwork وقت ما تحتاجها، وتقدر تحرّرها بسرعة.\nفي IaaS بتاخد Infrastructure. في PaaS بتاخد Platform ترفع عليها كودك. في SaaS بتستخدم الـApplication جاهز.",
-      "IaaS: rent infrastructure. PaaS: deploy code. SaaS: use software."
+      "الـ**Cloud Computing** موارد مشتركة بتوصل لها بالشبكة وقت ما تحتاج، وبتاخدها وترجّعها بسرعة.\nIaaS بتأجّر أجهزة، وPaaS بترفع كود، وSaaS بتستخدم برنامج جاهز.",
+      "IaaS: rent infrastructure. PaaS: deploy your code. SaaS: use a finished application."
     ]
   ],
   "recapRefs": [
@@ -3957,55 +4292,23 @@ window.ARCH_SLIDE_LESSONS['1'] = {
       "topicId": "recap"
     }
   ],
-  "figureAtlas": {
-    "src": "../../materials/arch/COA_Chapter_Figures.webp",
-    "width": 3072,
-    "height": 5487
-  },
   "figures": {
     "1.1": {
       "number": "1.1",
-      "title": "Computer, CPU and control unit",
-      "captionAr": "الكمبيوتر، وبعده جوّه الـCPU، وبعده جوّه الـControl Unit. كل تكبير بيغيّر مستوى التفاصيل.",
-      "kind": "Slides",
-      "source": "../../materials/arch/Arch_Ch01_Slides.pdf#page=7",
-      "rect": [
-        0,
-        0,
-        837,
-        900
-      ]
+      "title": "Computer, CPU and control unit"
     },
     "1.6": {
       "number": "1.6",
-      "title": "IAS structure",
-      "captionAr": "اتبع الـAddresses من الـMAR، وميّزهم عن الـWord اللي الـMBR بينقلها.",
-      "kind": "Book",
-      "source": "../../materials/arch/Arch_Ch01_Book.pdf#page=12",
-      "rect": [
-        1024,
-        0,
-        609,
-        900
-      ]
+      "title": "IAS structure"
     },
     "1.8": {
       "number": "1.8",
-      "title": "Partial flowchart of IAS operation",
-      "captionAr": "ابدأ من سؤال الـIBR: لو النصف اليمين محفوظ، مش محتاجين Fetch تاني لنفس كلمة الأوامر.",
-      "kind": "Slides",
-      "source": "../../materials/arch/Arch_Ch01_Slides.pdf#page=20",
-      "rect": [
-        2048,
-        0,
-        1010,
-        868
-      ]
+      "title": "Partial flowchart of IAS operation"
     }
   },
   "chapterId": "1",
   "videoCoverage": {
-    "note": "الناشر بيسمّيهم Part 1 وPart 2 من مقدمته، من غير تفصيل زمني موثّق. مش دليل إن IAS وARM وCloud في طبعة المقرر اتغطّوا كلهم؛ كمّلهم من الشرح والسلايدات.",
+    "note": "مقدمة كويسة للفصل. أجزاء IAS وARM والـCloud ذاكرها من الشرح هنا، لأن الفيديوهات مش بتفصّلها.",
     "videos": [
       {
         "title": "شرح الفصل الأول بالعربي · الجزء الأول",
@@ -4029,79 +4332,14 @@ window.ARCH_SLIDE_LESSONS['1'] = {
   },
   "subtitleAr": "المفاهيم الأساسية وتطوّر الكمبيوتر",
   "scope": "Sections 1.1–1.8 · full chapter",
-  "scopeNote": "الفصل الأول كامل من 1.1 لحد 1.8. الشيت فيه عشر أسئلة. مفيش قسم مسائل كتاب مضاف هنا.",
+  "scopeNote": "الفصل كله، من 1.1 لحد 1.8. الشيت عليه 10 أسئلة، وأول 3 أسئلة في ميد 2026 كانوا من هنا.",
   "overview": {
-    "title": "What does a program see, and what implements it?",
-    "arTitle": "البرنامج شايف إيه والجهاز بينفّذه إزاي؟",
+    "title": "From the program to the hardware",
+    "arTitle": "الفصل ده بيقول إيه؟",
     "paragraphs": [
-      "هنا بنوصف نفس الكمبيوتر من مستويين. مرة نسأل إيه اللي البرنامج يقدر يعتمد عليه، ومرة نسأل إيه الوحدات اللي بتنفّذ الشغل. وبعدها هنستخدم نفس الفكرة عشان نقرا تركيب IAS ونفهم تطوّر المعالجات.",
-      "في آخر الفصل الاختلاف هيبقى في استخدام الجهاز: منتج مدمج، فئات ARM، أو خدمة سحابية. في كل جزء اربط الاسم باللي هو بيعمله، وبعدها جرّب تكتب الإجابة بالإنجليزي."
+      "الفصل الأول بيفتح الكمبيوتر من برّه لجوّه. هنبدأ بالفرق بين اللي الـProgrammer شايفه واللي الـHardware بيعمله، وبعدها نشوف أجزاء الجهاز، وبعدها أجزاء الـCPU نفسه.",
+      "بعد كده هنشوف إزاي الكمبيوتر اتطوّر من جهاز IAS لحد معالجات Intel وARM، ونقفل بالـEmbedded Systems والـCloud."
     ],
-    "english": "Distinguish the programmer-visible architecture from the organization that implements it; follow that distinction through processor structure, evolution and applications.",
-    "route": [
-      [
-        "1.1",
-        "Architecture vs. Organization",
-        "المعمارية وطريقة تنفيذها",
-        "design",
-        "ممكن اتنين CPUs يشغّلوا نفس الـMachine Code بسرعات مختلفة. طالما الـArchitecture اللي الكود بيعتمد عليها واحدة، مش لازم الـOrganization يبقى هو كمان واحد."
-      ],
-      [
-        "1.2",
-        "Structure and Function",
-        "تركيب الجهاز ووظائفه",
-        "jobs",
-        "حتى لو النتيجة بتطلع على طول، لازم الكمبيوتر يحتفظ بالقيم اللي بيشتغل عليها ولو لوقت قصير. عشان كده مش لازم تلاقي ملف اتحفظ عشان تقول حصل Data Storage."
-      ],
-      [
-        "1.2",
-        "Computer and CPU Components",
-        "مكوّنات الكمبيوتر والمعالج",
-        "inside",
-        "اربط المستويين: الـMain Memory بتحتفظ بالـProgram، والـSystem Interconnection بيوصّل الـInstruction للـCPU. جوّه الـCPU، الـRegisters بتمسك القيم والـContr"
-      ],
-      [
-        "1.3",
-        "Stored Program and IAS",
-        "البرنامج المتخزّن وجهاز IAS",
-        "execution",
-        "وجود الـInstruction اليمين في IBR بيوفّر علينا نقرا نفس الـWord من الـMemory تاني. بس لو محتاجين نجيب Operand، لسه هنحتاج نقرأه من الـMemory."
-      ],
-      [
-        "1.3",
-        "Generations and Moore’s Law",
-        "أجيال الكمبيوتر وقانون مور",
-        "evolution",
-        "لما عدد الوصلات بين الـChips يقل، أماكن الأعطال المحتملة بتقل. ولما المسارات تقصر، الإشارة بتوصل أسرع. دي فوايد ممكن تحصل مع زيادة الـIntegration، لكن مش د"
-      ],
-      [
-        "1.4",
-        "Intel x86 Evolution",
-        "تطوّر معالجات إنتل",
-        "speed",
-        "الـClock Rate بيقول الساعة بتعمل كام Cycle في الثانية. الـExecution Time بيتأثر كمان بعدد الـInstructions ومتوسط الـCycles لكل Instruction، اللي هو CPI. عش"
-      ],
-      [
-        "1.5",
-        "Embedded Systems and IoT",
-        "الأنظمة المدمجة وإنترنت الأشياء",
-        "embedded",
-        "الـMicroprocessor بيجمع الـCPU على Chip واحدة. الـMicrocontroller بيضيف الـMemory والـI/O على نفس الـChip. الفرق ده هيساعدنا نختار فئة الـProcessor المناسب"
-      ],
-      [
-        "1.6",
-        "ARM Architecture",
-        "معمارية آرم وفئاتها",
-        "arm",
-        "الـMMU بترجم الـVirtual Address لـPhysical Address.\nالـMPU بتحدّد مين مسموح له يوصل لكل منطقة في الـMemory. الـTranslation حاجة والـProtection حاجة تانية."
-      ],
-      [
-        "1.7",
-        "Cloud Computing",
-        "الحوسبة السحابية",
-        "cloud",
-        "الفرق بين التلاتة هو مين بيدير كل طبقة. كل ما الـProvider يستلم طبقات أكتر، الإدارة اللي عليك بتقلّ، بس حرية الـCustomization بتقلّ معاها في العادة."
-      ]
-    ]
+    "english": "What the programmer sees, what the hardware does, the parts of a computer, and how computers evolved."
   }
 };

@@ -223,7 +223,7 @@
     ],
     "task": "في نموذج von Neumann، الـProgram والـData موجودين فين؟",
     "explain": [
-      "الفكرة مش إن فيه Memory وخلاص. نفس الـRead-write main memory فيها تعليمات البرنامج وبياناته.",
+      "الفكرة مش إن فيه Memory وخلاص. نفس الـRead-write main memory فيها أوامر البرنامج والـData بتاعته.",
       "الـCPU يجيب الـInstruction المخزّنة ويفسّرها. تغيير الأكواد يسمح بتغيير البرنامج من غير إعادة توصيل الدواير."
     ],
     "answer": [
@@ -235,7 +235,7 @@
     "pairs": [
       {
         "term": "",
-        "ar": "الفكرة مش إن فيه Memory وخلاص. نفس الـRead-write main memory فيها تعليمات البرنامج وبياناته.\nالـCPU يجيب الـInstruction المخزّنة ويفسّرها. تغيير الأكواد يسمح بتغيير البرنامج من غير إعادة توصيل الدواير.",
+        "ar": "الفكرة مش إن فيه Memory وخلاص. نفس الـRead-write main memory فيها أوامر البرنامج والـData بتاعته.\nالـCPU يجيب الـInstruction المخزّنة ويفسّرها. تغيير الأكواد يسمح بتغيير البرنامج من غير إعادة توصيل الدواير.",
         "en": "A stored-program computer stores instructions and data in the same read-write main memory."
       }
     ]
@@ -2462,28 +2462,19 @@
     "clues": [
       {
         "phrase": "The content of PC is 500.",
-        "role": "بداية التتبّع",
-        "use": "أول Fetch يقرأ العنوان 500. من صف 500 في الجدول نعرف إن الكلمة اللي هتدخل IR هي 2800، مش قيمة 800."
+        "use": "أول أمر في المكان 500، وهو 2800."
       },
       {
-        "phrase": "Instructions are 16 bits long. The instruction format provides 4 bits for the opcode.",
-        "role": "طريقة فكّ الأمر",
-        "use": "أربع بتات يعني أول خانة Hex. نفصل 2800 إلى 2 | 800. الكود 0010 في الجدول LOAD، و800 عنوان الـOperand."
-      },
-      {
-        "phrase": "800 → 0004; 801 → 0003",
-        "role": "قيم من جدول الذاكرة",
-        "use": "لما ننفّذ LOAD ناخد 0004. وفي 3801، الكود 3 ADD، فنجمع 0003. وجود 800 أو 801 في الأمر لا يعني إننا بنجمع العنوان نفسه."
+        "phrase": "The instruction format provides 4 bits for the opcode.",
+        "use": "أول رقم Hex هو العملية: 2 يعني LOAD، و3 يعني ADD، و1 يعني STORE."
       },
       {
         "phrase": "for first two instructions",
-        "role": "المطلوب الأول",
-        "use": "اكتب لكل أمر Fetch منفصل عن Execute، ووقف أول تتبّع بعد LOAD وADD."
+        "use": "المطلوب الأول بيقف بعد LOAD وADD."
       },
       {
         "phrase": "final values in PC, IR, MAR, AC, and location 803",
-        "role": "المطلوب التاني",
-        "use": "«final» ممكن ترجع لأول أمرين أو للبرنامج كله. سمّي نقطة التوقف في الإجابة؛ هنحسب الحالتين. البند ده بيسأل كمان عن MAR وعن محتوى مكان 803."
+        "use": "خمس قيم. متنساش الـMAR والمكان 803."
       }
     ],
     "ref": "materials/arch/COA_Mid2026_FinalDec2025_Sources.pdf#page=7"
@@ -2572,23 +2563,19 @@
     "clues": [
       {
         "phrase": "4 bits for the opcode and 12 bits for the address",
-        "role": "تنسيق الـWord",
-        "use": "أول خانة Hex تختار العملية. آخر تلات خانات عنوان، فـ3400 معناها كود 3 ومكان 400."
+        "use": "أول رقم Hex هو العملية، والتلات أرقام اللي بعده هم العنوان."
       },
       {
         "phrase": "PARTIAL LIST OF OPCODES",
-        "role": "المعنى من جدول السؤال",
-        "use": "3 هنا LOAD، و7 ADD، و4 STORE. دي مش أكواد مثال المحاضرة ولا أكواد الفاينل."
+        "use": "3 يعني LOAD، و7 يعني ADD، و4 يعني STORE."
       },
       {
         "phrase": "PC = 215H , AC = 0H",
-        "role": "البداية",
-        "use": "ابدأ عند 215؛ الـAC قبل التحميل صفر. من الجدول M[215] أمر، بينما M[400] محتوى هنقراه أثناء التنفيذ."
+        "use": "ابدأ من المكان 215، والـAC في الأول صفر."
       },
       {
         "phrase": "3 instruction cycles (Fetch & Execute)",
-        "role": "شكل ورقة الإجابة",
-        "use": "ثلاث دورات يعني ست لقطات: بعد Fetch وبعد Execute لكل أمر. دوّن الذاكرة حتى في السطر اللي ما اتغيرتش فيه."
+        "use": "تلات أوامر، وكل أمر ليه سطرين، يعني الجدول 6 سطور."
       }
     ],
     "ref": "materials/arch/COA_Dr_Question_Sheets.pdf#page=2"
@@ -2618,24 +2605,20 @@
     ],
     "clues": [
       {
-        "phrase": "printer, a disk, and a communications line, with increasing priorities of 1, 3, and 6, respectively",
-        "role": "الأولوية",
-        "use": "اربط الأرقام بالأسماء بنفس ترتيب respectively: Printer=1، Disk=3، Communications=6. رتّب بالخدمة مش بأسماء الأجهزة."
+        "phrase": "increasing priorities of 1, 3, and 6, respectively",
+        "use": "بالترتيب: الـPrinter أولويته 1، والـDisk 3، وCommunications 6."
       },
       {
         "phrase": "At t = 6 … at t = 9 … at t = 18",
-        "role": "أوقات وصول",
-        "use": "دي مش أوقات بداية مؤكدة. اكتب اللي وصل، وبعدين قارن أولويته باللي شغّال في اللحظة دي."
+        "use": "دي أوقات وصول الطلب، مش أوقات بداية الخدمة. ممكن يوصل ويستنى."
       },
       {
         "phrase": "Each ISR needs 10 time units … The user program needs 20",
-        "role": "وقت شغل فعلي",
-        "use": "احسب عشر وحدات تنفيذ لكل ISR وعشرين للـUser. لو حد اتقطع احفظ الوقت الباقي بدل ما تبدأ عدّه من الصفر."
+        "use": "كل جهاز محتاج 10، والبرنامج محتاج 20. لو حد اتقطع احسب الباقي."
       },
       {
-        "phrase": "begins and ends … total time … equal priorities",
-        "role": "ثلاثة مطالب",
-        "use": "هات أول Start وآخر End، واحسب الزمن من البداية لحد نهاية الـUser، ثم أعد الجدولة من الصفر للأولويات المتساوية."
+        "phrase": "Repeat the problem if all interrupts have equal priorities",
+        "use": "ارسم خط زمن جديد من الأول، ومفيش فيه قطع."
       }
     ],
     "ref": "materials/arch/COA_Dr_Question_Sheets.pdf#page=3"
@@ -2654,23 +2637,19 @@
     "clues": [
       {
         "phrase": "clock rate of 2.5 GHz",
-        "role": "التوقيت",
-        "use": "هنحوّل التردد لزمن دورة لو محتاجين الأزمنة. ينفع كمان نقارن عدد الدورات لأن التردد واحد في الحالتين."
+        "use": "منه زمن الدورة. ومش هتحتاجه لو طلب الـSpeedup بس."
       },
       {
         "phrase": "1.5 million instructions … five stages",
-        "role": "حجم البرنامج وعمق المسار",
-        "use": "اكتب n = 1,500,000 وk = 5. ما تخلطش عدد الأوامر بعدد المراحل."
+        "use": "n بـ1,500,000، وk بـ5."
       },
       {
         "phrase": "one per clock cycle. Ignore penalties",
-        "role": "فرض التشغيل",
-        "use": "واحدة تدخل كل Cycle، لكن أول نتيجة لسه محتاجة ملء المراحل. مش هنضيف دورات تعطيل."
+        "use": "يعني مفيش تعطيل، فالقانون ينفع زي ما هو."
       },
       {
         "phrase": "speedup … compared to a nonpipelined processor",
-        "role": "المطلوب",
-        "use": "احسب baseline من غير تداخل، ثم زمن الـPipeline، واقسم الأول على التاني. النتيجة نسبة مش زمن."
+        "use": "اقسم الوقت من غير Pipeline على الوقت معاه."
       }
     ],
     "ref": "materials/arch/COA_Dr_Question_Sheets.pdf#page=5"
@@ -2695,18 +2674,15 @@
     "clues": [
       {
         "phrase": "main memory with 8192 bytes … divided into 512 blocks",
-        "role": "أول معطيين ليهم علاقة",
-        "use": "الـ512 تخص تقسيم Main Memory. اقسم 8192 على 512 عشان تجيب حجم البلوك."
+        "use": "الـ512 دول تقسيم الـMain Memory. اقسم عليهم تطلع حجم الـBlock."
       },
       {
         "phrase": "cache memory with 1024 bytes",
-        "role": "المعطى اللي هنستخدمه بعد كده",
-        "use": "بعد ما عرفت حجم البلوك، كل Cache Line بتشيله؛ اقسم 1024 على حجم البلوك."
+        "use": "اقسمها على حجم الـBlock تطلع عدد الـLines."
       },
       {
-        "phrase": "Using direct mapping … tag in bits",
-        "role": "المطلوب الأخير",
-        "use": "بافتراض Byte addressing، طلع طول العنوان، اطرح منه عدد Line Bits وOffset Bits. السؤال طلب bits مش عدد Tags."
+        "phrase": "tag in bits",
+        "use": "طول العنوان من الـMain Memory، ناقص الـLine وناقص الـOffset."
       }
     ],
     "ref": "materials/arch/COA_Mid2026_FinalDec2025_Sources.pdf#page=7"
@@ -2737,55 +2713,29 @@
     "clues": [
       {
         "phrase": "8096 bytes … 512 blocks",
-        "role": "اختبار المعطيات",
-        "use": "هنا الرقم المطبوع 8096 فعلًا. القسمة لازم تدّي حجم صحيح بالـBytes؛ لو ما حصلش، نبين التعارض بدل ما نقرّب."
+        "use": "جرّب القسمة. لو طلعت كسر يبقى فيه غلطة في الرقم."
       },
       {
         "phrase": "For Problem 42",
-        "role": "تتابع الأسئلة",
-        "use": "43 و44 معتمدين على إجابة 42، فمينفعش نقدّم إجابة رقمية نهائية من غير ما نذكر الفرض."
-      },
-      {
-        "phrase": "Using Direct mapping",
-        "role": "الطريقة المطلوبة",
-        "use": "في الحل المشروط على 8192، اقسم العنوان Tag / line / offset. ده مش تصحيح رسمي للورقة."
+        "use": "السؤالين اللي بعده مبنيين عليه، فاكتب فرضك الأول."
       }
     ],
     "ref": "materials/arch/COA_Past_Papers.pdf#page=3"
   },
   "cache-tiny": {
     "label": "Slide 15 · printed example",
-    "style": "example",
+    "style": "applied",
     "blocks": [
       {
         "text": "Suppose we have 16 byte Main Memory and 4 byte cache"
-      },
-      {
-        "practice": "Using the slide’s one-byte lines, map address 4."
       }
     ],
-    "clues": [
-      {
-        "phrase": "16 byte Main Memory",
-        "role": "عرض العنوان",
-        "use": "بما إن المثال Byte-addressed، هنختار بين 16 مكان."
-      },
-      {
-        "phrase": "4 byte cache",
-        "role": "عدد الخطوط",
-        "use": "الجدول في السلايد بيعرض أربع خانات، Byte واحدة في كل Line. ده سبب وجود Index من غير Offset."
-      },
-      {
-        "phrase": "address 4",
-        "role": "المطلوب التدريبي",
-        "use": "هنطبّق قاعدة السلايد على العنوان 4؛ ده تطبيق على المثال مش سؤال مستقل مطبوع."
-      }
-    ],
+    "clues": [],
     "ref": "materials/arch/Arch_Ch04_Slides.pdf#page=15"
   },
   "cache-ways": {
     "label": "Slides 17 and 20 · original example statements",
-    "style": "example",
+    "style": "applied",
     "blocks": [
       {
         "text": "Suppose we have 4 GB of memory. To address it we need 32 bits."
@@ -2798,56 +2748,36 @@
       },
       {
         "text": "The number of cache lines are divided into sets. In the previous example we had 512 lines. We will make 128 sets of 4 lines each."
-      },
-      {
-        "practice": "Compare the address fields for direct, fully associative and four-way set-associative placement."
       }
     ],
     "clues": [
       {
         "phrase": "4 GB of memory",
-        "role": "عرض عنوان الـByte",
-        "use": "نستخدم 32 بت للعنوان زي ما السلايد محدد."
+        "use": "4 GB هي 2 أس 32، فالعنوان 32 bits."
       },
       {
         "phrase": "64 byte blocks",
-        "role": "حجم البلوك",
-        "use": "منه نطلع Offset Bits، وهو ثابت في الطرق التلاتة."
+        "use": "منها الـOffset، وهو ثابت في التلات طرق."
       },
       {
         "phrase": "32KB of Cache … 4 lines each",
-        "role": "الفهرس حسب الطريقة",
-        "use": "اقسم الكاش على حجم الخط. لو Four-way اقسم الخطوط على 4 قبل ما تحسب Bits المجموعة."
+        "use": "اقسم على حجم الـBlock تطلع الـLines. وفي 4-way اقسم تاني على 4 تطلع الـSets."
       }
     ],
     "ref": "materials/arch/Arch_Ch04_Slides.pdf#page=17"
   },
   "cache-address-example": {
     "label": "Slide 18 · original address",
-    "style": "example",
+    "style": "applied",
     "blocks": [
       {
         "text": "Memory 4Gb 32bit address. We need to make 3 fields:tag, Index, offset."
       },
       {
         "text": "Given an address of 1010 1100 1011 0011 0101 1000 0101 1110"
-      },
-      {
-        "practice": "Decode the address with the cache geometry given in slides 17–20."
       }
     ],
-    "clues": [
-      {
-        "phrase": "1010 1100 1011 0011 0101 1000 0101 1110",
-        "role": "العنوان الفعلي",
-        "use": "كل أربع Bits خانة Hex، فيبقى ACB3585E. دي قيمة العنوان مش سعة الذاكرة."
-      },
-      {
-        "phrase": "tag, Index, offset",
-        "role": "المطلوب",
-        "use": "نحدد عرض الحقول أولًا ثم نقرا القيم نفسها. تطبيق الطرق الأخرى مقارنة إضافية مبنية على أمثلة السلايدات 17–20."
-      }
-    ],
+    "clues": [],
     "ref": "materials/arch/Arch_Ch04_Slides.pdf#page=18"
   },
   "cache-i7": {
@@ -2870,18 +2800,15 @@
     "clues": [
       {
         "phrase": "Memory Address Size: 64 bits",
-        "role": "عرض العنوان",
-        "use": "الـ64 مكتوبة كعدد bits للعنوان، مش حجم بلوك."
+        "use": "ده طول العنوان، جاهز ومش محتاج حساب."
       },
       {
         "phrase": "8 MB (8,388,608 bytes), each line of 64 bytes",
-        "role": "عدد الخطوط",
-        "use": "اقسم سعة الكاش بالبايت على حجم الخط بالبايت."
+        "use": "اقسم الأولى على التانية تطلع عدد الـLines."
       },
       {
-        "phrase": "Calculate Tag, Index and Offset for Direct Mapping.",
-        "role": "المطلوب",
-        "use": "ابدأ بـDirect. السلايد بيكمل بمقارنة 8-way وFully associative ففصلناهم كحالتين تانيين."
+        "phrase": "Direct Mapping",
+        "use": "السؤال طلب الـDirect. والطريقتين التانيين من نفس السلايد."
       }
     ],
     "ref": "materials/arch/Arch_Ch04_Slides.pdf#page=21"
@@ -2900,18 +2827,15 @@
     "clues": [
       {
         "phrase": "RAM 4GB",
-        "role": "عرض العنوان",
-        "use": "حوّل السعة لعدد عناوين Byte، ومنه عدد البتات."
+        "use": "منها طول العنوان: 32 bits."
       },
       {
         "phrase": "Cache 64KB, Block/line size: 64 bytes",
-        "role": "هندسة الكاش",
-        "use": "احسب عدد الـLines وحجم Offset."
+        "use": "اقسمهم تطلع عدد الـLines: 1024."
       },
       {
         "phrase": "Direct, 4-way set associative, and associative",
-        "role": "ثلاث إجابات",
-        "use": "اسأل فين البلوك يقدر يتحط في كل طريقة. في Fully associative مفيش Index."
+        "use": "تلات حلول، والفرق بينهم الـIndex."
       }
     ],
     "ref": "materials/arch/Arch_Ch04_Slides.pdf#page=21"
@@ -2933,18 +2857,15 @@
     "clues": [
       {
         "phrase": "size … bytes",
-        "role": "عدد الأماكن",
-        "use": "نفترض Byte-addressable. السعة بالـBytes تدينا عدد الأماكن المختلفة."
+        "use": "كل Byte ليها عنوان، فالحجم بالـBytes هو عدد الأماكن."
       },
       {
         "phrase": "Kbytes",
-        "role": "وحدة السعة",
-        "use": "في أسئلة المقرر K ثنائية؛ حوّلها لـBytes قبل ما تعدّ البتات."
+        "use": "الـK بـ1024، فحوّل لـBytes قبل ما تحسب."
       },
       {
         "phrase": "address bits",
-        "role": "المطلوب",
-        "use": "اختار أقل عدد Bits يميّز الأماكن كلها. في الصياغة العكسية اللي بتدي عدد الـLines اعمل العكس."
+        "use": "الأس نفسه: 2 أس كام يساوي عدد الأماكن."
       }
     ],
     "ref": "materials/arch/COA_Past_Papers.pdf#page=6"
@@ -2963,13 +2884,11 @@
     "clues": [
       {
         "phrase": "op-code … bits",
-        "role": "المعطى",
-        "use": "عرض الحقل بيديك عدد الأنماط الممكنة، مش طول الـOperand."
+        "use": "خد عدد الـBits وارفع 2 ليه."
       },
       {
-        "phrase": "number of different instructions / up to",
-        "role": "المطلوب",
-        "use": "عدّ اختيارين لكل Bit. الأربع Bits تخص سؤال، والتلاتة تخص سؤال تاني."
+        "phrase": "up to",
+        "use": "يعني أقصى عدد، مش العدد المستخدم فعلًا."
       }
     ],
     "ref": "materials/arch/COA_Past_Papers.pdf#page=17"
@@ -2985,18 +2904,11 @@
     "clues": [
       {
         "phrase": "address bus is 4 lines",
-        "role": "حد العنونة",
-        "use": "ده عدد اختيارات العناوين، مش طول محتوى الـWord."
+        "use": "ده عدد الأماكن بس، ومالوش علاقة بطول الـWord."
       },
       {
         "phrase": "data bus is 12 lines",
-        "role": "عرض النقل",
-        "use": "في نموذج الورقة الكلمة بتتنقل مرة واحدة، فالمطلوب مرتبط بعرض الـData Bus."
-      },
-      {
-        "phrase": "memory word length",
-        "role": "المطلوب",
-        "use": "ما تخلطش مثال الفاينل بمثال المحاضرة عن عدد النقلات لجلب أمر 64 بت فوق باص 32 بت."
+        "use": "الـWord بتتنقل مرة واحدة، فطولها 12 bits."
       }
     ],
     "ref": "materials/arch/COA_Past_Papers.pdf#page=8"
@@ -3018,18 +2930,15 @@
     "clues": [
       {
         "phrase": "95% … in the first level",
-        "role": "احتمال Hit",
-        "use": "يبقى 5% من الطلبات Miss. ما ناخدش متوسط الزمنين بالتساوي."
+        "use": "الـHits 95%، يبقى الـMisses 5%."
       },
       {
         "phrase": "0.01 μs … 0.1 μs",
-        "role": "زمن كل فرع",
-        "use": "في نموذج الكتاب، الـMiss يدفع الوصول للمستوى الأبطأ ثم الوصول للمستوى الأول. الوحدات ميكروثانية."
+        "use": "الـMiss بياخد الاتنين: بيدوّر في الأول، وبعدها يروح للتاني."
       },
       {
         "phrase": "hit ratio is 100%",
-        "role": "تغيير في سؤال الورقة",
-        "use": "دلوقتي فرع Miss احتماله صفر. متستخدمش نسبة 95% بتاعة المثال هنا."
+        "use": "مفيش Misses، يبقى المتوسط هو وقت الـCache."
       }
     ],
     "ref": "materials/arch/Arch_Ch04_Book.pdf#page=7"
@@ -3045,18 +2954,11 @@
     "clues": [
       {
         "phrase": "k stages",
-        "role": "زمن أول نتيجة",
-        "use": "أول أمر يحتاج k فترات مرحلة."
+        "use": "أول أمر محتاج k دورات."
       },
       {
         "phrase": "n-instructions",
-        "role": "عدد النتائج",
-        "use": "بعد الأولى في n−1 نتيجة. في الحالة المثالية كل نتيجة إضافية تحتاج T."
-      },
-      {
-        "phrase": "total time",
-        "role": "المطلوب",
-        "use": "اكتب الصيغة أولًا، وبعدها طبّق على 6 مراحل و9 أوامر في شكل 14.10. الأرقام دي من شكل الكتاب مش من نص سؤال الفاينل."
+        "use": "الباقي n − 1، وكل واحد دورة زيادة."
       }
     ],
     "ref": "materials/arch/COA_Past_Papers.pdf#page=21"
@@ -3072,18 +2974,11 @@
     "clues": [
       {
         "phrase": "binary number (0111.001)",
-        "role": "المعطى",
-        "use": "النقطة Binary أصلًا. نطبّع العدد ونحسب كام خانة اتحركت."
+        "use": "جاهز Binary، فمتحوّلوش من عشري."
       },
       {
         "phrase": "IEEE 754 32-bit",
-        "role": "اختيار الصيغة",
-        "use": "البنود 1/8/23، والـBias 127. متستخدمش مدى النموذج المبسّط."
-      },
-      {
-        "phrase": "Convert",
-        "role": "المطلوب",
-        "use": "اكتب s ثم e ثم F؛ مش كفاية تكتب القيمة بالعشري."
+        "use": "1 و8 و23، والـBias بـ127."
       }
     ],
     "ref": "materials/arch/COA_Past_Papers.pdf#page=4"
@@ -3113,19 +3008,16 @@
     ],
     "clues": [
       {
-        "phrase": "0 10010010 101… / 0 00110011 001…",
-        "role": "الحالات دي ورقتين",
-        "use": "افصل كل نمط إلى إشارة وأس وFraction؛ ما تركبش حقل من ورقة على التانية."
-      },
-      {
         "phrase": "value of its exponent",
-        "role": "أول مطلوب",
-        "use": "فرّق الرقم المخزّن e عن E الحقيقي. هنفسر e كـUnsigned ونطرح 127."
+        "use": "عايز الأس الحقيقي، يعني بعد ما تطرح 127."
       },
       {
-        "phrase": "value of its significand … The number",
-        "role": "باقي المطلوب",
-        "use": "رجّع 1 قبل النقطة لأن الحقل مش محجوز، ثم اضرب بالأس الحقيقي وحط الإشارة."
+        "phrase": "value of its significand",
+        "use": "رجّع الـ1 اللي قبل النقطة، وبعدها احسب."
+      },
+      {
+        "phrase": "The number is",
+        "use": "الـSignificand في 2 أس الأس، ومعاهم الإشارة."
       }
     ],
     "ref": "materials/arch/COA_Past_Papers.pdf#page=10"
@@ -3141,18 +3033,11 @@
     "clues": [
       {
         "phrase": "1.6328125 × 2²⁰",
-        "role": "أس حقيقي جاهز",
-        "use": "الـSignificand بين واحد واتنين، فالصيغة Normal والأس الحقيقي 20."
+        "use": "الرقم جاهز: قبل النقطة 1، والأس 20."
       },
       {
         "phrase": "biased exponent",
-        "role": "المطلوب",
-        "use": "المطلوب حقل e مش البتات بعد العلامة؛ أضف 127 ثم اكتب بثمان bits."
-      },
-      {
-        "phrase": "Figure 10.18",
-        "role": "تكملة من الكتاب",
-        "use": "حالات الإشارة والأس السالب من شكل الكتاب، مش بنود زيادة مكتوبة في سؤال الامتحان."
+        "use": "عايز الأس المتخزّن، يعني بعد ما تزوّد 127."
       }
     ],
     "ref": "materials/arch/COA_Past_Papers.pdf#page=15"
@@ -3171,18 +3056,11 @@
     "clues": [
       {
         "phrase": "normalized form",
-        "role": "الاختيار الأول",
-        "use": "حرّك النقطة بعد أول 1 وعدّ كام مكان؛ العدد ثنائي من البداية."
+        "use": "حرّك النقطة لحد ما يفضل قبلها 1 بس."
       },
       {
         "phrase": "IEEE 754 … has a significand",
-        "role": "الاختيار التاني",
-        "use": "بص على شكل الاختيارات: لو كلها سلاسل بتات للحقل الكسري، اكتب Trailing Fraction، ووضّح الفرق بينها وبين 1.f."
-      },
-      {
-        "phrase": "263.3",
-        "role": "فرض الدقة",
-        "use": "0.3 ليس كسرًا ثنائيًا منتهيًا. تكملة الـ32 بت هنا فحص إضافي تحت فرض Round to nearest؛ مش نص سؤال آخر."
+        "use": "بص على الاختيارات: لو مفيش 1 قبل النقطة، يبقى عايز الـFraction بس."
       }
     ],
     "ref": "materials/arch/COA_Past_Papers.pdf#page=20"
@@ -3207,60 +3085,39 @@
     "clues": [
       {
         "phrase": "typical … / IEEE 754",
-        "role": "حدّد النموذج",
-        "use": "كلمة IEEE تحجز الحقلين صفر وكل آحاد. النموذج التمهيدي في شكل 10.18 لا يحجزهم."
+        "use": "الكلمة دي بتقولك تستخدم أنهي نموذج."
       },
       {
-        "phrase": "largest positive / under-flow",
-        "role": "الطرف المطلوب",
-        "use": "أقصى finite غير Infinity. قرب الصفر فرّق بين أصغر Normal وأصغر Subnormal."
+        "phrase": "positive under-flow",
+        "use": "رقم موجب أصغر من أصغر رقم نقدر نمثّله."
       },
       {
         "phrase": "exponent value ranges",
-        "role": "المطلوب عن الأس",
-        "use": "فرّق True exponent للأعداد Normal عن القيمة الخام للحقل. وضّح الافتراض لو صياغة الاختيارات ملتبسة."
+        "use": "عايز الأس الحقيقي، بعد ما تطرح 127."
       }
     ],
     "ref": "materials/arch/COA_Past_Papers.pdf#page=8"
   },
   "lecture-trace": {
     "label": "Lecture · slide 12",
-    "style": "example",
+    "style": "applied",
     "blocks": [
       {
         "text": "Figure 3.5 Example of Program Execution (contents of memory and registers in hexadecimal)."
-      },
-      {
-        "practice": "اكتب PC وIR وAC وحالة الذاكرة بعد الجلب، ثم بعد التنفيذ، لكل أمر من التلاتة."
       }
     ],
-    "clues": [
-      {
-        "phrase": "Instructions at 300H–302H",
-        "role": "قراءة الأصل",
-        "use": "نقرا من عمود Memory، ونرجع لجدول الـOpcodes في شكل 3.4. كل لقطة في الشكل جزء من Trace مش سؤال إضافي."
-      }
-    ],
+    "clues": [],
     "ref": "materials/arch/Arch_Ch03_Slides.pdf#page=12"
   },
   "lecture-timeline": {
     "label": "Lecture · slide 21",
-    "style": "example",
+    "style": "applied",
     "blocks": [
       {
         "text": "Figure 3.14 Example Time Sequence of Multiple Interrupts"
-      },
-      {
-        "practice": "حدّد مين اشتغل في كل فترة وإمتى نرجع للـUser Program. مش مطلوب وقت نهاية البرنامج."
       }
     ],
-    "clues": [
-      {
-        "phrase": "t = 10, 15, 25, 35, 40",
-        "role": "قراءة الأصل",
-        "use": "الأسهم بتحدد وقت نقل التحكم. لحظة 40 رجوع للـUser مش نهاية برنامج ما نعرفش زمنه."
-      }
-    ],
+    "clues": [],
     "ref": "materials/arch/Arch_Ch03_Slides.pdf#page=21"
   },
   "chip-worked": {
@@ -3269,118 +3126,64 @@
     "blocks": [
       {
         "text": "Explain the function of each pin in Figure 5.3."
-      },
-      {
-        "practice": "احسب عدد الأماكن، وعدد بتات العنوان المنطقي، وعدد Address Pins الفعلية، والسعة."
       }
     ],
-    "clues": [
-      {
-        "phrase": "each pin in Figure 5.3",
-        "role": "قراءة الأصل",
-        "use": "المطلوب الأصلي معنى كل Pin. حساب السعة وعدد خطوط العنوان تطبيق توضيحي على نفس الرسمة، مش صيغة السؤال المكتوب."
-      }
-    ],
+    "clues": [],
     "ref": "materials/arch/COA_Dr_Question_Sheets.pdf#page=4"
   },
   "build-module": {
     "label": "Lecture/book · Figures 5.5–5.6",
-    "style": "example",
+    "style": "applied",
     "blocks": [
       {
         "text": "Figure 5.5 256-KByte Memory Organization; Figure 5.6 1M-Byte Memory Organization"
-      },
-      {
-        "practice": "حدّد عدد الشرائح اللي تشتغل مع بعض، وعدد المجموعات، وإزاي يتوزّع العنوان."
       }
     ],
-    "clues": [
-      {
-        "phrase": "256K×1 / 1M×8",
-        "role": "قراءة الأصل",
-        "use": "الرقم الأول في التنظيم عدد الكلمات، والتاني عرض الكلمة. ابني العرض الأول ثم العمق."
-      }
-    ],
+    "clues": [],
     "ref": "materials/arch/Arch_Ch05_Slides.pdf#page=15"
   },
   "dma-crossings": {
     "label": "Book · §7.5",
-    "style": "example",
+    "style": "applied",
     "blocks": [
       {
         "text": "Figure 7.14 Alternative DMA Configurations"
-      },
-      {
-        "practice": "أربع Words داخلة من جهاز للذاكرة. احسب عدد نقلات الـPayload على الـSystem Bus لكل توصيل."
       }
     ],
-    "clues": [
-      {
-        "phrase": "System bus",
-        "role": "قراءة الأصل",
-        "use": "الرسم يقارن مسارات النقل. الأربع Words معطى تدريبي اخترناه لتطبيق الفرق؛ مش رقم مكتوب في رسم الكتاب."
-      }
-    ],
+    "clues": [],
     "ref": "materials/arch/Arch_Ch07_Book.pdf#page=24"
   },
   "cu-fetch-example": {
     "label": "Book · p. 719",
-    "style": "example",
+    "style": "applied",
     "blocks": [
       {
         "text": "Table 20.1 Micro-operations and Control Signals"
-      },
-      {
-        "practice": "اكتب النقلات في t1 وt2 وt3 بالترتيب. استخدم أرقام الإشارات الخاصة بجدول 20.1 فقط."
       }
     ],
-    "clues": [
-      {
-        "phrase": "Fetch: t1, t2, t3",
-        "role": "قراءة الأصل",
-        "use": "صفوف الجدول تحدد النبضات؛ نميّز نقل القيمة عن إشارات التمكين. هنشرح التسلسل بدل اختراع أمر جديد."
-      }
-    ],
+    "clues": [],
     "ref": "materials/arch/Arch_Ch20_Book.pdf#page=13"
   },
   "cu-isz": {
     "label": "Book · p. 713",
-    "style": "example",
+    "style": "applied",
     "blocks": [
       {
         "text": "ISZ X"
-      },
-      {
-        "practice": "زوّد M[X] بواحد، واكتب الناتج. حدّد إمتى نتخطّى الأمر التالي."
       }
     ],
-    "clues": [
-      {
-        "phrase": "ISZ X",
-        "role": "قراءة الأصل",
-        "use": "ISZ يعني زوّد محتوى X واكتب الناتج؛ شرط الصفر يحكم تخطي الأمر الجاي بس."
-      }
-    ],
+    "clues": [],
     "ref": "materials/arch/Arch_Ch20_Book.pdf#page=7"
   },
   "cu-bsa": {
     "label": "Book · p. 713",
-    "style": "example",
+    "style": "applied",
     "blocks": [
       {
         "text": "BSA X"
-      },
-      {
-        "practice": "تتبّع مكان حفظ عنوان الرجوع، وحدّد عنوان أول أمر في الروتين."
       }
     ],
-    "clues": [
-      {
-        "phrase": "BSA X",
-        "role": "قراءة الأصل",
-        "use": "الرمز X هو مكان حفظ الـReturn Address. بداية الروتين بعدها، مش نفس المكان."
-      }
-    ],
+    "clues": [],
     "ref": "materials/arch/Arch_Ch20_Book.pdf#page=7"
   },
   "indirect-interrupt-trace": {
@@ -3389,38 +3192,20 @@
     "blocks": [
       {
         "text": "Describe the data flow during the: Fetch cycle Interrupt cycle Indirect cycle"
-      },
-      {
-        "practice": "اكتب مسار الذاكرة في كل دورة: بنقرا عنوان لإكمال الأمر ولا بنكتب عنوان الرجوع؟"
       }
     ],
-    "clues": [
-      {
-        "phrase": "Fetch cycle / Interrupt cycle / Indirect cycle",
-        "role": "قراءة الأصل",
-        "use": "السؤال في الشيت بيطلب التلاتة. الـFetch موضّح في المثال السابق، وهنا نفصل Indirect وInterrupt بالتوقيت والإشارات من جدول الكتاب."
-      }
-    ],
+    "clues": [],
     "ref": "materials/arch/COA_Dr_Question_Sheets.pdf#page=4"
   },
   "fp-align": {
     "label": "Book · p. 359",
-    "style": "example",
+    "style": "applied",
     "blocks": [
       {
         "text": "To see the need for aligning exponents, consider the following decimal addition: (123 × 10⁰) + (456 × 10⁻²)"
-      },
-      {
-        "practice": "اكتب العددين بنفس الأس قبل ما تجمع الخانات."
       }
     ],
-    "clues": [
-      {
-        "phrase": "decimal addition",
-        "role": "قراءة الأصل",
-        "use": "حدد الأس الأكبر ثم حرّك Significand الأصغر مع تعويض تغيير الأس. بعد المحاذاة فقط اجمع."
-      }
-    ],
+    "clues": [],
     "ref": "materials/arch/Arch_Ch10_Book.pdf#page=10"
   },
   "cache-new-penalty": {
@@ -3434,28 +3219,7 @@
         "text": "Find average access time and distinguish total miss time from extra miss penalty."
       }
     ],
-    "clues": [
-      {
-        "phrase": "Hit ratio",
-        "role": "المعطى",
-        "use": "استخدم القيمة المكتوبة لهذا البند: 80%"
-      },
-      {
-        "phrase": "Level-1 lookup",
-        "role": "المعطى",
-        "use": "استخدم القيمة المكتوبة لهذا البند: 10 ns"
-      },
-      {
-        "phrase": "Extra miss cost",
-        "role": "المعطى",
-        "use": "استخدم القيمة المكتوبة لهذا البند: 90 ns"
-      },
-      {
-        "phrase": "احسب متوسط زمن القراءة بعد ما تحدّد الزمن الكلي لكل احتمال.",
-        "role": "المطلوب",
-        "use": "دي مش طريقتين نختار واحدة منهم. الطلب الواحد يا Hit يا Miss، والمتوسط لازم يحسب مساهمة الاتنين."
-      }
-    ],
+    "clues": [],
     "ref": ""
   },
   "pipeline-stage-clock": {
@@ -3469,28 +3233,7 @@
         "text": "Find the synchronous clock period, the latency of the first result, and the steady-state result interval."
       }
     ],
-    "clues": [
-      {
-        "phrase": "Stage delays",
-        "role": "المعطى",
-        "use": "استخدم القيمة المكتوبة لهذا البند: 2 ns · 3 ns · 5 ns"
-      },
-      {
-        "phrase": "Latch overhead",
-        "role": "المعطى",
-        "use": "استخدم القيمة المكتوبة لهذا البند: 1 ns per cycle"
-      },
-      {
-        "phrase": "Issue",
-        "role": "المعطى",
-        "use": "استخدم القيمة المكتوبة لهذا البند: One instruction per cycle, no stalls"
-      },
-      {
-        "phrase": "احسب فترة الساعة، ثم زمن أول نتيجة، ثم المسافة الزمنية بين نتيجتين بعد الملء.",
-        "role": "المطلوب",
-        "use": "الساعتين مش مختلفتين؛ ده نفس الجهاز. اللي بيتغيّر هو إيه اللي بنقيسه: مرور أمر كامل ولا الفرق بين اكتمال أمرين."
-      }
-    ],
+    "clues": [],
     "ref": ""
   },
   "fp-doctor-95": {
@@ -3504,18 +3247,11 @@
     "clues": [
       {
         "phrase": "(9.5)₁₀",
-        "role": "القيمة والأساس",
-        "use": "العدد في Decimal. 9 جزء صحيح و0.5 كسر لازم يتحولوا للثنائي."
+        "use": "الرقم عشري، فلازم يتحوّل Binary الأول."
       },
       {
         "phrase": "IEEE 754, 32-bit",
-        "role": "القالب المطلوب",
-        "use": "صيغة binary32 لها Sign واحدة و8 Bits للأس و23 للـFraction، والـBias 127."
-      },
-      {
-        "phrase": "Represent",
-        "role": "شكل الإجابة",
-        "use": "هنكتب بتات الحقول كاملة ونراجع إنها بترجع 9.5. المصدر هنا نص التعليق اللي نقلته الدفعة."
+        "use": "1 للـSign، و8 للـExponent، و23 للـFraction. والـBias بـ127."
       }
     ],
     "ref": "https://www.facebook.com/groups/3473990442775884/permalink/3535449673296627/"
@@ -3564,23 +3300,7 @@
         "text": "Problem A · For address 1A2B3C, the 2-way set-associative tag, set and word in hex are"
       }
     ],
-    "clues": [
-      {
-        "phrase": "Main memory is 16 MB and byte-addressable. The cache is 64 KB with a block (line) size of 16 bytes. Use binary units.",
-        "role": "السعة والتنظيم",
-        "use": "اقرا السعات بالوحدات الثنائية. الفرق بين حجم الذاكرة وحجم الكاش يحدد عرض العنوان وعدد الخطوط في خطوتين منفصلتين."
-      },
-      {
-        "phrase": "The word field is the byte offset inside a block. Address to decode: 1A2B3C (hex).",
-        "role": "العنوان والـOffset",
-        "use": "word هنا معناها byte offset زي ما المصدر محدد. هنقسّم العنوان الـHex نفسه لأكتر من صيغة."
-      },
-      {
-        "phrase": "direct / fully associative / 4-way / 2-way",
-        "role": "المطلوب المتكرر",
-        "use": "غيّر الـIndex حسب عدد الـSets، وخلي الـOffset ثابت. بعد حساب أحجام الحقول استخرج قيمها في العنوان المعطى."
-      }
-    ],
+    "clues": [],
     "ref": "https://computer-architecture-tareknegm.vercel.app/"
   },
   "external-cache-b": {
@@ -3627,23 +3347,7 @@
         "text": "Problem B · For address 5D7A96, the 2-way set-associative tag, set and word in hex are"
       }
     ],
-    "clues": [
-      {
-        "phrase": "Main memory is 16 MB and byte-addressable. The cache is 128 KB with a block (line) size of 32 bytes. Use binary units.",
-        "role": "السعة والتنظيم",
-        "use": "اقرا السعات بالوحدات الثنائية. الفرق بين حجم الذاكرة وحجم الكاش يحدد عرض العنوان وعدد الخطوط في خطوتين منفصلتين."
-      },
-      {
-        "phrase": "The word field is the byte offset inside a block. Address to decode: 5D7A96 (hex).",
-        "role": "العنوان والـOffset",
-        "use": "word هنا معناها byte offset زي ما المصدر محدد. هنقسّم العنوان الـHex نفسه لأكتر من صيغة."
-      },
-      {
-        "phrase": "direct / fully associative / 4-way / 2-way",
-        "role": "المطلوب المتكرر",
-        "use": "غيّر الـIndex حسب عدد الـSets، وخلي الـOffset ثابت. بعد حساب أحجام الحقول استخرج قيمها في العنوان المعطى."
-      }
-    ],
+    "clues": [],
     "ref": "https://computer-architecture-tareknegm.vercel.app/"
   }
 };
@@ -3651,18 +3355,21 @@
   function blocks(rows) {
     return rows.map(row=>{
       if(row.table){const t=row.table;return `<div class="cw-table ws-source-table" dir="ltr" lang="en" tabindex="0"><table>${t.title?`<caption>${esc(t.title)}</caption>`:''}<thead><tr>${t.headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(cell=>`<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;}
-      if(row.practice)return `<p class="ws-based-on" dir="auto"><strong>تطبيق للمذاكرة، مش من نص السؤال:</strong> <bdi>${esc(row.practice)}</bdi></p>`;
       return `<p dir="ltr" lang="en">${esc(row.text)}</p>`;
     }).join('');
   }
+  // The wording of the source, and apart from it how each part of the wording is used.
   function question(id,base) {
     const r=readings[id];
     if(!r)return '';
-    const label = {paper:'نص السؤال في الورقة', 'slide-question':'نص السؤال في السلايد',example:'العبارة أو المثال في المصدر',
-      'sheet-application':'السؤال الأصلي والتطبيق المرتبط بيه', authored:'نص التدريب — من إعدادنا',external:'نص تمرين المصدر الخارجي'}[r.style];
-    return `<div class="ws-original"><h5>${esc(label||'نص المصدر')}</h5><small><bdi dir="ltr">${esc(r.label)}</bdi></small>
-      <blockquote>${blocks(r.blocks)}</blockquote>${r.ref?`<a href="${esc(/^https:\/\//.test(r.ref)?r.ref:base+r.ref)}" target="_blank" rel="noopener">اقرأ الأصل ↗</a>`:''}</div>
-      <section class="ws-extract"><h5>استخرجنا المعطيات والمطلوب إزاي؟</h5><ol>${r.clues.map(h=>`<li><small>${esc(h.role)}</small><bdi dir="auto">${esc(h.phrase)}</bdi><p dir="rtl">${esc(h.use)}</p></li>`).join('')}</ol></section>`;
+    const label = {'sheet-application':'تطبيق على سؤال الشيت', applied:'تطبيق على مثال من المحاضرة أو الكتاب', authored:'تدريب من إعدادنا',external:'تمرين من مصدر خارجي'}[r.style];
+    return `<div class="ws-original">${label?`<small>${esc(label)}</small>`:''}
+      <blockquote>${blocks(r.blocks)}</blockquote></div>`;
   }
-  window.COAPapers={professor,readings,blocks,question};
+  function clues(id) {
+    const r=readings[id];
+    if(!r?.clues?.length)return '';
+    return `<details class="ws-extract"><summary>كل معطى في السؤال بيتستخدم في إيه؟</summary><ol>${r.clues.map(h=>`<li><bdi dir="auto">${esc(h.phrase)}</bdi><p dir="rtl">${esc(h.use)}</p></li>`).join('')}</ol></details>`;
+  }
+  window.COAPapers={professor,readings,blocks,question,clues};
 })();

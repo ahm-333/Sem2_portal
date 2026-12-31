@@ -1,1355 +1,532 @@
-/* Original COA figures, captions and worked interpretation. Coordinates are pixel rectangles in the supplied-source atlases. */
+/* The drawings of the book that the lectures use, and how to read each one.
+ *
+ * page is the page in the PDF of the chapter, and size is the size of the picture in materials/arch/figures.
+ * readAr says how to read the drawing, pointAr the difference a question asks about, answerEn the sentence for the exam.
+ */
 (function () {
   'use strict';
+  const MATERIALS = '../../materials/arch';
   const figures = {
-  "1.1": {
-    "number": "1.1",
-    "title": "Computer, CPU and control unit",
-    "captionAr": "الكمبيوتر، وبعده جوّه الـCPU، وبعده جوّه الـControl Unit. كل تكبير بيغيّر مستوى التفاصيل.",
-    "kind": "Slides",
-    "source": "../../materials/arch/Arch_Ch01_Slides.pdf#page=7",
-    "rect": [
-      0,
-      0,
-      837,
-      900
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Chapter_Figures.webp",
-      "width": 3072,
-      "height": 5487
+    '1.1': {
+      title: 'Computer, CPU and control unit',
+      page: 5,
+      size: [1103, 1334],
+      readAr: 'الرسمة تلات تكبيرات ورا بعض. الكمبيوتر جواه CPU وMain memory وI/O وSystem bus. كبّر الـCPU تلاقي Registers وALU وControl unit. كبّر الـControl unit تلاقي Sequencing logic وControl memory.',
+      pointAr: 'شوف السؤال بيسأل عن أنهي دايرة. مكوّنات الكمبيوتر في الدايرة اللي فوق، ومكوّنات الـCPU في الدايرة اللي في النص.',
+      answerEn: 'Each zoom opens one part of the level above it: computer, then CPU, then control unit.'
     },
-    "chapter": 1,
-    "readAr": "ابدأ من دايرة Computer. انزل للـCPU بس: هتلاقي ALU وRegisters وControl Unit. التكبير التالت بيفتح الـCU نفسها. الرسم بينقلنا بين مستويات تركيب، مش بين مراحل زمنية.",
-    "pointAr": "لو السؤال قال مكوّنات الكمبيوتر ما تجاوبش بمكوّنات الـCPU. الخطوط في الرسم علاقات Structure؛ اللي كل جزء بيعمله هو Function.",
-    "answerEn": "Each zoom changes the structural level; it is not an instruction sequence."
-  },
-  "1.6": {
-    "number": "1.6",
-    "title": "IAS structure",
-    "captionAr": "اتبع الـAddresses من الـMAR، وميّزهم عن الـWord اللي الـMBR بينقلها.",
-    "kind": "Book",
-    "source": "../../materials/arch/Arch_Ch01_Book.pdf#page=12",
-    "rect": [
-      1024,
-      0,
-      609,
-      900
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Chapter_Figures.webp",
-      "width": 3072,
-      "height": 5487
+    '1.2': {
+      title: 'Simplified view of a multicore computer',
+      page: 7,
+      size: [992, 1169],
+      readAr: 'ابدأ من الـMotherboard: عليها Memory chips وI/O chips وProcessor chip. الـProcessor chip جواها كذا Core ومعاهم L3 cache مشتركة. والـCore جواها اللي بيفهم الأوامر وينفّذها، وليها L1 وL2 لوحدها.',
+      pointAr: 'الـChip مش هي الـCore. الـChip اللي في الرسمة عليها 8 Cores.',
+      answerEn: 'A motherboard holds processor chips, a processor chip holds cores, and each core has its own execution logic and caches.'
     },
-    "chapter": 1,
-    "readAr": "تابع مسارين مختلفين: MAR يحدد عنوان الكلمة في Main Memory؛ والـMBR يعدّي من خلاله المحتوى. فوق هتلاقي AC وMQ مع الـALU، وتحت PC وIR وIBR مع التحكم.",
-    "pointAr": "الـIR هنا للكود الجاري، والـIBR يحفظ الأمر اليمين مؤقتًا. ما تنقلش وظيفة IBR لأي جهاز افتراضي لمجرد إن فيه PC وIR.",
-    "answerEn": "In IAS, MAR addresses memory, MBR carries the word, and IBR can hold the pending right-hand instruction."
-  },
-  "1.8": {
-    "number": "1.8",
-    "title": "Partial flowchart of IAS operation",
-    "captionAr": "ابدأ من سؤال الـIBR: لو النصف اليمين محفوظ، مش محتاجين Fetch تاني لنفس كلمة الأوامر.",
-    "kind": "Slides",
-    "source": "../../materials/arch/Arch_Ch01_Slides.pdf#page=20",
-    "rect": [
-      2048,
-      0,
-      1010,
-      868
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Chapter_Figures.webp",
-      "width": 3072,
-      "height": 5487
+    '1.3': {
+      title: 'Motherboard with two quad-core processors',
+      page: 9,
+      size: [1318, 637],
+      readAr: 'دي صورة لوحة حقيقية. تحت كل مروحة Processor، وجنبهم أماكن الـMemory. وعلى اليمين الوصلات اللي بتطلع برّه: USB وVGA وEthernet.',
+      pointAr: 'على اللوحة 2 Processors، وكل واحد فيه 4 Cores، يعني 8 Cores. فعدد الـCores غير عدد الـProcessors.',
+      answerEn: 'Two quad-core processors give eight cores on one motherboard.'
     },
-    "chapter": 1,
-    "readAr": "ابدأ بقرار الـIBR. لو الأمر اليمين متاح نستخدمه بدل قراءة نفس كلمة الأوامر تاني. لو مش متاح، الـPC يدي العنوان ثم الـMBR يستقبل الكلمة. بعد الفصل، الـIR للكود والـMAR للعنوان.",
-    "pointAr": "تحت خط الـDecode الأسهم بتتفرّع حسب العملية: LOAD غير ADD غير JUMP. اقرا الشرط المكتوب على السهم؛ ووصف JUMP+ في جدول IAS بيقول nonnegative ويشمل الصفر.",
-    "answerEn": "Fetch may use IBR or memory; execution then follows the operation and the branch predicate specified."
-  },
-  "3.1": {
-    "number": "3.1",
-    "title": "Hardware and software approaches",
-    "captionAr": "فوق: الـData داخلة على ترتيب دواير ثابت. تحت: أكواد الـInstructions داخلة على Interpreter؛ السهم النازل منه هو الـControl Signals، مش الـData.",
-    "kind": "Slides",
-    "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=4",
-    "rect": [
-      0,
-      908,
-      792,
-      900
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Chapter_Figures.webp",
-      "width": 3072,
-      "height": 5487
+    '1.4': {
+      title: 'zEnterprise EC12 processor unit chip diagram',
+      page: 10,
+      size: [669, 710],
+      readAr: 'دي Chip واحدة من فوق. المكتوب عليه CORE هو اللي بينفّذ الأوامر، وعددهم 6. وفي النص الـL3 cache والـL3 control، والـ6 بيستخدموهم مع بعض.',
+      pointAr: 'الـCore بتنفّذ، والـCache بتشيل نسخة من البيانات. والاتنين على نفس الـChip.',
+      answerEn: 'Six cores share the L3 cache on one processor chip.'
     },
-    "chapter": 3,
-    "readAr": "قارن بين مدخلات الرسمتين: فوق Data داخلة على ترتيب دوائر ثابت. تحت فيه طريق منفصل للـInstruction Codes للـInterpreter، وطريق Data داخل على وحدات الحساب والمنطق.",
-    "pointAr": "السهم النازل من الـInterpreter هو Control Signals. الـOpcode مش نفس سلك الإشارة؛ الـCU تفسّره وتنظم الإشارات اللي تنفذ العملية.",
-    "answerEn": "Fixed wiring specifies an operation sequence; interpreted instruction codes control general-purpose hardware."
-  },
-  "3.2": {
-    "number": "3.2",
-    "title": "Top-level computer components",
-    "captionAr": "الجزء اللي فيه PC وIR هو الـCPU. تتبّع العنوان والمحتوى لحدّ الـMemory أو وحدة الـI/O عبر الـSystem Bus.",
-    "kind": "Slides",
-    "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=7",
-    "rect": [
-      1024,
-      908,
-      1010,
-      772
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Chapter_Figures.webp",
-      "width": 3072,
-      "height": 5487
+    '1.5': {
+      title: 'zEnterprise EC12 core layout',
+      page: 10,
+      size: [727, 832],
+      readAr: 'هنا فتحنا Core واحدة. IFU بتجيب الأمر، وIDU بتعمله Decode، وISU بترتّب الأوامر. FXU بتحسب الـFixed-point، وBFU وDFU بيحسبوا الـFloating-point. وLSU بتنقل البيانات بين الـCache ووحدات الحساب.',
+      pointAr: 'الـCore فيها جزء بيجهّز الأمر، وجزء بينفّذه. وL1 وL2 مقسومين: ناحية للأوامر وناحية للبيانات.',
+      answerEn: 'One core has its own fetch, decode and execution units, with L1 and L2 caches split between instructions and data.'
     },
-    "chapter": 3,
-    "readAr": "داخل صندوق الـCPU قارن PC وIR، ثم MAR وMBR، ثم I/O AR وI/O BR. الـBus يوصلها بالـMemory أو بالـI/O Module. سهم عنوان بيفتح مكان؛ سهم Data ينقل محتواه.",
-    "pointAr": "لو السؤال بيقول next instruction address فده PC. لو عنوان القراية أو الكتابة الحالية فده MAR. ولو بيسأل عن الكلمة المتنقلة فده MBR.",
-    "answerEn": "PC identifies the next fetch; address registers select locations and buffer registers carry their contents."
-  },
-  "3.3": {
-    "number": "3.3",
-    "title": "Basic instruction cycle",
-    "captionAr": "السهم الراجع من Execute لـFetch معناه نجيب أمر جديد، مش نعيد تنفيذ نفس الـInstruction.",
-    "kind": "Slides",
-    "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=8",
-    "rect": [
-      2048,
-      908,
-      1010,
-      310
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Chapter_Figures.webp",
-      "width": 3072,
-      "height": 5487
+    '1.6': {
+      title: 'IAS structure',
+      page: 12,
+      size: [1099, 1187],
+      readAr: 'الـMemory على الشمال. الـMAR بيبعت لها العنوان، والـMBR بيعدّي منه المحتوى اللي رايح واللي جاي. فوق الـALU، ومعاه AC وMQ للحساب. وتحت الـControl unit، وفيها PC وIBR وIR.',
+      pointAr: 'الـIR فيه Opcode الأمر اللي بيتنفّذ دلوقتي. والـIBR شايل الأمر اليمين لحد ما ييجي دوره.',
+      answerEn: 'MAR holds the address, MBR holds the word being moved, IR holds the opcode, and IBR holds the right-hand instruction until it is needed.'
     },
-    "chapter": 3,
-    "readAr": "ابدأ من START: Fetch تجيب الأمر وبعدين Execute تعمل المطلوب. السهم الراجع يجيب الأمر اللي الـPC بيشاور عليه بعد التنفيذ.",
-    "pointAr": "الـLoop هنا مش معناه تكرار نفس الأمر؛ Branch ممكن يكون غيّر الـPC. HALT هو الخروج من دورة التنفيذ في النموذج.",
-    "answerEn": "Fetch and execute repeat until execution halts; the PC determines the next fetch address."
-  },
-  "3.4": {
-    "number": "3.4",
-    "title": "Hypothetical machine format",
-    "captionAr": "اتفرّج على تقسيم الـ16 bits: نفس الـWord ليها تفسير مختلف لو هي Instruction أو رقم.",
-    "kind": "Slides",
-    "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=11",
-    "rect": [
-      0,
-      1816,
-      1010,
-      835
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Chapter_Figures.webp",
-      "width": 3072,
-      "height": 5487
+    '1.7': {
+      title: 'IAS memory formats',
+      page: 14,
+      size: [1098, 551],
+      readAr: 'الكلمة 40 bits، وليها شكلين.\nلو رقم: أول bit للإشارة، والباقي للقيمة.\nلو أوامر: فيها أمرين، واحد شمال وواحد يمين. كل أمر 20 bits: منهم 8 للـOpcode و12 للـAddress.',
+      pointAr: 'الترقيم بيبدأ من 0 وآخره 39. فآخر رقم أقل من الطول بواحد.',
+      answerEn: 'A 40-bit word holds one number, or two 20-bit instructions, each with an 8-bit opcode and a 12-bit address.'
     },
-    "chapter": 3,
-    "readAr": "الـWord ذات الـ16 bits ليها رسمتين حسب التفسير. لما تكون Instruction فأول 4 bits Opcode والباقي Address. لما تكون رقم فالأعلى Sign والباقي Magnitude.",
-    "pointAr": "قائمة الأكواد جزء من تعريف الجهاز ده: LOAD وADD وSTORE بأرقام مثال الكتاب. سؤال 3.8 مديك جدول تاني؛ خُد جدول السؤال اللي بتحلّه.",
-    "answerEn": "The 16-bit instruction format is distinct from the sign-and-magnitude number format."
-  },
-  "3.5": {
-    "number": "3.5",
-    "title": "Program execution trace",
-    "captionAr": "اقرا كل زوج Fetch ثم Execute. الـAC يتغيّر مع LOAD وADD، والـMemory تتغيّر عند STORE بس.",
-    "kind": "Slides",
-    "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=12",
-    "rect": [
-      1024,
-      1816,
-      1010,
-      868
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Chapter_Figures.webp",
-      "width": 3072,
-      "height": 5487
+    '1.8': {
+      title: 'Partial flowchart of IAS operation',
+      page: 15,
+      size: [1107, 1187],
+      readAr: 'امشي من Start. أول سؤال: الأمر موجود في الـIBR؟ لو Yes انزل شمال، ومفيش مشوار للـMemory. لو No روح يمين ونجيب الكلمة. وتحت خط الـDecode كل عمود أمر لوحده: Load، وJump، وJump بشرط، وAdd.',
+      pointAr: 'الكلمة فيها أمرين، فالـPC بيزيد بعد الأمر اليمين مش بعد كل أمر.',
+      answerEn: 'The next instruction comes from IBR or from memory; its opcode goes to IR and its address to MAR, and execution then depends on the opcode.'
     },
-    "chapter": 3,
-    "readAr": "اقرأ الست لقطات كأزواج: Fetch ثم Execute. نجيب أمر من 300H، نحمّل محتوى 940H، ثم نجمع محتوى 941H، وفي الآخر نكتب الناتج في 941H.",
-    "pointAr": "الـADD يغيّر AC؛ مكان النتيجة في الـMemory يتغيّر في STORE بس. عند مقارنة اللقطات حدّد هل بتقرأ بداية الجلب ولا نهاية الخطوة.",
-    "answerEn": "In the lecture trace, the accumulator becomes 0005H before the final store writes that value to M[941H]."
-  },
-  "3.6": {
-    "number": "3.6",
-    "title": "Instruction cycle state diagram",
-    "captionAr": "امشِ مع الأسهم، وخد بالك من الـOAC ناحية الدخل وناحية الناتج. الأسهم الراجعة بتفسّر تكرار الـOperands.",
-    "kind": "Slides",
-    "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=13",
-    "rect": [
-      2048,
-      1816,
-      1010,
-      566
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Chapter_Figures.webp",
-      "width": 3072,
-      "height": 5487
+    '1.9': {
+      title: 'IBM 7094 configuration',
+      page: 19,
+      size: [909, 919],
+      readAr: 'الـCPU والـMemory بيتقابلوا عند الـMultiplexor. ومنه طالع 4 Data channels، وكل واحدة ماسكة مجموعة أجهزة. الـCPU يدّيها الشغل، وهي تكمّل النقل لوحدها.',
+      pointAr: 'الـData channel فيها Processor خاص بيها، فالـCPU مابقاش بيتابع كل حركة I/O بنفسه.',
+      answerEn: 'The CPU starts an I/O operation and a data channel runs it; the multiplexor schedules access to memory.'
     },
-    "chapter": 3,
-    "readAr": "الشكل بيفتح Fetch وExecute من جوّه: تحديد عنوان الأمر، جلبه، فكّه؛ ثم عنوان الـOperand، جلب القيمة، الشغل عليها وتخزين الناتج حسب الطلب.",
-    "pointAr": "تكرار OAC مهم لأن عنوان المدخل غير وجهة النتيجة. الأسهم الراجعة تخص تعدد القيم أو النتائج أو عناصر String/Vector، مش جلب أمر جديد كل مرة.",
-    "answerEn": "Address calculation, operand fetch, data operation and result store are distinct states; not every instruction needs each state."
-  },
-  "3.7": {
-    "number": "3.7",
-    "title": "Program flow with and without interrupts",
-    "captionAr": "قارن الحالة الأولى بالتانية والتالتة: فين الـCPU واقف مستني وفين كمل شغل الـUser Program؟",
-    "kind": "Book",
-    "source": "../../materials/arch/Arch_Ch03_Book.pdf#page=11",
-    "rect": [
-      0,
-      2692,
-      1010,
-      718
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Chapter_Figures.webp",
-      "width": 3072,
-      "height": 5487
+    '1.10': {
+      title: 'Fundamental computer elements: gate and memory cell',
+      page: 20,
+      size: [1041, 343],
+      readAr: 'الـGate على الشمال: Inputs تدخل، ويطلع Output على طول. الـMemory cell على اليمين: إشارة Write تخزّن bit، وإشارة Read ترجّعها بعدين.',
+      pointAr: 'الـGate بتحسب، والـMemory cell بتفتكر.',
+      answerEn: 'A gate processes data; a memory cell stores one bit for later.'
     },
-    "chapter": 3,
-    "readAr": "قارن الأعمدة التلاتة لنفس عمليات WRITE. من غير Interrupts بيبقى فيه انتظار طويل. مع انتظار قصير، الـUser Code يكمل لحد التنبيه ثم يستأنف. مع انتظار أطول، الطلب التالي ممكن يلاقي الجهاز مشغول.",
-    "pointAr": "الـInterrupt بيستغل وقت الـCPU، مش بيزود سرعة الجهاز نفسه. القطع قبل وبعد الـHandler أجزاء من نفس البرنامج.",
-    "answerEn": "Interrupts overlap device activity with useful processor work; a later request can still have to wait."
-  },
-  "3.8": {
-    "number": "3.8",
-    "title": "Transfer of control via interrupts",
-    "captionAr": "السهم بيروح من الـUser Program للـHandler، وسهم الرجوع بيوصّل لنقطة استكمال البرنامج.",
-    "kind": "Slides",
-    "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=15",
-    "rect": [
-      1024,
-      2692,
-      1010,
-      657
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Chapter_Figures.webp",
-      "width": 3072,
-      "height": 5487
+    '1.11': {
+      title: 'Wafer, chip, gate and package',
+      page: 21,
+      size: [557, 715],
+      readAr: 'الـWafer قرص سيليكون عليه Chips كتير زي بعض. كل Chip بتتقطع لوحدها، وجواها Gates كتير. وبعدها بتتحط في Package ليه رجول بتوصّلها باللوحة.',
+      pointAr: 'من الكبير للصغير: Wafer، وبعدها Chip، وبعدها Gate. والـPackage هو الغلاف اللي برّه بس.',
+      answerEn: 'A wafer is divided into chips, a chip contains gates and memory cells, and a package gives the chip its pins.'
     },
-    "chapter": 3,
-    "readAr": "في عمود الـUser Program العلامة بتحدد مكان تحويل التحكم للـHandler. السهم الأول يبدأ خدمة الحدث، وسهم الرجوع يكمل من عنوان العودة المحفوظ.",
-    "pointAr": "احفظ الـReturn PC قبل ما تغيّر PC لبداية الـHandler. الرجوع مش من أول الـProgram.",
-    "answerEn": "Save the return context, transfer control to the handler, then restore and resume."
-  },
-  "3.9": {
-    "number": "3.9",
-    "title": "Instruction cycle with interrupts",
-    "captionAr": "الفحص بين الأوامر: لو فيه طلب مسموح نروح للـHandler، وإلا نرجع للـFetch.",
-    "kind": "Slides",
-    "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=16",
-    "rect": [
-      2048,
-      2692,
-      1010,
-      517
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Chapter_Figures.webp",
-      "width": 3072,
-      "height": 5487
+    '1.12': {
+      title: 'Growth in transistor count on integrated circuits',
+      page: 22,
+      size: [1186, 559],
+      readAr: 'تحت السنين من 1947 لـ2011، وعلى الجنب عدد الـTransistors على الـChip. الخطوط اللي على الجنب بتزيد بالضرب مش بالجمع، فالزيادة أكبر بكتير من اللي باينة.',
+      pointAr: 'ده `Moore’s law`. وهو عن عدد الـTransistors، مش عن سرعة البرنامج.',
+      answerEn: 'Moore’s law describes the number of transistors on a chip, not the speed of a program.'
     },
-    "chapter": 3,
-    "readAr": "بعد Execute فيه فحص لطلب مسموح ومعلّق. لو مفيش، الجلب الجاي عادي. لو فيه، ننفذ Interrupt Cycle ونخلي الجلب من بداية الـHandler.",
-    "pointAr": "الطلب ممكن يوصل والـInstruction شغّالة؛ ده غير وقت قبول الطلب عند الحد بين الأوامر في نموذج الـI/O.",
-    "answerEn": "An enabled pending interrupt changes the next fetch at an instruction boundary."
-  },
-  "3.10": {
-    "number": "3.10",
-    "title": "Short I/O wait",
-    "captionAr": "الأجزاء اللي الـCPU اشتغل فيها أثناء الـI/O هي المكسب؛ الجهاز نفسه ما بقاش أسرع.",
-    "kind": "Slides",
-    "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=17",
-    "rect": [
-      0,
-      3418,
-      1010,
-      792
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Chapter_Figures.webp",
-      "width": 3072,
-      "height": 5487
+    '1.13': {
+      title: 'PDP-8 bus structure',
+      page: 24,
+      size: [1237, 255],
+      readAr: 'كل الأجزاء راكبة على خط واحد اسمه Omnibus: الـCPU والـMemory والـConsole والـI/O modules. أي جزء عاوز يكلّم التاني بيعدّي عليه.',
+      pointAr: 'في الـ`IBM 7094` التوصيل كان عن طريق Multiplexor في النص. هنا Bus مشترك، فسهل تضيف عليه Module جديد.',
+      answerEn: 'All modules share one bus, so a new module can be plugged in without changing the rest.'
     },
-    "chapter": 3,
-    "readAr": "قارن عمود الزمن من غير تنبيه بالعمود مع التنبيه. في Short Wait جزء من كود المستخدم ممكن يشتغل في نفس فترة عمل الجهاز.",
-    "pointAr": "زمن الـHandler مجهود فعلي على الـCPU. الوقت اللي الجهاز اشتغل فيه بالتوازي مش كله مضاف لزمن البرنامج.",
-    "answerEn": "Useful CPU work can overlap a short I/O wait; interrupt handling still has a cost."
-  },
-  "3.11": {
-    "number": "3.11",
-    "title": "Long I/O wait",
-    "captionAr": "الطلب اللي بعده ممكن يلاقي الجهاز مشغول، حتى لو الـCPU اشتغل شوية بدل ما يستنى طول الوقت.",
-    "kind": "Slides",
-    "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=18",
-    "rect": [
-      1024,
-      3418,
-      1010,
-      782
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Chapter_Figures.webp",
-      "width": 3072,
-      "height": 5487
+    '1.14': {
+      title: 'Possible organization of an embedded system',
+      page: 30,
+      size: [801, 738],
+      readAr: 'تابع المعلومة: الـSensor يقيس، والـA/D يحوّل القياس لأرقام، والـProcessor يقرّر. بعدها الـD/A يحوّل القرار لإشارة، والـActuator ينفّذه.',
+      pointAr: 'الـSensor دخل، والـActuator خرج. ومش لازم كل Embedded system يبقى فيه الأجزاء دي كلها.',
+      answerEn: 'Sensors bring data in, actuators act on the outside world, and the processor works between them.'
     },
-    "chapter": 3,
-    "readAr": "تابع لحظة WRITE التانية: الجهاز ممكن يفضل مشغول من الأولى، فساعتها البرنامج يستنى رغم وجود Interrupts.",
-    "pointAr": "الفرق عن شكل الانتظار القصير في مدة عمل الجهاز بالنسبة للشغل المتاح بين الطلبين، مش في تعريف المقاطعة.",
-    "answerEn": "Long I/O latency can expose idle time when the next dependent I/O request arrives too early."
-  },
-  "3.12": {
-    "number": "3.12",
-    "title": "Cycle states with interrupts",
-    "captionAr": "بعد خطوات الـOperands فيه Interrupt Check، مش لازم يحصل Interrupt في كل دورة.",
-    "kind": "Slides",
-    "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=19",
-    "rect": [
-      2048,
-      3418,
-      1010,
-      461
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Chapter_Figures.webp",
-      "width": 3072,
-      "height": 5487
+    '1.15': {
+      title: 'Typical microcontroller chip elements',
+      page: 33,
+      size: [1038, 812],
+      readAr: 'المربّع كله Chip واحدة. جواها الـProcessor والـRAM والـROM والـTimer، ومعاهم وحدات الـI/O. والكلام اللي برّه المربّع بيقول كل وحدة بتتعامل مع إيه.',
+      pointAr: 'اللي يميّز الـMicrocontroller إن الـProcessor والـMemory والـI/O على نفس الـChip.',
+      answerEn: 'A microcontroller puts the processor, memory and I/O on a single chip.'
     },
-    "chapter": 3,
-    "readAr": "ده نفس مسار حالات الـInstruction ومعاه Interrupt Check وحالة خدمة الدخول للمقاطعة. لو مفيش Interrupt مقبول، المسار يعود لحساب عنوان الأمر التالي.",
-    "pointAr": "ميّز Check عن خدمة فعلية: الفحص مش معناه إن الـCPU لازم يدخل Handler مع كل أمر.",
-    "answerEn": "Checking for an interrupt does not imply servicing one on every cycle."
-  },
-  "3.13": {
-    "number": "3.13",
-    "title": "Sequential and nested service",
-    "captionAr": "فوق الـHandler تخلص قبل التانية؛ تحت فيه Handler أعلى بتقطع الأولى وبعدين نرجع.",
-    "kind": "Slides",
-    "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=20",
-    "rect": [
-      0,
-      4218,
-      945,
-      900
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Chapter_Figures.webp",
-      "width": 3072,
-      "height": 5487
+    '1.16': {
+      title: 'Cortex-M3 microcontroller structure',
+      page: 37,
+      size: [1215, 1659],
+      readAr: 'تلات تكبيرات. الـMicrocontroller chip كلها، وفيها Memory وPeripherals. وجواها الـCortex-M3 processor. وجوّه الـProcessor الـCore، وفيها الـALU.',
+      pointAr: 'الـCore بتنفّذ الأوامر. والـProcessor بيضيف حواليها الـNVIC للـInterrupts، والـMemory protection، والـDebug.',
+      answerEn: 'The chip contains the Cortex-M3 processor, and the processor contains the core that executes instructions.'
     },
-    "chapter": 3,
-    "readAr": "اقرأ الرسم العلوي: X تخلص قبل Y. في السفلي Y يقدر يقطع X؛ لما Y تخلص نرجّع سياق X قبل الرجوع للـUser.",
-    "pointAr": "نسميها Nested لما فيه مقاطعة للـHandler نفسها بسبب أولوية تسمح. الوصول في النص وحده مش كفاية.",
-    "answerEn": "Sequential service completes a handler first; nested service permits priority preemption and later resumption."
-  },
-  "3.14": {
-    "number": "3.14",
-    "title": "Nested interrupt timing",
-    "captionAr": "تابع الزمن المكتوب على السهم. عند 20 الـDisk مستنّي؛ شغله على الـCPU يبدأ عند 25.",
-    "kind": "Slides",
-    "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=21",
-    "rect": [
-      1024,
-      4218,
-      1010,
-      610
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Chapter_Figures.webp",
-      "width": 3072,
-      "height": 5487
+    '1.17': {
+      title: 'Alternative information technology architectures',
+      page: 41,
+      size: [1189, 1136],
+      readAr: 'كل عمود نفس الطبقات، من Networking تحت لحد Applications فوق. الرمادي عليك إنت، والملوّن على الشركة اللي بتقدّم الخدمة (CSP). وكل ما تمشي يمين الملوّن بيزيد.',
+      pointAr: 'IaaS: عليك من الـDatabases لحد الـApplications.\nPaaS: عليك الـApplications بس.\nSaaS: كله على الشركة.\nالرسمة حاطّة الـOperating system في الـIaaS على الشركة، والكتاب بيقول إنك تقدر كمان تنزّل واحد بنفسك.',
+      answerEn: 'From IaaS to PaaS to SaaS, the provider manages more layers and the client manages fewer.'
     },
-    "chapter": 3,
-    "readAr": "ابدأ من عمود الـUser واتبع الزمن على الأسهم. في مثال المحاضرة Printer يبدأ عند 10، Communications يقطعه عند 15. Disk يصل عند 20 ويستنى لحد 25، ثم يرجع الدور للـPrinter بعد الـDisk.",
-    "pointAr": "عند 40 رجع التحكم للـUser؛ الشكل ماحددش وقت نهاية البرنامج. دي مش معطيات شيت 3.9: متبدّلش أوقات الوصول أو الأولويات بين المثالين.",
-    "answerEn": "The lecture user program resumes at 40; the figure alone does not give its completion time."
-  },
-  "3.15": {
-    "number": "3.15",
-    "title": "Computer module interfaces",
-    "captionAr": "شوف اتجاه السهم لكل Module؛ سهم طلب Read مش هو سهم الـData الراجعة.",
-    "kind": "Slides",
-    "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=23",
-    "rect": [
-      2048,
-      4218,
-      839,
-      900
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Chapter_Figures.webp",
-      "width": 3072,
-      "height": 5487
+    '3.1': {
+      title: 'Hardware and software approaches',
+      page: 3,
+      size: [912, 950],
+      readAr: 'فوق: الـData داخلة على دوائر متوصّلة لشغلانة واحدة.\nتحت: الدوائر عامة. الـInstruction codes بتدخل على الـInterpreter، وهو يطلّع Control signals تقول للدوائر تعمل إيه.',
+      pointAr: 'في الأولى بتغيّر التوصيلات عشان تغيّر الشغلانة. في التانية بتغيّر الأوامر بس.',
+      answerEn: 'With hardwired programming you rewire for each task; with software you supply new instruction codes.'
     },
-    "chapter": 3,
-    "readAr": "قارن حدود الوحدات: الـCPU يبعت عناوين وأوامر ويتبادل Data، الـMemory تستقبل عنوان وRead/Write، والـI/O Module ليها ناحية للجهاز وناحية للنظام.",
-    "pointAr": "صاحب طلب القراية مش لازم يبقى مصدر الـData. سمّي اتجاه النقل من القيمة اللي بتتحرك، مش من إشارة الطلب.",
-    "answerEn": "Memory, I/O and CPU modules expose different address, data, control and interrupt paths."
-  },
-  "3.16": {
-    "number": "3.16",
-    "title": "Bus interconnection scheme",
-    "captionAr": "الـModules مشتركة في الخطوط. الـAddress يختار المكان، الـData تنقل القيمة، والـControl يحدّد العملية والتوقيت.",
-    "kind": "Slides",
-    "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=28",
-    "rect": [
-      0,
-      5126,
-      1010,
-      353
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Chapter_Figures.webp",
-      "width": 3072,
-      "height": 5487
+    '3.2': {
+      title: 'Top-level computer components',
+      page: 5,
+      size: [1141, 1065],
+      readAr: 'الـCPU متوصّل بالـMemory والـI/O module عن طريق الـSystem bus. وجوّاه Registers في أزواج: PC وIR للأمر، وMAR وMBR للـMemory، وI/O AR وI/O BR للـI/O.',
+      pointAr: 'الـPC والـMAR الاتنين فيهم عنوان. الـPC فيه عنوان الأمر الجاي، والـMAR فيه عنوان المكان اللي بنقراه أو بنكتب فيه دلوقتي.',
+      answerEn: 'PC holds the address of the next instruction; address registers select a location and buffer registers carry its contents.'
     },
-    "chapter": 3,
-    "readAr": "كل وحدة متوصلة بالمجموعات التلاتة. حدّد عنوان المصدر أو الوجهة على Address Lines، العملية والتوقيت على Control Lines، ثم اقرأ اتجاه المحتوى على Data Lines.",
-    "pointAr": "عرض الـData Bus يحدد Bits في النقلة؛ عرض الـAddress Bus يحدد عدد الأماكن. ما تساويش عدد النقلات بعدد نبضات الساعة من غير فرض عن البروتوكول.",
-    "answerEn": "Data lines carry the payload, address lines select, and control lines command and coordinate the transfer."
-  },
-  "4.5": {
-    "number": "4.5",
-    "title": "Cache read operation",
-    "captionAr": "اتبع قرار الـHit. لو الـTag مش مطابق، هنحتاج نملأ Line من Main Memory قبل ما نستخدم الـWord.",
-    "source": "../../materials/arch/Arch_Ch04_Slides.pdf#page=24",
-    "rect": [
-      0,
-      0,
-      864,
-      880
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Assigned_Figures.webp",
-      "width": 3072,
-      "height": 2240
+    '3.3': {
+      title: 'Basic instruction cycle',
+      page: 6,
+      size: [1234, 261],
+      readAr: 'START، وبعدها Fetch، وبعدها Execute. والسهم الراجع معناه إننا بنجيب الأمر اللي بعده.',
+      pointAr: 'السهم مش بيعيد نفس الأمر. والتنفيذ بيقف لما نوصل لـHALT.',
+      answerEn: 'Fetch and execute repeat until the processor halts; the PC gives the address of each fetch.'
     },
-    "chapter": 4,
-    "readAr": "ابدأ بعنوان الـCPU واتبع قرار Hit. لازم Valid يبقى صحيح والـTag يطابق. في الـHit ناخد الكلمة بالـOffset؛ في الـMiss نحجز Line مناسبة ونجيب البلوك من الـMemory.",
-    "pointAr": "في الحالتين الهدف تسليم الكلمة المطلوبة، لكن مش كل Read يستدعي ملء Block. لو السؤال عن الـTag متعتبرش تطابق الـIndex لوحده كفاية.",
-    "answerEn": "A valid tag match supplies the requested word; a miss requires a block fetch and cache fill."
-  },
-  "4.8": {
-    "number": "4.8",
-    "title": "Block placement by mapping",
-    "captionAr": "الرسم بيفرق بين البلوك اللي له مكان واحد والبلوك اللي ينفع يدخل في أي Line.",
-    "source": "../../materials/arch/Arch_Ch04_Slides.pdf#page=31",
-    "rect": [
-      1024,
-      0,
-      882,
-      880
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Assigned_Figures.webp",
-      "width": 3072,
-      "height": 2240
+    '3.4': {
+      title: 'Hypothetical machine format',
+      page: 7,
+      size: [1157, 689],
+      readAr: 'أول شكل للأمر: 4 bits للـOpcode، و12 للـAddress.\nتاني شكل للرقم: أول bit للإشارة، والباقي للقيمة.\nوبعدهم الـRegisters، وأكواد الجهاز: `0001` Load و`0010` Store و`0101` Add.',
+      pointAr: 'الأكواد دي بتاعة مثال المحاضرة. سؤال 3.8 في الشيت مديك أكواد تانية، فاشتغل بجدول السؤال.',
+      answerEn: 'The 4-bit opcode selects the operation and the 12-bit address selects one of 4096 words.'
     },
-    "chapter": 4,
-    "readAr": "قارن الرسمتين لنفس Main Memory: في Direct كل Block مربوط بمكان واحد مسموح في Cache. في Fully Associative المكان مش ثابت، والبحث بيحتاج مقارنة Tags للخطوط المؤهلة.",
-    "pointAr": "Direct مش معناه إن كل Line تخص بلوك واحد للأبد؛ بلوكات مختلفة تتنافس على نفس الـLine، والـTag يميّز الموجود حاليًا.",
-    "answerEn": "Direct mapping fixes the candidate line; fully associative placement permits any line."
-  },
-  "5.3": {
-    "number": "5.3",
-    "title": "Typical 16-Mbit DRAM",
-    "captionAr": "الـAddress Pins على الشمال بتتشارك بين الصف والعمود. فوق إشارات التوقيت والتحكم، وعلى اليمين D1–D4 للمحتوى.",
-    "source": "../../materials/arch/Arch_Ch05_Slides.pdf#page=12",
-    "rect": [
-      2048,
-      0,
-      1000,
-      750
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Assigned_Figures.webp",
-      "width": 3072,
-      "height": 2240
+    '3.5': {
+      title: 'Program execution trace',
+      page: 7,
+      size: [917, 934],
+      readAr: 'كل صف أمر واحد: الشمال Fetch واليمين Execute.\nالصف الأول، الأمر `1940`: الـAC ياخد 3 من العنوان 940.\nالصف التاني، الأمر `5941`: نجمع عليها 2 من العنوان 941، فالـAC يبقى 5.\nالصف التالت، الأمر `2941`: الـ5 تتخزّن في العنوان 941.',
+      pointAr: 'الجمع بيغيّر الـAC بس. الـMemory مابتتغيّرش غير في آخر خطوة مع الـSTORE.',
+      answerEn: 'The accumulator becomes 0005 after ADD, and memory location 941 changes only when STORE executes.'
     },
-    "chapter": 5,
-    "readAr": "ابعث الصف ثم العمود على A0–A10؛ RAS وCAS يحددوا توقيت كل جزء. الـDecoders تختار التقاطع، وD1–D4 ينقلوا أربع Bits. WE لتمكين الكتابة وOE لتمكين خرج القراءة.",
-    "pointAr": "في 5.8 اشرح الـPins مش كل صندوق داخل الشريحة. الـRefresh Counter داخلي. Vcc وVss تغذية وأرضي مذكورين في النص، مش مرسومين كمسار Data في الشكل.",
-    "answerEn": "Eleven address pins carry two address phases. Four bidirectional data pins transfer a four-bit word."
-  },
-  "5.4": {
-    "number": "5.4",
-    "title": "Memory chip pin packages",
-    "captionAr": "دي رسمة أطراف الـPackage، غير شكل 5.3 اللي بيرسم المنطق الداخلي. راجع اتجاه خطوط العنوان والـData وأطراف التغذية.",
-    "source": "../../materials/arch/Arch_Ch05_Slides.pdf#page=13",
-    "rect": [
-      0,
-      890,
-      1000,
-      579
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Assigned_Figures.webp",
-      "width": 3072,
-      "height": 2240
+    '3.6': {
+      title: 'Instruction cycle state diagram',
+      page: 9,
+      size: [1111, 600],
+      readAr: 'الدواير اللي فوق بتتعامل مع الـMemory أو الـI/O: نجيب الأمر، ونجيب القيمة، ونخزّن الناتج. واللي تحت شغل جوّه الـCPU: حساب العناوين، والـDecode، والعملية نفسها.',
+      pointAr: 'Operand address calculation مكتوبة مرتين: مرة قبل ما نجيب القيمة، ومرة قبل ما نخزّن الناتج. ومش كل أمر بيعدّي على كل الدواير.',
+      answerEn: 'Upper states access memory or I/O; lower states are internal processor operations. Not every instruction uses every state.'
     },
-    "chapter": 5,
-    "readAr": "الجزء الأول Package لـEPROM والتاني لـDRAM. بص على وظيفة الطرف: عنوان، Data، اختيار/تمكين، تغذية، أو NC. عدد أرجل العنوان الفيزيائية مش لازم يساوي عدد بتات العنوان المنطقي.",
-    "pointAr": "Vpp للبرمجة في مثال EPROM. ما تنقلش أسماء أطراف من الـPackage اليمين للشمال أو لشكل 5.3 من غير ما تراجع الرسم المطلوب.",
-    "answerEn": "A package pinout lists external connections; internal blocks and programming pins are not interchangeable."
-  },
-  "7.3": {
-    "number": "7.3",
-    "title": "I/O module structure",
-    "captionAr": "ناحية System Bus فيها مسارات Address/Data/Control. الناحية التانية فيها واجهة منفصلة مع الجهاز.",
-    "source": "../../materials/arch/Arch_Ch07_Slides.pdf#page=8",
-    "rect": [
-      1024,
-      890,
-      1000,
-      610
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Assigned_Figures.webp",
-      "width": 3072,
-      "height": 2240
+    '3.7': {
+      title: 'Program flow with and without interrupts',
+      page: 11,
+      size: [1190, 807],
+      readAr: 'نفس البرنامج في تلات حالات. الأرقام 1 و2 و3 كود البرنامج، و4 و5 كود الـI/O. والخط المتقطّع هو طريق الـCPU: بيروح لكود الـI/O ويرجع. وعلامة X مكان وصول الـInterrupt.',
+      pointAr: 'الـInterrupt مابيسرّعش الجهاز. بيخلّي الـCPU يشتغل بدل ما يستنى.',
+      answerEn: 'Interrupts let the processor run user code during an I/O operation; they do not make the device faster.'
     },
-    "chapter": 7,
-    "readAr": "على الشمال واجهة الـSystem Bus: عنوان وتحكم وData. الموديول جواه Data Registers وStatus/Control وI/O Logic. على اليمين واجهات الأجهزة اللي لكل منها Data وStatus وControl.",
-    "pointAr": "Data Buffer يمسك قيمة؛ Status يبلّغ Ready أو Error. اقرأ السهم قبل ما تقول إن الـCPU نقل البيانات أو قرأ الحالة.",
-    "answerEn": "An I/O module bridges device-specific interfaces and the system bus through control, status and buffering."
-  },
-  "7.13": {
-    "number": "7.13",
-    "title": "DMA and interrupt breakpoints",
-    "captionAr": "DMA ممكن ياخد دورة Bus أثناء تنفيذ الأمر. أما فحص الـInterrupt في النموذج فبيكون عند الحد بين الأوامر.",
-    "source": "../../materials/arch/Arch_Ch07_Slides.pdf#page=27",
-    "rect": [
-      2048,
-      890,
-      1000,
-      644
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Assigned_Figures.webp",
-      "width": 3072,
-      "height": 2240
+    '3.8': {
+      title: 'Transfer of control via interrupts',
+      page: 13,
+      size: [968, 629],
+      readAr: 'البرنامج شغّال أمر ورا أمر. بعد الأمر `i` جه Interrupt، فالـCPU راح للـInterrupt handler. ولما خلّصه رجع على الأمر `i+1`.',
+      pointAr: 'البرنامج بيكمّل من مكانه مش من الأول، لأن عنوان الرجوع اتحفظ قبل ما الـCPU يمشي.',
+      answerEn: 'The program resumes at the instruction after the interrupted one because the return address was saved.'
     },
-    "chapter": 7,
-    "readAr": "العلامات على امتداد دورة الأمر بتبيّن إمتى الـDMA يقدر ياخد دورة Bus متاحة. فحص الـInterrupt في الرسم بيظهر عند حدّ تنفيذ الأمر.",
-    "pointAr": "Cycle stealing مش دخول ISR لكل Word: الـCPU ممكن يتأخر عن استخدام الباص، لكن مش لازم يحفظ PC وينفّذ Handler مع كل نقلة.",
-    "answerEn": "DMA may take a bus cycle at a bus-use boundary; interrupt service changes the instruction stream."
-  },
-  "14.10": {
-    "number": "14.10",
-    "title": "Timing diagram for a pipeline",
-    "captionAr": "كل صف لـInstruction وكل عمود وقت. نفس العمود ممكن تلاقي فيه كذا Instruction في مراحل مختلفة، مش كذا واحدة في نفس المرحلة.",
-    "source": "../../materials/arch/Arch_Ch14_Book.pdf#page=15",
-    "rect": [
-      0,
-      1544,
-      835,
-      657
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Assigned_Figures.webp",
-      "width": 3072,
-      "height": 2240
+    '3.9': {
+      title: 'Instruction cycle with interrupts',
+      page: 13,
+      size: [1233, 492],
+      readAr: 'نفس دورة Fetch وExecute، وزاد عليها مرحلة تالتة. بعد كل Execute بنسأل: فيه Interrupt؟\nلو لأ: نرجع للـFetch عادي.\nلو أيوه: نجهّز الـHandler، والـFetch اللي بعده يبدأ منه.',
+      pointAr: 'السؤال ده بيحصل بين الأوامر، مش في نص الأمر. ولو الـInterrupts مقفولة (Disabled) بنعدّيه.',
+      answerEn: 'The processor checks for a pending interrupt after the execute cycle; when interrupts are disabled it goes straight to the next fetch.'
     },
-    "chapter": 14,
-    "readAr": "كل صف Instruction وكل عمود وحدة زمن. اتبع أمر واحد أفقيًا من FI لحد WO عشان تفهم Latency؛ وبص على عمود واحد عشان تشوف أوامر مختلفة في مراحل مختلفة.",
-    "pointAr": "بعد ملء الـPipeline ممكن نتيجة تكمل كل Tick، لكن أول نتيجة لسه محتاجة كل المراحل. دي النقطة اللي تمنع إجابة Speedup بعدد المراحل بالضبط لبرنامج محدود.",
-    "answerEn": "A row shows one instruction’s latency; a column shows overlapping stages of different instructions."
-  },
-  "20.4": {
-    "number": "20.4",
-    "title": "Control unit inputs and outputs",
-    "captionAr": "اتبع اتجاه السهم: Clock وFlags وIR وإشارات الباص داخلة، وإشارات التحكم رايحة للداخل أو للباص الخارجي.",
-    "source": "../../materials/arch/Arch_Ch20_Book.pdf#page=10",
-    "rect": [
-      1024,
-      1544,
-      818,
-      485
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Assigned_Figures.webp",
-      "width": 3072,
-      "height": 2240
+    '3.10': {
+      title: 'Short I/O wait',
+      page: 14,
+      size: [960, 1001],
+      readAr: 'الزمن نازل من فوق لتحت، والأسود يعني الـCPU واقف مستني.\nالعمود الشمال من غير Interrupts، وفيه أسود مرتين.\nالعمود اليمين بالـInterrupts، ومكان الأسود بقى فيه كود البرنامج: `2a` و`3a`.',
+      pointAr: '4 و5 موجودين في العمودين، لأن تجهيز الـI/O وإنهاءه لازم يحصلوا. اللي اتوفّر هو وقت الانتظار بس.',
+      answerEn: 'With a short wait the user program fills the whole I/O time, so the idle periods disappear.'
     },
-    "chapter": 20,
-    "readAr": "شايف الأسهم داخلة من Clock وIR وFlags وإشارات الباص. الـCU تستخدمهم لتحديد الـMicro-operation الحالية، ثم تطلّع إشارات للمعالج من جوّه وللباص من برّه.",
-    "pointAr": "لو السؤال Inputs/Outputs اذكر الاتجاه. لو بيسأل عن الأنواع التلاتة للإشارات، فرّق تفعيل ALU وتفعيل Data Path وإشارة External Bus.",
-    "answerEn": "Inputs inform the control unit; outputs activate datapaths, ALU operations and external transfers."
-  },
-  "20.5": {
-    "number": "20.5",
-    "title": "Internal datapath and control signals",
-    "captionAr": "الخطوط اللي عليها C بتحدد تفعيل المسارات. السهم اللي شايل قيمة غير إشارة الفتح اللي بتسمح بمرورها.",
-    "source": "../../materials/arch/Arch_Ch20_Book.pdf#page=12",
-    "rect": [
-      2048,
-      1544,
-      852,
-      686
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Assigned_Figures.webp",
-      "width": 3072,
-      "height": 2240
+    '3.11': {
+      title: 'Long I/O wait',
+      page: 15,
+      size: [978, 1170],
+      readAr: 'هنا الجهاز أبطأ. في العمود اليمين البرنامج خلّص شغله ووصل للـWRITE اللي بعدها، والجهاز لسه مشغول. فالأسود قلّ، بس مااختفاش.',
+      pointAr: 'Short wait: الجهاز بيخلص قبل ما البرنامج يطلب تاني.\nLong wait: البرنامج يطلب تاني والجهاز لسه ماخلصش.',
+      answerEn: 'With a long wait the program reaches the next WRITE before the device finishes, so some idle time remains.'
     },
-    "chapter": 20,
-    "readAr": "ابدأ بالفعل المطلوب قبل اختيار C. Fetch في أول Tick محتاج PC → MAR؛ في المسار ده C2. بعد تثبيت العنوان، Memory Read يوصل القيمة لـMBR، ثم C4 ينقلها لـIR.",
-    "pointAr": "أرقام C تخص الرسم ده. لو الـMAR هيتحمّل من IR(address) في Indirect، المصدر اتغيّر فالمسار مختلف رغم إن الوجهة لسه MAR.",
-    "answerEn": "Control lines enable a transfer; they do not carry the data word. Identify source and destination before naming a line."
-  },
-  "1.2": {
-    "number": "1.2",
-    "title": "Simplified view of a multicore computer",
-    "kind": "Slides",
-    "chapter": 1,
-    "source": "../../materials/arch/Arch_Ch01_Slides.pdf#page=12",
-    "rect": [
-      0,
-      0,
-      912,
-      980
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '3.12': {
+      title: 'Cycle states with interrupts',
+      page: 17,
+      size: [1220, 507],
+      readAr: 'نفس حالات تنفيذ الأمر، وزاد في الآخر Interrupt check. لو مفيش طلب، نرجع نحسب عنوان الأمر الجاي. لو فيه، نعدّي على Interrupt الأول.',
+      pointAr: 'الـInterrupt check بيحصل مع كل أمر. إنما الدخول على Interrupt بيحصل بس لو فيه طلب.',
+      answerEn: 'The interrupt check happens in every cycle; the interrupt state is entered only when a request is pending.'
     },
-    "readAr": "اقرا من فوق لتحت: Motherboard عليها أكتر من جزء، ثم Processor Chip جواها Cores، ثم الأجزاء اللي جوّه Core واحدة. الحدود هي اللي تقول لك بتعدّ إيه.",
-    "pointAr": "الـSocket أو الـChip مش مرادف للـCore. وجود كذا Core على شريحة واحدة ما يضاعفش تلقائيًا عدد الشرائح على اللوحة.",
-    "answerEn": "A processor package may contain multiple cores; each core has its own execution resources."
-  },
-  "1.3": {
-    "number": "1.3",
-    "title": "Motherboard with two quad-core processors",
-    "kind": "Slides",
-    "chapter": 1,
-    "source": "../../materials/arch/Arch_Ch01_Slides.pdf#page=13",
-    "rect": [
-      1218,
-      0,
-      1210,
-      598
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '3.13': {
+      title: 'Sequential and nested service',
+      page: 18,
+      size: [1113, 1625],
+      readAr: 'فوق (Sequential): الـHandler X يخلص الأول، وبعدها Y ياخد دوره.\nتحت (Nested): Y يقطع X في النص. ولما Y يخلص نرجع نكمّل X، وبعدها البرنامج.',
+      pointAr: 'عشان Y يقطع X لازم أولويته تكون أعلى. لو أقل هيستنى.',
+      answerEn: 'Sequential processing finishes one handler before the next; nested processing lets a higher-priority interrupt suspend the current handler.'
     },
-    "readAr": "دي صورة لمكوّنات حقيقية، مش مخطط تدفق. حدّد موضعي المعالجين على اللوحة، ثم أماكن الذاكرة والتوصيلات المحيطة. المشتت أو المروحة مش Core.",
-    "pointAr": "العنوان بيقول Dual Quad-Core: اللوحة فيها معالجين، وكل واحد فيه أربع Cores. العدد الكلي للأنوية غير عدد الـPackages.",
-    "answerEn": "Two quad-core processors are two packages containing eight cores in total."
-  },
-  "1.4": {
-    "number": "1.4",
-    "title": "zEnterprise EC12 processor unit chip diagram",
-    "kind": "Slides",
-    "chapter": 1,
-    "source": "../../materials/arch/Arch_Ch01_Slides.pdf#page=14",
-    "rect": [
-      2436,
-      0,
-      1210,
-      792
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '3.14': {
+      title: 'Nested interrupt timing',
+      page: 19,
+      size: [1274, 877],
+      readAr: 'كل سهم عليه الوقت اللي الـCPU اتنقل فيه. امشي معاهم بالترتيب: عند 10 بدأ الـPrinter، وعند 15 قطعته الـCommunication، وعند 25 بدأ الـDisk، وعند 35 كمّل الـPrinter، وعند 40 رجعنا للبرنامج.',
+      pointAr: 'الـDisk طلب عند 20 بس كان مستني، فمش هتلاقي 20 على الرسمة. ودي أرقام مثال المحاضرة، والشيت أرقامه مختلفة.',
+      answerEn: 'The disk request arrives at t = 20 and is held until t = 25; the user program resumes at t = 40.'
     },
-    "readAr": "ابحث عن المساحات المكتوب عليها CORE، وبعدها مساحات L3 Cache وControl. كلهم أجزاء من نفس الـChip؛ المساحة في الصورة مش مقياس لزمن التنفيذ.",
-    "pointAr": "في المثال ست Cores بتشارك موارد على نفس الشريحة. لا تخلط بين Core ينفّذ أوامر وCache تحتفظ بنسخ من البيانات.",
-    "answerEn": "The chip layout shows multiple cores alongside shared on-chip cache and control resources."
-  },
-  "1.5": {
-    "number": "1.5",
-    "title": "zEnterprise EC12 core layout",
-    "kind": "Slides",
-    "chapter": 1,
-    "source": "../../materials/arch/Arch_Ch01_Slides.pdf#page=15",
-    "rect": [
-      0,
-      986,
-      1210,
-      792
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '3.15': {
+      title: 'Computer module interfaces',
+      page: 20,
+      size: [719, 1195],
+      readAr: 'في كل Module: الأسهم اللي على الشمال داخلة، واللي على اليمين خارجة. في الـCPU مثلًا داخل أوامر وData وInterrupt signals، وخارج Address وControl signals وData.',
+      pointAr: 'الـAddress وإشارات الـControl خارجين من الـCPU، وداخلين على الـMemory والـI/O module.',
+      answerEn: 'Memory and I/O modules receive addresses and control signals; the CPU sends them and also receives interrupts.'
     },
-    "readAr": "هنا التكبير جوّه Core واحدة. مناطق جلب الأوامر وتجهيزها غير وحدات التنفيذ وغير المناطق المكتوب عليها I-cache أو Data. الصورة بتحدّد وحدات موجودة مش جدول دورات.",
-    "pointAr": "وجود أكتر من وحدة بيساعد التداخل، لكنه مش معناه إن كل أمر يشتغل على كل الوحدات أو إن الأداء يتضاعف بنفس عددها.",
-    "answerEn": "A core contains distinct fetch, scheduling, execution and cache resources."
-  },
-  "1.7": {
-    "number": "1.7",
-    "title": "IAS memory formats",
-    "kind": "Slides",
-    "chapter": 1,
-    "source": "../../materials/arch/Arch_Ch01_Slides.pdf#page=18",
-    "rect": [
-      1218,
-      986,
-      1210,
-      557
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '3.16': {
+      title: 'Bus interconnection scheme',
+      page: 22,
+      size: [1267, 346],
+      readAr: 'كل الأجزاء واصلة على نفس الخطوط. الـAddress lines بتقول فين، والـData lines بتنقل المحتوى، والـControl lines بتقول قراية ولا كتابة وإمتى.',
+      pointAr: 'عرض الـData bus بيحدّد كام bit تتنقل في المرة. وعرض الـAddress bus بيحدّد أكبر Memory نقدر نوصلها.',
+      answerEn: 'Data bus width sets the bits per transfer; address bus width sets the maximum memory capacity.'
     },
-    "readAr": "السطر العلوي لرقم: أول Bit للإشارة والباقي للمقدار. السطر السفلي لنفس عرض الكلمة لما تتفسّر كأوامر: نصف شمال ونصف يمين؛ كل نصف فيه Opcode ثم Address.",
-    "pointAr": "الكلمة 40 bits. لو هي كود ففيها أمران طول كل واحد 20 bits: ثمانية للكود و12 للعنوان. أرقام مواضع الـBits بتبدأ بصفر؛ آخر رقم مش هو طول الحقل.",
-    "answerEn": "One 40-bit IAS word holds either a signed number or two 20-bit instructions, each with an 8-bit opcode and 12-bit address."
-  },
-  "1.9": {
-    "number": "1.9",
-    "title": "IBM 7094 configuration",
-    "kind": "Slides",
-    "chapter": 1,
-    "source": "../../materials/arch/Arch_Ch01_Slides.pdf#page=25",
-    "rect": [
-      2436,
-      986,
-      1169,
-      980
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '4.1': {
+      title: 'The memory hierarchy',
+      page: 6,
+      size: [1167, 1115],
+      readAr: 'اللي فوق هو الأقرب للـCPU: Registers، وبعدها Cache، وبعدها Main memory. وتحتهم الـDisk، وآخر حاجة الـTape.',
+      pointAr: 'كل ما تنزل، الـCPU بيحتاج المستوى ده أقل. عشان كده بُطء اللي تحت مش بيأثر كتير.',
+      answerEn: 'Going down the hierarchy: decreasing cost per bit, increasing capacity, increasing access time, and decreasing frequency of access by the processor.'
     },
-    "readAr": "افصل بين الـCPU والـData Channels ووحدات الأجهزة. المعالج يبدأ الشغل، والـChannel يتابع مجموعة الأجهزة والنقل بدل ما الـCPU يشرف بنفسه على كل حركة.",
-    "pointAr": "ده مثال على توزيع شغل الـI/O. وجود مسارات منفصلة في الشكل مش معناه إن الـPeripheral نفسه بقى المعالج الرئيسي.",
-    "answerEn": "Data channels take over I/O activity so the central processor need not supervise every transfer."
-  },
-  "1.10": {
-    "number": "1.10",
-    "title": "Fundamental computer elements: gate and memory cell",
-    "kind": "Slides",
-    "chapter": 1,
-    "source": "../../materials/arch/Arch_Ch01_Slides.pdf#page=27",
-    "rect": [
-      0,
-      1972,
-      1210,
-      513
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '4.2': {
+      title: 'Two-level memory access time and hit ratio',
+      page: 7,
+      size: [818, 792],
+      readAr: 'تحت الـHit ratio، وعلى الجنب متوسط زمن الوصول.\nأول الخط من فوق: مفيش Hits، فالزمن `T1 + T2`.\nآخره من تحت: كله Hits، فالزمن `T1` بس.',
+      pointAr: 'كل ما الـHit ratio يقرّب من 1، المتوسط يقرّب من زمن المستوى السريع.',
+      answerEn: 'As the hit ratio approaches 1, the average access time approaches T1.'
     },
-    "readAr": "ناحية الـGate: Inputs مع إشارة التفعيل تطلع نتيجة منطقية. ناحية الـMemory Cell: فيه حالة تتكتب وتفضل محفوظة ونقراها بعدين.",
-    "pointAr": "فرّق بين حساب Output من الدخل الحالي وبين الاحتفاظ ببت لوقت لاحق. الرسمة بتربط بين فكرة المعالجة وفكرة التخزين.",
-    "answerEn": "A logic gate transforms inputs; a memory cell retains a state that can be written and read."
-  },
-  "1.11": {
-    "number": "1.11",
-    "title": "Wafer, chip, gate and package",
-    "kind": "Slides",
-    "chapter": 1,
-    "source": "../../materials/arch/Arch_Ch01_Slides.pdf#page=29",
-    "rect": [
-      1218,
-      1972,
-      948,
-      980
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '4.3': {
+      title: 'Cache and main memory',
+      page: 9,
+      size: [909, 744],
+      readAr: 'فوق Cache واحدة. بص على المكتوب فوق الأسهم: Word transfer ناحية الـCPU، وBlock transfer ناحية الـMain memory.\nوتحت نفس الفكرة بتلات مستويات: الـL1 أقرب وأسرع، والـL3 أبعد وأبطأ.',
+      pointAr: 'الـCache بتجيب Block كامل حتى لو الـCPU طلب Word واحدة بس.',
+      answerEn: 'Words move between the CPU and the cache; blocks move between the cache and main memory.'
     },
-    "readAr": "ابدأ بالـWafer الكبيرة. منها بنتوقّع Chips كتير؛ وكل Chip بتضم عناصر وGates جوّاها. الـPackage هو الغلاف والوصلات الخارجية للشريحة.",
-    "pointAr": "الـWafer مش اسم للغلاف، والـChip مش Gate واحدة. الرسم بيعبر عن مستويات التصنيع والتجميع، مش مستويات Memory Hierarchy.",
-    "answerEn": "Many chips are fabricated on a wafer; a chip contains circuits and is mounted in a package."
-  },
-  "1.12": {
-    "number": "1.12",
-    "title": "Growth in transistor count on integrated circuits",
-    "kind": "Slides",
-    "chapter": 1,
-    "source": "../../materials/arch/Arch_Ch01_Slides.pdf#page=30",
-    "rect": [
-      2436,
-      1972,
-      1210,
-      571
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '4.5': {
+      title: 'Cache read operation',
+      page: 11,
+      size: [1255, 1267],
+      readAr: 'الـRA هو عنوان الكلمة المطلوبة. انزل لحد السؤال: الـBlock بتاعها في الـCache؟ الطريق الشمال (Yes) هو الـHit، وبيخلص في خطوة. والطريق اليمين (No) هو الـMiss: نروح للـMemory، ونحجز Line، وننزّل الـBlock.',
+      pointAr: 'في الـMiss، تنزيل الـBlock وتسليم الكلمة مرسومين جنب بعض لأنهم بيحصلوا في نفس الوقت.',
+      answerEn: 'On a miss, loading the block into the cache and delivering the word to the CPU happen in parallel.'
     },
-    "readAr": "المحور الأفقي سنين والرأسي عدد الترانزستورات. المسافات الرأسية بتعبّر عن رتب عددية مش زيادة ثابتة في عدد الترانزستورات مع كل خط.",
-    "pointAr": "استنتج اتجاه زيادة التكامل مع الزمن. قانون مور ملاحظة عن عدد الترانزستورات، مش وعد بمضاعفة سرعة أي برنامج.",
-    "answerEn": "The plot illustrates growth in integration over time, not a guaranteed doubling of program speed."
-  },
-  "1.13": {
-    "number": "1.13",
-    "title": "PDP-8 bus structure",
-    "kind": "Slides",
-    "chapter": 1,
-    "source": "../../materials/arch/Arch_Ch01_Slides.pdf#page=34",
-    "rect": [
-      0,
-      2958,
-      1210,
-      349
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '4.8': {
+      title: 'Block placement by mapping',
+      page: 16,
+      size: [983, 1029],
+      readAr: 'فوق (Direct): كل Block ليه Line واحدة ينزل فيها، عشان كده كل سهم رايح لمكانه.\nتحت (Associative): الـBlock ينفع ينزل في أي Line، عشان كده الأسهم رايحة لكل الأماكن.',
+      pointAr: 'في الـDirect بنقارن Tag واحد. وفي الـAssociative لازم نقارن بكل الـTags.',
+      answerEn: 'Direct mapping allows one line per block; associative mapping allows any line, so every tag must be compared.'
     },
-    "readAr": "الـCPU والـMain Memory ووحدات الـI/O كلهم متوصلين على خط الـOmnibus. عشان يوصل محتوى من طرف للتاني لازم تتحدد وجهته ويتنظم استخدام المسار المشترك.",
-    "pointAr": "الـBus طريق ربط مش مكان تخزين، ومشاركة الطريق مش معناها إن كل وحدة ينفع تبعت بيانات مختلفة عليه في نفس اللحظة.",
-    "answerEn": "PDP-8 modules communicate through a shared bus rather than a separate private link for each pair."
-  },
-  "1.14": {
-    "number": "1.14",
-    "title": "Possible organization of an embedded system",
-    "kind": "Slides",
-    "chapter": 1,
-    "source": "../../materials/arch/Arch_Ch01_Slides.pdf#page=46",
-    "rect": [
-      1218,
-      2958,
-      1210,
-      927
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '4.13': {
+      title: 'k-way set-associative placement',
+      page: 22,
+      size: [1298, 1283],
+      readAr: 'نفس الـCache مرسومة بطريقتين.\nفوق: كل Block ليه Set واحدة، وجوّاها ينزل في أي Line.\nتحت: الـCache متقسّمة Ways، والـSet هي الصف اللي بيعدّي عليهم كلهم.',
+      pointAr: 'العنوان بيحدّد الـSet بس. والـWay بنعرفها من مقارنة الـTag، فمفيش bits ليها في العنوان.',
+      answerEn: 'A block maps to exactly one set but may use any line in that set; the tag comparison finds the way.'
     },
-    "readAr": "تابع اتجاه المعلومة: Sensor يلقط إشارة من البيئة، وA/D يحولها لقيمة رقمية لو لزم. المعالج يستخدمها مع البرنامج والذاكرة؛ الناتج ممكن يطلع عبر D/A إلى Actuator.",
-    "pointAr": "حافظ على اتجاه السهم: الـSensor يدخل قياس؛ والـActuator يعمل تأثير. مش كل Embedded System لازم يستخدم كل المكوّنات المرسومة.",
-    "answerEn": "Sensors provide inputs and actuators affect the environment; converters connect analog signals to digital processing."
-  },
-  "1.15": {
-    "number": "1.15",
-    "title": "Typical microcontroller chip elements",
-    "kind": "Slides",
-    "chapter": 1,
-    "source": "../../materials/arch/Arch_Ch01_Slides.pdf#page=49",
-    "rect": [
-      2436,
-      2958,
-      1210,
-      874
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '5.2': {
+      title: 'Dynamic and static memory cells',
+      page: 4,
+      size: [1275, 768],
+      readAr: 'الـDRAM على الشمال: الـAddress line بتفتح الـTransistor، فالشحنة تعدّي بين الـBit line والـCapacitor.\nالـSRAM على اليمين: من T1 لـT4 ماسكين القيمة. ولما الـAddress line تشتغل، T5 وT6 بيوصّلوها بالـBit lines.',
+      pointAr: 'عدّ القطع: Transistor واحد وCapacitor في الـDRAM، و6 Transistors في الـSRAM. عشان كده خلية الـSRAM أكبر.',
+      answerEn: 'DRAM stores a bit as charge on a capacitor and needs refresh; SRAM holds it in a flip-flop of transistors.'
     },
-    "readAr": "حدود الصندوق تمثل Microcontroller Chip واحدة. جوّاها Processor وRAM وROM ووحدات زي A/D وTimers وواجهات اتصال؛ الخطوط على الجنب رايحة للعالم الخارجي.",
-    "pointAr": "اللي بيميّز المتحكّم هنا دمج موارد الخدمة والتحكم على شريحة، مش إن الـCPU لوحدها لازم تكون أسرع.",
-    "answerEn": "A microcontroller integrates processor, memory and peripheral interfaces on one chip."
-  },
-  "1.16": {
-    "number": "1.16",
-    "title": "Cortex-M3 microcontroller structure",
-    "kind": "Slides",
-    "chapter": 1,
-    "source": "../../materials/arch/Arch_Ch01_Slides.pdf#page=53",
-    "rect": [
-      0,
-      3891,
-      891,
-      980
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '5.3': {
+      title: 'Typical 16-Mbit DRAM',
+      page: 7,
+      size: [1266, 925],
+      readAr: 'العنوان بيدخل على نفس الرجول `A0–A10` مرتين: الصف مع إشارة RAS، وبعده العمود مع إشارة CAS. الـDecoders بتختار المكان من الـMemory array، والـ4 bits بيطلعوا على `D1–D4`.',
+      pointAr: 'فيه 11 رجل بس، وبيعدّوا 22 bits على مرتين. WE للكتابة وOE للقراية. والـRefresh counter جوّه الـChip، مش رجل برّه.',
+      answerEn: 'The 11 address pins are shared: the row address is latched with RAS, then the column address with CAS.'
     },
-    "readAr": "اقرا مستويات Cortex-M3: الـCore جوّه الـProcessor، وده جوّه متحكّم فيه Memory وPeripherals وباصات. مسارات الأوامر والبيانات تخدم وظائف مختلفة داخل التنظيم.",
-    "pointAr": "الرسمة تخص مثال Cortex-M3. عدم وجود Cache في المثال أو تفاصيل مساراته مش قاعدة لكل عيلة ARM.",
-    "answerEn": "Distinguish the Cortex-M3 core, processor and complete microcontroller shown around it."
-  },
-  "1.17": {
-    "number": "1.17",
-    "title": "Alternative information technology architectures",
-    "kind": "Slides",
-    "chapter": 1,
-    "source": "../../materials/arch/Arch_Ch01_Slides.pdf#page=56",
-    "rect": [
-      1218,
-      3891,
-      1210,
-      878
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '5.4': {
+      title: 'Memory chip pin packages',
+      page: 9,
+      size: [1112, 756],
+      readAr: 'على الشمال EPROM مقاسها `1M × 8`، فعندها `A0–A19` للعنوان و`D0–D7` للـData.\nعلى اليمين DRAM مقاسها `4M × 4`، وعندها `A0–A10` بس، لأن الصف والعمود بيدخلوا على نفس الرجول.',
+      pointAr: 'Vcc وVss للكهربا والأرضي. وCE بتشغّل الـChip. وVpp للبرمجة في الـEPROM. وNC رجل مش متوصّلة بحاجة.',
+      answerEn: 'The DRAM package needs only 11 address pins because the row and column addresses share them.'
     },
-    "readAr": "كل عمود بديل لإدارة نفس طبقات النظام. امشِ من Networking تحت لحد Applications فوق، وشوف الخط اللي بيفصل الجزء اللي العميل بيديره عن الجزء اللي المزوّد بيتولّاه.",
-    "pointAr": "في IaaS العميل لسه بيدير النظام والتطبيق؛ في PaaS ينشر كوده فوق Runtime جاهز؛ في SaaS يستخدم التطبيق. السهم تحت بيوضّح اتجاه المقايضات مش مراحل لازم تمشي بالترتيب.",
-    "answerEn": "From IaaS through PaaS to SaaS, the provider manages progressively more of the stack."
-  },
-  "4.2": {
-    "number": "4.2",
-    "title": "Two-level memory access time and hit ratio",
-    "kind": "Book",
-    "chapter": 4,
-    "source": "../../materials/arch/Arch_Ch04_Book.pdf#page=7",
-    "rect": [
-      2436,
-      3891,
-      810,
-      696
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '5.5': {
+      title: '256-KByte memory organization',
+      page: 10,
+      size: [1031, 1094],
+      readAr: 'العنوان 18 bits: 9 للصف و9 للعمود. ونفس العنوان رايح للـ8 Chips مع بعض. كل Chip بترجّع bit واحدة، والـ8 bits بيتجمّعوا في الـMBR.',
+      pointAr: 'إضافة Chips جنب بعض كبّرت الكلمة من 1 bit لـ8 bits. إنما عدد العناوين فضل `256K`.',
+      answerEn: 'Eight 256K × 1 chips work in parallel, each supplying one bit of the byte.'
     },
-    "readAr": "اقرا المحور الأفقي كنسبة Hit في المستوى الأول. عند نسبة أعلى معظم الطلبات بتخلص بسرعة، فمتوسط الزمن يقرب من زمن المستوى الأول؛ عند Miss بندفع تكلفة المستوى الأبطأ حسب نموذج الكتاب.",
-    "pointAr": "لما تحسب المتوسط افصل زمن الـHit عن زمن الـMiss الكلي. لو الرقم المعطى تكلفة إضافية فقط، ضيفها على زمن الفحص مرة واحدة.",
-    "answerEn": "Weight hit time and total miss time by their probabilities; do not double-count the first-level lookup."
-  },
-  "4.3": {
-    "number": "4.3",
-    "title": "Cache and main memory",
-    "kind": "Book",
-    "chapter": 4,
-    "source": "../../materials/arch/Arch_Ch04_Book.pdf#page=9",
-    "rect": [
-      0,
-      4877,
-      946,
-      728
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '5.6': {
+      title: '1-MByte memory organization',
+      page: 15,
+      file: 'Arch_Ch05_Slides.pdf',
+      size: [1410, 868],
+      readAr: 'العنوان 20 bits. منهم 18 رايحين لكل الـChips: 9 للصف و9 للعمود. والـ2 bits اللي فوق داخلين على Chip group enable، وده بيشغّل عمود واحد من A وB وC وD.',
+      pointAr: '4 أعمدة في كل عمود 8 Chips، يعني 32 Chip. وفي المرة الواحدة بيشتغل عمود واحد بس.',
+      answerEn: 'The two high-order address bits enable one of four groups; the other 18 bits go to every chip.'
     },
-    "readAr": "في الرسم العلوي فرّق بين السهم CPU–Cache والسهم Cache–Memory. الأول طلب Word؛ ملء الكاش من الذاكرة بيجيب Block. الرسم التاني بيبيّن وجود أكتر من مستوى Cache.",
-    "pointAr": "في فاينل ديسمبر Q1.11 السؤال عن Cache وMain Memory: الاختيار Block مش Word، لأن الطرفين هما اللي يحددوا وحدة النقل في الشكل.",
-    "answerEn": "CPU–cache transfer is typically word-oriented; cache–main-memory transfer uses a block."
-  },
-  "4.13": {
-    "number": "4.13",
-    "title": "k-way set-associative placement",
-    "kind": "Book",
-    "chapter": 4,
-    "source": "../../materials/arch/Arch_Ch04_Book.pdf#page=22",
-    "rect": [
-      1218,
-      4877,
-      999,
-      980
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '7.3': {
+      title: 'I/O module structure',
+      page: 7,
+      size: [1192, 698],
+      readAr: 'على الشمال ناحية الـSystem bus، وعلى اليمين ناحية الأجهزة. وفي النص الـData registers بتشيل البيانات، والـStatus/Control registers بتقول الجهاز جاهز ولا فيه Error، والـI/O logic بيدير الشغل.',
+      pointAr: 'كل جهاز ليه Data وStatus وControl لوحده. والـAddress lines ناحية الـBus بس، وبيها الـCPU بيختار الجهاز.',
+      answerEn: 'The I/O module connects the system bus to external devices, buffers the data and reports status.'
     },
-    "readAr": "الخطوط متقسّمة Sets وكل مجموعة فيها أكتر من Way. فهرس المجموعة يختار Set واحدة، وبعدين نطابق الـTag بين الخطوط جوّاها ونستخدم الـOffset للكلمة أو الـByte.",
-    "pointAr": "عدد الخطوط غير عدد المجموعات. متخصّصش Way bits في العنوان كأن العنوان بيختار الخط بعينه؛ الـHit هو اللي يبيّن أنهي Way فيها البلوك.",
-    "answerEn": "Set index selects a set; tag comparisons select a matching way; offset selects the item."
-  },
-  "5.2": {
-    "number": "5.2",
-    "title": "Dynamic and static memory cells",
-    "kind": "Slides",
-    "chapter": 5,
-    "source": "../../materials/arch/Arch_Ch05_Slides.pdf#page=6",
-    "rect": [
-      2436,
-      4877,
-      1210,
-      717
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '7.4': {
+      title: 'Three techniques for input of a block of data',
+      page: 10,
+      size: [1334, 962],
+      readAr: 'كل عمود طريقة. في (a) فيه سهم راجع من Check status، يعني الـCPU واقف يسأل. في (b) السهم ده اختفى، وبداله Interrupt. وفي (c) العمود قصير، لأن الـDMA هو اللي بينقل.',
+      pointAr: 'في أول عمودين الـCPU بينقل كل كلمة بنفسه: Read word وبعدها Write word. في التالت الخطوتين دول مش موجودين.',
+      answerEn: 'In programmed and interrupt-driven I/O the CPU moves every word; with DMA it only starts the transfer and is interrupted at the end.'
     },
-    "readAr": "في Dynamic Cell، خط الاختيار يوصل الـCapacitor بخط البيانات عشان نكتب شحنة أو نحسّها. في Static Cell بنختار الدائرة اللي فيها حالتين ثابتتين طالما الكهرباء موجودة.",
-    "pointAr": "الاتنين بيرجعوا Bit رقمية. وصف DRAM بأنها analog يخص الشحنة نفسها، مش نوع البيانات الخارجة؛ وSRAM مش Nonvolatile.",
-    "answerEn": "DRAM senses stored charge and needs refresh; SRAM maintains a powered bistable state."
-  },
-  "5.5": {
-    "number": "5.5",
-    "title": "256-KByte memory organization",
-    "kind": "Book",
-    "chapter": 5,
-    "source": "../../materials/arch/Arch_Ch05_Book.pdf#page=10",
-    "rect": [
-      0,
-      5863,
-      938,
-      980
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '7.13': {
+      title: 'DMA and interrupt breakpoints',
+      page: 23,
+      size: [949, 660],
+      readAr: 'ده أمر واحد متقسّم 6 مراحل. الـDMA يقدر ياخد الـBus في تلات أماكن: قبل Fetch instruction، وقبل Fetch operand، وقبل Store result. إنما الـInterrupt ليه مكان واحد: لما الأمر يخلص.',
+      pointAr: 'مع الـDMA الـCPU بيقف دورة ويكمّل، من غير ما يحفظ حاجة. ومع الـInterrupt بيحفظ مكانه ويروح يشغّل كود تاني.',
+      answerEn: 'DMA can pause the processor at several points in one instruction; an interrupt is accepted only at its end.'
     },
-    "readAr": "كل شريحة في المجموعة 256K×1. نفس العنوان يروح للثمان شرائح في نفس الوقت، وكل شريحة تساهم ببت واحدة في الكلمة اللي راجعة للـMBR.",
-    "pointAr": "بكده العرض بقى 8 bits، لكن عدد العناوين فضل 256K. وصل الشرائح للتوازي زوّد العرض مش العمق.",
-    "answerEn": "Eight 256K×1 chips in parallel provide 256K×8, sharing the same 18 address bits."
-  },
-  "5.6": {
-    "number": "5.6",
-    "title": "1-MByte memory organization",
-    "kind": "Slides",
-    "chapter": 5,
-    "source": "../../materials/arch/Arch_Ch05_Slides.pdf#page=15",
-    "rect": [
-      1218,
-      5863,
-      1210,
-      655
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '7.14': {
+      title: 'Alternative DMA configurations',
+      page: 24,
+      size: [963, 1040],
+      readAr: '(a) كله على Bus واحد والـDMA لوحده: كل كلمة بتعدّي على الـBus مرتين.\n(b) الـI/O متوصّل بالـDMA على طول: مرة واحدة.\n(c) الأجهزة على I/O bus لوحدها: برضه مرة واحدة على الـSystem bus.',
+      pointAr: 'المرتين في (a) هما: من الجهاز للـDMA، وبعدها من الـDMA للـMemory. وفي (b) و(c) الأولى مابقتش على الـSystem bus.',
+      answerEn: 'Detached DMA uses the system bus twice per word; integrated DMA or a separate I/O bus uses it once.'
     },
-    "readAr": "ابدأ من MAR: البتات الأقل تحدد الموقع داخل الشرائح. البتان الأعلى يدخلوا Group Enable فيشتغل عمود واحد من A إلى D. الثماني شرائح في العمود المختار تبني الـWord مع بعض.",
-    "pointAr": "الفرق عن شكل 5.5 إننا زوّدنا عمق الذاكرة لأربع مجموعات. كل المجموعات شايفة العنوان، لكن مجموعة واحدة بس مفعّلة؛ الإجمالي 32 شريحة.",
-    "answerEn": "Four groups of eight 256K×1 chips provide 1M×8. Two high bits select a group."
-  },
-  "7.4": {
-    "number": "7.4",
-    "title": "Three techniques for input of a block of data",
-    "kind": "Book",
-    "chapter": 7,
-    "source": "../../materials/arch/Arch_Ch07_Book.pdf#page=10",
-    "rect": [
-      2436,
-      5863,
-      1210,
-      922
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '7.15': {
+      title: '8237 DMA usage of system bus',
+      page: 25,
+      size: [1285, 833],
+      readAr: 'الـDMA chip في النص بين الـCPU والجهاز. على شمالها HRQ وHLDA مع الـCPU. وعلى يمينها DREQ وDACK مع الـDisk controller.',
+      pointAr: 'أول حرف بيقول الإشارة مع مين. H يعني Hold، ودي مع الـCPU. وD يعني DMA، ودي مع الجهاز.',
+      answerEn: 'DREQ and DACK connect the device to the DMA chip; HRQ and HLDA connect the DMA chip to the CPU.'
     },
-    "readAr": "قارن الأعمدة التلاتة: في Programmed I/O المعالج يلفّ على Status وينقل كل عنصر. في Interrupt-driven الجهاز ينبّه لكن المعالج لسه بينقل. في DMA المعالج يجهز الطلب ويسيب المتحكم ينقل البلوك.",
-    "pointAr": "دي مقارنة سؤال الميد Q15. جاوب عن مين بيتابع الجاهزية ومين بينسخ المحتوى؛ مجرد وجود Interrupt ما يثبتش إن ده DMA.",
-    "answerEn": "Polling, interrupt notification, and direct block transfer describe different CPU roles."
-  },
-  "7.14": {
-    "number": "7.14",
-    "title": "Alternative DMA configurations",
-    "kind": "Book",
-    "chapter": 7,
-    "source": "../../materials/arch/Arch_Ch07_Book.pdf#page=24",
-    "rect": [
-      0,
-      6849,
-      975,
-      980
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '10.18': {
+      title: 'Typical 32-bit format and four sign/exponent combinations',
+      page: 2,
+      size: [1174, 410],
+      readAr: 'فوق شكل الـ32 bits: 1 للإشارة، و8 للـBiased exponent، و23 للـSignificand. وتحت 4 أرقام متخزّنين بالشكل ده.',
+      pointAr: 'أول سطرين الفرق بينهم إشارة العدد بس. والأول والتالت الفرق بينهم الـExponent بس. والـ1 اللي قبل النقطة مش متخزّنة، لأنها دايمًا 1.',
+      answerEn: 'The sign bit is the sign of the number; the sign of the exponent is hidden in the bias.'
     },
-    "readAr": "في الشكل الأول الـDMA والـI/O وحدات منفصلة على نفس الـSystem Bus؛ الكلمة تعبره مرتين. لما ندمج الوحدتين أو نخصّص I/O Bus، المسار بين الجهاز والـDMA مش فوق نفس الباص المحسوب.",
-    "pointAr": "عدّ عبور الـPayload على الـSystem Bus المسمّى، مش طلبات الإذن أو كل نبضات الساعة. في النموذجين الأخيرين عبور Payload واحد لكل Word على الـSystem Bus.",
-    "answerEn": "Integration or a separate I/O bus reduces system-bus payload crossings in the illustrated configurations."
-  },
-  "7.15": {
-    "number": "7.15",
-    "title": "8237 DMA usage of system bus",
-    "kind": "Book",
-    "chapter": 7,
-    "source": "../../materials/arch/Arch_Ch07_Book.pdf#page=25",
-    "rect": [
-      1218,
-      6849,
-      1210,
-      784
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '10.19': {
+      title: 'Representable ranges: integers and the illustrative normalized format',
+      page: 3,
+      size: [1265, 615],
+      readAr: 'فوق الأعداد الصحيحة: كل عدد بين الحدّين موجود. وتحت الـFloating-point: منطقة للسالب ومنطقة للموجب، والصفر لوحده في النص.',
+      pointAr: 'Overflow: الرقم أكبر من آخر المنطقة. Underflow: الرقم صغير جدًا، بين الصفر وأول المنطقة. والحدود المكتوبة للشكل البسيط ده، وحدود IEEE مختلفة شوية.',
+      answerEn: 'Overflow is beyond the largest magnitude; underflow is a nonzero magnitude too small to represent.'
     },
-    "readAr": "الـPeripheral يطلب بـDREQ؛ الـDMA يطلب الباص من CPU بـHRQ ويتلقى HLDA، ثم يرد للجهاز بـDACK. الـAddress وCount بيتحدثوا أثناء النقل.",
-    "pointAr": "في Memory → I/O تختار Memory Read وI/O Write. في الاتجاه التاني I/O Read وMemory Write. الـControl Signals مش هي البيانات اللي بتعدّي على الـData Bus.",
-    "answerEn": "DREQ/DACK connect peripheral and DMA; HRQ/HLDA connect DMA and CPU. The payload follows the shared data path."
-  },
-  "14.3": {
-    "number": "14.3",
-    "title": "Example microprocessor register organizations",
-    "kind": "Book",
-    "chapter": 14,
-    "source": "../../materials/arch/Arch_Ch14_Book.pdf#page=8",
-    "rect": [
-      2436,
-      6849,
-      1210,
-      848
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '10.20': {
+      title: 'Spacing of representable floating-point numbers',
+      page: 4,
+      size: [882, 139],
+      readAr: 'كل علامة رقم نقدر نخزّنه. قريب من الصفر العلامات قريبة من بعض، وكل ما نبعد المسافة بينها بتكبر.',
+      pointAr: 'عدد الأرقام ثابت، لأن عدد الـbits ثابت. لو كبّرنا الـExponent المدى يزيد، بس الدقة تقل.',
+      answerEn: 'The spacing between representable numbers grows with their magnitude; more range means less precision.'
     },
-    "readAr": "اقرا الشكل كـ3 تنظيمات مختلفة، مش خطوات تنفيذ. على الشمال MC68000 فاصل Data Registers عن Address Registers. في النص 8086: AX وBX وCX وDX، وبعدهم Pointers/Index وSegment Registers وFlags وIP. على اليمين عائلة 80386–Pentium 4 بتبيّن الامتداد زي EAX وعلاقته بـAX.",
-    "pointAr": "للفاينل Q2.a اذكر إنك بتستخدم مثال 8086، ثم الدور: AX للحساب، BX للـBase، CX للعدّ، وDX للبيانات واستخدامات خاصة. وفي Q1.8 المطلوب أقل 8 bits من DX: ده DL؛ DI اسم Register تاني. الشكل كاتب DX كامل، مش كل أسماء أنصافه.",
-    "answerEn": "Register organization is architecture-specific. In the 8086 example DX is 16 bits; DL is its low byte, while DI is a separate index register."
-  },
-  "14.6": {
-    "number": "14.6",
-    "title": "Data flow during fetch",
-    "kind": "Book",
-    "chapter": 14,
-    "source": "../../materials/arch/Arch_Ch14_Book.pdf#page=11",
-    "rect": [
-      0,
-      7835,
-      813,
-      545
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '10.21': {
+      title: 'IEEE binary32, binary64 and binary128 layouts',
+      page: 6,
+      size: [1081, 763],
+      readAr: 'التلات صيغ بنفس الترتيب: Sign، وبعده Biased exponent، وبعده Trailing significand.\nBinary32: 1 و8 و23.\nBinary64: 1 و11 و52.\nBinary128: 1 و15 و112.',
+      pointAr: 'الدقة أكتر من المكتوب بـbit واحدة بسبب الـ1 المخفية: 24 و53 و113.',
+      answerEn: 'All three formats have a 1-bit sign; the exponent and the trailing significand grow with the total width.'
     },
-    "readAr": "في الـFetch، PC يدي عنوان الأمر لـMAR. العنوان يطلع للـMemory التي ترجع الـWord على Data Bus لـMBR، ومنه للـIR. الـPC يتقدّم لعنوان الجلب الجاي.",
-    "pointAr": "3.4 شيت بيطلب وصف عام لكن 14.4 والميد Q12 بيطلبوا Data Flow: اكتب المصدر والوجهة، مش كلمة Fetch لوحدها.",
-    "answerEn": "Fetch: PC → MAR; memory → MBR → IR; advance PC to the next sequential instruction."
-  },
-  "14.7": {
-    "number": "14.7",
-    "title": "Data flow during indirect addressing",
-    "kind": "Book",
-    "chapter": 14,
-    "source": "../../materials/arch/Arch_Ch14_Book.pdf#page=12",
-    "rect": [
-      1218,
-      7835,
-      782,
-      495
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '10.22': {
+      title: 'Floating-point addition and subtraction flowchart',
+      page: 11,
+      size: [1460, 933],
+      readAr: 'امشي من الشمال لليمين.\n1. لو طرح، اقلب إشارة Y وكمّل جمع.\n2. لو رقم فيهم صفر، الناتج هو التاني.\n3. ساوي الـExponents: زوّد الصغير وحرّك رقمه يمين.\n4. اجمع.\n5. اظبط شكل الناتج (Normalize)، وبعدها قرّبه (Round).',
+      pointAr: 'لو الجمع طلّع خانة زيادة: حرّك يمين وزوّد الـExponent. لو الناتج بدأ بصفر: حرّك شمال وقلّل الـExponent.',
+      answerEn: 'Check for zero, align the exponents, add the signed significands, then normalize and round.'
     },
-    "readAr": "في الـIndirect، المصدر الأول مش PC لكن حقل العنوان اللي في الـIR. يوصل لـMAR فنقرا Memory. اللي بيرجع في MBR بيدينا الـEffective Address اللي التنفيذ محتاجه.",
-    "pointAr": "ميّز عنوان الـOperand عن قيمته. دي قراية زيادة للحصول على عنوان، ومش مرحلة لازم تعدّي عليها كل Instructions.",
-    "answerEn": "Indirect addressing fetches an effective address; it does not fetch the final operand value in this subcycle."
-  },
-  "14.8": {
-    "number": "14.8",
-    "title": "Data flow during interrupt entry",
-    "kind": "Book",
-    "chapter": 14,
-    "source": "../../materials/arch/Arch_Ch14_Book.pdf#page=12",
-    "rect": [
-      2436,
-      7835,
-      787,
-      519
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '14.3': {
+      title: 'Example microprocessor register organizations',
+      page: 8,
+      size: [1256, 858],
+      readAr: 'تلات معالجات جنب بعض.\n(a) MC68000: الـData في `D0–D7`، والعناوين في `A0–A7`.\n(b) 8086: فوق AX وBX وCX وDX. وتحتهم Pointers and index، وبعدهم Segment، وبعدهم Flags وInstruction pointer.\n(c) من 80386 لـ`Pentium 4`: نفس الأسامي بس أوسع، وAX بقى نص EAX.',
+      pointAr: 'سؤال الفاينل على 8086: AX للحساب، وBX للـBase، وCX للعدّ، وDX للـData. وأقل 8 bits في DX اسمهم DL. أما DI فده Register تاني.',
+      answerEn: 'In the 8086, AX is the accumulator, BX the base, CX the count and DX the data register; DL is the low byte of DX.'
     },
-    "readAr": "في دخول الـInterrupt، نحافظ على عنوان الرجوع من PC في مسار الحفظ، وMAR يحدد المكان اللي هيتكتب فيه. الـPC يتحمّل بعنوان بداية الـHandler عشان الـFetch التالي يبدأ منها.",
-    "pointAr": "اكتب Save قبل Transfer في الإجابة. العنوان اللي بنحفظه غير عنوان الـHandler، والبنية الفعلية للحفظ ممكن تختلف عن نموذج الرسم.",
-    "answerEn": "Interrupt entry saves the return address and redirects the PC to the interrupt-service routine."
-  },
-  "14.15": {
-    "number": "14.15",
-    "title": "Example of a resource hazard",
-    "kind": "Book",
-    "chapter": 14,
-    "source": "../../materials/arch/Arch_Ch14_Book.pdf#page=20",
-    "rect": [
-      0,
-      8386,
-      812,
-      830
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '14.6': {
+      title: 'Data flow during fetch',
+      page: 11,
+      size: [854, 686],
+      readAr: 'ابدأ من الـPC: العنوان رايح للـMAR، ومنه على الـAddress bus للـMemory. والأمر راجع على الـData bus للـMBR، ومنه للـIR. والسهم اللي طالع من الـControl unit للـPC هو اللي بيزوّده.',
+      pointAr: 'في الـFetch العنوان جاي من الـPC، وآخر محطة هي الـIR.',
+      answerEn: 'Fetch: PC → MAR → memory → MBR → IR, while PC is incremented.'
     },
-    "readAr": "قارن توقيت المثالين. لما مرحلتين محتاجين نفس المورد في نفس الوقت، واحدة تضطر تستنى؛ الفراغ في الصف مش Instruction جديدة.",
-    "pointAr": "اسأل اسم المورد المتنازع عليه. لو الخلاف على منفذ Memory واحد، ده Structural Hazard، مش اعتماد على قيمة من Instruction سابقة.",
-    "answerEn": "A resource conflict introduces waiting even when the instructions have no data dependency."
-  },
-  "14.16": {
-    "number": "14.16",
-    "title": "Example of a data hazard",
-    "kind": "Book",
-    "chapter": 14,
-    "source": "../../materials/arch/Arch_Ch14_Book.pdf#page=21",
-    "rect": [
-      1218,
-      8386,
-      1034,
-      344
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '14.7': {
+      title: 'Data flow during indirect addressing',
+      page: 12,
+      size: [854, 545],
+      readAr: 'مفيش PC في الرسمة دي. السهم الطويل من الـMBR للـMAR هو جزء العنوان اللي جه مع الأمر. واللي راجع على الـData bus هو عنوان القيمة.',
+      pointAr: 'اللي رجع عنوان، مش القيمة نفسها. القيمة محتاجة قراية كمان في الـExecute.',
+      answerEn: 'The address field goes to MAR, and the memory read returns the address of the operand, not its value.'
     },
-    "readAr": "شوف مين بيكتب في Register ومين عايز يقراها بعدها. لو القراية سبقت جاهزية النتيجة هتاخد قيمة قديمة، فالتوقيت لازم يحترم الاعتماد.",
-    "pointAr": "ده الفرق عن شكل تعارض الموارد. RAW تعني قراية لنتيجة كتابة أقدم؛ مجرد تكرار اسم Register من غير مقارنة اتجاه وترتيب الوصول مش كفاية.",
-    "answerEn": "A data hazard occurs when overlap threatens the required order of accesses to a value."
-  },
-  "20.3": {
-    "number": "20.3",
-    "title": "Flowchart for the instruction cycle",
-    "kind": "Book",
-    "chapter": 20,
-    "source": "../../materials/arch/Arch_Ch20_Book.pdf#page=8",
-    "rect": [
-      2436,
-      8386,
-      1210,
-      803
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_Figure_Details.webp",
-      "width": 3654,
-      "height": 9222
+    '14.8': {
+      title: 'Data flow during interrupt entry',
+      page: 12,
+      size: [850, 541],
+      readAr: 'الـPC القديم رايح للـMBR عشان يتكتب في الـMemory. وفيه سهمين طالعين من الـControl unit: واحد للـMAR بعنوان مكان الحفظ، وواحد للـPC بعنوان الـInterrupt routine.',
+      pointAr: 'الـFetch والـIndirect بيقروا من الـMemory، والـInterrupt هنا بيكتب فيها. واللي بيتكتب هو عنوان الرجوع.',
+      answerEn: 'The old PC is written to memory through MBR, then PC is loaded with the address of the interrupt routine.'
     },
-    "readAr": "ابدأ من Fetch. لو العنوان محتاج Indirect ناخد المسار ده قبل Execute. بعد التنفيذ نفحص المقاطعة المسموحة، وإلا نرجع لجلب الأمر التالي.",
-    "pointAr": "ICC يحدد أنهي دورة إحنا فيها؛ Opcode يحدد نوع الأمر. نفس البتات في الـIR ما تعنيش إن إشارات Fetch هي إشارات Execute.",
-    "answerEn": "Cycle state, instruction fields, timing and flags jointly determine the required micro-operations."
-  },
-  "10.18": {
-    "number": "10.18",
-    "chapter": 10,
-    "kind": "Book",
-    "title": "Typical 32-bit format and four sign/exponent combinations",
-    "source": "../../materials/arch/Arch_Ch10_Book.pdf#page=2",
-    "readAr": "اقرا كل سطر من الشمال لليمين: العدد بصيغته العلمية، وبعده الحقول اللي هتتخزّن، ثم نفس القيمة بصيغة تانية. أول Bit لإشارة العدد، مش لإشارة الـExponent؛ الـExponent له Bias مستقل.",
-    "pointAr": "قارن سطر الموجب بالسالب لنفس المقدار: الـSign بس يتغيّر. لو غيّرنا الأس من زائد 20 لسالب 20، حقل الأس هو اللي يتغيّر. الـ1 اللي قبل النقطة مش مكتوبة في الـFraction.",
-    "answerEn": "A normal value stores the sign, a biased exponent, and the trailing significand bits. The leading 1 is implicit.",
-    "captionAr": "اقرا كل سطر من الشمال لليمين: العدد بصيغته العلمية، وبعده الحقول اللي هتتخزّن، ثم نفس القيمة بصيغة تانية. أول Bit لإشارة العدد، مش لإشارة الـExponent؛ الـExponent له Bias مستقل.",
-    "rect": [
-      0,
-      0,
-      1037,
-      420
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_FloatingPoint_Figures.webp",
-      "width": 1400,
-      "height": 2932
+    '14.10': {
+      title: 'Timing diagram for a pipeline',
+      page: 15,
+      size: [1072, 720],
+      readAr: 'كل صف أمر، وكل عمود وحدة زمن. أول أمر بياخد 6 وحدات من FI لـWO. وبعده كل أمر بيخلص بعد اللي قبله بوحدة واحدة، فالـ9 أوامر بيخلصوا عند 14.',
+      pointAr: 'من غير Pipeline كانوا هياخدوا `9 × 6 = 54`. ولو بصّيت على عمود واحد هتلاقي كذا أمر، كل واحد في مرحلة مختلفة.',
+      answerEn: 'Six stages and nine instructions need 6 + (9 − 1) = 14 time units instead of 54.'
+    },
+    '14.15': {
+      title: 'Example of a resource hazard',
+      page: 20,
+      size: [806, 953],
+      readAr: 'فوق الوضع العادي: 4 أوامر بيخلصوا عند 8.\nتحت: I1 بيقرا القيمة بتاعته من الـMemory في الدورة 3. فـI3 ماعرفش يعمل Fetch في نفس الدورة واستنى (Idle)، والكل خلص عند 9.',
+      pointAr: 'المشكلة إن الـMemory ليها باب واحد. مش إن I3 محتاج نتيجة I1.',
+      answerEn: 'A single-port memory cannot serve the operand read of I1 and the fetch of I3 in the same cycle, so I3 waits one cycle.'
+    },
+    '14.16': {
+      title: 'Example of a data hazard',
+      page: 21,
+      size: [886, 360],
+      readAr: 'ADD بيكتب الناتج في EAX عند الدورة 5. وSUB محتاج EAX، فاستنى دورتين (Idle) وقراها في الدورة 6. والأوامر اللي وراه اتأخّرت معاه.',
+      pointAr: 'السبب هنا قيمة لسه ماتكتبتش، مش جهاز مشغول. والنوع ده اسمه RAW.',
+      answerEn: 'SUB needs EAX, which ADD writes in cycle 5, so SUB stalls for two cycles before it fetches its operands.'
+    },
+    '20.3': {
+      title: 'Flowchart for the instruction cycle',
+      page: 8,
+      size: [1201, 786],
+      readAr: 'الـICC رقم من 2 bits بيقول إحنا في أنهي دورة، وكل عمود في الرسمة دورة:\n`00` Fetch.\n`01` Indirect.\n`10` Execute.\n`11` Interrupt.\nوآخر حاجة في كل عمود إنه يكتب في الـICC رقم الدورة اللي بعدها.',
+      pointAr: 'بعد الـFetch بنسأل: الأمر محتاج Indirect؟ وبعد الـExecute بنسأل: فيه Interrupt؟ والإجابة هي اللي بتحدّد الـICC الجديد.',
+      answerEn: 'ICC selects the cycle: 00 fetch, 01 indirect, 10 execute, 11 interrupt.'
+    },
+    '20.4': {
+      title: 'Control unit inputs and outputs',
+      page: 10,
+      size: [1070, 545],
+      readAr: 'السهم الداخل على الـControl unit معلومة بتوصلها، والسهم الخارج إشارة بتبعتها. عدّهم هتلاقي أربعة داخلين واتنين خارجين.',
+      pointAr: 'الـControl bus موجود في الناحيتين. جاي منه Interrupt وAcknowledge، ورايح له Read وWrite.',
+      answerEn: 'Inputs: clock, instruction register, flags and control bus signals. Outputs: signals within the CPU and signals to the control bus.'
+    },
+    '20.5': {
+      title: 'Internal datapath and control signals',
+      page: 12,
+      size: [1086, 731],
+      readAr: 'كل دايرة صغيرة عليها C باب على طريق. لما الـControl unit تبعت الإشارة، الباب يفتح والقيمة تعدّي. يعني C2 بيعدّي الـPC للـMAR، وC4 بيعدّي الـMBR للـIR.',
+      pointAr: 'عشان تجاوب: حدّد القيمة طالعة منين ورايحة فين، وخد رقم الـC اللي على الطريق ده.',
+      answerEn: 'Each control signal opens one path: C2 moves PC to MAR, and C4 moves MBR to IR.'
     }
-  },
-  "10.19": {
-    "number": "10.19",
-    "chapter": 10,
-    "kind": "Book",
-    "title": "Representable ranges: integers and the illustrative normalized format",
-    "source": "../../materials/arch/Arch_Ch10_Book.pdf#page=3",
-    "readAr": "في خط الأعداد فوق، الأعداد الصحيحة متتابعة جوّه حدّين. تحت، الرقم الموجب له أصغر مقدار طبيعي وأكبر مقدار، وبالمثل الناحية السالبة. الفراغ ناحية الصفر صغير في المقدار؛ الخارج ناحية الطرفين كبير.",
-    "pointAr": "الرسم خاص بالنموذج المبسّط اللي بيستخدم كل أكواد الأس لأعداد Normal، مش حدود IEEE binary32. الصفر نفسه محتاج معالجة خاصة. «أكبر عدد سالب» عدديًا يعني الأقرب للصفر، مش الأبعد.",
-    "answerEn": "Use the stated format before quoting bounds. Underflow concerns magnitudes near zero; overflow concerns magnitudes beyond the finite range.",
-    "captionAr": "في خط الأعداد فوق، الأعداد الصحيحة متتابعة جوّه حدّين. تحت، الرقم الموجب له أصغر مقدار طبيعي وأكبر مقدار، وبالمثل الناحية السالبة. الفراغ ناحية الصفر صغير في المقدار؛ الخارج ناحية الطرفين كبير.",
-    "rect": [
-      0,
-      428,
-      1095,
-      615
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_FloatingPoint_Figures.webp",
-      "width": 1400,
-      "height": 2932
-    }
-  },
-  "10.20": {
-    "number": "10.20",
-    "chapter": 10,
-    "kind": "Book",
-    "title": "Spacing of representable floating-point numbers",
-    "source": "../../materials/arch/Arch_Ch10_Book.pdf#page=4",
-    "readAr": "العلامات على خط الأعداد قيم نقدر نمثّلها. كل ما نتحرك لمدى أس أعلى، الفرق المطلق بين القيم المتجاورة بيكبر. دي مش مسافات متساوية زي عدّ الأعداد الصحيحة.",
-    "pointAr": "تكبير مجال القيم مش معناه إن فيه أنماط بتات أكتر لو الطول ثابت. Bits أكتر للأس على حساب الـFraction تزود المدى وتقلّل الدقة المتاحة.",
-    "answerEn": "With fixed precision, absolute spacing grows as the exponent increases.",
-    "captionAr": "العلامات على خط الأعداد قيم نقدر نمثّلها. كل ما نتحرك لمدى أس أعلى، الفرق المطلق بين القيم المتجاورة بيكبر. دي مش مسافات متساوية زي عدّ الأعداد الصحيحة.",
-    "rect": [
-      0,
-      1051,
-      967,
-      169
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_FloatingPoint_Figures.webp",
-      "width": 1400,
-      "height": 2932
-    }
-  },
-  "10.21": {
-    "number": "10.21",
-    "chapter": 10,
-    "kind": "Book",
-    "title": "IEEE binary32, binary64 and binary128 layouts",
-    "source": "../../materials/arch/Arch_Ch10_Book.pdf#page=6",
-    "readAr": "في كل سطر نفس الترتيب: Sign ثم Biased exponent ثم Trailing significand. من فوق لتحت العرض الكلي 32 ثم 64 ثم 128. الرقم المكتوب تحت الـFraction هو عدد البتات المخزّنة فعلًا.",
-    "pointAr": "في Binary32 فيه 23 Fraction Bits، لكن دقة العدد الـNormal هي 24 Significant Bits بسبب الـHidden 1. نفس الفرق يدي 53 و113 في الصيغتين الأكبر.",
-    "answerEn": "The three layouts use 1/8/23, 1/11/52, and 1/15/112 stored bits. Normal precision includes one additional implicit bit.",
-    "captionAr": "في كل سطر نفس الترتيب: Sign ثم Biased exponent ثم Trailing significand. من فوق لتحت العرض الكلي 32 ثم 64 ثم 128. الرقم المكتوب تحت الـFraction هو عدد البتات المخزّنة فعلًا.",
-    "rect": [
-      0,
-      1228,
-      1004,
-      737
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_FloatingPoint_Figures.webp",
-      "width": 1400,
-      "height": 2932
-    }
-  },
-  "10.22": {
-    "number": "10.22",
-    "chapter": 10,
-    "kind": "Book",
-    "title": "Floating-point addition and subtraction flowchart",
-    "source": "../../materials/arch/Arch_Ch10_Book.pdf#page=11",
-    "readAr": "لو العملية SUBTRACT اقلب إشارة Y وكمّلها كجمع. افحص الصفر، ثم وحّد الأسين بتحريك الـSignificand صاحب الأس الأصغر يمين. بعد جمع القيم بإشاراتها شوف الناتج محتاج تطبيع ولا لأ.",
-    "pointAr": "Carry بعد الجمع يحرّك الـSignificand يمين ويزوّد الأس. إلغاء بعض البتات ممكن يحتاج Shift شمال وتقليل الأس. الناتج الصفري يرجع صفر؛ أما النتيجة غير الصفرية فتتطبّع ثم تتقرّب حسب الدقة.",
-    "answerEn": "Check zeros, align exponents, add signed significands, then normalize and round. Subtraction changes the sign of the second operand.",
-    "captionAr": "لو العملية SUBTRACT اقلب إشارة Y وكمّلها كجمع. افحص الصفر، ثم وحّد الأسين بتحريك الـSignificand صاحب الأس الأصغر يمين. بعد جمع القيم بإشاراتها شوف الناتج محتاج تطبيع ولا لأ.",
-    "rect": [
-      0,
-      1973,
-      1400,
-      951
-    ],
-    "atlas": {
-      "src": "../../materials/arch/COA_FloatingPoint_Figures.webp",
-      "width": 1400,
-      "height": 2932
-    }
+  };
+  for (const [number, figure] of Object.entries(figures)) {
+    const chapter = number.split('.')[0];
+    figure.number = number;
+    figure.source = `${MATERIALS}/${figure.file || `Arch_Ch${chapter.padStart(2, '0')}_Book.pdf`}#page=${figure.page}`;
+    figure.image = `${MATERIALS}/figures/fig-${number.replace('.', '-')}.webp`;
   }
-};
   const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const digits = value => String(value).replace(/[٠-٩]/g, n => '٠١٢٣٤٥٦٧٨٩'.indexOf(n)).replace(/٫/g,'.');
   const pattern = /(?:الأشكال|الاشكال|أشكال|اشكال|(?:ال)?شكل(?:ين|ي|ا)?|\bFigures?\.?|\bFigs?\.?)\s*[:#(]?\s*((?:\d+\.\d+)(?:[a-c]|\([a-c]\))?(?:\s*(?:[–—,،&]|\band\b|\bto\b|و|-)\s*(?:\d+\.\d+(?:[a-c]|\([a-c]\))?))*)/gi;
@@ -1368,20 +545,36 @@
   }
   function sourcePath(path, base) { return base + path.replace(/^(?:\.\.\/){2}/, ''); }
   function artwork(fig, base = '../../') {
-    const [x,y,w,h] = fig.rect;
-    return `<svg class="rr-source-image" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${escape(`Figure ${fig.number}: ${fig.title}`)}">
-      <image href="${escape(sourcePath(fig.atlas.src,base))}" width="${fig.atlas.width}" height="${fig.atlas.height}" /></svg>`;
+    const [width, height] = fig.size;
+    return `<img class="rr-source-image" src="${escape(sourcePath(fig.image,base))}" width="${width}" height="${height}"
+      alt="${escape(`Figure ${fig.number}: ${fig.title}`)}" loading="lazy" decoding="async">`;
   }
+  // English words, a number with its unit and every `code` part keep their left-to-right order inside an Arabic line,
+  // and a short name never breaks over two lines.
+  const ENGLISH = /`([^`]+)`|\d[\d,.]* (?:bits?|bytes?|words?|lines?|sets?|ways?|chips?|KB|MB|GB|KiB|MiB|GiB|GHz|ns|ms|μs)\b|[A-Za-z][\w/&+-]*(?:\.\w+)*(?: [A-Za-z][\w/&+-]*(?:\.\w+)*)*/gi;
+  function rich(value) {
+    const text = String(value ?? '');
+    let html = '';
+    let at = 0;
+    for (const match of text.matchAll(ENGLISH)) {
+      const words = match[1] ?? match[0];
+      html += `${escape(text.slice(at, match.index))}<bdi dir="ltr"${words.length > 22 ? '' : ' class="rd-whole"'}>${escape(words)}</bdi>`;
+      at = match.index + match[0].length;
+    }
+    return (html + escape(text.slice(at))).replace(/\*\*(.+?)\*\*/g, '<mark>$1</mark>');
+  }
+  const paragraphs = value => value.split('\n').map(line => `<p>${rich(line)}</p>`).join('');
   function explanation(fig) {
     return `<div class="coa-figure-reading" lang="ar" dir="rtl">
-      <div class="arch-ar"><strong>اقرا الرسمة كده</strong><p>${escape(fig.readAr)}</p></div>
-      <div class="arch-ar"><strong>خد بالك من الفرق</strong><p>${escape(fig.pointAr)}</p></div>
+      <div class="arch-ar"><strong>اقرا الرسمة كده</strong>${paragraphs(fig.readAr)}</div>
+      <div class="arch-ar"><strong>خد بالك</strong>${paragraphs(fig.pointAr)}</div>
       <p class="coa-figure-english" lang="en" dir="ltr">${escape(fig.answerEn)}</p></div>`;
   }
   function card(number, base = '../../') {
     const fig = figures[number];
     if (!fig) return '';
-    return `<figure class="rr-source-figure coa-annotated" data-figure-number="${escape(number)}">
+    const [width, height] = fig.size;
+    return `<figure class="rr-source-figure coa-annotated${width > height * 1.2 ? ' is-wide' : ''}" data-figure-number="${escape(number)}">
       <figcaption dir="ltr" lang="en">Figure ${escape(number)} · ${escape(fig.title)}</figcaption>
       <button type="button" class="rr-figure-button" data-view-figure="${escape(number)}" aria-label="تكبير شكل ${escape(number)}">${artwork(fig,base)}</button>
       ${explanation(fig)}
@@ -1428,10 +621,10 @@
     return ids.map(id => {
       if (revealed) return card(id);
       const fig=figures[id];
-      return `<figure class="rr-source-figure coa-annotated" data-figure-number="${id}"><figcaption dir="ltr" lang="en">Figure ${id} · ${escape(fig.title)}</figcaption>
+      return `<figure class="rr-source-figure coa-annotated is-wide" data-figure-number="${id}"><figcaption dir="ltr" lang="en">Figure ${id} · ${escape(fig.title)}</figcaption>
         <button type="button" data-view-figure="${id}" class="rr-figure-button" aria-label="تكبير الرسم">${artwork(fig)}</button>
         <details><summary>تفسير الرسم بعد ما تحاول تجاوب</summary>${explanation(fig)}</details></figure>`;
     }).join('');
   }
-  window.COAVisuals = {figures, refs, card, many, artwork, explanation, enable, question};
+  window.COAVisuals = {figures, refs, card, many, artwork, explanation, enable, question, rich};
 })();

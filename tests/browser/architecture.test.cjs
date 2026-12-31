@@ -46,7 +46,8 @@ scenario('CS221 teaches the topics directly, with exam answers and an in-page re
   await page.locator('#arch-recap-link').click();
   await page.waitForFunction(() => location.hash === '#recap' && document.querySelector('#recap').getBoundingClientRect().top < window.innerHeight);
   assert.equal(await page.locator('#recap .arch-revision-item > dt').count(), 9);
-  assert.equal(await page.locator('#recap [data-deck], .arch-unit [data-deck]').count(), 0);
+  assert.equal(await page.locator('#recap [data-deck]').count(), 0);
+  assert.equal(await page.locator('.arch-unit [data-deck]').count(), 9);
   assert.equal(await page.locator('.arch-body > :last-child').getAttribute('id'), 'chapter-quiz');
   assert.equal(await page.locator('#chapter-quiz [data-deck]').count(), 9);
   assert.equal(await page.locator('#chapter-quiz [data-deck]:visible').count(), 1);

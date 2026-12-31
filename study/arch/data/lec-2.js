@@ -7,7 +7,7 @@ window.ARCH_SLIDE_LESSONS['2'] = {
   "title": "Chapter 3 · Computer Function and Interconnection",
   "subtitle": "Computer Function and Interconnection",
   "scope": "Chapter 3 · Sections 3.1–3.4 only",
-  "scopeNote": "المقرر هو 3.1 لحد آخر 3.4 بس: سلايدات الشرح لحد سلايد 28، وفي الكتاب لحد ما يبدأ عنوان 3.5 في صفحة 102. الـPoint-to-Point وQPI وPCIe مش ضمن الشرح.",
+  "scopeNote": "من 3.1 لحد آخر 3.4 بس، يعني السلايدات لحد سلايد 28. الـPoint-to-Point وQPI وPCIe مش معانا. الشيت عليه 11 سؤال، منهم مسألتين.",
   "pdfPath": "materials/arch/Arch_Ch03_Slides.pdf",
   "bookPath": "materials/arch/Arch_Ch03_Book.pdf",
   "bookOffset": 79,
@@ -18,50 +18,64 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "section": "3.1",
       "title": "Computer Components and Stored Programs",
       "enTitle": "Computer Components and Stored Programs",
-      "intro": "الـProgram عبارة عن Instructions، مش عن الـData اللي هيشتغل عليها. الـInstruction بتحدّد عملية؛ والـData هي القيم اللي العملية هتستخدمها أو هتغيّرها. الاتنين بيتخزّنوا في الـMemory على شكل Bits. الفرق مش في شكل الـBits لوحده؛ الفرق في **الـCPU طلبها ليه**.",
+      "intro": "عندك رقمين، مرة عايز تجمعهم ومرة عايز تطرحهم. أول حل إنك تبني دايرة مخصوصة لكل عملية، وكل ما تحتاج حاجة جديدة تغيّر التوصيلات. ده اسمه **Hardwired Program**.\nالحل التاني إنك تعمل جهاز عام بيعرف يجمع ويطرح، وتبعتله كود يقوله يعمل إيه. عايز عملية تانية؟ غيّر الكود، والجهاز زي ما هو. ده الـSoftware، وعليه اتبنى تصميم **von Neumann**.",
       "bridge": "",
       "subheading": "Fixed wiring or stored instructions?",
-      "idea": "في شكل 3.1، فوق، مسار الـData بيمرّ على دواير مترتّبة لشغل معيّن. لو عايز تغيّر تسلسل الشغل في الـHardwired Program، لازم تغيّر التوصيلات اللي محدّداه.\nتحت، فيه مسارين مختلفين: مسار للـData ومسار لأكواد الـInstructions. **الـOpcode بيعرّف نوع العملية**، زي LOAD أو ADD؛ وباقي الـInstruction ممكن يحدّد الـOperand أو مكانه. الـControl Unit بتفكّ الكود وبتطلّع الـControl Signals بتوقيت مناسب. الكود مش هو الإشارات نفسها: أمر واحد ممكن يحتاج أكتر من إشارة على كذا خطوة.\nكده تقدر تغيّر البرنامج بتغيير الـInstructions المتخزّنة بدل إعادة توصيل الدواير. الـCPU غالبًا بيجيبهم بالترتيب، لكن Branch يقدر يغيّر الـPC وبالتالي يغيّر مين يتنفّذ بعده.",
+      "idea": "جوّه الـCPU فيه جزء بيقرا الكود ويفهمه، وبعدها يطلّع Control Signals تشغّل الوحدة المطلوبة. يعني الكود طلب، والـCPU بيترجمه لإشارات. والأوامر والـData بيدخلوا من الـI/O ويتخزّنوا في الـMemory.",
       "termTitle": "The von Neumann model and the hardware alternative",
       "terms": [
         {
           "term": "Shared read-write memory",
-          "ar": "الـInstructions والـData بيتخزّنوا مع بعض في نفس الـMemory. لما الـCPU يعمل Fetch، بيفسّر المحتوى كـInstruction؛ ولما يطلب Operand، بيتعامل معاه كـData.\nكلمة مشتركة هنا بتوصف الـMain Memory في نموذج الكتاب، مش معناها إن كل جزء جوّه الكاش لازم يكون مشترك.",
-          "en": "Instructions and data share the same read-write memory.",
+          "ar": "الأوامر والـData متخزّنين في نفس الـMemory، ونقدر نقرا منها ونكتب فيها. وده اللي بيخلّي تغيير البرنامج سهل زي تغيير أي قيمة.",
+          "en": "Data and instructions are stored in a single read-write memory.",
           "keys": [
-            "same read-write memory"
+            "single read-write memory"
           ],
-          "titleAr": "ذاكرة واحدة للقراية والكتابة"
+          "titleAr": "Memory واحدة للاتنين"
         },
         {
           "term": "Addressable locations",
-          "ar": "الـAddress بيختار المكان، مش نوع المحتوى. مفيش Address مخصوص لازم يبقى رقم لمجرد إن اللي متخزّن فيه دلوقتي Data.\nنفس Location ممكن تحتفظ بـOpcode في برنامج وبقيمة في وقت تاني؛ الـAddress يحدّد المكان مش كيفية تفسير البتات.",
-          "en": "Memory is addressed by location, regardless of the type of its contents.",
+          "ar": "عشان توصل لأي حاجة بتستخدم عنوان المكان. والـMemory نفسها مش بيفرق معاها المكان ده فيه أمر ولا رقم.",
+          "en": "The contents of memory are addressable by location, without regard to the type of data contained there.",
           "keys": [
             "by location"
           ],
-          "titleAr": "كل مكان ليه عنوان"
+          "titleAr": "كل مكان بعنوانه"
         },
         {
           "term": "Sequential execution",
-          "ar": "العادي إن الـCPU يكمّل على الـInstruction اللي بعدها. لو فيه Branch أو Jump، الـProgram هو اللي بيغيّر الترتيب ده.\nالـPC بيتقدّم حسب وحدة العنونة وطول الـInstruction. لو حصل انتقال صريح، القيمة الجديدة للـPC هي اللي تحكم.",
-          "en": "Instructions execute in sequence unless the program explicitly changes that sequence.",
+          "ar": "الـCPU بينفّذ الأوامر بالترتيب، واحد بعد التاني. والترتيب مش بيتغيّر إلا لو فيه أمر زي Jump قال روح لمكان تاني.",
+          "en": "Execution occurs sequentially from one instruction to the next, unless explicitly modified.",
           "keys": [
             "unless"
           ],
-          "titleAr": "تنفيذ الأوامر بالترتيب"
+          "titleAr": "أمر ورا أمر"
         },
         {
           "term": "Hardwired program vs. software",
-          "ar": "في الـHardwired Program الوصلات بين الدواير نفسها هي اللي محدّدة تسلسل العمليات. في الـSoftware نفس الـHardware ينفّذ تسلسلات مختلفة لأنه بيقرأ أكواد مختلفة.\nHardwired Program بيصف تثبيت شغل البرنامج بالتوصيل. ماتخلطوش مع Hardwired Control Unit في 20.8 اللي تقدر تنفّذ برامج Software مختلفة.",
+          "ar": "الاتنين في الآخر بيعملوا حساب على Data. الفرق في اللي بيحدد ترتيب الحساب: أسلاك ولا كود.",
           "en": "A hardwired program fixes the operation sequence in the circuit interconnections. Software supplies a sequence of instructions to general-purpose hardware.",
           "keys": [
             "circuit interconnections"
           ],
-          "titleAr": "برنامج ثابت بالتوصيلات أو برنامج متخزّن"
+          "titleAr": "البرنامج في التوصيلات ولا في الكود",
+          "rows": [
+            [
+              "Hardwired program",
+              "البرنامج هو التوصيل",
+              "الدواير نفسها متوصّلة بترتيب معين عشان تعمل حساب واحد. عايز حساب تاني؟ لازم تعيد التوصيل.",
+              "The program is fixed in the way the hardware logic components are connected. A new program needs rewiring."
+            ],
+            [
+              "Software",
+              "البرنامج هو الكود",
+              "نفس الـHardware بيعمل حاجات مختلفة حسب الكود اللي داخله. بتغيّر الكود بس.",
+              "A sequence of instruction codes. General-purpose hardware interprets each code and generates the control signals."
+            ]
+          ]
         }
       ],
-      "takeaway": "لو السؤال قال **three concepts**، اكتب: تخزين مشترك، اختيار المكان بالـAddress بغض النظر عن نوع المحتوى، وتنفيذ بالترتيب إلا لو الـProgram غيّره. وجود Memory لوحده مش تعريف كفاية.",
+      "takeaway": "لو طلب three key concepts اكتب التلاتة. ولو جه اختيار وطلب المبدأ المميّز، دوّر على اللي فيه Memory واحدة للأوامر والـData.",
       "deeper": [
         {
           "label": "Lecture and book references",
@@ -85,7 +99,7 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "memory": [
         {
           "label": "von Neumann",
-          "how": "مكان واحد؛ Address يختار المكان؛ والـPC يمشي بالترتيب إلا لو الـProgram غيّره.",
+          "how": "مكان واحد، وعنوان، وترتيب. تلات كلمات بيفكّروك بالتلات أفكار.",
           "cues": [
             "Shared memory",
             "Location",
@@ -96,7 +110,7 @@ window.ARCH_SLIDE_LESSONS['2'] = {
         },
         {
           "label": "Hardwired program",
-          "how": "اربط Operation Sequence بالتوصيلات الثابتة.",
+          "how": "الترتيب محفور في الأسلاك، فالتغيير معناه توصيل جديد.",
           "cues": [
             "Sequence",
             "Logic",
@@ -106,50 +120,55 @@ window.ARCH_SLIDE_LESSONS['2'] = {
           "titleAr": "برنامج بتوصيلات ثابتة"
         }
       ],
-      "examTip": "زود طريقة الوصول بالـAddress وترتيب التنفيذ.",
-      "examFocus": "في سؤال الميد مطلوب تميّز الـStored Program من بين اختيارات. في شيت 3.1 المطلوب أوسع: تكتب التلات أفكار كلهم.",
+      "examTip": "التلاتة هم: Memory واحدة، وعنوان لكل مكان، وتنفيذ بالترتيب.",
+      "examFocus": "الميد جابها اختيار، والشيت عايز التلات أفكار مكتوبة. اقرا الأول: عايز فكرة ولا التلاتة؟",
       "walk": {
         "ref": "c3-mid-3",
         "cue": "defining principle",
-        "reason": "السؤال طلب مبدأ واحد، مش التلات نقط. اختار الجملة اللي بتجمع Instructions وData في نفس Read-write Memory.",
+        "reason": "طلب مبدأ واحد، فاختار الجملة اللي بتجمع الأوامر والـData في نفس الـRead-write Memory.",
         "contrast": "If asked for all three concepts?",
-        "tip": "زود طريقة الوصول بالـAddress وترتيب التنفيذ.",
+        "tip": "لو طلب التلاتة، زوّد العنوان والترتيب.",
         "contrastResult": "Shared memory; address by location; sequential execution unless changed."
       },
-      "titleAr": "مكوّنات الكمبيوتر وفكرة البرنامج المتخزّن",
-      "openingQuestion": "إزاي نفس الـHardware ينفّذ برنامج مختلف من غير ما نغيّر التوصيلات؟",
-      "subheadingAr": "ترتيب الشغل جوّه الوصلات ولا جوّه البرنامج؟",
+      "titleAr": "أجزاء الكمبيوتر والبرنامج المتخزّن",
+      "openingQuestion": "إزاي نفس الجهاز يشغّل برامج مختلفة؟",
+      "subheadingAr": "الكود بيتحوّل لشغل إزاي؟",
       "termTitleAr": "فكرة فون نيومان والفرق عن التوصيل الثابت",
-      "detailRun": {
-        "title": "From a code to a result",
-        "arTitle": "من كود العملية لحدّ النتيجة",
-        "sourceSlide": 4,
-        "steps": [
-          {
-            "heading": "Supply the program and data",
-            "arHeading": "ندخّل اللي الجهاز محتاجه",
-            "body": "الـInput Module بياخد اللي جاي من برّه ويحوّله لشكل الجهاز يقدر يتعامل معاه. الـMemory بتحتفظ بالـInstructions وبالـData؛ مش لازم كل Input يتنفّذ أو يتعرض لحظة دخوله.",
-            "en": "Input supplies program codes and data in a usable form; memory holds them until needed."
-          },
-          {
-            "heading": "Select the operation",
-            "arHeading": "نحدّد المطلوب يتعمل",
-            "body": "لما الـCPU يقرا Word على إنها Instruction، بيبص على كود العملية. لو نفس الـMemory اتقرت عشان تجيب Operand، المطلوب قيمتها مش تفسيرها كأمر.",
-            "en": "During instruction fetch, the word is interpreted as an instruction. During operand fetch, its value is used as data."
-          },
-          {
-            "heading": "Keep or send the result",
-            "arHeading": "نحتفظ بالنتيجة أو نطلّعها",
-            "body": "الناتج ممكن يفضل جوّه الـCPU لخطوة بعدها، أو يتكتب في الـMemory، أو يروح للـOutput. الـOutput Module بيوصّل النتيجة للعالم الخارجي بالشكل المناسب. مش كل عملية حساب لازم تطلّع Output على طول.",
-            "en": "A result may remain in the CPU, be stored in memory or be sent to an output device."
-          }
-        ],
-        "english": "In a hardwired program, connections determine the sequence. In a stored program, the processor interprets instruction codes to generate the required control signals.",
-        "figure": null
-      },
       "leadFigure": "3.1",
       "pastRefs": [
         "mid-2026-q3"
+      ],
+      "groups": [
+        {
+          "title": "The Three von Neumann Concepts",
+          "titleAr": "التلات أفكار",
+          "asks": [
+            "c3-dr-1"
+          ],
+          "hint": "تلات نقط، كل نقطة في سطر: التخزين، والعنوان، والترتيب.",
+          "terms": [
+            "Shared read-write memory",
+            "Addressable locations",
+            "Sequential execution"
+          ]
+        },
+        {
+          "title": "Programming in Hardware",
+          "titleAr": "البرنامج الثابت في التوصيلات",
+          "asks": [
+            "c3-dr-2"
+          ],
+          "hint": "سطرين: يعني إيه، وتغييره محتاج إيه.",
+          "terms": [
+            "Hardwired program vs. software"
+          ]
+        }
+      ],
+      "exam": [
+        {
+          "id": "mid-2026-q3",
+          "why": "stored together وsingle read-write memory هم علامة فون نيومان. الاختيار A ده الـHardwired، والاختيار C بيفصل الـMemory، وده عكس الفكرة."
+        }
       ]
     },
     {
@@ -157,68 +176,68 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "section": "3.1",
       "title": "CPU Registers and I/O Buffers",
       "enTitle": "CPU Registers and I/O Buffers",
-      "intro": "الـRegister مكان تخزين صغير وسريع جوّه الـCPU. مش كل الـRegisters بتحتفظ بنفس نوع المعلومة. فيه مكان بيقول نروح **فين**، ومكان ما يستقبلش حاجة غير لما الـWord نفسها ترجع. عشان تفهم أسامي الشكل 3.2، اسأل الأول: بنتعامل مع Memory ولا I/O؟ ومع Address ولا Contents؟",
-      "bridge": "بعد ما عرفنا إن الوصول حسب الـAddress، محتاجين نعرف مين بيشيل الـAddress ومين بيشيل المحتوى.",
+      "intro": "فيه ست Registers مطلوبين منك. متحفظهمش ست أسامي منفصلة، هم تلات أزواج، وكل زوج فيه واحد للعنوان وواحد للمحتوى.\nزوج للأوامر: الـ**PC** عنوان الأمر الجاي، والـ**IR** الأمر اللي شغّالين عليه. وزوج للـMemory: الـ**MAR** العنوان، والـ**MBR** المحتوى. وزوج للـI/O بنفس الفكرة.",
+      "bridge": "عرفنا إن كل مكان في الـMemory ليه عنوان. هنا هنشوف مين جوّه الـCPU بيمسك العنوان، ومين بيمسك المحتوى.",
       "subheading": "A memory access has two sides",
-      "idea": "في الـRead، الـCPU يحدّد مكان في الـMAR ويطلب القراية. عنوان المكان مش بيتحوّل للقيمة؛ الـMemory بتستخدمه عشان تختار الـWord وبترجّع محتواها للـMBR. في الـWrite، نفس الـMAR يحدّد المكان بس المرادي الـMBR فيه القيمة اللي رايحة تتكتب.\nمع جهاز I/O بنتعامل مع Port بدل مكان في الـMemory. نفس التقسيمة تنفع: الـI/O AR للاختيار، والـI/O BR للحاجة اللي اتنقلت. الـI/O Module كمان ممكن يبقى ليه Buffer عنده؛ ده مش هو بالضرورة الـI/O BR اللي الشكل راسمه جوّه الـCPU.",
+      "idea": "حرف الـA في MAR وI/O AR معناه Address، يعني عنوان. وحرف الـB في MBR وI/O BR معناه Buffer، يعني بيشيل Data. بعد كده شوف السؤال بيتكلم عن الـMemory ولا عن I/O، وهتوصل للإجابة على طول.",
       "termTitle": "Six registers, three pairs",
       "terms": [
         {
           "term": "PC — Program Counter",
-          "ar": "بيحتفظ بعنوان الـInstruction الجاية للـFetch. وقت الـFetch العنوان بيروح للـMemory، وبعدها الـPC يتقدّم للمكان اللي بعده حسب طول الـInstruction.\nأثناء الـExecute يفضل عنوان الجاي محفوظ حتى لو احتجنا عنوان تاني للـOperand.",
+          "ar": "فيه عنوان الأمر اللي هنجيبه بعد كده. أول ما الأمر يتجاب، الـPC بيزيد لوحده ويشاور على اللي بعده.",
           "en": "Holds the address of the next instruction to be fetched.",
           "keys": [
             "next instruction"
           ],
-          "titleAr": "عنوان الأمر اللي هيتجاب بعد كده"
+          "titleAr": "عنوان الأمر الجاي"
         },
         {
           "term": "IR — Instruction Register",
-          "ar": "بيمسك الـInstruction اللي اتجابت عشان الـCPU يفكّها وينفّذها. بيمسك المحتوى، مش عنوان الـInstruction الجاية.\nالـWord في الـMBR ممكن تتبدّل لما نجيب Operand، لكن وجود الأمر الحالي في IR يسمح للـCPU يفضل عارف هو بينفّذ إيه.",
-          "en": "Holds the instruction being decoded or executed.",
+          "ar": "فيه الأمر نفسه اللي الـCPU بيفهمه وينفّذه دلوقتي. يعني محتوى، مش عنوان.",
+          "en": "Holds the instruction currently being decoded or executed.",
           "keys": [
-            "instruction being decoded or executed"
+            "instruction currently being decoded or executed"
           ],
-          "titleAr": "الأمر اللي المعالج شغّال عليه"
+          "titleAr": "الأمر اللي شغّالين عليه"
         },
         {
           "term": "MAR — Memory Address Register",
-          "ar": "لو هنعمل Memory Read أو Memory Write، بنحط عنوان المكان هنا. مش بنحط فيه القيمة اللي طالعة من المكان.\nفي نفس الدورة يقدر الـMAR يشيل عنوان الأمر أولًا، ثم عنوان الـOperand؛ ده مش تغيير في وظيفة الـRegister.",
-          "en": "Specifies the address of the next memory read or write.",
+          "ar": "قبل أي قراية أو كتابة، الـCPU بيحط عنوان المكان هنا. ممكن يبقى عنوان أمر، وممكن يبقى عنوان Data.",
+          "en": "Specifies the address in memory for the next read or write.",
           "keys": [
             "address"
           ],
-          "titleAr": "عنوان المكان اللي هنقراه أو نكتب فيه"
+          "titleAr": "العنوان اللي هنروحله"
         },
         {
           "term": "MBR — Memory Buffer Register",
-          "ar": "في الـRead بيستقبل الـWord اللي راجعة من الـMemory. في الـWrite بيمسك الـWord اللي هتروح لها.\nاختبار بسيط: مين هيشيل 0003H الراجعة من 940H؟ اللي بيشيل المحتوى، مش اللي اختار العنوان.",
-          "en": "Holds data to be written to memory or receives data read from memory.",
+          "ar": "في القراية بيستقبل اللي رجع من الـMemory. وفي الكتابة بيشيل القيمة اللي رايحة تتكتب.",
+          "en": "Contains the data to be written into memory, or receives the data read from memory.",
           "keys": [
             "data"
           ],
-          "titleAr": "الكلمة اللي رايحة للذاكرة أو جاية منها"
+          "titleAr": "المحتوى اللي بيتنقل"
         },
         {
           "term": "I/O AR — I/O Address Register",
-          "ar": "ده للـI/O مش للـMemory. الـCPU بيحدّد عنوان الـDevice أو الـPort اللي هيتعامل معاه.\nتحديد الـPort خطوة اختيار الوجهة؛ الإشارة اللي بتقول Read أو Write هي اللي تحدد اتجاه النقل.",
-          "en": "Specifies the I/O device or port for the transfer.",
+          "ar": "نفس فكرة الـMAR، بس بدل مكان في الـMemory بيحدد الجهاز أو الـPort اللي هنتعامل معاه.",
+          "en": "Specifies a particular I/O device.",
           "keys": [
-            "device or port"
+            "I/O device"
           ],
-          "titleAr": "عنوان منفذ الإدخال أو الإخراج"
+          "titleAr": "رقم الجهاز"
         },
         {
           "term": "I/O BR — I/O Buffer Register",
-          "ar": "بيمسك الـData اللي رايحة للـDevice أو جاية منه مؤقتًا. ده المحتوى نفسه، مش الـPort Address.\nالـBuffer يساعد التبادل بين طرفين بسرعات مختلفة. لو السؤال عن رقم الجهاز مش هتختار Buffer.",
-          "en": "Temporarily holds data exchanged between the CPU and an I/O module.",
+          "ar": "نفس فكرة الـMBR، بس مع الأجهزة. بيشيل الـData اللي رايحة للجهاز أو جاية منه لحد ما الطرف التاني يبقى جاهز.",
+          "en": "Used for the exchange of data between an I/O module and the CPU.",
           "keys": [
-            "data exchanged"
+            "exchange of data"
           ],
-          "titleAr": "البيانات المتنقلة من الجهاز أو ليه"
+          "titleAr": "الـData بتاعة الجهاز"
         }
       ],
-      "takeaway": "رتّب الستة: PC وIR للجاي والحالي؛ MAR وMBR لعنوان ومحتوى الـMemory؛ وI/O AR وI/O BR للـPort والـData بتاعته. كلمة **next** لوحدها مش كفاية: next instruction غير next memory read or write.",
+      "takeaway": "كلمة next لوحدها مش كفاية. next instruction يعني PC، وnext memory read or write يعني MAR.",
       "deeper": [
         {
           "label": "Lecture and book references",
@@ -239,7 +258,7 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "memory": [
         {
           "label": "PC vs. IR",
-          "how": "اسأل: عايز أجيب منين ولا أنا ماسك إيه دلوقتي؟",
+          "how": "هجيب منين؟ PC. ماسك إيه دلوقتي؟ IR.",
           "cues": [
             "Next address",
             "Current instruction"
@@ -249,7 +268,7 @@ window.ARCH_SLIDE_LESSONS['2'] = {
         },
         {
           "label": "MAR vs. MBR",
-          "how": "A مع Address وB مع Buffer. عنوان الحاجة غير الحاجة نفسها.",
+          "how": "الـA يعني Address، والـB يعني Buffer.",
           "cues": [
             "Address",
             "Transferred word"
@@ -259,7 +278,7 @@ window.ARCH_SLIDE_LESSONS['2'] = {
         },
         {
           "label": "I/O AR vs. BR",
-          "how": "نفس فرق العنوان والمحتوى بس المرادي مع الـPort.",
+          "how": "نفس الفرق بالظبط، بس مع الجهاز بدل الـMemory.",
           "cues": [
             "Port",
             "Payload"
@@ -268,42 +287,42 @@ window.ARCH_SLIDE_LESSONS['2'] = {
           "titleAr": "المنفذ والبيانات اللي اتنقلت"
         }
       ],
-      "examTip": "Contents غير Address. الـMBR بيمسك اللي راجع من الـMemory.",
-      "examFocus": "ابدأ بالكلمة اللي بعد Address. سؤال الـPC وسؤال الـMAR شبه بعض لو وقفت قراية عند كلمة Address.",
+      "examTip": "عنوان ولا محتوى؟ وبعدها: أمر ولا Memory ولا I/O؟",
+      "examFocus": "كمّل الجملة للآخر. address of the next instruction غير address of the next read or write.",
       "walk": {
         "ref": "c3-mid-4",
         "cue": "next instruction",
-        "reason": "الأهم هنا next instruction. لو كان مطلوب الـWord نفسها، PC ماكانتش هتنفع.",
+        "reason": "قال next instruction، فالإجابة PC. لو كان عايز الـWord نفسها كانت هتبقى حاجة تانية.",
         "contrast": "What holds the contents just read from memory?",
-        "tip": "Contents غير Address. الـMBR بيمسك اللي راجع من الـMemory.",
+        "tip": "هنا بقى بيسأل عن المحتوى اللي اتقرا، فالإجابة MBR.",
         "contrastResult": "Memory Buffer Register (MBR)."
       },
-      "titleAr": "أماكن التخزين السريعة جوّه المعالج ومخازن الإدخال والإخراج المؤقتة",
-      "openingQuestion": "إزاي الـCPU يحتفظ بمكان الأمر الجاي وفي نفس الوقت يشتغل بالأمر الحالي؟",
-      "subheadingAr": "كل تعامل مع الذاكرة فيه عنوان ومحتوى",
+      "titleAr": "الـRegisters وشغل كل واحد",
+      "openingQuestion": "مين بيشيل العنوان، ومين بيشيل الحاجة نفسها؟",
+      "subheadingAr": "إزاي تعرف الإجابة من حروف الاسم؟",
       "termTitleAr": "ست أماكن تخزين: افهمهم تلات أزواج",
       "detailRun": {
-        "title": "One instruction, two memory addresses",
-        "arTitle": "أمر واحد محتاج عنوانين مختلفين",
+        "title": "Example: one LOAD, two addresses",
+        "arTitle": "مثال بالأرقام",
         "sourceSlide": 7,
         "steps": [
           {
             "heading": "Fetch from 300H",
-            "arHeading": "نجيب الأمر منين؟",
-            "body": "في مثال شكل 3.5 الـPC بيبدأ عند 300H. لو فسّرنا الـFetch بالمسار العام بتاع شكل 3.2، العنوان 300H يروح للـMAR والـMemory ترجع `1940H` في الـMBR. المحتوى يروح للـIR والـPC يتقدّم لـ301H. شكل 3.5 نفسه بيعرض PC وIR وAC بس.",
-            "en": "In the lecture example, fetch M[300H] = 1940H into IR; the next sequential PC is 301H."
+            "arHeading": "نجيب الأمر",
+            "body": "الـPC فيه 300، فالعنوان ده يروح للـMAR. الـMemory ترجّع `1940` في الـMBR، وبعدها يتحط في الـIR. والـPC يبقى 301.",
+            "en": "MAR receives 300. MBR receives 1940, which goes to the IR. The PC becomes 301."
           },
           {
             "heading": "Read from 940H",
-            "arHeading": "نجيب القيمة منين؟",
-            "body": "نفكّ `1940H`: الكود 1 في جدول المحاضرة معناه LOAD، و940H عنوان الـOperand. الـMAR دلوقتي محتاج 940H، مش 301H. الـMBR يجيب `0003H`، وبعدها الـAC يمسكها. الـPC لسه محفوظ للـFetch الجاي.",
-            "en": "Decode 1940H as LOAD from 940H. Read M[940H] = 0003H into AC; PC still points to 301H."
+            "arHeading": "نجيب القيمة",
+            "body": "الأمر `1940` معناه: أول رقم 1 يعني LOAD، والباقي 940 هو العنوان. المرة دي الـMAR ياخد 940، والـMBR يرجع فيه `0003`، وتتحط في الـAC.",
+            "en": "MAR now receives 940. MBR receives 0003, which goes to the AC."
           },
           {
-            "heading": "Compare at the boundary",
-            "arHeading": "نبص بعد ما الخطوة تخلص",
-            "body": "بعد الـLOAD عندنا IR فيه الأمر `1940H`، وAC فيه القيمة `0003H`، وPC فيه عنوان الجاي `301H`. عشان كده **next instruction address** غير **contents of the addressed location** حتى لو الاتنين جُم في سؤال عن نفس الخطوة.",
-            "en": "At the end of LOAD: IR = 1940H, AC = 0003H, PC = 301H. A value is not its address."
+            "heading": "After the instruction",
+            "arHeading": "كل واحد شايل إيه دلوقتي؟",
+            "body": "الـIR لسه فيه الأمر `1940`. والـAC فيه القيمة `0003`. والـPC فيه 301، وهو عنوان الأمر الجاي.",
+            "en": "IR = 1940, AC = 0003, PC = 301."
           }
         ],
         "english": "PC supplies the next fetch address. MAR selects a location for a memory access. MBR carries the word; IR keeps the current instruction.",
@@ -312,6 +331,30 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "leadFigure": "3.2",
       "pastRefs": [
         "mid-2026-q4"
+      ],
+      "groups": [
+        {
+          "title": "Six Registers in Three Pairs",
+          "titleAr": "تلات أزواج",
+          "asks": [
+            "c3-dr-3"
+          ],
+          "hint": "ست نقط، وكل واحدة سطر. اكتبهم أزواج زي ما هم هنا عشان متنساش حد.",
+          "terms": [
+            "PC — Program Counter",
+            "IR — Instruction Register",
+            "MAR — Memory Address Register",
+            "MBR — Memory Buffer Register",
+            "I/O AR — I/O Address Register",
+            "I/O BR — I/O Buffer Register"
+          ]
+        }
+      ],
+      "exam": [
+        {
+          "id": "mid-2026-q4",
+          "why": "طلب address، فاستبعد الـIR والـMBR لأنهم بيشيلوا محتوى. وقال next instruction، يبقى PC."
+        }
       ]
     },
     {
@@ -319,50 +362,50 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "section": "3.2",
       "title": "Fetch and Execute",
       "enTitle": "Fetch and Execute",
-      "intro": "كل Instruction بتبدأ بسؤال واحد: الأمر الجاي فين؟ الـFetch بيرد على السؤال ده ويجيب الـInstruction. بعد ما توصل، الـCPU يقدر يسأل سؤال تاني: **الأمر ده طالب إيه؟** والإجابة هي اللي بتحدد شغل الـExecute. عشان كده الـFetch شبه ثابت، لكن الـExecute بتختلف من أمر للتاني.",
-      "bridge": "دلوقتي بدل ما نحفظ أسماء الـRegisters منفصلة، هنمشي على الـFetch ونشوف كل واحد بيستخدم إمتى.",
+      "intro": "الـCPU طول الوقت بيعمل حاجتين ورا بعض: يجيب أمر، وينفّذه. الأولى اسمها **Fetch** والتانية اسمها **Execute**. ولما يخلّص يرجع يجيب اللي بعده. ده كله اسمه Instruction Cycle.\nالـFetch شكله واحد دايمًا: عنوان الأمر في الـPC، نقراه من الـMemory ونحطه في الـIR، والـPC يزيد. لكن الـExecute بيختلف من أمر للتاني، لأن الأمر هو اللي بيقول نعمل إيه.",
+      "bridge": "عرفنا الـRegisters وشغل كل واحد. هنا هنشغّلهم مع بعض على دورة كاملة.",
       "subheading": "Follow the PC, then the opcode",
-      "idea": "في بداية الدورة، الـPC فيه عنوان الـInstruction الجاية. الـCPU يقراها من الـMemory، يحطها في الـIR، ويجهّز الـPC للعنوان اللي بعده. التقدّم بيبقى على قدّ طول الـInstruction بوحدة العنونة المستخدمة؛ في جهاز المثال كل Instruction واخدة Word واحدة، فبنتقدّم عنوان واحد.\nبعد الـFetch، الـOpcode يقول نعمل إيه وباقي الـInstruction يساعدنا نلاقي الـOperand. الـOperand ممكن يبقى قيمة هنقراها أو مكان هنكتب فيه. لو الأمر Branch، الـAddress ممكن يبقى هدف الـFetch الجاي بدل ما يبقى مكان Data.",
+      "idea": "في جهاز المثال بتاع الكتاب، الأمر 16 bits. أول 4 هم الـ**Opcode**، يعني العملية. والـ12 الباقيين هم العنوان. ولما نكتبه Hex بيبقى أربع أرقام: أول رقم هو العملية، والتلاتة اللي بعده هم العنوان. خد مثلًا `1940`: العملية 1، والعنوان 940.",
       "termTitle": "The cycle and its possible outcomes",
       "terms": [
         {
           "term": "Fetch",
-          "ar": "بنقرا الـInstruction من المكان اللي الـPC بيشاور عليه. كلمة fetch هنا معناها read، مش decode ومش write.\nالمحتوى اللي جاي من عنوان الأمر بننسخه للـIR؛ مش بنعتبره نتيجة العملية حتى لو شكله رقم Hex.",
-          "en": "Fetch the instruction addressed by the PC into the IR and advance the PC.",
+          "ar": "الـCPU يقرا الأمر من المكان اللي الـPC بيشاور عليه، ويحطه في الـIR. وبعدها الـPC يزيد عشان يشاور على الأمر اللي بعده.",
+          "en": "Read the next instruction from the address in the PC into the IR, then increment the PC.",
           "keys": [
             "into the IR"
           ],
-          "titleAr": "جلب الأمر من الذاكرة"
+          "titleAr": "نجيب الأمر"
         },
         {
           "term": "Execute",
-          "ar": "الـCPU يفك الـOpcode ويعمل العملية المطلوبة. ممكن ينقل بينه وبين الـMemory، أو بينه وبين الـI/O، أو يعمل حساب أو منطق، أو يغيّر ترتيب التنفيذ. Instruction واحدة ممكن تجمع أكتر من نوع.\nلو السؤال بيسأل عن Execute لازم تعرف الـOpcode الأول. قراءة Operand ممكن تكون جزء من تنفيذ LOAD أو ADD، مش Fetch لأمر جديد.",
-          "en": "Execution may involve processor–memory transfer, processor–I/O transfer, data processing, or control.",
+          "ar": "الـCPU يفهم الـOpcode ويعمل المطلوب. ممكن ينقل Data، أو يحسب، أو يغيّر ترتيب التنفيذ.",
+          "en": "Interpret the opcode and perform the required action.",
           "keys": [
-            "or control"
+            "Interpret the opcode"
           ],
-          "titleAr": "تنفيذ العملية المطلوبة"
+          "titleAr": "ننفّذه"
         },
         {
           "term": "Control transfer",
-          "ar": "في مثال الكتاب لو الـInstruction عند 149 بتطلب الانتقال لـ182، الـFetch الجاي هيكون من 182، مش من 150. الـBranch غيّر الـPC، ما غيّرش مكان تخزين الـInstruction القديمة.\nالقفزة مش محتاجة تغيّر الـWord المتخزّنة في عنوان 149؛ هي بتعدل Address اللي الجلب الجاي هيستخدمه.",
-          "en": "A branch changes the PC and therefore the next fetch address.",
+          "ar": "لو الأمر اللي عند 149 قال روح لـ182، الـPC بيبقى 182. فالأمر الجاي ييجي من هناك، مش من 150.",
+          "en": "A branch changes the PC, so the next instruction is fetched from a new address.",
           "keys": [
             "changes the PC"
           ],
-          "titleAr": "نقل التنفيذ لعنوان تاني"
+          "titleAr": "لما الأمر يقول روح لمكان تاني"
         },
         {
           "term": "Repeat or halt",
-          "ar": "بعد الـExecute بنرجع نعمل Fetch تاني، إلا لو فيه HALT أو سبب يوقف التشغيل. ولو فيه Interrupt مسموح، الـCPU يتعامل معاه عند الحد بين الـInstructions.\nتكرار الدورة معناه الانتقال لأمر جديد حسب الـPC. الـHALT يمنع الرجوع العادي للـFetch.",
-          "en": "Repeat fetch and execute until the processor halts or execution is otherwise stopped.",
+          "ar": "بعد كل أمر بنرجع للـFetch. والدورة بتقف بس لو الجهاز اتقفل، أو حصل عطل كبير، أو جه أمر HALT.",
+          "en": "The cycle repeats until the machine is turned off, an unrecoverable error occurs, or a halt instruction is executed.",
           "keys": [
-            "Repeat fetch and execute"
+            "halt instruction"
           ],
-          "titleAr": "نكمل الدورة أو نوقّف التنفيذ"
+          "titleAr": "نكمّل ولا نقف"
         }
       ],
-      "takeaway": "لو المطلوب **basic instruction cycle**، اكتب: Fetch، وبعدها Decode and execute، ثم كرّر إلا لو حصل Halt. لو المطلوب Data Flow، سمّي كمان مصدر العنوان، ومحتوى الـMemory راح فين، وإيه اللي اتحدّث.",
+      "takeaway": "الـFetch واحد لكل الأوامر. الـExecute هو اللي بيختلف حسب الـOpcode.",
       "deeper": [
         {
           "label": "Lecture and book references",
@@ -384,7 +427,7 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "memory": [
         {
           "label": "Basic cycle",
-          "how": "اقرأ الجاية، نفّذها، وارجع هات اللي بعدها.",
+          "how": "هات، ونفّذ، وارجع هات اللي بعده.",
           "cues": [
             "Fetch",
             "Execute",
@@ -395,7 +438,7 @@ window.ARCH_SLIDE_LESSONS['2'] = {
         },
         {
           "label": "Action classes",
-          "how": "اربط المكانين Memory وI/O بنوعين من النقل، وبعدهم Processing وControl.",
+          "how": "نقل مع الـMemory، ونقل مع I/O، وحساب، وتغيير ترتيب.",
           "cues": [
             "Memory",
             "I/O",
@@ -406,132 +449,154 @@ window.ARCH_SLIDE_LESSONS['2'] = {
           "titleAr": "أنواع شغل المعالج"
         }
       ],
-      "examTip": "سمّي مصدر العنوان، ومرحلة القراية، ووجهة الـInstruction.",
-      "examFocus": "الدكتور ممكن يطلب وصف الدورة، أو يطلب تتبّع الـData Flow جوّاها. طول إجابتك يتحدد بالفعل اللي في أول السؤال.",
+      "examTip": "basic cycle يعني خطوتين بس. متكتبش السبع خطوات هنا.",
+      "examFocus": "لو قال Briefly describe اكتب الخطوتين. ولو قال data flow اكتب حركة الـRegisters كمان، ودي في Chapter 14.",
       "walk": {
         "ref": "c3-dr-4",
         "cue": "basic instruction cycle",
-        "reason": "اكتب فعل في كل خطوة: Fetch ينقل الـInstruction؛ Execute ينفّذ المطلوب. ما تكتبش أسماء الـRegisters بدل الخطوتين.",
+        "reason": "اكتب فعل لكل خطوة: Fetch بيجيب الأمر، وExecute بينفّذه.",
         "contrast": "What if the question asks for fetch data flow?",
-        "tip": "سمّي مصدر العنوان، ومرحلة القراية، ووجهة الـInstruction.",
+        "tip": "الـdata flow معناها مين راح فين: PC للـMAR، والـMemory للـMBR، وبعدها للـIR.",
         "contrastResult": "PC → MAR; memory → MBR → IR; advance the PC."
       },
-      "titleAr": "جلب الأمر وتنفيذه",
-      "openingQuestion": "ليه القراية اللي بتجيب الأمر مش هي نفس القراية اللي بتجيب البيانات؟",
-      "subheadingAr": "تابع عنوان الجاي، وبعدها بص على كود العملية",
+      "titleAr": "نجيب الأمر وننفّذه",
+      "openingQuestion": "الـCPU بيعمل إيه من أول ما يشتغل لحد ما يقف؟",
+      "subheadingAr": "الأمر نفسه شكله إيه؟",
       "termTitleAr": "مرحلتين، بس النتيجة مش دايمًا حساب",
       "detailRun": {
-        "title": "Four kinds of processor action",
-        "arTitle": "أربع حاجات ممكن تحصل وقت التنفيذ",
+        "title": "Four kinds of action during execute",
+        "arTitle": "الـExecute ممكن يعمل إيه؟",
         "sourceSlide": 10,
         "steps": [
           {
             "heading": "Processor–memory",
-            "arHeading": "نقل بين المعالج والذاكرة",
-            "body": "في LOAD وSTORE فيه Data بتعدّي بين الـCPU والـMemory. الـLOAD بيغيّر الوجهة جوّه الـCPU، والـSTORE بيغيّر مكان في الـMemory. الاتنين بدؤوا بـFetch عادي، لكن اتجاه النقل في الـExecute عكس بعض.",
-            "en": "LOAD brings a value into the processor; STORE writes a value to memory."
+            "arHeading": "نقل مع الـMemory",
+            "body": "زي LOAD اللي بيجيب قيمة من الـMemory، وSTORE اللي بيكتب قيمة فيها.",
+            "en": "Data is transferred from processor to memory or from memory to processor."
           },
           {
             "heading": "Processor–I/O",
-            "arHeading": "نقل بين المعالج ووحدة الإدخال والإخراج",
-            "body": "لو الـInstruction بتقرا من Port أو بتكتب فيه، المصدر أو الوجهة هنا I/O Module. ده نقل Data مش حساب عليها.",
-            "en": "An I/O read or write transfers data between a port and the processor."
+            "arHeading": "نقل مع جهاز",
+            "body": "زي إن الـCPU يقرا حرف من الكيبورد أو يبعت حرف للشاشة.",
+            "en": "Data is transferred between the processor and an I/O module."
           },
           {
             "heading": "Data processing",
-            "arHeading": "شغل على القيمة نفسها",
-            "body": "في ADD بننتج قيمة جديدة. لو الـOperand جاي من الـMemory يبقى نفس الـInstruction جمعت نقل ومعالجة؛ الأربع فئات **مش أربع مراحل إجبارية**.",
-            "en": "ADD computes a new value and may first need to read an operand from memory."
+            "arHeading": "حساب",
+            "body": "زي ADD وAND. والأمر الواحد ممكن يجمع نوعين: ADD بيجيب قيمة من الـMemory وبعدها يجمعها.",
+            "en": "The processor performs an arithmetic or logic operation on data."
           },
           {
             "heading": "Control",
-            "arHeading": "تغيير ترتيب التنفيذ",
-            "body": "في مثال الكتاب الـInstruction عند 149 ممكن تطلب الانتقال لـ182. ساعتها الـPC يتغيّر لـ182، والـFetch الجاي مش هيكون من 150. الـBranch غيّر المسار، مش برنامج الـMemory نفسه.",
-            "en": "A branch at 149 to 182 selects 182, not 150, as the next fetch address."
+            "arHeading": "تغيير الترتيب",
+            "body": "زي Jump. بيغيّر الـPC عشان الأمر الجاي ييجي من مكان تاني.",
+            "en": "An instruction may specify that the sequence of execution be altered."
           }
         ],
         "english": "Fetch obtains the instruction; execution performs the operation it specifies. An instruction can involve more than one category of action.",
         "figure": null
       },
       "leadFigure": "3.3",
-      "pastRefs": []
+      "pastRefs": [],
+      "groups": [
+        {
+          "title": "The Basic Instruction Cycle",
+          "titleAr": "خطوتين بيتكرروا",
+          "asks": [
+            "c3-dr-4"
+          ],
+          "hint": "Fetch وExecute، وبعدهم جملة إن الدورة بتتكرر لحد ما البرنامج يقف.",
+          "terms": [
+            "Fetch",
+            "Execute"
+          ]
+        },
+        {
+          "title": "What Happens Next",
+          "titleAr": "بعد ما الأمر يخلص",
+          "terms": [
+            "Control transfer",
+            "Repeat or halt"
+          ]
+        }
+      ]
     },
     {
       "id": "states",
       "section": "3.2",
       "title": "Instruction Cycle States",
       "enTitle": "Instruction Cycle States",
-      "intro": "شكل 3.3 بيلخّص الدورة في Fetch وExecute. شكل 3.6 بيفتح نفس الدورة من جوّه. افصل بين تلات حاجات: **المكان فين؟ القيمة إيه؟ هنعمل فيها إيه؟** لما تفرّق بينهم، اتجاه السهم وسبب تكراره يبقوا مفهومين.",
-      "bridge": "إحنا دلوقتي بنفصّل نفس الـFetch والـExecute اللي خدناهم، مش بندرس دورة تانية.",
+      "intro": "بدل خطوتين بقوا سبعة، وكل خطوة ليها اسم في الرسمة. وعشان تحفظهم قسّمهم جزئين.\n**تلاتة للأمر**: نحسب عنوانه، ونجيبه، ونفهمه. و**أربعة للقيم**: نحسب عنوان القيمة، ونجيبها، ونعمل العملية، ونكتب الناتج.",
+      "bridge": "دي مش دورة جديدة. دي نفس الـFetch والـExecute، بس مفتوحين من جوّه.",
       "subheading": "Separate the instruction path from the operand path",
-      "idea": "أول جزء بيتعامل مع الـInstruction: نحدّد عنوانها، نجيبها، ونفكّ العملية. الجزء اللي بعده يتعامل مع الـOperands: نحدّد عناوينهم لو محتاجين، نجيب القيم، ننفّذ، ونوصل النتيجة لمكانها.\nفي الشكل فيه سبع حالات مختلفة بالاسم. هتشوف OAC قبل القراية وكمان ناحية الكتابة: الاسم واحد عشان الشغل واحد، وهو حساب عنوان، لكن العنوان المرادي لوجهة النتيجة. ولو الحاجة موجودة جوّه الـCPU، مش لازم يحصل Memory Access خارجي ليها.",
+      "idea": "لو الأمر محتاج قيمتين، بنعيد خطوة جلب القيمة مرتين. ولو عنده أكتر من ناتج، بنعيد خطوة الكتابة. وحساب العنوان مرسوم مرتين: مرة لمكان القيمة اللي هنقراها، ومرة لمكان الناتج اللي هنكتبه.",
       "termTitle": "Read the seven state names",
       "terms": [
         {
           "term": "Instruction address calculation (IAC)",
-          "ar": "بنحدّد عنوان الـInstruction اللي هتتجاب. لو الـInstruction طولها 16 bits، خطوة الـPC ممكن تكون Word واحدة في Word-addressed memory أو 2 Bytes في Byte-addressed memory.\nدي خطوة حساب/تحديد المكان قبل النقل، فلا تخلط بينها وبين ظهور محتوى الكلمة في IR.",
-          "en": "Determine the address of the next instruction.",
+          "ar": "غالبًا بنزوّد رقم ثابت على عنوان الأمر اللي فات. لو الأمر Word واحدة بنزوّد 1. ولو العنونة بالـByte والأمر 16 bits بنزوّد 2.",
+          "en": "Determine the address of the next instruction to be executed.",
           "keys": [
             "address"
           ],
-          "titleAr": "تحديد عنوان الأمر الجاي"
+          "titleAr": "نحسب عنوان الأمر الجاي"
         },
         {
           "term": "Instruction fetch (IF)",
-          "ar": "بنقرا الـInstruction اللي عنوانها اتحدّد ونجيبها للـCPU.\nالـIF يتعامل مع الـInstruction كلها. لو بعده هنقرا A وB في مثال ADD، الاتنين Operand Fetch مش IF.",
-          "en": "Read the instruction from memory into the processor.",
+          "ar": "نقرا الأمر من مكانه في الـMemory وندخّله الـCPU. لسه مفهمناش هو عايز إيه.",
+          "en": "Read the instruction from its memory location into the processor.",
           "keys": [
             "instruction"
           ],
-          "titleAr": "جلب الأمر من الذاكرة"
+          "titleAr": "نجيب الأمر"
         },
         {
           "term": "Instruction operation decoding (IOD)",
-          "ar": "نفك الـOpcode عشان نعرف العملية محتاجة إيه: كام Operand؟ وهنحتاج نروح للـMemory أو الـI/O؟\nفكّ الكود يحدد نحتاج مراحل الـOperands ولا ممكن نكمل داخليًا من غير زيارة Memory إضافية.",
-          "en": "Decode the instruction to identify the operation and its operands.",
+          "ar": "نبص على الـOpcode عشان نعرف حاجتين: العملية إيه، ومحتاجة أنهي قيم.",
+          "en": "Analyze the instruction to determine the operation to be performed and the operands to be used.",
           "keys": [
-            "Decode"
+            "operation to be performed"
           ],
-          "titleAr": "فكّ كود العملية"
+          "titleAr": "نفهم الأمر"
         },
         {
           "term": "Operand address calculation (OAC)",
-          "ar": "بنحسب مكان الـOperand أو مكان النتيجة. دي خطوة تحديد عنوان، مش قراءة القيمة.\nعنوان الـDestination ممكن ما يبقاش نفس عنوان الـSource. الشكل عشان كده بيعيد مرحلة حساب العنوان قبل Store.",
-          "en": "Determine the address of an input operand or output destination.",
+          "ar": "لو القيمة في الـMemory أو في جهاز I/O، بنعرف مكانها الأول. هنا بنطلّع عنوان بس، ولسه مجبناش القيمة.",
+          "en": "If the operation refers to an operand in memory or I/O, determine the address of the operand.",
           "keys": [
             "address"
           ],
-          "titleAr": "حساب عنوان القيمة أو وجهة الناتج"
+          "titleAr": "نحسب عنوان القيمة"
         },
         {
           "term": "Operand fetch (OF)",
-          "ar": "بعد العنوان، نجيب قيمة الـOperand من الـMemory أو الـI/O. لو القيمة جوّه الـCPU أصلًا مش لازم يحصل نقل خارجي.\nلو فيه أكتر من قيمة، الأولى لازم تفضل محفوظة وإحنا بنجيب التانية؛ وده يفسّر السهم الراجع لنفس مرحلة الـOperands.",
-          "en": "Fetch the operand from memory or I/O when required.",
+          "ar": "نروح للعنوان اللي حسبناه ونقرا القيمة اللي فيه. لو فيه أكتر من قيمة بنكرر الخطوة.",
+          "en": "Fetch the operand from memory or read it in from I/O.",
           "keys": [
             "operand"
           ],
-          "titleAr": "جلب القيمة المطلوبة"
+          "titleAr": "نجيب القيمة"
         },
         {
           "term": "Data operation (DO)",
-          "ar": "هنا الشغل على القيم نفسها، سواء Arithmetic أو Logical أو عملية تانية محدداها الـInstruction.\nدي اللحظة اللي يحصل فيها التغيير الحسابي مش مجرد وصول البيانات للمكان الصحيح.",
-          "en": "Perform the specified operation on the operands.",
+          "ar": "هنا الشغل نفسه بيحصل: جمع، أو طرح، أو أي عملية الأمر طالبها.",
+          "en": "Perform the operation indicated in the instruction.",
           "keys": [
             "Perform"
           ],
-          "titleAr": "تنفيذ العملية على القيم"
+          "titleAr": "نعمل العملية"
         },
         {
           "term": "Operand store (OS)",
-          "ar": "لو النتيجة لازم تخرج من الـCPU، بنكتبها في المكان المطلوب في الـMemory أو الـI/O. لو فيه نتايج كتير ممكن نكرّر التخزين.\nالنتيجة لو اتحسبت جوّه الـCPU مش لازم تكون اتكتبت في نفس اللحظة في الـMemory؛ الـStore هو الخطوة المنفصلة اللي بتعمل كده.",
-          "en": "Write the result to its destination in memory or I/O.",
+          "ar": "الناتج بيتكتب في الـMemory أو يطلع لجهاز I/O. ولو هيفضل جوّه Register مش بنحتاج الخطوة دي.",
+          "en": "Write the result into memory or out to I/O.",
           "keys": [
             "result"
           ],
-          "titleAr": "تخزين الناتج في وجهته"
+          "titleAr": "نكتب الناتج"
         }
       ],
-      "takeaway": "ما تخلطش **Operand address calculation** مع **Operand fetch**: الأولى بتطلع عنوان، والتانية بترجع قيمة. ومش كل سهم في الشكل لازم يتاخد في كل Instruction.",
+      "takeaway": "أسهل غلطة هنا الخلط بين OAC وOF. الأولى بتطلّع عنوان، والتانية بتجيب القيمة نفسها.",
       "deeper": [
         {
           "label": "Lecture and book references",
@@ -551,7 +616,7 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "memory": [
         {
           "label": "Instruction side",
-          "how": "أول تلاتة: عنوان الـInstruction، جلبها، وفكّها.",
+          "how": "تلاتة للأمر: عنوانه، وجلبه، وفهمه.",
           "cues": [
             "IAC",
             "IF",
@@ -562,7 +627,7 @@ window.ARCH_SLIDE_LESSONS['2'] = {
         },
         {
           "label": "Operand side",
-          "how": "عنوان ثم قيمة ثم شغل ثم حفظ، حسب اللي الـInstruction محتاجاه.",
+          "how": "أربعة للقيم: عنوانها، وجلبها، والعملية، وكتابة الناتج.",
           "cues": [
             "OAC",
             "OF",
@@ -573,48 +638,48 @@ window.ARCH_SLIDE_LESSONS['2'] = {
           "titleAr": "خطوات التعامل مع القيم"
         }
       ],
-      "examTip": "ساعتها اتجاه النقل للخارج، مش حساب عنوان ولا جلب.",
-      "examFocus": "خد بالك من الفعل: calculate غير fetch وغير store. مش كل سؤال فيه Operand يبقى بيسأل عن نفس الحالة.",
+      "examTip": "الترتيب: عنوان الأمر، جلبه، فهمه، عنوان القيمة، جلبها، العملية، كتابة الناتج.",
+      "examFocus": "ركّز في الفعل اللي في السؤال: calculate يعني عنوان، وfetch يعني قراية، وstore يعني كتابة.",
       "walk": {
         "ref": "c3-pr-4",
         "cue": "without yet reading",
-        "reason": "لو بيحسب العنوان بس، نقف عند OAC. لما يجيب القيمة من المكان تبقى OF.",
+        "reason": "الكلام عن حساب عنوان القيمة، مش قرايتها، فالإجابة OAC.",
         "contrast": "Which state writes the result back?",
-        "tip": "ساعتها اتجاه النقل للخارج، مش حساب عنوان ولا جلب.",
+        "tip": "كتابة الناتج هي آخر خطوة، واسمها Operand Store.",
         "contrastResult": "Operand store (OS)."
       },
-      "titleAr": "الخطوات التفصيلية لدورة تنفيذ الأمر",
-      "openingQuestion": "لو عندنا Instruction واحدة، ليه ممكن نروح للـMemory كذا مرة قبل الـFetch الجاي؟",
-      "subheadingAr": "افصل جلب الأمر عن جلب القيم اللي هيستخدمها",
+      "titleAr": "السبع خطوات بالتفصيل",
+      "openingQuestion": "لو فصّلنا الـFetch والـExecute، هنلاقي كام خطوة؟",
+      "subheadingAr": "ليه فيه أسهم راجعة في الرسمة؟",
       "termTitleAr": "كل اسم من السبعة بيوصف شغل مختلف",
       "detailRun": {
-        "title": "PDP-11 · ADD B,A",
-        "arTitle": "مثال الكتاب: نجمع قيمتين ونرجّع الناتج في المكان الصح",
+        "title": "Example: ADD B,A on the PDP-11",
+        "arTitle": "نجمع A وB ونكتب الناتج في A",
         "sourceSlide": 13,
         "steps": [
           {
             "heading": "Fetch and decode once",
-            "arHeading": "نجيب الأمر ونفكّه مرة واحدة",
-            "body": "هنا `ADD B,A` معناها نجمع محتوى A ومحتوى B ونكتب الناتج في A. الـCPU يجيب الـInstruction من عنوانها؛ لسه ماجبش قيمة A ولا قيمة B.",
-            "en": "Fetch and decode the single ADD instruction. A is the destination in the book’s ADD B,A example."
+            "arHeading": "الأمر بيتجاب مرة واحدة",
+            "body": "نجيب الأمر من الـMemory ونفهمه. لسه مقريناش A ولا B.",
+            "en": "Fetch the ADD instruction and decode it."
           },
           {
             "heading": "Read both operands",
-            "arHeading": "نقرا القيمتين من غير ما نضيّع الأولى",
-            "body": "يقرا محتوى A ويحفظه مؤقتًا، وبعدين يقرا محتوى B. دي مرتين Operand Fetch، مش اتنين Instruction Fetch. لو محتاج يحسب عنوان كل Operand، هيعمل OAC قبل القراية.",
-            "en": "Fetch the values of A and B, retaining the first while obtaining the second."
+            "arHeading": "نقرا القيمتين",
+            "body": "نقرا A وبعدها نقرا B. يعني خطوة Operand Fetch اتكررت مرتين.",
+            "en": "Read the contents of A, then the contents of B, into the processor."
           },
           {
             "heading": "Operate, then store",
-            "arHeading": "الحساب حاجة والكتابة حاجة تانية",
-            "body": "يجمع القيمتين جوّه الـCPU، وبعدها يكتب النتيجة في A، مش في B. في الخطوات اللي الكتاب عارضها فيه جلب واحد للأمر، وقرايتين للقيم، وكتابة واحدة للنتيجة؛ كل ده **دورة Instruction واحدة**.",
-            "en": "Add the operands internally; write the sum to A. The fetch, two operand reads and result write belong to a single instruction cycle."
+            "arHeading": "نجمع ونكتب",
+            "body": "نجمع الاتنين جوّه الـCPU، وبعدها نكتب الناتج في مكان A.",
+            "en": "Add the two values and write the result to memory location A."
           },
           {
-            "heading": "Follow only the needed loops",
-            "arHeading": "نفهم الأسهم الراجعة",
-            "body": "سهم Multiple operands معناه لسه في قيمة محتاجين نجيبها. Multiple results معناه لسه في نتيجة محتاجة تتكتب. ولو العملية على String أو Vector، نقدر نكرّر شغل الـOperands لعناصر أكتر من غير ما نبدأ برنامج جديد.",
-            "en": "Additional operands, results or vector elements can repeat parts of the operand path."
+            "heading": "Count the memory accesses",
+            "arHeading": "روحنا للـMemory كام مرة؟",
+            "body": "أربعة: مرة للأمر، ومرتين للقيم، ومرة للكتابة. وكل ده أمر واحد.",
+            "en": "One instruction cycle here needs four memory accesses."
           }
         ],
         "english": "One instruction cycle may require several operand accesses. Address calculation, reading an operand, operating on it, and storing the result are distinct states.",
@@ -623,6 +688,28 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "leadFigure": "3.6",
       "pastRefs": [
         "final-dec-2025-q2-b"
+      ],
+      "groups": [
+        {
+          "title": "The Seven States",
+          "titleAr": "السبع خطوات بالترتيب",
+          "asks": [
+            "c3-dr-5"
+          ],
+          "also": [
+            "final-dec-2025-q2-b"
+          ],
+          "hint": "سبع سطور، وكل سطر اسم الخطوة وفعل واحد. وفي الفاينل طلب رسمهم، فاحفظ الترتيب والأسهم الراجعة كمان.",
+          "terms": [
+            "Instruction address calculation (IAC)",
+            "Instruction fetch (IF)",
+            "Instruction operation decoding (IOD)",
+            "Operand address calculation (OAC)",
+            "Operand fetch (OF)",
+            "Data operation (DO)",
+            "Operand store (OS)"
+          ]
+        }
       ]
     },
     {
@@ -630,59 +717,60 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "section": "3.2",
       "title": "Interrupts and the Interrupt Cycle",
       "enTitle": "Interrupts and the Interrupt Cycle",
-      "intro": "طلب الـI/O ووقت تنفيذه مش نفس الحاجة. الـCPU ممكن يبعث أمر للطابعة بسرعة، لكن الطباعة نفسها تاخد وقت. الـInterrupt بيدي الجهاز طريقة يقول للـCPU إن فيه حدث محتاج خدمة، بدل ما الـCPU يفضل مستنّي طول المدة. مش الهدف إن الطابعة تشتغل أسرع؛ الهدف إننا **نستفيد بوقت الـCPU**.",
-      "bridge": "في آخر الـExecute كنا هنروح للـFetch الجاي. هنا بنضيف سؤال قبل الـFetch: فيه Interrupt مسموح ومستنّي؟",
+      "intro": "الطابعة أبطأ من الـCPU بكتير جدًا. لو الـCPU بعتلها سطر ووقف يستناها، هيضيّع وقت كان ممكن ينفّذ فيه آلاف الأوامر.\nالحل هو الـ**Interrupt**. الـCPU يبعت الطلب ويكمّل شغله، ولما الجهاز يخلّص يبعتله إشارة. ساعتها الـCPU يسيب اللي في إيده، ويشغّل برنامج صغير يخدم الجهاز، وبعدها يرجع يكمّل من نفس المكان.",
+      "bridge": "في آخر الدورة كنا بنرجع للـFetch على طول. هنا هنضيف سؤال قبلها: فيه حد بينادي على الـCPU؟",
       "subheading": "What changes at an instruction boundary?",
-      "idea": "في نموذج الـI/O في شكل 3.9، بعد ما الـCPU يخلّص الـInstruction الحالية، بيشوف: فيه Interrupt مستنّي؟ ومسموح أخدمه دلوقتي؟ لو لأ، يجيب الـInstruction الجاية عادي. لو آه، اللي هيتغيّر هو الـPC اللي كان هيحدد الجلب الجاي.\nقبل ما يغيّر الـPC، لازم يحتفظ بعنوان الرجوع وبالـState اللي هيحتاجها لما يرجع. بعدها يبدأ Fetch من عنوان الـHandler. الـISR اختصار Interrupt Service Routine: دي شوية Instructions عادية، بس وظيفتها تخدم الحدث. بعد الخدمة نرجّع الـState ونكمّل. إشارة الـInterrupt نفسها **مش** الـISR، ومش الـData اللي الجهاز كان بينقلها.",
+      "idea": "بعد كل أمر الـCPU بيبص: فيه Interrupt مستنّي؟ لو مفيش بيكمّل عادي. لو فيه، بيحفظ عنوان الرجوع اللي في الـPC، ويحط مكانه عنوان الـ**Interrupt Handler**، وهو برنامج الخدمة. ولما الخدمة تخلص يرجّع اللي اتحفظ ويكمّل.",
       "termTitle": "Identify the cause, not just the name",
       "terms": [
         {
           "term": "Program interrupt",
-          "ar": "سببه حاجة حصلت وقت تنفيذ الـInstruction، زي Arithmetic Overflow أو Division by Zero أو Illegal Instruction. مش أي حدث جاي من Hardware يبقى Hardware Failure.\nالسبب هنا نوع الحدث، مش اسم القطعة اللي اكتشفته. تقسيم المقرر يفرّق بين غلط الحساب وعطل الجهاز.",
-          "en": "Generated by a condition resulting from instruction execution, such as division by zero.",
+          "ar": "حصلت مشكلة وهو بينفّذ أمر، زي قسمة على صفر، أو Arithmetic Overflow، أو أمر الـCPU مش عارفه.",
+          "en": "Generated by a condition that occurs as a result of an instruction execution, such as arithmetic overflow or division by zero.",
           "keys": [
             "instruction execution"
           ],
-          "titleAr": "مقاطعة سببها تنفيذ أمر"
+          "titleAr": "غلطة وقت تنفيذ أمر"
         },
         {
           "term": "Timer interrupt",
-          "ar": "الـTimer بينبّه الـOS في أوقات يحدّدها، عشان يقدر يعمل مهام دورية. مش سببه نتيجة عملية حساب غلط.\nالـOS يستفيد من الأحداث الدورية عشان مهام لازم ترجع في أوقات محددة، حتى لو البرنامج الحالي مابيطلبهاش.",
-          "en": "Generated by a timer so the operating system can perform regular tasks.",
+          "ar": "Timer جوّه الـCPU بيرن كل فترة، عشان نظام التشغيل يعمل شغله الدوري، زي إنه يدّي الدور لبرنامج تاني.",
+          "en": "Generated by a timer within the processor. It lets the operating system perform certain functions on a regular basis.",
           "keys": [
             "timer"
           ],
-          "titleAr": "مقاطعة من المؤقّت"
+          "titleAr": "ساعة بترن"
         },
         {
           "term": "I/O interrupt",
-          "ar": "الـI/O Module بينبّه إن عملية خلصت، أو إنه جاهز، أو حصلت مشكلة في الـI/O.\nبعد التنبيه، الـHandler يراجع الحالة ويعمل المطلوب؛ نفس الإشارة مش لازم تشيل كل البيانات.",
-          "en": "Generated by an I/O module to signal readiness, completion, or an I/O error.",
+          "ar": "الـI/O Controller بيقول إنه خلّص العملية، أو محتاج خدمة، أو حصل عنده Error.",
+          "en": "Generated by an I/O controller to signal normal completion, request service, or report an error.",
           "keys": [
-            "I/O module"
+            "I/O controller"
           ],
-          "titleAr": "مقاطعة من وحدة إدخال أو إخراج"
+          "titleAr": "جهاز بينادي"
         },
         {
           "term": "Hardware failure interrupt",
-          "ar": "ده عطل في الـHardware نفسه زي Power Failure أو Memory Parity Error.\nخطأ Parity في Memory مثال إن المحتوى اللي اتقرا مش موثوق، فمش مجرد نتيجة برنامج صفر أو Overflow.",
-          "en": "Generated by hardware failure, such as a power failure or memory parity error.",
+          "ar": "مشكلة في الـHardware نفسه، زي إن الكهربا تفصل، أو الـMemory ترجّع قيمة فيها Bit غلط، وده اسمه Memory Parity Error.",
+          "en": "Generated by a failure such as power failure or memory parity error.",
           "keys": [
-            "hardware failure"
+            "power failure",
+            "memory parity error"
           ],
-          "titleAr": "مقاطعة بسبب عطل في الجهاز"
+          "titleAr": "عطل في الجهاز"
         },
         {
           "term": "Short and long I/O waits",
-          "ar": "في أشكال الـWRITE، جزء بيجهّز الطلب وجزء بيبدأ الـI/O وجزء بيخلّصه. مع الـInterrupts شغل الـCPU والـI/O ممكن يحصلوا في نفس الوقت. لو الـProgram احتاج الـDevice تاني قبل ما يخلص، لسه ممكن يستنى.\nفترة شغل مفيد أثناء الـI/O ممكن تقلّل الزمن الكلي، لكن دخول الـHandler والخروج منها لهم تكلفة برضه.",
-          "en": "Interrupts overlap processing and I/O; they do not make a device faster or eliminate every wait.",
+          "ar": "لو الجهاز خلّص بسرعة، الـCPU مش هيستنى خالص. لكن لو البرنامج طلب الجهاز مرة تانية وهو لسه مشغول، هيستنى شوية. يعني الـInterrupts بتقلّل الانتظار، ومش دايمًا بتلغيه.",
+          "en": "Interrupts let the processor work during I/O. If the device is still busy at the next request, the program still waits.",
           "keys": [
-            "overlap processing and I/O"
+            "work during I/O"
           ],
-          "titleAr": "لما انتظار الجهاز يبقى قصير أو طويل"
+          "titleAr": "الانتظار القصير والطويل"
         }
       ],
-      "takeaway": "لما تقرا **cause** صنّف السبب: Divide by zero غير Timer، وMemory Parity Error غير نتيجة حساب غلط. ولما تقرا **data flow during the interrupt cycle**، ابدأ بحفظ مكان الرجوع قبل تغيير الـPC.",
+      "takeaway": "عشان تعرف نوع الـInterrupt بص على السبب: غلطة في أمر، ولا ساعة، ولا جهاز I/O، ولا عطل.",
       "deeper": [
         {
           "label": "Lecture and book references",
@@ -708,7 +796,7 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "memory": [
         {
           "label": "Handling",
-          "how": "حدّد هنرجع لفين، نخدم مين، ونكمّل منين.",
+          "how": "احفظ مكانك، واخدم، وارجع كمّل.",
           "cues": [
             "Save",
             "Service",
@@ -719,7 +807,7 @@ window.ARCH_SLIDE_LESSONS['2'] = {
         },
         {
           "label": "Interrupt classes",
-          "how": "سمّي المصدر: Program، ساعة، جهاز I/O، أو عطل.",
+          "how": "برنامج، وساعة، وجهاز، وعطل.",
           "cues": [
             "Program",
             "Timer",
@@ -730,48 +818,42 @@ window.ARCH_SLIDE_LESSONS['2'] = {
           "titleAr": "الأنواع الأربعة"
         }
       ],
-      "examTip": "ده عطل في الـHardware، مش عملية حساب غلط.",
-      "examFocus": "في الصح والغلط متحكمش من أول نص الجملة. اتأكد إن سبب الحدث راكب على نوع الـInterrupt المكتوب في آخرها.",
+      "examTip": "Division by zero يعني Program. وPower failure وParity error يعني Hardware Failure.",
+      "examFocus": "في الصح والغلط بيبدّلوا الأسماء. اقرا السبب الأول، وبعدها شوف الاسم راكب عليه ولا لأ.",
       "walk": {
         "ref": "c3-mid-8",
         "cue": "timer interrupt",
-        "reason": "احكم من سبب الحدث. Division by zero حصل أثناء تنفيذ Instruction؛ الجملة اللي بتقول Timer غلط.",
+        "reason": "السبب قسمة على صفر، وده Program. الجملة قالت Timer، فتبقى غلط.",
         "contrast": "What if the cause is a memory parity error?",
-        "tip": "ده عطل في الـHardware، مش عملية حساب غلط.",
+        "tip": "الـMemory Parity Error عطل في الجهاز نفسه، فيبقى Hardware Failure.",
         "contrastResult": "Hardware failure interrupt."
       },
-      "titleAr": "المقاطعات وإزاي المعالج بيخدمها",
-      "openingQuestion": "لو جهاز الـI/O لسه بيكتب، هل لازم الـCPU يقف معاه لحد ما يخلص؟",
-      "subheadingAr": "إيه اللي بيتغيّر بين أمر والتاني؟",
+      "titleAr": "الجهاز بينبّه الـCPU",
+      "openingQuestion": "الـCPU يستنى الطابعة لحد ما تخلّص ليه؟",
+      "subheadingAr": "بيرجع لنفس المكان إزاي؟",
       "termTitleAr": "اعرف نوع المقاطعة من سببها",
       "detailRun": {
-        "title": "Read the WRITE timing figures",
-        "arTitle": "نفهم رسومات توقيت الكتابة",
+        "title": "Reading Figure 3.7",
+        "arTitle": "نقرا رسمة التوقيت",
         "sourceSlide": 17,
         "steps": [
           {
             "heading": "Without interrupts",
-            "arHeading": "لو مفيش تنبيه من الجهاز",
-            "body": "في شكل 3.7، الـUser Program يوصل لـWRITE فيسلّم للـI/O Program. الجزء 4 بيحضّر للطلب ويبدأ الـI/O. من غير Interrupts، الـProgram في المثال مستنّي انتهاء العملية قبل ما الجزء 5 يخلّص الشغل ويرجّع التحكم.",
-            "en": "After issuing the WRITE command, execution in this example waits for the device before completing the I/O routine."
+            "arHeading": "من غير Interrupts",
+            "body": "البرنامج وصل لـWRITE وطلب من الجهاز يكتب، وبعدها الـCPU وقف لحد ما الجهاز خلّص. كل الوقت ده ضايع.",
+            "en": "The processor waits for each I/O operation to complete."
           },
           {
             "heading": "Short I/O wait",
-            "arHeading": "الجهاز يخلص وإحنا بنكمّل شغلنا",
-            "body": "مع الـInterrupt، الـCPU يرجع يكمل الشغل بعد بدء الـI/O. لو الجهاز خلص وإحنا جوّه الجزء 2 من الـUser Program، ننفّذ الـHandler وبعدين نكمّل باقي الجزء 2. الجزء قبل المقاطعة وبعدها هما أجزاء من نفس الشغل.",
-            "en": "Useful program work overlaps the device operation; the handler splits a user-code segment into two execution intervals."
+            "arHeading": "انتظار قصير",
+            "body": "مع الـInterrupt الـCPU رجع يكمّل شغله والجهاز شغّال في نفس الوقت. ولما الجهاز خلّص نبّهه، فخدمه وكمّل.",
+            "en": "The user program continues while the device works; the handler runs when it finishes."
           },
           {
             "heading": "Long I/O wait",
-            "arHeading": "الطلب التاني يحتاج جهاز لسه مشغول",
-            "body": "لو الـProgram وصل لـWRITE تانية والجهاز لسه بيخلص الأولى، ممكن يستنّى عند النقطة دي. بس الشغل اللي عمله بين الطلبين ما ضاعش. عشان كده وجود Interrupts يقلّل الانتظار، **مش شرط يلغيه كله**.",
-            "en": "A later WRITE can still encounter a busy device; interrupts do not eliminate all waits."
-          },
-          {
-            "heading": "Resume the interrupted program",
-            "arHeading": "نرجع من غير ما نبدأ من الأول",
-            "body": "بعد خدمة الحدث نستعيد عنوان الرجوع والـState المناسبة. في مثال الـI/O بنرجع للـInstruction الجاية اللي كانت هتتجاب، مش نعيد الـProgram كله. سلوك أخطاء تنفيذ الـInstructions موضوع مختلف عن مثال توقيت الـI/O ده.",
-            "en": "After servicing the I/O event, restore the saved context and fetch from the saved return address."
+            "arHeading": "انتظار طويل",
+            "body": "البرنامج وصل لـWRITE تانية والجهاز لسه مخلّصش الأولى، فاستنى شوية. بس كسب الشغل اللي عمله في النص.",
+            "en": "The program reaches the next WRITE before the first one is complete, so it still waits for a while."
           }
         ],
         "english": "An interrupt can overlap useful CPU work with device activity. Save the return context, service the event, then restore the context; the device itself is not made faster.",
@@ -781,6 +863,54 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "pastRefs": [
         "mid-2026-q8",
         "final-dec-2025-q4-c"
+      ],
+      "groups": [
+        {
+          "title": "Why Interrupts?",
+          "titleAr": "فايدتها إيه؟",
+          "asks": [
+            "c3-dr-6"
+          ],
+          "hint": "كلمة الكتاب هي improve processing efficiency. اكتبها، وبعدها السبب.",
+          "rows": [
+            [
+              "Purpose of an interrupt",
+              "نستغل وقت الـCPU",
+              "بدل ما الـCPU يقف يستنى جهاز بطيء، بينفّذ أوامر تانية لحد ما الجهاز يناديه. الجهاز نفسه مبقاش أسرع، إحنا بس بطّلنا نضيّع الوقت.",
+              "To improve processing efficiency: the processor executes other instructions while a slow I/O operation is in progress, instead of waiting for it."
+            ]
+          ]
+        },
+        {
+          "title": "Four Classes of Interrupts",
+          "titleAr": "أربع أنواع حسب السبب",
+          "asks": [
+            "c3-dr-7"
+          ],
+          "also": [
+            "final-dec-2025-q4-c"
+          ],
+          "hint": "أربع نقط: اسم النوع، وسببه، ومثال.",
+          "terms": [
+            "Program interrupt",
+            "Timer interrupt",
+            "I/O interrupt",
+            "Hardware failure interrupt"
+          ]
+        },
+        {
+          "title": "Short and Long Waits",
+          "titleAr": "هل بيلغي الانتظار خالص؟",
+          "terms": [
+            "Short and long I/O waits"
+          ]
+        }
+      ],
+      "exam": [
+        {
+          "id": "mid-2026-q8",
+          "why": "القسمة على صفر غلطة حصلت وقت تنفيذ أمر، فالنوع Program Interrupt. والـTimer مالوش علاقة بالحساب، فالجملة غلط."
+        }
       ]
     },
     {
@@ -788,41 +918,42 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "section": "3.2",
       "title": "Sequential and Nested Interrupts",
       "enTitle": "Sequential and Nested Interrupts",
-      "intro": "الـCPU في المسائل دي بينفّذ حاجة واحدة في اللحظة نفسها. لو هو جوّه ISR ووصل طلب جديد، عندنا اختيارين: الجديد يفضل Pending، أو نوقّف الجاري مؤقتًا ونخدم الجديد. الـPolicy والـPriority هما اللي بيحددوا الاختيار، مش مين وصل آخر واحد.",
-      "bridge": "عرفنا إزاي نخرج من الـProgram ونرجعله. دلوقتي نفس الفكرة ممكن تحصل وإحنا جوّه الـHandler نفسها.",
+      "intro": "فيه طريقتين. الأولى **Sequential**: نقفل الباب لحد ما نخلّص اللي في إيدنا، وبعدها نشوف مين مستنّي. بسيطة ومنظمة، بس حاجة مستعجلة ممكن تستنى كتير.\nالتانية **Nested**: كل جهاز ليه أولوية. لو اللي جه أولويته أعلى، يقطع اللي شغّال وياخد مكانه، وبعدها نرجع نكمّل اللي اتقطع. ولو أولويته أقل، يستنى دوره.",
+      "bridge": "عرفنا إزاي الـCPU بيسيب البرنامج يخدم جهاز ويرجع. هنا جهاز تاني بيناديه وهو لسه بيخدم الأول.",
       "subheading": "Arrival, first service, completion",
-      "idea": "وقت الـArrival هو اللحظة اللي الجهاز طلب فيها الخدمة، حتى لو الـCPU مشغول. وقت الـStart هو أول لحظة الـISR اشتغلت فيها فعلًا. وقت الـCompletion هو نهاية آخر جزء منها. لو اتقطعت في النص، الفرق بين البداية والنهاية بيشمل وقت ما كانت واقفة؛ ده مش كله CPU Time.\nفي Sequential بنخلّص الـHandler الجارية، وبعدها نبص على اللي مستني. في Nested طلب أعلى يقدر يقطع الجاري؛ نحفظ حالته ونرجع له بعد كده. الـISR اللي بترجع **بتكمّل الباقي**، مش بتاخد زمن الخدمة كله من جديد.",
+      "idea": "لو خدمة الطابعة محتاجة 10 واشتغلت 3 واتقطعت، لما ترجع تكمّل الـ7 الباقيين بس. دي النقطة اللي مسألة 3.9 كلها عليها. وكمان فرّق بين وقت وصول الطلب ووقت بداية خدمته، لأنه ممكن يوصل ويستنى.",
       "termTitle": "Three service policies in the questions",
       "terms": [
         {
           "term": "Sequential processing",
-          "ar": "بنمنع الـInterrupts أثناء الـHandler الحالية. اللي يوصل يستنّى لحد ما تخلص، وبعدها ناخد الطلب المستني.\nميزة البساطة إن مفيش Handler بتقطع Handler؛ العيب إن طلب حساس للوقت ممكن يفضل مستني.",
-          "en": "Complete the current handler before servicing another pending interrupt.",
+          "ar": "أول ما الخدمة تبدأ بنعمل Disable للـInterrupts. أي طلب جديد بيفضل مستنّي، ولما نخلّص نبص عليه. العيب إنها مش بتراعي مين مستعجل.",
+          "en": "Disable interrupts while an interrupt is being processed. New requests stay pending and are handled afterwards, in strict order.",
           "keys": [
-            "Complete the current handler"
+            "Disable interrupts",
+            "pending"
           ],
-          "titleAr": "خدمة طلب بعد التاني"
+          "titleAr": "واحد ورا التاني"
         },
         {
           "term": "Nested processing",
-          "ar": "الـInterrupt الأعلى في الـPriority ممكن يوقف الـISR الأقل. نحفظ مكانها، نشغّل الأعلى، وبعدين نرجع للباقي. الطلب الأقل مبيوقفش الأعلى.\nلازم نقدر نستعيد كل سياق اتوقف. من غير حفظ المكان والوقت المتبقي هنغلط في رجوع التنفيذ وفي الحساب.",
-          "en": "A higher-priority interrupt can preempt a lower-priority handler; the suspended handler later resumes.",
+          "ar": "بنحدد أولوية لكل Interrupt. الأعلى يقدر يقطع خدمة الأقل، وبعد ما يخلص نرجع نكمّل اللي اتقطع من مكانه.",
+          "en": "Define priorities. A higher-priority interrupt can interrupt a lower-priority handler, which resumes afterwards.",
           "keys": [
             "higher-priority"
           ],
-          "titleAr": "طلب أعلى يقطع الخدمة الجارية"
+          "titleAr": "الأهم يقطع الأقل"
         },
         {
           "term": "Equal priorities",
-          "ar": "لو كلهم نفس الـPriority، مفيش طلب أعلى يقطع الجاري. في مسألة الدكتور هنخدم الطلبات المتساوية حسب ترتيب وصولها، ومش هنحسب وقت إضافي للتبديل.\nلو السؤال ماحدّدش ترتيب كسر التعادل، اكتب افتراضك بدل ما تعامل ترتيب الوصول كأنه قانون لكل تصميم.",
-          "en": "For the worked equal-priority case, use nonpreemptive service in arrival order and neglect switching overhead.",
+          "ar": "لو الأولويات زي بعض، مفيش حد يقدر يقطع التاني، فبنخدمهم بترتيب الوصول. ده بالظبط الجزء التاني من مسألة 3.9.",
+          "en": "With equal priorities no handler is interrupted; requests are served in order of arrival.",
           "keys": [
-            "arrival order"
+            "order of arrival"
           ],
-          "titleAr": "لما الطلبات تبقى بنفس الأولوية"
+          "titleAr": "محدش يقطع حد"
         }
       ],
-      "takeaway": "عند كل وقت وصول، اكتب: مين شغّال؟ مين مستنّي؟ وفاضل كام لكل ISR؟ في **Q3.9** الأرقام غير شكل المحاضرة، وفي حالة الأولويات المتساوية بنصرّح إن الخدمة حسب الوصول ومن غير وقت إضافي للتبديل.",
+      "takeaway": "لما يوصل طلب جديد، قارنه باللي شغّال في اللحظة دي بس. أعلى منه يقطعه، ومساوي له أو أقل يستنى.",
       "deeper": [
         {
           "label": "Lecture and book references",
@@ -842,7 +973,7 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "memory": [
         {
           "label": "Sequential",
-          "how": "واحدة تخلص قبل التانية.",
+          "how": "واحد يخلص، وبعدها التاني يبدأ.",
           "cues": [
             "Finish",
             "Pending",
@@ -853,7 +984,7 @@ window.ARCH_SLIDE_LESSONS['2'] = {
         },
         {
           "label": "Nested",
-          "how": "الأعلى يقطع، والأقل يكمل بعدين.",
+          "how": "الأعلى يقطع، والأقل يكمّل بعده.",
           "cues": [
             "Priority",
             "Preempt",
@@ -863,42 +994,42 @@ window.ARCH_SLIDE_LESSONS['2'] = {
           "titleAr": "واحدة تقطع التانية"
         }
       ],
-      "examTip": "في افتراض المسألة مفيش Preemption بين أولويات متساوية.",
-      "examFocus": "في المقارنة، اكتب الطلب الجديد يقدر يعمل إيه في الـHandler الجارية، وبأي شرط. مش كفاية تترجم Sequential وNested.",
+      "examTip": "أي طلب جديد مش بيقطع القديم. لازم أولويته تبقى أعلى.",
+      "examFocus": "في المقارنة قول الطلب الجديد يقدر يعمل إيه: في الـSequential يستنى دايمًا، وفي الـNested يقطع لو أولويته أعلى.",
       "walk": {
         "ref": "c3-dr-10",
         "cue": "nested interrupt processing",
-        "reason": "مش أي طلب جديد يقطع القديم. اذكر شرط الـHigher Priority وإيه اللي يحصل للـHandler الموقوفة.",
+        "reason": "اكتب شرط الأولوية الأعلى، وإن اللي اتقطع بيرجع يكمّل.",
         "contrast": "Can an equal-priority request preempt in our worked case?",
-        "tip": "في افتراض المسألة مفيش Preemption بين أولويات متساوية.",
+        "tip": "متساويين يعني مفيش قطع. الجديد يستنى لحد ما الحالي يخلص.",
         "contrastResult": "No. It waits until the current handler finishes."
       },
-      "titleAr": "خدمة المقاطعات واحدة واحدة أو جوّه بعض",
-      "openingQuestion": "طلب وصل دلوقتي. هل معنى كده إنه بدأ ياخد وقت على الـCPU دلوقتي؟",
-      "subheadingAr": "الوصول غير بداية الخدمة وغير نهايتها",
+      "titleAr": "لو جه أكتر من Interrupt",
+      "openingQuestion": "لو جه Interrupt تاني وإحنا لسه بنخدم الأول، نعمل إيه؟",
+      "subheadingAr": "اللي اتقطع بيكمّل، مش بيعيد",
       "termTitleAr": "نعمل إيه حسب نظام الأولويات في السؤال؟",
       "detailRun": {
-        "title": "Why does the disk wait?",
-        "arTitle": "نمشي عند لحظة وصول طلب القرص",
+        "title": "Example: the lecture timeline",
+        "arTitle": "مثال المحاضرة لحظة بلحظة",
         "sourceSlide": 21,
         "steps": [
           {
-            "heading": "At t = 15: preempt",
-            "arHeading": "هنا الطلب الجديد أعلى",
-            "body": "في شكل 3.14 الـPrinter أولويته 2. عند 15 الـCommunications أولويته 5، فيوقف الـPrinter اللي اشتغل من 10 لـ15. نحتفظ إنه أخد 5 وحدات بس.",
-            "en": "At t = 15 the communications ISR preempts the printer. The printer has received 5 units of service."
+            "heading": "At t = 15: interrupt it",
+            "arHeading": "عند 15 حصل قطع",
+            "body": "الطابعة أولويتها 2 وشغّالة من 10. وصل طلب Communications بأولوية 5، فقطعها. الطابعة كده اشتغلت 5 وفاضلها 5.",
+            "en": "Communications (priority 5) interrupts the printer (priority 2)."
           },
           {
-            "heading": "At t = 20: keep pending",
-            "arHeading": "هنا الطلب وصل من غير ما يبدأ",
-            "body": "الـDisk أولويته 4. صح إنه أعلى من الـPrinter، لكن مين اللي شغّال دلوقتي؟ الـCommunications بأولوية 5. عشان كده الـDisk يستنى. المقارنة مع الـISR **اللي شغّالة**، مش مع الـISR اللي واقفة.",
-            "en": "At t = 20 the disk has lower priority than the running communications ISR, so the request stays pending."
+            "heading": "At t = 20: keep waiting",
+            "arHeading": "عند 20 الـDisk استنى",
+            "body": "وصل الـDisk بأولوية 4. اللي شغّال دلوقتي Communications بأولوية 5، يعني أعلى منه، فالـDisk يستنى.",
+            "en": "The disk (priority 4) waits because communications (priority 5) is running."
           },
           {
-            "heading": "At t = 25: choose the next handler",
-            "arHeading": "نختار مين ياخد الدور بعد كده",
-            "body": "الـCommunications خلص. الـDisk المستنّي أعلى من الـPrinter الموقوف، فيشتغل قبل ما الـPrinter ينفّذ أي خطوة تانية. في تفاصيل المسألة تحت هتلاقي ليه الـUser بيرجع عند 40، وليه ده مش وقت انتهاء الـProgram.",
-            "en": "At t = 25 the pending disk outranks the suspended printer; the disk receives service first."
+            "heading": "At t = 25: choose the next one",
+            "arHeading": "عند 25 مين بعده؟",
+            "body": "Communications خلّص. مستنّي الـDisk بأولوية 4 والطابعة بأولوية 2. الـDisk يشتغل الأول لحد 35، وبعده الطابعة تكمّل الـ5 بتوعها لحد 40.",
+            "en": "The disk runs until 35, then the printer finishes its remaining 5 units at 40."
           }
         ],
         "english": "An arrival may remain pending. Only actual execution intervals count toward ISR service time; elapsed time also includes waits and preemptions.",
@@ -907,6 +1038,30 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "leadFigure": "3.13",
       "pastRefs": [
         "final-dec-2025-q3-c"
+      ],
+      "groups": [
+        {
+          "title": "Sequential vs. Nested",
+          "titleAr": "الطريقتين",
+          "asks": [
+            "c3-dr-10"
+          ],
+          "also": [
+            "final-dec-2025-q3-c"
+          ],
+          "hint": "سطر لكل طريقة. والمهم كلمة priority تبقى موجودة مع الـNested.",
+          "terms": [
+            "Sequential processing",
+            "Nested processing"
+          ]
+        },
+        {
+          "title": "Equal Priorities",
+          "titleAr": "لو الأولويات متساوية",
+          "terms": [
+            "Equal priorities"
+          ]
+        }
       ]
     },
     {
@@ -914,41 +1069,43 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "section": "3.2–3.3",
       "title": "I/O and Interconnection Structures",
       "enTitle": "I/O and Interconnection Structures",
-      "intro": "آخر 3.2 بيشرح I/O Function، وبعده 3.3 بيجمع طرق النقل المطلوبة من الـInterconnection. بصّ على كل نقلة من ناحيتين: مين صاحب الطلب؟ ومين مصدر الـData؟ الاتنين مش لازم يبقوا نفس الطرف. في Memory Read مثلًا، الـCPU بيطلب، لكن الـMemory هي اللي بتبعت القيمة.",
-      "bridge": "الـInterrupt بينبّه الـCPU. أمّا نقل الـData نفسها فده موضوع تاني: ممكن يعدّي على الـCPU، وممكن الـI/O Module يتبادلها مباشرة مع الـMemory.",
+      "intro": "الكمبيوتر فيه تلات أنواع وحدات: CPU وMemory وI/O. ولازم كل واحدة تعرف تتبادل Data مع التانية. الطرق اللي بينهم اسمها Interconnection Structure.\nخد بالك إن اللي بيطلب مش دايمًا هو اللي بيبعت. لما الـCPU يقرا من الـMemory، هو اللي طلب، بس الـMemory هي اللي بعتت القيمة.",
+      "bridge": "الـInterrupt مجرد تنبيه. نقل الـData نفسها حاجة تانية، وهنا هنشوف مين بينقل لمين.",
       "subheading": "Look at each module from the inside",
-      "idea": "في شكل 3.15، الـMemory فيها عدد من الـWords ليهم نفس الطول، ولكل واحدة Address يميّزها. الـAddress يختار المكان، وRead أو Write يحدد اتجاه حركة الـData. الـI/O Module من ناحية الكمبيوتر شبهها في إن فيه Read وWrite، لكن من الناحية التانية متوصل بأجهزة برّه، وممكن يدير أكتر من Port لكل واحد عنوان.\nالـCPU هو اللي بيجيب Instructions، وبيقرا أو يكتب Data، وبيطلّع Control Signals. كمان ممكن يجيله Interrupt Signal من Module تانية. عشان توصف طريق نقل، اتبع **السهم بتاع الـData**، مش سهم الـAddress أو طلب الخدمة.",
+      "idea": "الـMemory محتاجة عنوان وإشارة Read أو Write. والـI/O زيها، وزيادة إنه يقدر يبعت Interrupt. أما الـCPU فبيستقبل أوامر وData وInterrupts، وبيطلّع عناوين وData وControl Signals.",
       "termTitle": "The five required transfers",
       "terms": [
         {
           "term": "Memory → processor / processor → memory",
-          "ar": "الأول Read: الـCPU بياخد Instruction أو Data من الـMemory. التاني Write: الـCPU بيحط Data في الـMemory.\nفي الـRead المعالج صاحب الطلب لكنه مستقبل القيمة. في الـWrite المعالج مصدر القيمة، وده اللي بيغير اتجاه السهم.",
-          "en": "The processor reads instructions or data from memory and writes data to memory.",
+          "ar": "في القراية الـCPU بياخد أمر أو قيمة من الـMemory. وفي الكتابة بيحط ناتج فيها.",
+          "en": "Memory to processor: the processor reads an instruction or data.\nProcessor to memory: the processor writes data.",
           "keys": [
-            "reads instructions or data"
+            "reads an instruction or data",
+            "writes data"
           ],
-          "titleAr": "نقل بين الذاكرة والمعالج في الاتجاهين"
+          "titleAr": "مع الـMemory رايح جاي"
         },
         {
           "term": "I/O → processor / processor → I/O",
-          "ar": "الأول Input: الـCPU يقرا Data من Port. التاني Output: الـCPU يبعت Data للـPort المطلوب.\nفي كل اتجاه فرّق بين Data وStatus: Status ممكن تقول Ready من غير ما تكون هي بيانات المستخدم.",
-          "en": "The processor reads data from an I/O module or writes data to it.",
+          "ar": "دخل زي حرف جاي من الكيبورد. وخرج زي حرف رايح للشاشة. والاتنين بيعدّوا على الـI/O Module.",
+          "en": "I/O to processor: the processor reads data from a device.\nProcessor to I/O: the processor sends data to a device.",
           "keys": [
-            "I/O module"
+            "reads data from a device",
+            "sends data to a device"
           ],
-          "titleAr": "نقل بين وحدة الإدخال والإخراج والمعالج"
+          "titleAr": "مع الأجهزة رايح جاي"
         },
         {
           "term": "I/O ↔ memory — DMA",
-          "ar": "النوع الخامس يُحسب كفئة واحدة ويدعم الاتجاهين. الـCPU يسمح للـI/O Module ينقل بين الجهاز والـMemory من غير ما الـCPU يشيل كل Word بنفسه. الـCPU لسه ليه دور في بدء العملية.\nالـDMA محتاج حق استخدام مسار الـMemory. احترام المشاركة على الـBus هو اللي يخلّي النقل المباشر يمشي من غير تضارب.",
-          "en": "Direct memory access allows an I/O module to exchange data directly with memory without the CPU copying each word.",
+          "ar": "الـI/O Module بينقل مع الـMemory على طول، والـData مش بتعدّي على الـCPU. ده اسمه DMA، وشرحه الكامل في Chapter 7.",
+          "en": "I/O to or from memory: an I/O module exchanges data directly with memory, without going through the processor (DMA).",
           "keys": [
             "directly with memory"
           ],
-          "titleAr": "النقل المباشر بين الجهاز والذاكرة"
+          "titleAr": "مباشرة من غير الـCPU"
         }
       ],
-      "takeaway": "لو المطلوب **five types of transfer**، اكتب Memory → CPU والعكس، وI/O → CPU والعكس، وآخر فئة I/O to or from memory. الكتاب بيعدّ الأخيرة فئة واحدة بتدعم الاتجاهين.",
+      "takeaway": "الخمسة: Memory للـCPU والعكس، وI/O للـCPU والعكس، وI/O مع الـMemory مباشرة.",
       "deeper": [
         {
           "label": "Lecture and book references",
@@ -967,7 +1124,7 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "memory": [
         {
           "label": "Five transfers",
-          "how": "Memory رايح جاي، I/O رايح جاي، وبعدين DMA بين الاتنين.",
+          "how": "Memory رايح جاي، وI/O رايح جاي، وواحدة مباشرة بين الاتنين.",
           "cues": [
             "CPU ↔ memory",
             "CPU ↔ I/O",
@@ -978,7 +1135,7 @@ window.ARCH_SLIDE_LESSONS['2'] = {
         },
         {
           "label": "DMA",
-          "how": "مين بينقل؟ وبين مين؟ ومين مش بينسخ كل Word؟",
+          "how": "I/O مع Memory، والـCPU برّه النقل.",
           "cues": [
             "I/O module",
             "Memory",
@@ -988,90 +1145,74 @@ window.ARCH_SLIDE_LESSONS['2'] = {
           "titleAr": "النقل المباشر للذاكرة"
         }
       ],
-      "examTip": "النقل مش معناه إن الـCPU غايب عن الإعداد.",
-      "examFocus": "قبل ما تختار، حدّد الطرفين اللي الـData نفسها بتتحرّك بينهم. بعد كده اسأل إذا كان الـCPU لازم ينسخ كل Word.",
+      "examTip": "لو النقل بين I/O والـMemory من غير الـCPU، يبقى DMA.",
+      "examFocus": "حدد الطرفين اللي الـData بتتحرك بينهم، وبعدها اسأل: بتعدّي على الـCPU ولا لأ؟",
       "walk": {
         "ref": "c3-pr-8",
         "cue": "without the CPU copying every word",
-        "reason": "مش كل I/O بيستخدم المسار ده. وجود نقل مباشر مع Memory من غير Copy لكل Word هو المفتاح.",
+        "reason": "النقل مباشر بين الجهاز والـMemory، والـCPU مش بينسخ كل كلمة، فده DMA.",
         "contrast": "Who initially authorizes a DMA transfer?",
-        "tip": "النقل مش معناه إن الـCPU غايب عن الإعداد.",
+        "tip": "الـCPU هو اللي بيبدأ العملية، وبعدها بيسيبها تمشي لوحدها.",
         "contrastResult": "The processor initiates or authorizes the transfer."
       },
-      "titleAr": "الإدخال والإخراج وطرق الربط بين الوحدات",
-      "openingQuestion": "لما نقول «الكمبيوتر بيقرا»، مين بالظبط بيبعت القيمة ومين بيستقبلها؟",
-      "subheadingAr": "كل وحدة محتاجة إيه عشان تبعت وتستقبل؟",
+      "titleAr": "النقل بين الوحدات",
+      "openingQuestion": "لما الـCPU يقرا قيمة، مين اللي بيبعت ومين اللي بيستلم؟",
+      "subheadingAr": "كل وحدة محتاجة إيه؟",
       "termTitleAr": "الخمس اتجاهات اللي الربط لازم يدعمها",
-      "detailRun": {
-        "title": "Follow a read, a write, and a direct transfer",
-        "arTitle": "نحدّد المصدر والوجهة في تلات حالات",
-        "sourceSlide": 24,
-        "steps": [
-          {
-            "heading": "Read an I/O port",
-            "arHeading": "نقرا من منفذ جهاز",
-            "body": "الـCPU يحدد الـPort ويطلب Read. وحدة الـI/O تجهّز القيمة اللي في الـBuffer وترجعها. يبقى الـRequest طلع من الـCPU، لكن اتجاه نقل الـData هو **I/O → processor**.",
-            "en": "The processor requests the read, but the payload moves from the I/O module to the processor."
-          },
-          {
-            "heading": "Write the result to memory",
-            "arHeading": "نكتب نتيجة في الذاكرة",
-            "body": "الـCPU يختار الـMemory Location ويقدّم القيمة وMemory Write. المرادي طلب الكتابة والـData الاتنين طالعين من الـCPU؛ تغيّر محتوى المكان المحدد هو اللي يثبت إن الكتابة حصلت.",
-            "en": "The processor supplies the memory address, the data and the write command."
-          },
-          {
-            "heading": "Use direct memory access",
-            "arHeading": "نقل مباشر بين الجهاز والذاكرة",
-            "body": "في DMA، الـCPU يبدأ أو يسمح بالنقل، وبعدها وحدة الـI/O تتعامل مع الـMemory من غير ما كل Word لازم تعدّي على CPU Register. كلمة Direct بتوصف **مسار البيانات**، مش معناها إن الـCPU مالوش دور خالص. والـInterrupt تنبيه، مش اسم للطريقة اللي الـWord اتنقلت بيها.",
-            "en": "DMA carries data between I/O and memory; an interrupt signals an event. They describe different things."
-          }
-        ],
-        "english": "Name a transfer by the direction of its data, not by the source of the request. DMA transfers data between I/O and memory without a CPU copy of each word.",
-        "figure": null
-      },
       "leadFigure": "3.15",
-      "pastRefs": []
+      "pastRefs": [],
+      "groups": [
+        {
+          "title": "Five Types of Transfer",
+          "titleAr": "خمس أنواع نقل",
+          "terms": [
+            "Memory → processor / processor → memory",
+            "I/O → processor / processor → I/O",
+            "I/O ↔ memory — DMA"
+          ]
+        }
+      ]
     },
     {
       "id": "bus",
       "section": "3.4",
       "title": "Bus Interconnection and Control Lines",
       "enTitle": "Bus Interconnection and Control Lines",
-      "intro": "الـBus مش سلك واحد: هو مجموعة خطوط بتوصل الوحدات ببعض. كلمة Shared معناها إن أكتر من Module متوصلين بنفس مسار النقل. لو اتنين حاولوا يسوقوا نفس خطوط الـData في نفس الوقت، القيم تتداخل. فلازم نحدّد مين له حق يستخدم الـBus قبل ما نتكلم عن عنوان أو قيمة.",
-      "bridge": "حددنا اتجاهات النقل بين الـModules. الـSystem Bus واحد من طرق تنفيذ الربط ده، وبنقسّم خطوطه حسب اللي بتنقله.",
+      "intro": "الـ**Bus** مجموعة أسلاك مشتركة، وكل الوحدات متوصّلة عليها. أي حاجة تتحط عليه كلهم شايفينها، عشان كده لازم واحد بس يبعت في المرة.\nالأسلاك دي تلات مجموعات. الـ**Data Lines** بتشيل القيمة نفسها. والـ**Address Lines** بتقول القيمة رايحة فين أو جاية منين. والـ**Control Lines** بتقول المطلوب قراية ولا كتابة، وإمتى.",
+      "bridge": "عرفنا مين بينقل لمين. الـBus هو الطريق اللي النقل ده بيحصل عليه.",
       "subheading": "Bus ownership, destination, payload",
-      "idea": "بعد ما الطرف ياخد استخدام الـBus، الـAddress Lines بتحدد المصدر أو الوجهة، والـData Lines بتشيل المحتوى، والـControl Lines بتوضح العملية وتوقيتها. في بعض الأنظمة فيه كمان خطوط كهربا؛ دي مش مجموعة رابعة لنقل معلومات البرنامج.\nافصل بين نوعين من الـControl: الـCommand بيقول نعمل **إيه**، زي Read أو Write. والـTiming بيقول العنوان أو القيمة صالحين **إمتى**. وجود Bits على الخطوط لوحده مش معناه إن الوحدة التانية تستقبلها في أي لحظة.",
+      "idea": "عدد الـData Lines بيحدد كام Bit تتنقل في المرة، فبيأثر على السرعة. وعدد الـAddress Lines بيحدد كام مكان نقدر نوصله، فبيأثر على أقصى حجم للـMemory. سؤال الميد كان على النقطة دي بالظبط.",
       "termTitle": "Data, address and control are different jobs",
       "terms": [
         {
           "term": "Data bus — the contents",
-          "ar": "كل Data Line بتنقل Bit واحدة في النقلة. لو الـInstruction طولها 64 bits والـData Bus عرضه 32 bits، يبقى محتاجين نقلتين عشان نجيبها. عدد النقلات مش بالضرورة هو عدد الـClock Cycles.\nاتساع المسار يحدد محتوى النقلة، أما الزمن فيحدده كمان التوقيت والبروتوكول.",
-          "en": "Data bus width determines how many bits can be transferred at once.",
+          "ar": "كل سلك بينقل Bit واحدة. لو العرض 32 bits والأمر طوله 64 bits، هنحتاج نقلتين عشان نجيبه.",
+          "en": "Carries data between modules. Its width determines how many bits can be transferred at a time.",
           "keys": [
             "bits can be transferred"
           ],
-          "titleAr": "خطوط نقل المحتوى"
+          "titleAr": "شايل القيمة"
         },
         {
           "term": "Address bus — the location",
-          "ar": "عرض الـAddress Bus بيحدد عدد العناوين الممكنة. السعة بالـBytes تعتمد كمان على حجم كل Location. في مثال الـ8-bit Bus أعلى Bit بتختار Memory أو I/O، والـ7 Bits الباقيين بيختاروا مكان من 128 جوّه الـModule.\nالعدد الأقصى للعناوين مش دايمًا عدد Bytes: لو كلمة كاملة هي وحدة العنونة، اضرب عدد الأماكن في حجم الكلمة عشان تجيب السعة.",
-          "en": "With n address lines, up to 2ⁿ distinct locations can be selected.",
+          "ar": "بيحدد مصدر الـData أو وجهتها. وكل سلك زيادة بيضاعف عدد الأماكن: 10 خطوط يدّوك 1024 مكان، و11 خط يدّوك 2048.",
+          "en": "Designates the source or destination of the data. Its width determines the maximum possible memory capacity.",
           "keys": [
-            "distinct locations"
+            "maximum possible memory capacity"
           ],
-          "titleAr": "خطوط تحديد المكان"
+          "titleAr": "شايل المكان"
         },
         {
           "term": "Control bus — operation and timing",
-          "ar": "الـControl Lines بتنظّم مين يستخدم الـBus وعايز يعمل إيه وإمتى. الـBus Request غير الـInterrupt Request: الأول طلب امتلاك مسار النقل؛ التاني طلب انتباه الـCPU.\nالـBus Grant يسمح بالملكية؛ Transfer ACK بخصوص اكتمال مرحلة من نقل الـData. الاتنين Control بس السبب والتوقيت مختلفين.",
-          "en": "Control signals specify operations and timing and coordinate use of the shared bus.",
+          "ar": "فيه إشارات بتقول نعمل إيه، زي Memory Read. وإشارات بتقول إمتى القيمة اللي على الخط تبقى صالحة.",
+          "en": "Controls the access to and use of the data and address lines. It carries command and timing signals.",
           "keys": [
-            "operations and timing"
+            "command and timing signals"
           ],
-          "titleAr": "خطوط الأوامر والتوقيت"
+          "titleAr": "شايل الأمر والتوقيت"
         }
       ],
-      "takeaway": "لو السؤال بيسأل عن **عدد العناوين**، بص على عرض الـAddress Bus ووحدة العنونة. لو بيسأل عن كام Bit ينتقلوا **في المرة الواحدة**، بص على عرض الـData Bus. الكتاب بيذكر Reset كمان لتهيئة الوحدات؛ في سؤال الدكتور المطلوب عشرة خطوط بوظيفة كل واحدة.",
+      "takeaway": "Data width يعني كام Bit في النقلة. وAddress width يعني كام مكان نقدر نوصله.",
       "deeper": [
         {
           "label": "Lecture and book references",
@@ -1099,7 +1240,7 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "memory": [
         {
           "label": "Three bus groups",
-          "how": "المحتوى، رايح فين، وبأمر وتوقيت إيه؟",
+          "how": "القيمة، والمكان، والأمر.",
           "cues": [
             "Data",
             "Address",
@@ -1110,7 +1251,7 @@ window.ARCH_SLIDE_LESSONS['2'] = {
         },
         {
           "label": "Request vs. ACK",
-          "how": "الطلب مش إذن، والإذن مش تأكيد استلام.",
+          "how": "الـRequest طلب، والـGrant موافقة، والـACK تأكيد إن الحاجة وصلت.",
           "cues": [
             "Request",
             "Grant",
@@ -1120,10 +1261,11 @@ window.ARCH_SLIDE_LESSONS['2'] = {
           "titleAr": "طلب الخدمة وتأكيدها"
         }
       ],
-      "examTip": "دي سعة النقلة، مش عدد الأماكن: بص على Data Lines.",
-      "examFocus": "فرق كلمة واحدة يغيّر المطلوب: Capacity بتسأل عن الأماكن المتاحة، لكن Bits per transfer بتسأل عن حجم النقلة.",
+      "examTip": "في 3.11 متكتبش أسماء بس. كل خط جنبه وظيفته في نص سطر.",
+      "examFocus": "لو السؤال فيه capacity أو number of locations فكّر في الـAddress Bus. ولو فيه transferred at a time فكّر في الـData Bus.",
       "referenceTable": {
-        "title": "Ten typical control lines · Sheet Q3.11",
+        "title": "Control lines",
+        "titleAr": "خطوط التحكّم",
         "headers": [
           "Signal",
           "Function"
@@ -1131,99 +1273,86 @@ window.ARCH_SLIDE_LESSONS['2'] = {
         "rows": [
           [
             "Memory read",
-            "Put the addressed memory contents on the bus."
+            "Causes data from the addressed location to be placed on the bus."
           ],
           [
             "Memory write",
-            "Write bus data to the addressed memory location."
+            "Causes data on the bus to be written into the addressed location."
           ],
           [
             "I/O read",
-            "Put data from the addressed I/O port on the bus."
+            "Causes data from the addressed I/O port to be placed on the bus."
           ],
           [
             "I/O write",
-            "Send bus data to the addressed I/O port."
-          ],
-          [
-            "Transfer ACK",
-            "Acknowledge that data have been placed on or accepted from the bus."
+            "Causes data on the bus to be output to the addressed I/O port."
           ],
           [
             "Bus request",
-            "Request control of the bus."
+            "Indicates that a module needs to gain control of the bus."
           ],
           [
             "Bus grant",
-            "Grant the requesting module control of the bus."
+            "Indicates that a requesting module has been granted control of the bus."
           ],
           [
             "Interrupt request",
-            "Signal a pending interrupt."
+            "Indicates that an interrupt is pending."
           ],
           [
             "Interrupt ACK",
-            "Indicate that the pending interrupt has been recognized."
+            "Acknowledges that the pending interrupt has been recognized."
+          ],
+          [
+            "Transfer ACK",
+            "Indicates that data have been accepted from or placed on the bus."
           ],
           [
             "Clock",
-            "Synchronize operations."
+            "Is used to synchronize operations."
           ]
         ],
-        "titleAr": "عشرة خطوط تحكّم ووظيفة كل واحد",
         "notesAr": [
-          "اقرا من المكان اللي عنوانه متحدّد.",
-          "اكتب اللي على الناقل في المكان ده.",
-          "رجّع محتوى المنفذ على الناقل.",
-          "وصّل القيمة للمنفذ المطلوب.",
-          "تأكيد إن البيانات اتحطّت أو اتقبلت.",
-          "وحدة بتطلب دورها عشان تستخدم الناقل.",
-          "الوحدة اللي طلبت أخدت حق الاستخدام.",
-          "فيه حدث مستنّي انتباه المعالج.",
-          "الطلب اتعرف، مش شرط الخدمة تكون خلصت.",
-          "نظّم توقيت العمليات."
+          "هات اللي في العنوان ده.",
+          "اكتب اللي على الـBus في العنوان ده.",
+          "هات الـData من الجهاز.",
+          "ابعت الـData للجهاز.",
+          "وحدة بتقول: عايزة أستخدم الـBus.",
+          "الرد عليها: الـBus بقى بتاعك.",
+          "فيه Interrupt مستنّي.",
+          "الـCPU شاف الـInterrupt.",
+          "الـData وصلت أو اتحطت خلاص.",
+          "بينظّم توقيت كل العمليات."
         ]
       },
       "walk": {
         "ref": "c3-mid-10",
         "cue": "address lines",
-        "reason": "السؤال بيسأل كام مكان نقدر نعنونه، مش كام Bit في النقلة الواحدة.",
+        "reason": "بيسأل عن أقصى حجم للـMemory، وده بيتحدد من الـAddress Lines.",
         "contrast": "Which width determines the number of bits transferred at once?",
-        "tip": "دي سعة النقلة، مش عدد الأماكن: بص على Data Lines.",
+        "tip": "هنا السؤال عن عدد الـBits في النقلة، فالإجابة الـData Bus.",
         "contrastResult": "Data bus width."
       },
-      "titleAr": "الناقل المشترك وخطوط التحكّم",
-      "openingQuestion": "إزاي نفس السلك المشترك بين كذا وحدة يوصل القيمة للمكان الصح من غير ما اتنين يبعتوا عليه سوا؟",
-      "subheadingAr": "مين له الدور؟ رايح فين؟ وهينقل إيه؟",
+      "titleAr": "الأسلاك اللي بتوصّل الأجزاء",
+      "openingQuestion": "إزاي وحدات كتير تتكلم على نفس الأسلاك من غير ما تتلخبط؟",
+      "subheadingAr": "كل عرض بيحدد حاجة مختلفة",
       "termTitleAr": "تلات مجموعات خطوط، وكل واحدة ليها دور",
       "detailRun": {
-        "title": "Read the bus examples in the book",
-        "arTitle": "نفكّ أمثلة الناقل في الكتاب",
+        "title": "Examples from the book",
+        "arTitle": "أمثلة الكتاب",
         "sourceSlide": 28,
         "steps": [
           {
-            "heading": "A read needs a request and a response",
-            "arHeading": "القراية ليها طلب ورد",
-            "body": "بعد السماح باستخدام الـBus، الطرف الطالب يحط العنوان ويبعث Memory Read. الـMemory هي اللي هتحط المحتوى على الـData Lines، فلازم الطالب يستنى الرد. في الـWrite الطرف الكاتب بيقدّم العنوان والقيمة وأمر الكتابة بدل ما يستنى قيمة راجعة.",
-            "en": "A read sends an address and a request, followed by data from the selected module. A write supplies the value to be stored."
-          },
-          {
-            "heading": "A wide instruction on a narrower bus",
-            "arHeading": "أمر أطول من عرض مسار البيانات",
-            "body": "في مثال الكتاب، الـInstruction طولها 64 bits والـData Bus يشيل 32 bits في النقلة. يبقى Fetch الأمر كله محتاج نقلتين. ده جواب «كام Data Transfer؟»؛ مش بنقدر نستنتج منه لوحده كام Clock Cycle.",
-            "en": "Fetching a 64-bit instruction over a 32-bit data path requires two transfers, not necessarily two clock cycles."
+            "heading": "Send and request",
+            "arHeading": "ابعت ولا اطلب؟",
+            "body": "عشان وحدة تبعت لوحدة: تاخد الـBus، وتبعت. وعشان تطلب منها: تاخد الـBus، وتبعت العنوان وأمر القراية، وبعدها تستنى الرد.",
+            "en": "To send data: obtain the bus, then transfer. To request data: obtain the bus, send the request, then wait for the reply."
           },
           {
             "heading": "Decode an 8-bit address",
-            "arHeading": "نفصل اختيار الوحدة عن اختيار المكان",
-            "body": "في مثال صفحة 101، أول Bit من ناحية الشمال بيختار الوحدة: 0 للـMemory و1 للـI/O. الباقي 7 Bits يختاروا المكان جوّه الوحدة. `01111111` آخر عنوان في مجموعة الـMemory، و`10000000` أول عنوان في مجموعة الـI/O. ده تقسيم المثال، مش قانون لازم كل جهاز يطبّقه.",
-            "en": "In the book’s example, the high bit selects memory or I/O and the remaining seven bits select a location within that module."
-          },
-          {
-            "heading": "Request, grant and acknowledge",
-            "arHeading": "طلب استخدام وقبول مش نفس الإشارة",
-            "body": "Bus Request معناه «محتاج أستخدم الطريق»، وBus Grant معناه «الدور بقى لك». Transfer ACK بخصوص الـData اللي اتقدّمت أو اتقبلت. Interrupt ACK معناه إن طلب المقاطعة اتعرف، مش إن الـISR خلصت. استخدم الفرق ده وإنت بتراجع العشرة اللي في شيت 3.11.",
-            "en": "Request asks, grant permits, and acknowledge confirms a specific event. It does not imply an ISR has finished."
+            "arHeading": "العنوان بيختار الوحدة كمان",
+            "body": "في عنوان 8 bits، أول Bit بتختار الوحدة: 0 يعني Memory و1 يعني I/O. والسبعة الباقيين بيختاروا المكان جوّاها، وده 128 مكان. فآخر عنوان للـMemory هو `01111111`، وأول عنوان للـI/O هو `10000000`.",
+            "en": "The high-order bit selects the module; the other seven bits select one of 128 locations inside it."
           }
         ],
         "english": "Address width limits the number of selectable locations. Data width limits bits per transfer. Control lines coordinate access, specify the operation and carry timing information.",
@@ -1234,6 +1363,40 @@ window.ARCH_SLIDE_LESSONS['2'] = {
         "mid-2026-q10",
         "final-dec-2025-q1-6",
         "final-dec-2025-q1-15"
+      ],
+      "groups": [
+        {
+          "title": "Three Groups of Lines",
+          "titleAr": "تلات مجموعات أسلاك",
+          "terms": [
+            "Data bus — the contents",
+            "Address bus — the location",
+            "Control bus — operation and timing"
+          ]
+        },
+        {
+          "title": "Ten Typical Control Lines",
+          "titleAr": "عشر خطوط ووظايفهم",
+          "asks": [
+            "c3-dr-11"
+          ],
+          "hint": "احفظهم أزواج: Read وWrite للـMemory، ونفسهم للـI/O، وRequest وGrant للـBus، وRequest وACK للـInterrupt. ويفضل Transfer ACK وClock.",
+          "table": true
+        }
+      ],
+      "exam": [
+        {
+          "id": "mid-2026-q10",
+          "why": "كل Address Line زيادة بتضاعف عدد الأماكن، فالجملة صح. لو كان قال data lines كانت تبقى غلط، لأنها بتأثر على حجم النقلة بس."
+        },
+        {
+          "id": "final-dec-2025-q1-6",
+          "why": "الـSystem Bus هو الطريق اللي بيوصّل الـCPU والـMemory والـI/O ببعض."
+        },
+        {
+          "id": "final-dec-2025-q1-15",
+          "why": "الـParallel بينقل كذا Bit مع بعض على كذا سلك، فبيبقى أسرع. بس أسلاكه أكتر، يعني تكلفته أعلى مش أقل."
+        }
       ]
     },
     {
@@ -1241,13 +1404,13 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "section": "3.2",
       "title": "Worked Problems",
       "enTitle": "Worked Problems",
-      "intro": "لو السؤال مدّيك PC وMemory Contents وOpcodes، يبقى المطلوب تتبّع **حالة الجهاز بعد كل خطوة**. لو مدّيك أوقات وصول وأولويات وزمن خدمة، يبقى المطلوب جدول يوضح **مين كان شغّال على الـCPU وإمتى**. في الحالتين ما تعتمدش على النتيجة النهائية لوحدها؛ كل سطر لازم تقدر تقول ليه اتغيّر عن اللي قبله.",
-      "bridge": "بعد ما فرّقنا بين Address وData وControl، نقدر نتابع الـFetch والـExecute من غير ما نخلط بين عنوان ومحتوى. ومع الـInterrupts هنتابع وقت التنفيذ بنفس الدقّة.",
+      "intro": "الفصل ده فيه نوعين مسائل. لو السؤال مدّيك PC ومحتوى Memory وجدول Opcodes، يبقى **Trace**. ارسم جدول فيه PC وIR وAC، وكل أمر ياخد سطرين: سطر Fetch وسطر Execute.\nولو مدّيك أوقات وصول وأولويات، يبقى **Timeline**. ارسم خط زمني للـCPU، وعند كل وصول اسأل: مين أولويته أعلى دلوقتي؟",
+      "bridge": "دلوقتي معاك الـRegisters والدورة والـInterrupts. هنستخدمهم في مسائل الشيت والفاينل.",
       "subheading": "Read the givens before you solve",
-      "idea": "في جهاز الـTrace، الـInstruction طولها 16 bits. أول 4 bits هما الـOpcode، يعني أول خانة Hex. الـ12 bits اللي بعدها عنوان، يعني التلات خانات الباقيين. الـWord لو متفسّرة على إنها رقم مش Instruction، أعلى Bit للـSign وباقي الـ15 للـMagnitude. القيم اللي هنجمعها في المثالين موجبة. متخلطش تقسيم الرقم بتقسيم الـInstruction.\nأما في الـInterrupts، فرّق بين **Service time** اللي الـISR لازم تاخده بنفسها، و**Elapsed time** اللي عدّى على الساعة. الأولوية الأعلى ممكن تزود زمن الانتظار من غير ما تزود الشغل الفعلي المطلوب من أي ISR.",
+      "idea": "في الـTrace: الـADD بيغيّر الـAC بس. الـMemory مش بتتغيّر غير مع STORE. وكل الأرقام Hex، يعني 2 زائد 8 يساوي A.\nفي الـTimeline: اللي اتقطع بيكمّل الباقي بتاعه، مش بيبدأ من الأول. ووقت الوصول مش هو وقت البداية.",
       "termTitle": "Problem data",
       "terms": [],
-      "takeaway": "قبل التسليم، راجع إنك كتبت الحالة **بعد** كل Fetch وExecute، أو كتبت أول بداية وآخر نهاية لكل ISR. لو زمن شغل الـUser مش مذكور، تقدر تطلع زمن الرجوع من الرسم، مش زمن انتهاء البرنامج.",
+      "takeaway": "قبل ما تسلّم راجع حاجتين: الـPC زاد بعد كل Fetch، ومجموع شغل كل ISR طلع زي المعطى.",
       "deeper": [
         {
           "label": "Lecture and book references",
@@ -1271,7 +1434,7 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "memory": [
         {
           "label": "Machine trace",
-          "how": "اعزل الـFetch عن الـExecute في سطرين، وافتح جدول الأكواد الخاص بالسؤال.",
+          "how": "هات الأمر، وزوّد الـPC، وفك أول رقم، ونفّذ.",
           "cues": [
             "PC → IR via memory",
             "Decode opcode",
@@ -1282,7 +1445,7 @@ window.ARCH_SLIDE_LESSONS['2'] = {
         },
         {
           "label": "ISR timeline",
-          "how": "عند كل وصول اسأل مين شغّال ومين أعلى وفاضل كام.",
+          "how": "عند كل وصول: مين شغّال؟ ومين أعلى؟ وفاضل كام؟",
           "cues": [
             "Arrival",
             "Priority",
@@ -1292,8 +1455,8 @@ window.ARCH_SLIDE_LESSONS['2'] = {
           "titleAr": "خطّ زمن خدمة المقاطعات"
         }
       ],
-      "examTip": "دلوقتي بس نسخنا نتيجة الـAC للمكان ده.",
-      "examFocus": "في أسئلة التتبّع، وقت اللقطة مهم زي الرقم نفسه. المطلوب هنا قيمة في الـMemory عند حدّ بين مرحلتين.",
+      "examTip": "القيمة بتتغيّر بعد الـExecute، مش بعد الـFetch. حدد السؤال واقف عند أنهي لحظة.",
+      "examFocus": "اقرا جدول الـOpcodes بتاع السؤال نفسه. الأرقام بتتغيّر من سؤال للتاني.",
       "cases": [
         {
           "id": "lecture-trace",
@@ -1807,47 +1970,21 @@ window.ARCH_SLIDE_LESSONS['2'] = {
       "walk": {
         "ref": "c3-pr-11",
         "cue": "before STORE",
-        "reason": "شوف مين اتغيّر في آخر Execute. الـADD كتب في الـAC بس، وده غير M[401].",
+        "reason": "لحد آخر ADD الناتج في الـAC بس، والـMemory لسه زي ما هي.",
         "contrast": "Immediately after STORE, what is M[401]?",
-        "tip": "دلوقتي بس نسخنا نتيجة الـAC للمكان ده.",
+        "tip": "بعد STORE بس القيمة بتتكتب في الـMemory.",
         "contrastResult": "101AH."
       },
-      "titleAr": "مسائل المحاضرة وشيت الدكتور بالخطوات",
-      "openingQuestion": "قبل ما أحسب، إزاي أعرف أعمل جدول قيم ولا خط زمني؟",
-      "subheadingAr": "اقرأ معطيات المسألة قبل ما تبدأ",
+      "titleAr": "مسائل المحاضرة وشيت الدكتور",
+      "openingQuestion": "تبدأ المسألة منين؟",
+      "subheadingAr": "أشهر الغلطات",
       "termTitleAr": "معطيات المسائل",
-      "detailRun": {
-        "title": "Set up the answer sheet",
-        "arTitle": "تجهّز ورقة الحل إزاي؟",
-        "sourceSlide": 12,
-        "steps": [
-          {
-            "heading": "Trace template",
-            "arHeading": "للـFetch والـExecute",
-            "body": "اكتب الأعمدة PC وIR وAC والعناوين اللي محتواها ممكن يهمّنا. في كل Fetch انقل الـWord كاملة للـIR وحدّث الـPC. في كل Execute افصل الـOpcode عن الـAddress واسأل «إيه الوجهة اللي هتتغيّر؟». في الحالات دي الـADD بيغيّر الـAC، والـSTORE بس هو اللي هيكتب في Data Memory.",
-            "en": "Record PC, IR, AC and relevant memory locations separately after fetch and after execute."
-          },
-          {
-            "heading": "Timeline template",
-            "arHeading": "لمسألة الأولويات",
-            "body": "اكتب Arrival وPriority وService لكل جهاز. ارسم سطر واحد للـCPU؛ عند كل وصول أو اكتمال حدّد مين يشتغل بعد كده. لو حصل قطع، سجّل الـRemaining Time. في الآخر اجمع أجزاء خدمة كل ISR لوحدها، وافصل وقت رجوع الـUser عن وقت انتهاء الـProgram.",
-            "en": "Mark arrivals and completions; compare priorities and debit only the service actually supplied."
-          },
-          {
-            "heading": "Keep the two sources separate",
-            "arHeading": "ما تبدّلش معطيات المصدرين",
-            "body": "شكل 3.5 بيستخدم أكواد LOAD/ADD/STORE مختلفة عن Q3.8. وشكل 3.14 بيقول إمتى الـUser يرجع، لكن Q3.9 بيدّيك كمان مقدار شغله عشان تقدر تحسب إمتى يخلص. اختار المثال من عنوانه وافتح خطوة واحدة كل مرة.",
-            "en": "Use the opcode table and times printed with each problem. Do not borrow values from the other example."
-          }
-        ],
-        "english": "For a trace, record register and memory contents at phase boundaries. For a timeline, count executed intervals and report service time separately from elapsed time.",
-        "figure": null
-      },
       "leadFigure": null,
       "pastRefs": [
         "final-dec-2025-q3-a-1",
         "final-dec-2025-q3-a-2"
-      ]
+      ],
+      "groups": []
     }
   ],
   "slides": [
@@ -2589,307 +2726,128 @@ window.ARCH_SLIDE_LESSONS['2'] = {
   "recap": [
     [
       "Computer Components and Stored Programs",
-      "لو السؤال قال **three concepts**، اكتب: تخزين مشترك، اختيار المكان بالـAddress بغض النظر عن نوع المحتوى، وتنفيذ بالترتيب إلا لو الـProgram غيّره. وجود Memory لوحده مش تعريف كفاية.",
-      "Data and instructions share read-write memory; locations are addressed regardless of content; instructions execute sequentially unless the sequence is changed."
+      "تلات أفكار لفون نيومان: الأوامر والـData في Memory واحدة، والوصول بالعنوان، والتنفيذ بالترتيب.\nالـ**Hardwired Program** ترتيبه في الأسلاك، والـSoftware ترتيبه في الكود.",
+      "Change the code, not the wiring: that is the idea of a stored program."
     ],
     [
       "CPU Registers and I/O Buffers",
-      "رتّب الستة: PC وIR للجاي والحالي؛ MAR وMBR لعنوان ومحتوى الـMemory؛ وI/O AR وI/O BR للـPort والـData بتاعته. كلمة **next** لوحدها مش كفاية: next instruction غير next memory read or write.",
-      "PC: next instruction address. IR: current instruction."
+      "تلات أزواج: الـPC والـIR للأوامر، والـMAR والـMBR للـMemory، والـI/O AR والـI/O BR للأجهزة.\nفي كل زوج واحد للعنوان وواحد للمحتوى.",
+      "Each pair has one register for the address and one for the contents."
     ],
     [
       "Fetch and Execute",
-      "لو المطلوب **basic instruction cycle**، اكتب: Fetch، وبعدها Decode and execute، ثم كرّر إلا لو حصل Halt. لو المطلوب Data Flow، سمّي كمان مصدر العنوان، ومحتوى الـMemory راح فين، وإيه اللي اتحدّث.",
-      "Fetch the next instruction, execute it and repeat unless halted."
+      "الـInstruction Cycle خطوتين: **Fetch** نجيب الأمر من عنوان الـPC للـIR ونزوّد الـPC. و**Execute** ننفّذ المطلوب.\nوبعدها نرجع للأول، إلا لو جه HALT.",
+      "Fetch the next instruction, execute it, and repeat until the program halts."
     ],
     [
       "Instruction Cycle States",
-      "ما تخلطش **Operand address calculation** مع **Operand fetch**: الأولى بتطلع عنوان، والتانية بترجع قيمة. ومش كل سهم في الشكل لازم يتاخد في كل Instruction.",
-      "Determine the instruction address, fetch the instruction and decode it."
+      "سبع خطوات. تلاتة للأمر: IAC وIF وIOD. وأربعة للقيم: OAC وOF وDO وOS.\nالـOAC بتطلّع عنوان، والـOF بتجيب القيمة.",
+      "Three states handle the instruction and four handle the operands."
     ],
     [
       "Interrupts and the Interrupt Cycle",
-      "لما تقرا **cause** صنّف السبب: Divide by zero غير Timer، وMemory Parity Error غير نتيجة حساب غلط. ولما تقرا **data flow during the interrupt cycle**، ابدأ بحفظ مكان الرجوع قبل تغيير الـPC.",
-      "Save the return context, service the event and restore the context to resume execution."
+      "الـ**Interrupt** بيستغل وقت الـCPU: يكمّل شغله، والجهاز يناديه لما يخلّص.\nأربع أنواع: Program وTimer وI/O وHardware Failure. والنوع بيتحدد من السبب.",
+      "The device calls the processor when it is ready, so the processor does not waste time waiting."
     ],
     [
       "Sequential and Nested Interrupts",
-      "عند كل وقت وصول، اكتب: مين شغّال؟ مين مستنّي؟ وفاضل كام لكل ISR؟ في **Q3.9** الأرقام غير شكل المحاضرة، وفي حالة الأولويات المتساوية بنصرّح إن الخدمة حسب الوصول ومن غير وقت إضافي للتبديل.",
-      "Complete the current handler before servicing another pending interrupt."
+      "**Sequential**: نخلّص اللي في إيدنا، وبعدها نشوف اللي مستنّي.\n**Nested**: الأولوية الأعلى تقطع الأقل، واللي اتقطع يكمّل الباقي بتاعه.",
+      "Sequential: finish first, then the next. Nested: higher priority goes first."
     ],
     [
       "I/O and Interconnection Structures",
-      "لو المطلوب **five types of transfer**، اكتب Memory → CPU والعكس، وI/O → CPU والعكس، وآخر فئة I/O to or from memory. الكتاب بيعدّ الأخيرة فئة واحدة بتدعم الاتجاهين.",
-      "Four CPU-facing directions plus a direct I/O-to/from-memory transfer."
+      "خمس أنواع نقل: Memory مع الـCPU في الاتجاهين، وI/O مع الـCPU في الاتجاهين، وI/O مع الـMemory مباشرة وده الـDMA.",
+      "Four transfers go through the processor; DMA goes directly between I/O and memory."
     ],
     [
       "Bus Interconnection and Control Lines",
-      "لو السؤال بيسأل عن **عدد العناوين**، بص على عرض الـAddress Bus ووحدة العنونة. لو بيسأل عن كام Bit ينتقلوا **في المرة الواحدة**، بص على عرض الـData Bus. الكتاب بيذكر Reset كمان لتهيئة الوحدات؛ في سؤال الدكتور المطلوب عشرة خطوط بوظيفة كل واحدة.",
-      "Data lines carry contents; address lines select the source or destination; control lines carry command and timing information."
+      "الـBus تلات مجموعات: Data للقيمة، وAddress للمكان، وControl للأمر والتوقيت.\nعرض الـData بيحدد حجم النقلة، وعرض الـAddress بيحدد أقصى حجم للـMemory.",
+      "Data lines carry the value, address lines choose the place, control lines say what to do and when."
     ],
     [
       "Worked Problems",
-      "قبل التسليم، راجع إنك كتبت الحالة **بعد** كل Fetch وExecute، أو كتبت أول بداية وآخر نهاية لكل ISR. لو زمن شغل الـUser مش مذكور، تقدر تطلع زمن الرجوع من الرسم، مش زمن انتهاء البرنامج.",
-      "Fetch the addressed instruction, advance PC, then execute the opcode using its operand address."
+      "في الـTrace كل أمر سطرين: Fetch بيغيّر الـIR والـPC، وExecute بيغيّر الـAC أو الـMemory.\nفي الـTimeline عند كل وصول قارن الأولوية، واللي اتقطع يكمّل الباقي.",
+      "Trace: one line for fetch and one for execute. Timeline: compare priorities at each arrival."
     ]
   ],
   "subtitleAr": "وظائف الكمبيوتر والربط بين أجزائه",
   "overview": {
-    "title": "How does the CPU run a program?",
-    "arTitle": "إزاي المعالج بيشغّل برنامج؟",
+    "title": "How the CPU runs a program",
+    "arTitle": "الفصل ده بيقول إيه؟",
     "paragraphs": [
-      "في شابتر 1 عرفنا إن الـCPU بينفّذ الـProgram، وإن الـMemory بتحتفظ بالـInstructions والـData. هنا هنفكّ الجملة دي: الـCPU يعرف يجيب الأمر الجاي منين؟ وإزاي يفرّق بين **عنوان الحاجة والحاجة نفسها**؟",
-      "هنبدأ بالمكوّنات، وبعدها نتتبّع Instruction من لحظة الـFetch لحد النتيجة. ولما يدخل طلب من جهاز I/O، هنشوف إمتى الـCPU يسيب اللي بيعمله وإزاي يرجع لنفس المكان. في الآخر هنربط ده كله بالـBus: نفس الطريق ممكن يشيل عنوان، أو قيمة، أو إشارة تحكّم، حسب الخطوط المستخدمة."
+      "في Chapter 1 عرفنا إن البرنامج متخزّن في الـMemory والـCPU بينفّذه. هنا هنمشي مع أمر واحد من أول ما الـCPU يجيبه لحد ما نتيجته تتكتب، ونشوف كل Register بيعمل إيه في السكة.",
+      "بعد كده هنشوف الـInterrupts: الجهاز بينبّه الـCPU إزاي، والـCPU بيسيب شغله ويرجعله إزاي. وفي الآخر الـBus اللي كل الأجزاء بتتكلم عليه."
     ],
-    "english": "Follow one instruction: find its address, fetch it, act on its operands, and write the result. Then see how an interrupt changes the next fetch and how the modules exchange information.",
-    "route": [
-      [
-        "3.1",
-        "Computer Components",
-        "مين بيشارك في التنفيذ؟",
-        "components",
-        "الـCPU والـMemory والـI/O، وإيه اللي بيمسك العنوان أو المحتوى."
-      ],
-      [
-        "3.2",
-        "Computer Function",
-        "إيه اللي بيحصل خطوة بخطوة؟",
-        "cycle",
-        "الـInstruction Cycle، وبعدها الـInterrupts وإزاي الـProgram بيكمّل."
-      ],
-      [
-        "3.3",
-        "Interconnection Structures",
-        "مين بينقل لمين؟",
-        "transfers",
-        "اتجاهات النقل بين الوحدات، وإمتى الـData تروح للـMemory من غير ما الـCPU ينسخها."
-      ],
-      [
-        "3.4",
-        "Bus Interconnection",
-        "النقل نفسه بيحصل إزاي؟",
-        "bus",
-        "الفرق بين Data وAddress وControl Lines، ودور كل مجموعة في الـRead والـWrite."
-      ]
-    ]
-  },
-  "figureAtlas": {
-    "src": "../../materials/arch/COA_Chapter_Figures.webp",
-    "width": 3072,
-    "height": 5487
+    "english": "Follow one instruction from fetch to result, then see how interrupts and the bus work."
   },
   "figures": {
     "3.1": {
       "number": "3.1",
-      "title": "Hardware and software approaches",
-      "captionAr": "فوق: الـData داخلة على ترتيب دواير ثابت. تحت: أكواد الـInstructions داخلة على Interpreter؛ السهم النازل منه هو الـControl Signals، مش الـData.",
-      "kind": "Slides",
-      "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=4",
-      "rect": [
-        0,
-        908,
-        792,
-        900
-      ]
+      "title": "Hardware and software approaches"
     },
     "3.2": {
       "number": "3.2",
-      "title": "Top-level computer components",
-      "captionAr": "الجزء اللي فيه PC وIR هو الـCPU. تتبّع العنوان والمحتوى لحدّ الـMemory أو وحدة الـI/O عبر الـSystem Bus.",
-      "kind": "Slides",
-      "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=7",
-      "rect": [
-        1024,
-        908,
-        1010,
-        772
-      ]
+      "title": "Top-level computer components"
     },
     "3.3": {
       "number": "3.3",
-      "title": "Basic instruction cycle",
-      "captionAr": "السهم الراجع من Execute لـFetch معناه نجيب أمر جديد، مش نعيد تنفيذ نفس الـInstruction.",
-      "kind": "Slides",
-      "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=8",
-      "rect": [
-        2048,
-        908,
-        1010,
-        310
-      ]
+      "title": "Basic instruction cycle"
     },
     "3.4": {
       "number": "3.4",
-      "title": "Hypothetical machine format",
-      "captionAr": "اتفرّج على تقسيم الـ16 bits: نفس الـWord ليها تفسير مختلف لو هي Instruction أو رقم.",
-      "kind": "Slides",
-      "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=11",
-      "rect": [
-        0,
-        1816,
-        1010,
-        835
-      ]
+      "title": "Hypothetical machine format"
     },
     "3.5": {
       "number": "3.5",
-      "title": "Program execution trace",
-      "captionAr": "اقرا كل زوج Fetch ثم Execute. الـAC يتغيّر مع LOAD وADD، والـMemory تتغيّر عند STORE بس.",
-      "kind": "Slides",
-      "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=12",
-      "rect": [
-        1024,
-        1816,
-        1010,
-        868
-      ]
+      "title": "Program execution trace"
     },
     "3.6": {
       "number": "3.6",
-      "title": "Instruction cycle state diagram",
-      "captionAr": "امشِ مع الأسهم، وخد بالك من الـOAC ناحية الدخل وناحية الناتج. الأسهم الراجعة بتفسّر تكرار الـOperands.",
-      "kind": "Slides",
-      "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=13",
-      "rect": [
-        2048,
-        1816,
-        1010,
-        566
-      ]
+      "title": "Instruction cycle state diagram"
     },
     "3.7": {
       "number": "3.7",
-      "title": "Program flow with and without interrupts",
-      "captionAr": "قارن الحالة الأولى بالتانية والتالتة: فين الـCPU واقف مستني وفين كمل شغل الـUser Program؟",
-      "kind": "Book",
-      "source": "../../materials/arch/Arch_Ch03_Book.pdf#page=11",
-      "rect": [
-        0,
-        2692,
-        1010,
-        718
-      ]
+      "title": "Program flow with and without interrupts"
     },
     "3.8": {
       "number": "3.8",
-      "title": "Transfer of control via interrupts",
-      "captionAr": "السهم بيروح من الـUser Program للـHandler، وسهم الرجوع بيوصّل لنقطة استكمال البرنامج.",
-      "kind": "Slides",
-      "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=15",
-      "rect": [
-        1024,
-        2692,
-        1010,
-        657
-      ]
+      "title": "Transfer of control via interrupts"
     },
     "3.9": {
       "number": "3.9",
-      "title": "Instruction cycle with interrupts",
-      "captionAr": "الفحص بين الأوامر: لو فيه طلب مسموح نروح للـHandler، وإلا نرجع للـFetch.",
-      "kind": "Slides",
-      "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=16",
-      "rect": [
-        2048,
-        2692,
-        1010,
-        517
-      ]
+      "title": "Instruction cycle with interrupts"
     },
     "3.10": {
       "number": "3.10",
-      "title": "Short I/O wait",
-      "captionAr": "الأجزاء اللي الـCPU اشتغل فيها أثناء الـI/O هي المكسب؛ الجهاز نفسه ما بقاش أسرع.",
-      "kind": "Slides",
-      "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=17",
-      "rect": [
-        0,
-        3418,
-        1010,
-        792
-      ]
+      "title": "Short I/O wait"
     },
     "3.11": {
       "number": "3.11",
-      "title": "Long I/O wait",
-      "captionAr": "الطلب اللي بعده ممكن يلاقي الجهاز مشغول، حتى لو الـCPU اشتغل شوية بدل ما يستنى طول الوقت.",
-      "kind": "Slides",
-      "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=18",
-      "rect": [
-        1024,
-        3418,
-        1010,
-        782
-      ]
+      "title": "Long I/O wait"
     },
     "3.12": {
       "number": "3.12",
-      "title": "Cycle states with interrupts",
-      "captionAr": "بعد خطوات الـOperands فيه Interrupt Check، مش لازم يحصل Interrupt في كل دورة.",
-      "kind": "Slides",
-      "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=19",
-      "rect": [
-        2048,
-        3418,
-        1010,
-        461
-      ]
+      "title": "Cycle states with interrupts"
     },
     "3.13": {
       "number": "3.13",
-      "title": "Sequential and nested service",
-      "captionAr": "فوق الـHandler تخلص قبل التانية؛ تحت فيه Handler أعلى بتقطع الأولى وبعدين نرجع.",
-      "kind": "Slides",
-      "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=20",
-      "rect": [
-        0,
-        4218,
-        945,
-        900
-      ]
+      "title": "Sequential and nested service"
     },
     "3.14": {
       "number": "3.14",
-      "title": "Nested interrupt timing",
-      "captionAr": "تابع الزمن المكتوب على السهم. عند 20 الـDisk مستنّي؛ شغله على الـCPU يبدأ عند 25.",
-      "kind": "Slides",
-      "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=21",
-      "rect": [
-        1024,
-        4218,
-        1010,
-        610
-      ]
+      "title": "Nested interrupt timing"
     },
     "3.15": {
       "number": "3.15",
-      "title": "Computer module interfaces",
-      "captionAr": "شوف اتجاه السهم لكل Module؛ سهم طلب Read مش هو سهم الـData الراجعة.",
-      "kind": "Slides",
-      "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=23",
-      "rect": [
-        2048,
-        4218,
-        839,
-        900
-      ]
+      "title": "Computer module interfaces"
     },
     "3.16": {
       "number": "3.16",
-      "title": "Bus interconnection scheme",
-      "captionAr": "الـModules مشتركة في الخطوط. الـAddress يختار المكان، الـData تنقل القيمة، والـControl يحدّد العملية والتوقيت.",
-      "kind": "Slides",
-      "source": "../../materials/arch/Arch_Ch03_Slides.pdf#page=28",
-      "rect": [
-        0,
-        5126,
-        1010,
-        353
-      ]
+      "title": "Bus interconnection scheme"
     }
   },
   "videoCoverage": {
-    "note": "مساعدة للـInstruction Cycle والـInterrupts والباص. لشرح خطوات 3.8 و3.9 بأرقام الدكتور وخطوط التحكم العشرة ارجع للمسائل والشيت؛ الفيديوهات لوحدها مش كفاية.",
+    "note": "الفيديوهات بتساعد في دورة تنفيذ الأمر والـInterrupts والـBus. حل مسألتين 3.8 و3.9 بأرقام الدكتور موجود هنا في جزء المسائل.",
     "videos": [
       {
         "title": "Chapter 3 · Computer components → instruction execution",
